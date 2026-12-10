@@ -13,7 +13,9 @@ struct Params {
   center: vec3f, sampleStart: u32,
   defocusU: vec3f, sampleCount: u32,
   defocusV: vec3f, maxDepth: u32,
-  defocusAngle: f32, tMin: f32, sphereCount: u32, _pad: u32,
+  defocusAngle: f32, tMin: f32, sphereCount: u32,
+  // bits 0-2 : intégrateur (0 gradient, 1 background, 2 flat, 3 normals, 4 path) ; bit 3 : pas de jitter.
+  flags: u32,
 };
 
 // 0 = lambertian, 1 = metal, 2 = dielectric. param = fuzz (metal) ou indice de réfraction (verre).
@@ -80,18 +82,19 @@ fn refractV(uv: vec3f, n: vec3f, etaiOverEtat: f32) -> vec3f {
 // ---- intersection ---------------------------------------------------------------------
 struct Hit { p: vec3f, normal: vec3f, t: f32, frontFace: bool, index: i32 };
 
+// Renvoie t, ou tMax si pas d'intersection dans (tMin, tMax). t peut être négatif si tMin l'est (chapitre 5).
 fn hitSphereT(s: Sphere, ro: vec3f, rd: vec3f, tMin: f32, tMax: f32) -> f32 {
   let oc = s.center - ro;
   let a = dot(rd, rd);
   let h = dot(rd, oc);
   let c = dot(oc, oc) - s.radius * s.radius;
   let discriminant = h * h - a * c;
-  if (discriminant < 0.0) { return -1.0; }
+  if (discriminant < 0.0) { return tMax; }
   let sqrtd = sqrt(discriminant);
   var root = (h - sqrtd) / a;
   if (root <= tMin || tMax <= root) {
     root = (h + sqrtd) / a;
-    if (root <= tMin || tMax <= root) { return -1.0; }
+    if (root <= tMin || tMax <= root) { return tMax; }
   }
   return root;
 }
@@ -101,7 +104,7 @@ fn hitWorld(ro: vec3f, rd: vec3f, tMin: f32) -> Hit {
   var best = -1;
   for (var i = 0u; i < P.sphereCount; i++) {
     let t = hitSphereT(spheres[i], ro, rd, tMin, closest);
-    if (t > 0.0) { closest = t; best = i32(i); }
+    if (t < closest) { closest = t; best = i32(i); }
   }
   var hit: Hit;
   hit.index = best;
@@ -125,6 +128,21 @@ fn background(rd: vec3f) -> vec3f {
   let u = normalize(rd);
   let a = 0.5 * (u.y + 1.0);
   return (1.0 - a) * vec3f(1.0) + a * vec3f(0.5, 0.7, 1.0);
+}
+
+const INT_GRADIENT = 0u;
+const INT_BACKGROUND = 1u;
+const INT_NORMALS = 3u;
+const INT_PATH = 4u;
+
+// Intégrateurs des premiers chapitres (directColor() en TS) : un seul rayon, pas de rebond.
+fn directColor(ro: vec3f, rd: vec3f, integrator: u32) -> vec3f {
+  if (integrator == INT_BACKGROUND) { return background(rd); }
+  let rec = hitWorld(ro, rd, P.tMin);
+  if (rec.index < 0) { return background(rd); }
+  if (integrator == INT_NORMALS) { return 0.5 * (rec.normal + vec3f(1.0)); }
+  let s = spheres[rec.index];
+  return select(s.albedo, vec3f(1.0), s.matType == 2u);
 }
 
 // ray_color en boucle, comme rayColor() en TS.
@@ -173,19 +191,30 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   let j = gid.y;
   if (i >= P.imageWidth || j >= P.imageHeight) { return; }
   let pixelIndex = j * P.imageWidth + i;
+  let integrator = P.flags & 7u;
+  let jitter = (P.flags & 8u) == 0u;
   var sum = vec3f(0.0);
   for (var k = 0u; k < P.sampleCount; k++) {
+    if (integrator == INT_GRADIENT) {
+      sum += vec3f(f32(i) / f32(max(1u, P.imageWidth - 1u)), f32(j) / f32(max(1u, P.imageHeight - 1u)), 0.0);
+      continue;
+    }
     var state = sampleSeed(P.seed, pixelIndex, P.sampleStart + k);
-    // camera::get_ray
-    let ox = random(&state) - 0.5;
-    let oy = random(&state) - 0.5;
+    // camera::get_ray ; avant le chapitre 8, rayon au centre du pixel, sans tirage.
+    var ox = 0.0;
+    var oy = 0.0;
+    if (jitter) {
+      ox = random(&state) - 0.5;
+      oy = random(&state) - 0.5;
+    }
     let pixelSample = P.pixel00 + (f32(i) + ox) * P.deltaU + (f32(j) + oy) * P.deltaV;
     var origin = P.center;
     if (P.defocusAngle > 0.0) {
       let p = randomInUnitDisk(&state);
       origin = P.center + p.x * P.defocusU + p.y * P.defocusV;
     }
-    sum += rayColor(origin, pixelSample - origin, &state);
+    if (integrator == INT_PATH) { sum += rayColor(origin, pixelSample - origin, &state); }
+    else { sum += directColor(origin, pixelSample - origin, integrator); }
   }
   let o = 3u * pixelIndex;
   accum[o] += sum.x;

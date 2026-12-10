@@ -1,6 +1,6 @@
 /** Compactage de la scène en buffers pour le shader (voir les structs de pathtracer.wgsl). */
 import type { CameraGeometry } from '../camera';
-import type { Scene } from '../scene';
+import { INTEGRATORS, type Scene } from '../scene';
 
 const MAT_TYPE = { lambertian: 0, metal: 1, dielectric: 2 } as const;
 
@@ -56,5 +56,6 @@ export function packParams(
   f[24] = cam.defocusAngle;
   f[25] = scene.render.tMin;
   u[26] = scene.prims.length;
+  u[27] = INTEGRATORS.indexOf(scene.render.integrator ?? 'path') | (scene.render.jitter === false ? 8 : 0);
   return buf;
 }

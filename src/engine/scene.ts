@@ -41,13 +41,31 @@ export interface CameraParams {
   focusDist: number;
 }
 
+/**
+ * Ce que calcule chaque sample. Le livre construit le raytracer par étapes ; les premières
+ * étapes n'ont pas encore de path tracing :
+ *  - gradient : chapitre 2, couleur = position du pixel (pas de rayon) ;
+ *  - background : chapitre 4, couleur du fond selon la direction du rayon ;
+ *  - flat : chapitre 5, couleur unie de l'objet touché ;
+ *  - normals : chapitre 6, couleur = normale au point touché ;
+ *  - path : chapitres 9 et suivants, path tracing complet.
+ */
+export type Integrator = 'gradient' | 'background' | 'flat' | 'normals' | 'path';
+export const INTEGRATORS: Integrator[] = ['gradient', 'background', 'flat', 'normals', 'path'];
+
 export interface RenderSettings {
   samplesPerPixel: number;
   maxDepth: number;
   /** Graine globale du PRNG : même graine = mêmes images, CPU comme GPU. */
   seed: number;
-  /** Borne basse de t, 0.001 dans le livre pour éviter l'acné (chapitre 9.3). */
+  /** Borne basse de t, 0.001 dans le livre pour éviter l'acné (chapitre 9.3). -Infinity = aucune borne (chapitre 5). */
   tMin: number;
+  /** Par défaut 'path'. */
+  integrator?: Integrator;
+  /** Rayon tiré au hasard dans le pixel (chapitre 8). false = centre du pixel, sans tirage. Par défaut true. */
+  jitter?: boolean;
+  /** Correction gamma 2 à l'affichage (chapitre 9.5). Par défaut true. */
+  gamma?: boolean;
 }
 
 export interface Scene {

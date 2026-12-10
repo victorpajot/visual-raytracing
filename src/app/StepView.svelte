@@ -7,6 +7,8 @@
   // Three.js chargé à la demande : la première image s'affiche sans attendre la vue 3D.
   const backstage3d = import('./backstage/Backstage3D.svelte');
   import InspectorPanel from './backstage/InspectorPanel.svelte';
+  import PpmView from './backstage/PpmView.svelte';
+  import Section2D from './backstage/Section2D.svelte';
   import { inspectPixel, MAX_INSPECTED, type Inspection } from './inspector';
   import type { Pick } from './RenderView.svelte';
 
@@ -17,6 +19,7 @@
   // svelte-ignore state_referenced_locally
   let values = $state<ParamValues>(defaultValues(step));
   const scene = $derived(step.scene(values));
+  const options = $derived(step.backstageOptions?.(values) ?? {});
 
   let renderWidth = $state(0);
   let picked = $state<Pick | null>(null);
@@ -46,6 +49,7 @@
       {scene}
       {locale}
       selected={picked}
+      fixedWidth={step.resolution === 'scene' ? scene.camera.imageWidth : undefined}
       onwidth={(w) => (renderWidth = w)}
       onpick={(p) => {
         picked = p;
@@ -57,9 +61,13 @@
     {#if step.backstage === '3d'}
       <div class="view3d">
         {#await backstage3d then { default: Backstage3D }}
-          <Backstage3D {scene} {inspection} {renderWidth} />
+          <Backstage3D {scene} {inspection} {renderWidth} primaryRays={options.primaryRays ?? 0} />
         {/await}
       </div>
+    {:else if step.backstage === 'section2d'}
+      <div class="view3d"><Section2D {scene} angle={options.sectionRayAngle ?? 0} {locale} /></div>
+    {:else if step.backstage === 'ppm'}
+      <div class="view3d"><PpmView {scene} selected={picked} /></div>
     {/if}
     <div class="inspector">
       {#if inspection}

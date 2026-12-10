@@ -38,11 +38,20 @@ const browser = await chromium.launch({
 });
 
 let failed = false;
-try {
+
+// Le path tracing complet, puis les intégrateurs des premiers chapitres (un seul rayon, sans jitter).
+const runs = [
+  { label: 'path', query: '' },
+  { label: 'normals', query: '&integrator=normals&jitter=0' },
+  { label: 'flat', query: '&integrator=flat&jitter=0' },
+  { label: 'flat t<0', query: '&integrator=flat&jitter=0&tmin=-inf' },
+  { label: 'gradient', query: '&integrator=gradient' },
+];
+
+for (const run of runs) try {
   const page = await browser.newPage();
-  page.on('console', (m) => process.stdout.write(`[page] ${m.text()}\n`));
   page.on('pageerror', (e) => process.stdout.write(`[page error] ${e}\n`));
-  const url = `http://127.0.0.1:${port}/bench.html?auto=parity&width=${width}&spp=${spp}&depth=${depth}&seed=0`;
+  const url = `http://127.0.0.1:${port}/bench.html?auto=parity&width=${width}&spp=${run.label === 'path' ? spp : 1}&depth=${depth}&seed=0${run.query}`;
   await page.goto(url);
   await page.waitForFunction(() => window.__benchResult !== undefined, null, { timeout: 15 * 60_000 });
   const r = await page.evaluate(() => window.__benchResult);
@@ -53,17 +62,17 @@ try {
     ['pixels à ±1 niveau', r.within1, r.within1 >= THRESHOLDS.within1Min],
     ['biais global max (linéaire)', Math.max(...r.meanBias.map(Math.abs)), Math.max(...r.meanBias.map(Math.abs)) < THRESHOLDS.maxAbsBias],
   ];
-  console.log(`\nParité CPU/GPU — ${width} px, ${spp} spp, profondeur ${depth}`);
+  console.log(`\nParité CPU/GPU [${run.label}] — ${width} px, ${run.label === 'path' ? spp : 1} spp, profondeur ${depth}`);
   for (const [name, value, ok] of checks) {
     console.log(`${ok ? '✓' : '✗'} ${name} : ${typeof value === 'number' ? value.toFixed(4) : value}`);
     if (!ok) failed = true;
   }
   console.log(`  écart max ${r.maxAbsDiff8}, pixels > 8 niveaux ${(100 * r.over8).toFixed(2)} %, PSNR ${r.psnr.toFixed(1)} dB`);
+  await page.close();
 } catch (e) {
   console.error(e);
   failed = true;
-} finally {
-  await browser.close();
-  await server.close();
 }
+await browser.close();
+await server.close();
 process.exit(failed ? 1 : 0);

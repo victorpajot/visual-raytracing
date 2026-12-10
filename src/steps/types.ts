@@ -53,8 +53,21 @@ export interface ChoiceParam extends ParamBase {
 export type ParamDef = RangeParam | ToggleParam | ChoiceParam;
 export type ParamValues = Record<string, number | boolean | string>;
 
-/** Vues « coulisses » qu'une étape peut demander. */
-export type BackstageView = '3d' | 'section2d' | 'none';
+/**
+ * Vues « coulisses » qu'une étape peut demander :
+ *  - 3d : scène, caméra, viewport, grille de pixels, rayons, chemins de l'inspecteur ;
+ *  - section2d : coupe 2D dans le plan (y, z) de la caméra, pour les concepts plans ;
+ *  - ppm : l'image sous forme de fichier texte PPM (chapitre 2).
+ */
+export type BackstageView = '3d' | 'section2d' | 'ppm' | 'none';
+
+/** Réglages de la vue coulisses dérivés des paramètres de l'étape. */
+export interface BackstageOptions {
+  /** Nombre de rayons primaires dessinés par ligne de pixels (0 = aucun). */
+  primaryRays?: number;
+  /** Coupe 2D : angle vertical (degrés) du rayon étudié. */
+  sectionRayAngle?: number;
+}
 
 /** Fonctionnalités moteur requises (verrouille les réglages des étapes suivantes). */
 export type EngineFeature = 'diffuse' | 'metal' | 'dielectric' | 'defocus' | 'positionableCamera';
@@ -81,6 +94,12 @@ export interface StepModule {
   /** La scène, fonction pure des paramètres. */
   scene: (values: ParamValues) => Scene;
   backstage: BackstageView;
+  backstageOptions?: (values: ParamValues) => BackstageOptions;
+  /**
+   * 'fit' (défaut) : la résolution suit la taille de l'écran.
+   * 'scene' : la résolution est celle de la scène (camera.imageWidth), affichée en gros pixels.
+   */
+  resolution?: 'fit' | 'scene';
   requires: EngineFeature[];
   texts: Record<Locale, StepTexts>;
   /** Niveau 3 : chemin du fichier Python affiché (paquet python/, vérifié en CI). */

@@ -20,7 +20,13 @@ for (const k of ['width', 'spp', 'depth', 'seed']) {
 
 function readScene(): Scene {
   const num = (id: string) => Number($<HTMLInputElement>(id).value);
-  return finalScene({ imageWidth: num('width'), samplesPerPixel: num('spp'), maxDepth: num('depth'), seed: num('seed') });
+  const s = finalScene({ imageWidth: num('width'), samplesPerPixel: num('spp'), maxDepth: num('depth'), seed: num('seed') });
+  // ?integrator=normals|flat|background|gradient pour tester les intégrateurs des premiers chapitres.
+  const integrator = params.get('integrator');
+  if (integrator) s.render.integrator = integrator as Scene['render']['integrator'];
+  if (params.get('jitter') === '0') s.render.jitter = false;
+  if (params.get('tmin') === '-inf') s.render.tMin = -Infinity;
+  return s;
 }
 
 function draw(canvasId: string, rgba: Uint8ClampedArray, w: number, h: number) {

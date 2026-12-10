@@ -43,6 +43,7 @@ export class ProgressiveRender {
   /** Lance le rendu de `scene` à la largeur `width` ; annule le rendu en cours. */
   async render(scene: Scene, width: number): Promise<void> {
     const gen = ++this.generation;
+    this.gamma = scene.render.gamma ?? true;
     this.cpu?.destroy();
     this.cpu = null;
     const device = await (devicePromise ??= requestDevice().catch(() => null));
@@ -57,12 +58,14 @@ export class ProgressiveRender {
     this.cpu = null;
   }
 
+  private gamma = true;
+
   private draw(accum: Float32Array, w: number, h: number, samples: number) {
     if (this.canvas.width !== w || this.canvas.height !== h) {
       this.canvas.width = w;
       this.canvas.height = h;
     }
-    const rgba = accumToRgba(accum, w * h, samples);
+    const rgba = accumToRgba(accum, w * h, samples, undefined, this.gamma);
     this.canvas.getContext('2d')!.putImageData(new ImageData(rgba as Uint8ClampedArray<ArrayBuffer>, w, h), 0, 0);
   }
 

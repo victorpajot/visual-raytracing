@@ -71,3 +71,16 @@ describe('scène finale', () => {
     expect(s.camera.vfov).toBe(20);
   });
 });
+
+describe('chapitre 5 : sphère derrière la caméra', () => {
+  it('reste visible tant que t négatif est accepté, disparaît avec t > 0', async () => {
+    const { step } = await import('../src/steps/03-sphere/index');
+    const center = (negativeT: boolean) => {
+      const cs = compileScene(step.scene({ sphereZ: 1, sphereY: 0, negativeT, rayAngle: 0 }));
+      const { imageWidth: w, imageHeight: h } = cs.camera;
+      return traceSample(cs, w / 2, Math.floor(h / 2), 0).color;
+    };
+    expect(center(true).toArray()).toEqual([1, 0, 0]);
+    expect(center(false).x).toBeLessThan(1);
+  });
+});

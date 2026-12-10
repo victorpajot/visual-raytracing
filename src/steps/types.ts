@@ -117,7 +117,7 @@ export interface StepModule {
    */
   python?: { file: string; source: string };
   /** Schéma illustrant le concept (composant de src/app/figures). */
-  figure?: 'pixelGrid';
+  figure?: 'pixelGrid' | 'rayThroughPixel';
   /** Étape provisoire, absente du parcours final. */
   draft?: boolean;
 }

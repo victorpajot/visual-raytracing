@@ -12,6 +12,7 @@
   import CodeView from './CodeView.svelte';
   import Prose from './Prose.svelte';
   import PixelGrid from './figures/PixelGrid.svelte';
+  import RayThroughPixel from './figures/RayThroughPixel.svelte';
   // Three.js chargé à la demande : la page s'affiche sans attendre la vue 3D.
   const backstage3d = import('./backstage/Backstage3D.svelte');
   import InspectorPanel from './backstage/InspectorPanel.svelte';
@@ -90,7 +91,7 @@
   <div class="panels" data-tab={tab} bind:this={panelsEl}>
     <section class="concept">
       <div class="prose lead"><Prose text={tx.concept} /></div>
-      {#if step.figure === 'pixelGrid'}<PixelGrid {locale} />{/if}
+      {#if step.figure === 'pixelGrid'}<PixelGrid {locale} />{:else if step.figure === 'rayThroughPixel'}<RayThroughPixel {locale} />{/if}
       {#if tx.formula || tx.bridge}
         <div class="extras">
           {#if tx.formula}

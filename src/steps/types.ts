@@ -103,6 +103,8 @@ export interface StepModule {
   /** La scène, fonction pure des paramètres. */
   scene: (values: ParamValues) => Scene;
   backstage: BackstageView;
+  /** Vue coulisses secondaire, affichée sous la principale (ex. la coupe 2D en plus de la 3D). */
+  backstageExtra?: BackstageView;
   backstageOptions?: (values: ParamValues) => BackstageOptions;
   /**
    * 'fit' (défaut) : la résolution suit la taille de l'écran.

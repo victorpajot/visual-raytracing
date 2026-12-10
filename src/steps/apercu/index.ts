@@ -15,6 +15,7 @@ export const step: StepModule = {
     { id: 'depth', kind: 'range', min: 1, max: 50, step: 1, default: 50 },
     { id: 'vfov', kind: 'range', min: 5, max: 90, step: 1, default: 20 },
     { id: 'defocus', kind: 'range', min: 0, max: 3, step: 0.1, default: 0.6 },
+    { id: 'rays', kind: 'range', min: 0, max: 24, step: 1, default: 10 },
   ],
   scene: (v) => {
     const s = finalScene({ samplesPerPixel: Number(v.spp), maxDepth: Number(v.depth) });
@@ -23,6 +24,7 @@ export const step: StepModule = {
     return s;
   },
   backstage: '3d',
+  backstageOptions: (v) => ({ primaryRays: Number(v.rays) }),
   requires: ['diffuse', 'metal', 'dielectric', 'defocus', 'positionableCamera'],
   texts: {
     fr: {
@@ -30,14 +32,14 @@ export const step: StepModule = {
       concept:
         "Étape provisoire qui sert à valider le gabarit. L'image est calculée dans ton navigateur, sample après sample : elle part bruitée et s'affine sous tes yeux.",
       bridge: 'Camera AA samples, ray depth, FOV, fStop.',
-      params: { spp: 'Samples par pixel', depth: 'Profondeur max', vfov: 'Champ vertical (°)', defocus: 'Angle de défocus (°)' },
+      params: { spp: 'Samples par pixel', depth: 'Profondeur max', vfov: 'Champ vertical (°)', defocus: 'Angle de défocus (°)', rays: 'Rayons affichés par ligne' },
     },
     en: {
       title: 'Preview: the final scene',
       concept:
         'Temporary step used to validate the layout. The image is computed in your browser, sample after sample: it starts noisy and refines before your eyes.',
       bridge: 'Camera AA samples, ray depth, FOV, fStop.',
-      params: { spp: 'Samples per pixel', depth: 'Max depth', vfov: 'Vertical FOV (°)', defocus: 'Defocus angle (°)' },
+      params: { spp: 'Samples per pixel', depth: 'Max depth', vfov: 'Vertical FOV (°)', defocus: 'Defocus angle (°)', rays: 'Rays shown per row' },
     },
   },
 };

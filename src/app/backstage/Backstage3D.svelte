@@ -8,6 +8,7 @@
   import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   import type { Scene } from '../../engine/scene';
   import { cameraGeometry } from '../../engine/camera';
+  import { compileScene, hitWorld } from '../../engine/cpu/tracer';
   import type { Vec3 } from '../../engine/vec3';
   import type { Inspection } from '../inspector';
 
@@ -109,30 +110,46 @@
         new THREE.LineBasicMaterial({ color: 0xf2c94c, transparent: true, opacity: 0.25 }),
       ),
     );
-    // Rayons primaires : un échantillon régulier de pixels, chaque rayon coloré par le fond qu'il voit.
+    // Rayons primaires : un échantillon régulier de pixels. Un rayon qui touche un objet s'arrête
+    // sur sa surface et prend sa couleur ; les autres continuent, colorés par le fond qu'ils voient.
     if (primaryRays > 0) {
+      const cs = compileScene(scene);
+      const tMin = scene.render.tMin;
       const cols = Math.min(primaryRays, W);
       const rows = Math.max(1, Math.min(H, Math.round((cols * H) / W)));
       const pos: number[] = [];
       const col: number[] = [];
-      const reach = 1.6; // prolongés un peu au-delà du viewport
+      // Longueur dessinée des rayons sans impact : un peu au-delà du viewport et des objets.
+      const far = Math.max(0, ...scene.prims.filter((p) => p.radius <= 100).map((p) => Math.hypot(...p['xformOp:translate']) + p.radius));
+      const reach = Math.max(1.6, (1.15 * far) / scene.camera.focusDist);
       for (let b = 0; b < rows; b++) {
         for (let a = 0; a < cols; a++) {
           const i = Math.floor(((a + 0.5) * W) / cols);
           const j = Math.floor(((b + 0.5) * H) / rows);
-          const target = corner(i + 0.5, j + 0.5);
-          const end = eye.clone().lerp(target, reach);
+          const pixel = cam.pixel00.add(cam.pixelDeltaU.scale(i)).add(cam.pixelDeltaV.scale(j));
+          const direction = pixel.sub(cam.center);
+          const hit = scene.prims.length ? hitWorld(cs, { origin: cam.center, direction }, tMin, Infinity) : null;
+          const target = v3(pixel);
+          let end = eye.clone().lerp(target, reach);
+          let c: number[];
+          if (hit) {
+            const m = cs.spheres[hit.primIndex].material;
+            c = m.type === 'dielectric' ? [1, 1, 1] : [...m.albedo];
+            // Impact devant l'œil : le rayon s'arrête sur la surface.
+            if (hit.t > 0) end = v3(hit.p);
+          } else {
+            const dir = target.clone().sub(eye).normalize();
+            const k = 0.5 * (dir.y + 1);
+            c = [1 - k + 0.5 * k, 1 - k + 0.7 * k, 1];
+          }
           pos.push(eye.x, eye.y, eye.z, end.x, end.y, end.z);
-          const dir = target.clone().sub(eye).normalize();
-          const k = 0.5 * (dir.y + 1);
-          const c = [1 - k + 0.5 * k, 1 - k + 0.7 * k, 1];
           col.push(...c, ...c);
         }
       }
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-      cameraGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.7 })));
+      cameraGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.8 })));
     }
     const eyeRadius = 0.015 * Math.max(cam.viewportWidth, cam.center.length() || 1);
     const eyeMesh = new THREE.Mesh(new THREE.SphereGeometry(eyeRadius, 16, 8), new THREE.MeshBasicMaterial({ color: 0xf2c94c }));

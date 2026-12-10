@@ -11,6 +11,7 @@ export const step: StepModule = {
     { id: 'sphereZ', kind: 'range', min: -3, max: 2, step: 0.05, default: -1, primary: true },
     { id: 'sphereY', kind: 'range', min: -1, max: 1, step: 0.05, default: 0 },
     { id: 'negativeT', kind: 'toggle', default: true },
+    { id: 'rays', kind: 'range', min: 0, max: 24, step: 1, default: 12 },
     { id: 'rayAngle', kind: 'range', min: -45, max: 45, step: 0.5, default: 10 },
   ],
   scene: (v): Scene => ({
@@ -37,8 +38,9 @@ export const step: StepModule = {
     materials: { '/World/Looks/red': { type: 'lambertian', albedo: [1, 0, 0] } },
     prims: [sphere('/World/sphere', [0, Number(v.sphereY), Number(v.sphereZ)], 0.5, '/World/Looks/red')],
   }),
-  backstage: 'section2d',
-  backstageOptions: (v) => ({ sectionRayAngle: Number(v.rayAngle) }),
+  backstage: '3d',
+  backstageExtra: 'section2d',
+  backstageOptions: (v) => ({ primaryRays: Number(v.rays), sectionRayAngle: Number(v.rayAngle) }),
   requires: [],
   python: { file: 'python/etapes/03_sphere.py', source: python },
   texts: {
@@ -51,13 +53,14 @@ export const step: StepModule = {
       render:
         "Le disque rouge, c'est l'ensemble des rayons qui touchent. Déplace la sphère, puis pousse-la derrière la caméra : elle apparaît quand même, car ce test ne regarde pas de quel côté de l'œil se trouve la sphère. Le correctif (ne garder que t > 0) arrive au chapitre suivant.",
       backstage:
-        "Une coupe de la scène dans le plan vertical de la caméra. Change l'angle du rayon étudié et regarde le discriminant changer de signe quand le rayon quitte la sphère.",
+        "En 3D, la caméra, la sphère et une partie des rayons : ceux qui touchent la sphère s'arrêtent sur sa surface et deviennent rouges, les autres filent vers le ciel. Clique sur un pixel du rendu pour voir son rayon.\n\nEn dessous, une coupe de la scène dans le plan vertical de la caméra. Change l'angle du rayon étudié et regarde le discriminant changer de signe quand le rayon quitte la sphère.",
       formula: '(b·b)·t² − 2·b·(C − Q)·t + (C − Q)·(C − Q) − r² = 0\ndiscriminant = h² − a·c',
       bridge: 'Test d’intersection, coût par objet (chaque rayon teste chaque sphère).',
       params: {
         sphereZ: 'Position de la sphère (z)',
         sphereY: 'Position de la sphère (y)',
         negativeT: 'Accepter t négatif (comme le chap. 5)',
+        rays: 'Rayons affichés par ligne',
         rayAngle: 'Angle du rayon en coupe (°)',
       },
     },
@@ -70,13 +73,14 @@ export const step: StepModule = {
       render:
         "The red disc is the set of rays that hit. Move the sphere, then push it behind the camera: it still shows up, because this test does not check on which side of the eye the sphere is. The fix (keep only t > 0) comes in the next chapter.",
       backstage:
-        "A section of the scene in the camera's vertical plane. Change the angle of the studied ray and watch the discriminant change sign when the ray leaves the sphere.",
+        "In 3D, the camera, the sphere and some of the rays: those that hit the sphere stop on its surface and turn red, the others fly off to the sky. Click a pixel in the render to see its ray.\n\nBelow, a section of the scene in the camera's vertical plane. Change the angle of the studied ray and watch the discriminant change sign when the ray leaves the sphere.",
       formula: '(b·b)·t² − 2·b·(C − Q)·t + (C − Q)·(C − Q) − r² = 0\ndiscriminant = h² − a·c',
       bridge: 'Intersection test, per-object cost (every ray tests every sphere).',
       params: {
         sphereZ: 'Sphere position (z)',
         sphereY: 'Sphere position (y)',
         negativeT: 'Accept negative t (as in ch. 5)',
+        rays: 'Rays shown per row',
         rayAngle: 'Section ray angle (°)',
       },
     },

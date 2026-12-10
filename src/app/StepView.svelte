@@ -158,6 +158,11 @@
           {/if}
         {/if}
       </div>
+      {#if step.backstageExtra === 'section2d'}
+        <div class="stage extra">
+          {#if backstageOpened}<Section2D {scene} angle={options.sectionRayAngle ?? 0} {locale} />{/if}
+        </div>
+      {/if}
       <div class="inspector">
         {#if inspection}
           <InspectorPanel {inspection} displayed={picked && picked.samples <= MAX_INSPECTED ? picked.displayed : null} {locale} />
@@ -197,6 +202,7 @@
   [data-tab='backstage'] .render-box { display: block; grid-column: 2; grid-row: 2; }
   [data-tab='backstage'] .render-box :global(.hud) { display: none; }
   [data-tab='backstage'] .side { display: flex; grid-column: 2; grid-row: 3; }
+  [data-tab='backstage'] .stage.extra { display: block; grid-column: 1 / -1; grid-row: auto; height: min(50vh, 420px); }
   [data-tab='backstage'] .inspector { display: block; grid-column: 1 / -1; }
   .panels > .next { display: block; grid-column: 1 / -1; justify-self: end; }
 
@@ -240,11 +246,12 @@
     .tabs button { flex: 1; flex-direction: column; gap: 3px; padding: 8px 2px; font-size: 0.78rem; }
     .panels { grid-template-columns: 1fr; }
     .panels > * { grid-column: 1 !important; grid-row: auto !important; }
-    [data-tab='backstage'] .render-box { width: 55%; order: 2; }
+    [data-tab='backstage'] .render-box { width: 55%; order: 3; }
     [data-tab='backstage'] .stage { order: 1; }
-    [data-tab='backstage'] .side { order: 3; }
-    [data-tab='backstage'] .inspector { order: 4; }
-    .panels > .next { order: 5; }
+    [data-tab='backstage'] .stage.extra { order: 2; height: 75vw; }
+    [data-tab='backstage'] .side { order: 4; }
+    [data-tab='backstage'] .inspector { order: 5; }
+    .panels > .next { order: 6; }
     .stage { height: 75vw; min-height: 300px; }
     .stage.ppm { height: 70vw; }
   }

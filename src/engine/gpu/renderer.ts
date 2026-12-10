@@ -1,0 +1,88 @@
+/**
+ * Moteur WebGPU : accumule les samples dans un buffer float32 RGB (somme, comme le moteur CPU).
+ * Le rendu est découpé en passes de quelques samples pour rester réactif et ne pas
+ * déclencher le chien de garde du GPU (surtout sur mobile).
+ */
+import shaderSource from './pathtracer.wgsl?raw';
+import { cameraGeometry, type CameraGeometry } from '../camera';
+import type { Scene } from '../scene';
+import { packParams, packSpheres, PARAMS_BYTES } from './pack';
+
+export async function requestDevice(): Promise<GPUDevice | null> {
+  if (!('gpu' in navigator)) return null;
+  const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+  if (!adapter) return null;
+  return adapter.requestDevice();
+}
+
+export class GpuRenderer {
+  readonly camera: CameraGeometry;
+  private pipeline: GPUComputePipeline;
+  private params: GPUBuffer;
+  private spheres: GPUBuffer;
+  private accum: GPUBuffer;
+  private bindGroup: GPUBindGroup;
+  samplesDone = 0;
+
+  constructor(
+    private device: GPUDevice,
+    private scene: Scene,
+  ) {
+    this.camera = cameraGeometry(scene.camera);
+    const module = device.createShaderModule({ code: shaderSource });
+    this.pipeline = device.createComputePipeline({ layout: 'auto', compute: { module, entryPoint: 'main' } });
+
+    this.params = device.createBuffer({ size: PARAMS_BYTES, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    const sphereData = packSpheres(scene);
+    this.spheres = device.createBuffer({ size: sphereData.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    device.queue.writeBuffer(this.spheres, 0, sphereData);
+    const pixels = this.camera.imageWidth * this.camera.imageHeight;
+    this.accum = device.createBuffer({
+      size: pixels * 3 * 4,
+      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST,
+    });
+    this.bindGroup = device.createBindGroup({
+      layout: this.pipeline.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: { buffer: this.params } },
+        { binding: 1, resource: { buffer: this.spheres } },
+        { binding: 2, resource: { buffer: this.accum } },
+      ],
+    });
+  }
+
+  /** Ajoute `count` samples par pixel et attend la fin du calcul. */
+  async addSamples(count: number): Promise<void> {
+    const { device } = this;
+    device.queue.writeBuffer(this.params, 0, packParams(this.camera, this.scene, this.samplesDone, count));
+    const enc = device.createCommandEncoder();
+    const pass = enc.beginComputePass();
+    pass.setPipeline(this.pipeline);
+    pass.setBindGroup(0, this.bindGroup);
+    pass.dispatchWorkgroups(Math.ceil(this.camera.imageWidth / 8), Math.ceil(this.camera.imageHeight / 8));
+    pass.end();
+    device.queue.submit([enc.finish()]);
+    await device.queue.onSubmittedWorkDone();
+    this.samplesDone += count;
+  }
+
+  /** Copie le buffer d'accumulation (somme des samples) vers le CPU. */
+  async readAccum(): Promise<Float32Array> {
+    const size = this.accum.size;
+    const staging = this.device.createBuffer({ size, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+    const enc = this.device.createCommandEncoder();
+    enc.copyBufferToBuffer(this.accum, 0, staging, 0, size);
+    this.device.queue.submit([enc.finish()]);
+    await staging.mapAsync(GPUMapMode.READ);
+    const out = new Float32Array(staging.getMappedRange().slice(0));
+    staging.unmap();
+    staging.destroy();
+    return out;
+  }
+
+  destroy(): void {
+    this.params.destroy();
+    this.spheres.destroy();
+    this.accum.destroy();
+  }
+}

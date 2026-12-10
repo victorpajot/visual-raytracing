@@ -1,0 +1,6 @@
+# En-têtes Cloudflare Pages.
+# COOP/COEP activent l'isolation cross-origin, donc SharedArrayBuffer pour les workers du moteur CPU.
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  X-Content-Type-Options: nosniff

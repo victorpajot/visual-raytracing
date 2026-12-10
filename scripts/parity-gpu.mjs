@@ -1,0 +1,69 @@
+/**
+ * Test de parité CPU / GPU dans un vrai navigateur (Chrome headless, WebGPU via SwiftShader
+ * en CI). Lance Vite, ouvre le banc d'essai en mode automatique et vérifie les seuils.
+ *
+ *   npm run test:gpu                       (paramètres par défaut)
+ *   CHROME_PATH=/chemin/chrome npm run test:gpu
+ *   PARITY_WIDTH=320 PARITY_SPP=16 npm run test:gpu
+ */
+import { createServer } from 'vite';
+import { chromium } from 'playwright-core';
+
+const width = Number(process.env.PARITY_WIDTH ?? 160);
+const spp = Number(process.env.PARITY_SPP ?? 16);
+const depth = Number(process.env.PARITY_DEPTH ?? 50);
+
+// Seuils : voir bench/parity.ts pour la signification de chaque mesure.
+const THRESHOLDS = {
+  meanAbsDiff8: 1.0, // écart moyen < 1 niveau sur 255
+  within1Min: 0.9, // au moins 90 % des pixels identiques à 1 niveau près
+  maxAbsBias: 0.01, // pas de biais global de luminance
+};
+
+const server = await createServer({ server: { port: 0, host: '127.0.0.1' }, logLevel: 'error' });
+await server.listen();
+const { port } = server.httpServer.address();
+
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH || undefined,
+  channel: process.env.CHROME_PATH ? undefined : 'chrome',
+  headless: true,
+  args: [
+    '--enable-unsafe-webgpu',
+    '--enable-features=Vulkan',
+    '--use-angle=swiftshader',
+    '--use-webgpu-adapter=swiftshader',
+    '--no-sandbox',
+  ],
+});
+
+let failed = false;
+try {
+  const page = await browser.newPage();
+  page.on('console', (m) => process.stdout.write(`[page] ${m.text()}\n`));
+  page.on('pageerror', (e) => process.stdout.write(`[page error] ${e}\n`));
+  const url = `http://127.0.0.1:${port}/?auto=parity&width=${width}&spp=${spp}&depth=${depth}&seed=0`;
+  await page.goto(url);
+  await page.waitForFunction(() => window.__benchResult !== undefined, null, { timeout: 15 * 60_000 });
+  const r = await page.evaluate(() => window.__benchResult);
+  if (r.error) throw new Error(r.error);
+
+  const checks = [
+    ['écart moyen (niveaux 8 bits)', r.meanAbsDiff8, r.meanAbsDiff8 < THRESHOLDS.meanAbsDiff8],
+    ['pixels à ±1 niveau', r.within1, r.within1 >= THRESHOLDS.within1Min],
+    ['biais global max (linéaire)', Math.max(...r.meanBias.map(Math.abs)), Math.max(...r.meanBias.map(Math.abs)) < THRESHOLDS.maxAbsBias],
+  ];
+  console.log(`\nParité CPU/GPU — ${width} px, ${spp} spp, profondeur ${depth}`);
+  for (const [name, value, ok] of checks) {
+    console.log(`${ok ? '✓' : '✗'} ${name} : ${typeof value === 'number' ? value.toFixed(4) : value}`);
+    if (!ok) failed = true;
+  }
+  console.log(`  écart max ${r.maxAbsDiff8}, pixels > 8 niveaux ${(100 * r.over8).toFixed(2)} %, PSNR ${r.psnr.toFixed(1)} dB`);
+} catch (e) {
+  console.error(e);
+  failed = true;
+} finally {
+  await browser.close();
+  await server.close();
+}
+process.exit(failed ? 1 : 0);

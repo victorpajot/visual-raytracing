@@ -1,0 +1,19 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`PRNG PCG partagé > valeurs de référence (figées : le shader WGSL et le Python doivent donner les mêmes) 1`] = `
+[
+  129708002,
+  2831084092,
+  1223963391,
+]
+`;
+
+exports[`PRNG PCG partagé > valeurs de référence (figées : le shader WGSL et le Python doivent donner les mêmes) 2`] = `2145236065`;
+
+exports[`PRNG PCG partagé > valeurs de référence (figées : le shader WGSL et le Python doivent donner les mêmes) 3`] = `
+[
+  1579403273,
+  2925034408,
+  0.2591938376426697,
+]
+`;

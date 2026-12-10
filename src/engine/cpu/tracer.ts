@@ -172,8 +172,35 @@ export interface SampleResult {
   randomCalls: number;
 }
 
+/** Couleur « à plat » d'un matériau (chapitre 5 : la sphère est simplement rouge). */
+function flatColor(m: Material): Color {
+  return m.type === 'dielectric' ? new Vec3(1, 1, 1) : Vec3.fromArray(m.albedo);
+}
+
+/** Intégrateurs des premiers chapitres : un seul rayon, pas de rebond. */
+function directColor(cs: CompiledScene, r: Ray, path?: PathVertex[]): Color {
+  const integrator = cs.scene.render.integrator;
+  const rec = integrator === 'background' ? null : hitWorld(cs, r, cs.scene.render.tMin, Infinity);
+  const one = new Vec3(1, 1, 1);
+  if (!rec) {
+    path?.push({ origin: r.origin, direction: r.direction, hit: null, throughput: one, event: 'background' });
+    return background(r);
+  }
+  path?.push({
+    origin: r.origin,
+    direction: r.direction,
+    hit: { t: rec.t, p: rec.p, normal: rec.normal, frontFace: rec.frontFace, primIndex: rec.primIndex },
+    throughput: one,
+    event: 'absorbed',
+  });
+  if (integrator === 'normals') return rec.normal.add(one).scale(0.5);
+  return flatColor(cs.spheres[rec.primIndex].material);
+}
+
 /** ray_color en boucle. */
 export function rayColor(cs: CompiledScene, r0: Ray, maxDepth: number, rng: Rng, path?: PathVertex[]): Color {
+  const integrator = cs.scene.render.integrator ?? 'path';
+  if (integrator !== 'path') return directColor(cs, r0, path);
   const tMin = cs.scene.render.tMin;
   let r = r0;
   let throughput = new Vec3(1, 1, 1);
@@ -199,9 +226,10 @@ export function rayColor(cs: CompiledScene, r0: Ray, maxDepth: number, rng: Rng,
 }
 
 /** camera::get_ray : un rayon jitteré dans le pixel, origine sur le disque de défocus. */
-export function getRay(cam: CameraGeometry, i: number, j: number, rng: Rng): Ray {
-  const ox = rng.random() - 0.5;
-  const oy = rng.random() - 0.5;
+export function getRay(cam: CameraGeometry, i: number, j: number, rng: Rng, jitter = true): Ray {
+  // Avant le chapitre 8 (antialiasing), le rayon passe par le centre du pixel, sans tirage.
+  const ox = jitter ? rng.random() - 0.5 : 0;
+  const oy = jitter ? rng.random() - 0.5 : 0;
   const pixelSample = cam.pixel00.add(cam.pixelDeltaU.scale(i + ox)).add(cam.pixelDeltaV.scale(j + oy));
   let origin = cam.center;
   if (cam.defocusAngle > 0) {
@@ -215,8 +243,13 @@ export function getRay(cam: CameraGeometry, i: number, j: number, rng: Rng): Ray
 export function traceSample(cs: CompiledScene, i: number, j: number, sample: number, recordPath = false): SampleResult {
   const { render } = cs.scene;
   const rng = new Rng(sampleSeed(render.seed, j * cs.camera.imageWidth + i, sample));
+  if (render.integrator === 'gradient') {
+    // Chapitre 2 : pas encore de rayon, la couleur dépend seulement de la position du pixel.
+    const { imageWidth: w, imageHeight: h } = cs.camera;
+    return { color: new Vec3(i / Math.max(1, w - 1), j / Math.max(1, h - 1), 0), path: recordPath ? [] : undefined, randomCalls: 0 };
+  }
   const path = recordPath ? [] : undefined;
-  const r = getRay(cs.camera, i, j, rng);
+  const r = getRay(cs.camera, i, j, rng, render.jitter ?? true);
   const color = rayColor(cs, r, render.maxDepth, rng, path);
   return { color, path, randomCalls: rng.count };
 }

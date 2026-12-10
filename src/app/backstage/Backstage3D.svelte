@@ -11,7 +11,12 @@
   import type { Vec3 } from '../../engine/vec3';
   import type { Inspection } from '../inspector';
 
-  let { scene, inspection, renderWidth }: { scene: Scene; inspection: Inspection | null; renderWidth: number } = $props();
+  let {
+    scene,
+    inspection,
+    renderWidth,
+    primaryRays = 0,
+  }: { scene: Scene; inspection: Inspection | null; renderWidth: number; primaryRays?: number } = $props();
 
   let host: HTMLDivElement;
   const v3 = (v: Vec3) => new THREE.Vector3(v.x, v.y, v.z);
@@ -104,7 +109,33 @@
         new THREE.LineBasicMaterial({ color: 0xf2b24c, transparent: true, opacity: 0.25 }),
       ),
     );
-    const eyeMesh = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 8), new THREE.MeshBasicMaterial({ color: 0xf2b24c }));
+    // Rayons primaires : un échantillon régulier de pixels, chaque rayon coloré par le fond qu'il voit.
+    if (primaryRays > 0) {
+      const cols = Math.min(primaryRays, W);
+      const rows = Math.max(1, Math.min(H, Math.round((cols * H) / W)));
+      const pos: number[] = [];
+      const col: number[] = [];
+      const reach = 1.6; // prolongés un peu au-delà du viewport
+      for (let b = 0; b < rows; b++) {
+        for (let a = 0; a < cols; a++) {
+          const i = Math.floor(((a + 0.5) * W) / cols);
+          const j = Math.floor(((b + 0.5) * H) / rows);
+          const target = corner(i + 0.5, j + 0.5);
+          const end = eye.clone().lerp(target, reach);
+          pos.push(eye.x, eye.y, eye.z, end.x, end.y, end.z);
+          const dir = target.clone().sub(eye).normalize();
+          const k = 0.5 * (dir.y + 1);
+          const c = [1 - k + 0.5 * k, 1 - k + 0.7 * k, 1];
+          col.push(...c, ...c);
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      cameraGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.7 })));
+    }
+    const eyeRadius = 0.015 * Math.max(cam.viewportWidth, cam.center.length() || 1);
+    const eyeMesh = new THREE.Mesh(new THREE.SphereGeometry(eyeRadius, 16, 8), new THREE.MeshBasicMaterial({ color: 0xf2b24c }));
     eyeMesh.position.copy(eye);
     cameraGroup.add(eyeMesh);
   }
@@ -147,16 +178,27 @@
     pathGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85 })));
   }
 
+  /** Cadre la vue : de côté, un peu au-dessus et en arrière de la caméra du livre. */
+  function frame() {
+    const cam = cameraGeometry(scene.camera);
+    const from = v3(cam.center);
+    const to = new THREE.Vector3(...scene.camera.lookat);
+    const mid = from.clone().lerp(to, 0.5);
+    const size = Math.max(scene.camera.focusDist, from.distanceTo(to), cam.viewportWidth) * 1.8;
+    const offset = v3(cam.u).multiplyScalar(1.1).add(v3(cam.v).multiplyScalar(0.7)).add(v3(cam.w).multiplyScalar(0.5));
+    camera3.position.copy(mid).addScaledVector(offset.normalize(), size);
+    controls.target.copy(mid);
+  }
+
   $effect(() => {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setClearColor(0x1f1f23);
     host.appendChild(renderer.domElement);
     camera3 = new THREE.PerspectiveCamera(45, 1, 0.05, 500);
-    camera3.position.set(18, 14, 22);
     controls = new OrbitControls(camera3, renderer.domElement);
     controls.enableDamping = true;
-    controls.target.set(4, 1, 0);
+    frame();
 
     const ro = new ResizeObserver(([e]) => {
       const { width, height } = e.contentRect;

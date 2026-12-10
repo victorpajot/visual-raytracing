@@ -28,6 +28,8 @@ export interface Inspection {
   mean: Vec3Tuple;
   /** Nombre total de samples du rendu (on n'en rejoue qu'une partie si besoin). */
   totalSamples: number;
+  /** Correction gamma appliquée à l'affichage. */
+  gamma: boolean;
 }
 
 /** Nombre max de samples rejoués et dessinés : au-delà, la vue 3D devient illisible. */
@@ -45,5 +47,5 @@ export function inspectPixel(scene: Scene, pixel: PixelSelection, samples: numbe
     sum[1] += r.color.y;
     sum[2] += r.color.z;
   }
-  return { pixel, samples: out, mean: [sum[0] / n, sum[1] / n, sum[2] / n], totalSamples: samples };
+  return { pixel, samples: out, mean: [sum[0] / n, sum[1] / n, sum[2] / n], totalSamples: samples, gamma: scene.render.gamma ?? true };
 }

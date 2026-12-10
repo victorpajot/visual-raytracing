@@ -7,10 +7,11 @@
   let { inspection, displayed, locale }: { inspection: Inspection; displayed: [number, number, number] | null; locale: Locale } =
     $props();
   const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
-  const css = (c: readonly number[]) => `rgb(${toByte(c[0])} ${toByte(c[1])} ${toByte(c[2])})`;
-  const bytes = (c: readonly number[]) => c.map(toByte).join(', ');
+  const b8 = (x: number) => toByte(x, inspection.gamma);
+  const css = (c: readonly number[]) => `rgb(${b8(c[0])} ${b8(c[1])} ${b8(c[2])})`;
+  const bytes = (c: readonly number[]) => c.map(b8).join(', ');
   const mismatch = $derived(
-    !!displayed && inspection.mean.some((c, n) => Math.abs(toByte(c) - displayed![n]) > 1),
+    !!displayed && inspection.mean.some((c, n) => Math.abs(b8(c) - displayed![n]) > 1),
   );
   const eventLabel = (e: string) => t(`event_${e}` as Parameters<typeof uiText>[1]);
 </script>
@@ -30,8 +31,12 @@
       <li>
         <i style:background={css(s.color)}></i>
         <span class="idx">#{s.index}</span>
-        <span>{s.path.length} {s.path.length > 1 ? t('segments') : t('segment')}</span>
-        <span class="ev">{eventLabel(s.path[s.path.length - 1]?.event ?? 'background')}</span>
+        {#if s.path.length}
+          <span>{s.path.length} {s.path.length > 1 ? t('segments') : t('segment')}</span>
+          <span class="ev">{eventLabel(s.path[s.path.length - 1].event)}</span>
+        {:else}
+          <span>—</span><span class="ev">{t('noRay')}</span>
+        {/if}
         <span class="rgb">{bytes(s.color)}</span>
       </li>
     {/each}

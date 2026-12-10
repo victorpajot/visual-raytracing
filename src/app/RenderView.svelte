@@ -21,12 +21,15 @@
     selected = null,
     onpick,
     onwidth,
+    fixedWidth,
   }: {
     scene: Scene;
     locale: Locale;
     selected?: { i: number; j: number; width: number } | null;
     onpick?: (p: Pick) => void;
     onwidth?: (w: number) => void;
+    /** Résolution imposée par l'étape (affichée en gros pixels) au lieu de suivre l'écran. */
+    fixedWidth?: number;
   } = $props();
 
   let canvas: HTMLCanvasElement;
@@ -37,6 +40,7 @@
 
   /** Largeur de rendu : taille affichée × densité d'écran, plafonnée (budget mobile). */
   const renderWidth = $derived.by(() => {
+    if (fixedWidth) return fixedWidth;
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const cap = matchMedia('(max-width: 800px)').matches ? 640 : 1200;
     return Math.max(64, Math.min(cap, Math.round((boxWidth * dpr) / 8) * 8));

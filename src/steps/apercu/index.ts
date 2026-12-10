@@ -23,6 +23,14 @@ export const step: StepModule = {
     s.camera.defocusAngle = Number(v.defocus);
     return s;
   },
+  // Rendus volontairement mauvais : on voit le bruit et le rôle de la profondeur.
+  presets: [
+    { label: '1 spp', values: { spp: 1 } },
+    { label: '4 spp', values: { spp: 4 } },
+    { label: '16 spp', values: { spp: 16 } },
+    { label: '4 spp · depth 1', values: { spp: 4, depth: 1 } },
+    { label: '4 spp · depth 2', values: { spp: 4, depth: 2 } },
+  ],
   backstage: '3d',
   backstageOptions: (v) => ({ primaryRays: Number(v.rays) }),
   requires: ['diffuse', 'metal', 'dielectric', 'defocus', 'positionableCamera'],

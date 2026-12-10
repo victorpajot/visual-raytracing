@@ -128,10 +128,18 @@
     </div>
     <div class="side">
       <Controls {step} {locale} bind:values />
-      {#if picked && tab === 'render' && step.backstage !== 'none'}
-        <button class="goto" onclick={() => go('backstage')}>
-          {t('pixel')} ({picked.i}, {picked.j}) · {t('seeBackstage')}
-        </button>
+      {#if picked && tab === 'render'}
+        <div class="pixel-card">
+          <h3>{t('pixel')} ({picked.i}, {picked.j})</h3>
+          <code class="addr">image[{picked.j}][{picked.i}]</code>
+          {#if inspection}
+            <div class="value">
+              <i style:background={`rgb(${picked.displayed.join(' ')})`}></i>
+              <code>[<span class="r">{inspection.mean[0].toFixed(3)}</span>, <span class="g">{inspection.mean[1].toFixed(3)}</span>, <span class="b">{inspection.mean[2].toFixed(3)}</span>]</code>
+            </div>
+            <p class="bytes">{t('in8bits')}{t('colon')} <code>{picked.displayed.join(' ')}</code></p>
+          {/if}
+        </div>
       {/if}
     </div>
 
@@ -206,7 +214,16 @@
   .side { flex-direction: column; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
   .side :global(label) { grid-template-columns: 1fr 3.5rem !important; }
   .side :global(label .name) { grid-column: 1 / -1; }
-  .goto { background: var(--surface-2); border: 1px solid var(--accent); color: var(--accent); border-radius: var(--radius); padding: 8px 10px; cursor: pointer; text-align: left; font-size: 0.85rem; }
+  .pixel-card { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .pixel-card h3 { margin: 0; font-size: 0.95rem; color: var(--or); }
+  .pixel-card code { font-family: var(--font-mono); font-size: 0.85rem; }
+  .pixel-card .addr { color: var(--text-dim); }
+  .pixel-card .value { display: flex; align-items: center; gap: 8px; }
+  .pixel-card i { width: 22px; height: 22px; border-radius: 4px; border: 1px solid var(--border); flex: none; }
+  .pixel-card .r { color: #ff6b6b; }
+  .pixel-card .g { color: #6bd96b; }
+  .pixel-card .b { color: var(--ciel); }
+  .bytes { margin: 0; color: var(--text-dim); font-size: 0.8rem; }
 
   .stage { height: min(62vh, 560px); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
   .stage.ppm { height: min(56vh, 480px); }

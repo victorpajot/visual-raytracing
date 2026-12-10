@@ -1,0 +1,195 @@
+<script lang="ts">
+  /**
+   * Vue coulisses 3D : la scène, la caméra du livre (œil, viewport, grille de pixels),
+   * et les chemins des samples du pixel inspecté. Tout est dessiné à partir des mêmes
+   * données que le rendu (cameraGeometry, chemins rejoués par le moteur de référence).
+   */
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  import type { Scene } from '../../engine/scene';
+  import { cameraGeometry } from '../../engine/camera';
+  import type { Vec3 } from '../../engine/vec3';
+  import type { Inspection } from '../inspector';
+
+  let { scene, inspection, renderWidth }: { scene: Scene; inspection: Inspection | null; renderWidth: number } = $props();
+
+  let host: HTMLDivElement;
+  const v3 = (v: Vec3) => new THREE.Vector3(v.x, v.y, v.z);
+
+  let renderer: THREE.WebGLRenderer;
+  let camera3: THREE.PerspectiveCamera;
+  let controls: OrbitControls;
+  const world = new THREE.Scene();
+  const sceneGroup = new THREE.Group();
+  const cameraGroup = new THREE.Group();
+  const pathGroup = new THREE.Group();
+  world.add(sceneGroup, cameraGroup, pathGroup);
+  world.add(new THREE.HemisphereLight(0xdfeaff, 0x404040, 2.2));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.2);
+  sun.position.set(5, 10, 4);
+  world.add(sun);
+
+  function disposeGroup(g: THREE.Group) {
+    g.traverse((o) => {
+      const m = o as THREE.Mesh;
+      m.geometry?.dispose();
+      (Array.isArray(m.material) ? m.material : m.material ? [m.material] : []).forEach((mat) => mat.dispose());
+    });
+    g.clear();
+  }
+
+  function materialColor(scene: Scene, path: string): THREE.Color {
+    const m = scene.materials[path];
+    if (m.type === 'dielectric') return new THREE.Color(0.85, 0.92, 1);
+    return new THREE.Color(...m.albedo);
+  }
+
+  /** Les objets, en raster simple : une sphère instanciée par prim. */
+  function buildScene(scene: Scene) {
+    disposeGroup(sceneGroup);
+    const geo = new THREE.SphereGeometry(1, 32, 16);
+    const mat = new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0 });
+    const big = scene.prims.filter((p) => p.radius > 100);
+    const small = scene.prims.filter((p) => p.radius <= 100);
+    const inst = new THREE.InstancedMesh(geo, mat, small.length);
+    const m4 = new THREE.Matrix4();
+    small.forEach((p, k) => {
+      m4.makeScale(p.radius, p.radius, p.radius).setPosition(...p['xformOp:translate']);
+      inst.setMatrixAt(k, m4);
+      inst.setColorAt(k, materialColor(scene, p['material:binding']));
+    });
+    sceneGroup.add(inst);
+    // Sols « sphère géante » du livre : dessinés comme un disque pour rester lisibles.
+    for (const p of big) {
+      const [x, y, z] = p['xformOp:translate'];
+      const disk = new THREE.Mesh(
+        new THREE.CircleGeometry(40, 64),
+        new THREE.MeshStandardMaterial({ color: materialColor(scene, p['material:binding']), roughness: 1, transparent: true, opacity: 0.6 }),
+      );
+      disk.rotation.x = -Math.PI / 2;
+      disk.position.set(x, y + p.radius, z);
+      sceneGroup.add(disk);
+    }
+  }
+
+  /** La caméra du livre : œil, viewport sur le plan de mise au point, grille de pixels. */
+  function buildCamera(scene: Scene, width: number) {
+    disposeGroup(cameraGroup);
+    const cam = cameraGeometry({ ...scene.camera, imageWidth: width });
+    const eye = v3(cam.center);
+    const ul = v3(cam.viewportUpperLeft);
+    const du = v3(cam.pixelDeltaU);
+    const dv = v3(cam.pixelDeltaV);
+    const W = cam.imageWidth,
+      H = cam.imageHeight;
+    const corner = (a: number, b: number) => ul.clone().addScaledVector(du, a).addScaledVector(dv, b);
+    const corners = [corner(0, 0), corner(W, 0), corner(W, H), corner(0, H)];
+
+    const lineMat = new THREE.LineBasicMaterial({ color: 0xf2b24c });
+    // Pyramide de vision.
+    const pyr: THREE.Vector3[] = [];
+    corners.forEach((c, k) => pyr.push(eye, c, c, corners[(k + 1) % 4]));
+    cameraGroup.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pyr), lineMat));
+
+    // Grille de pixels : toutes les lignes si l'image est petite, sinon une sur k.
+    const maxLines = 48;
+    const ku = Math.max(1, Math.ceil(W / maxLines));
+    const kv = Math.max(1, Math.ceil(H / maxLines));
+    const grid: THREE.Vector3[] = [];
+    for (let a = 0; a <= W; a += ku) grid.push(corner(a, 0), corner(a, H));
+    for (let b = 0; b <= H; b += kv) grid.push(corner(0, b), corner(W, b));
+    cameraGroup.add(
+      new THREE.LineSegments(
+        new THREE.BufferGeometry().setFromPoints(grid),
+        new THREE.LineBasicMaterial({ color: 0xf2b24c, transparent: true, opacity: 0.25 }),
+      ),
+    );
+    const eyeMesh = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 8), new THREE.MeshBasicMaterial({ color: 0xf2b24c }));
+    eyeMesh.position.copy(eye);
+    cameraGroup.add(eyeMesh);
+  }
+
+  /** Chemins des samples inspectés, colorés par l'atténuation cumulée (la « contribution »). */
+  function buildPaths(scene: Scene, insp: Inspection | null) {
+    disposeGroup(pathGroup);
+    if (!insp) return;
+    const cam = cameraGeometry({ ...scene.camera, imageWidth: insp.pixel.width });
+    // Pixel inspecté sur le viewport.
+    const ul = v3(cam.viewportUpperLeft);
+    const du = v3(cam.pixelDeltaU);
+    const dv = v3(cam.pixelDeltaV);
+    const p0 = ul.clone().addScaledVector(du, insp.pixel.i).addScaledVector(dv, insp.pixel.j);
+    const quad = [p0, p0.clone().add(du), p0.clone().add(du).add(dv), p0.clone().add(dv)];
+    pathGroup.add(
+      new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(quad), new THREE.LineBasicMaterial({ color: 0xffffff })),
+    );
+
+    const positions: number[] = [];
+    const colors: number[] = [];
+    const escape = 6; // longueur dessinée d'un rayon qui part dans le fond
+    for (const s of insp.samples) {
+      for (const seg of s.path) {
+        const a = seg.origin;
+        const d = seg.direction;
+        const len = Math.hypot(d.x, d.y, d.z);
+        const t = seg.hit ? seg.hit.t : escape / len;
+        const b = { x: a.x + d.x * t, y: a.y + d.y * t, z: a.z + d.z * t };
+        const c = seg.throughput;
+        const k = Math.max(c.x, c.y, c.z, 1e-3);
+        const lum = 0.35 + 0.65 * Math.min(1, k); // jamais invisible
+        positions.push(a.x, a.y, a.z, b.x, b.y, b.z);
+        for (let n = 0; n < 2; n++) colors.push((c.x / k) * lum, (c.y / k) * lum, (c.z / k) * lum);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    pathGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85 })));
+  }
+
+  $effect(() => {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setClearColor(0x1f1f23);
+    host.appendChild(renderer.domElement);
+    camera3 = new THREE.PerspectiveCamera(45, 1, 0.05, 500);
+    camera3.position.set(18, 14, 22);
+    controls = new OrbitControls(camera3, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(4, 1, 0);
+
+    const ro = new ResizeObserver(([e]) => {
+      const { width, height } = e.contentRect;
+      renderer.setSize(width, height, false);
+      camera3.aspect = width / Math.max(1, height);
+      camera3.updateProjectionMatrix();
+    });
+    ro.observe(host);
+    let raf = 0;
+    const loop = () => {
+      controls.update();
+      renderer.render(world, camera3);
+      raf = requestAnimationFrame(loop);
+    };
+    loop();
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      controls.dispose();
+      [sceneGroup, cameraGroup, pathGroup].forEach(disposeGroup);
+      renderer.dispose();
+      renderer.domElement.remove();
+    };
+  });
+
+  $effect(() => buildScene(scene));
+  $effect(() => buildCamera(scene, renderWidth || scene.camera.imageWidth));
+  $effect(() => buildPaths(scene, inspection));
+</script>
+
+<div class="b3d" bind:this={host}></div>
+
+<style>
+  .b3d { width: 100%; height: 100%; min-height: 200px; touch-action: none; }
+  .b3d :global(canvas) { width: 100% !important; height: 100% !important; display: block; border-radius: var(--radius); }
+</style>

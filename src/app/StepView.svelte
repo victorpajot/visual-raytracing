@@ -54,6 +54,20 @@
     ),
   );
   let tab = $state<Tab>('concept');
+  // Familles de rayons affichées dans la vue 3D. Rebonds et ciel n'existent qu'en path tracing.
+  let layers = $state({ camera: true, bounces: false, sky: false });
+  const hasPaths = $derived((scene.render.integrator ?? 'path') === 'path');
+  const layerDefs = $derived(
+    [
+      { k: 'camera' as const, color: '#f2ecd8', label: t('layerCamera') },
+      ...(hasPaths
+        ? [
+            { k: 'bounces' as const, color: '#ffa94d', label: t('layerBounces') },
+            { k: 'sky' as const, color: '#8fd3ff', label: t('layerSky') },
+          ]
+        : []),
+    ],
+  );
   // Les coulisses (Three.js, coupe, PPM) ne sont montées qu'à la première ouverture de l'onglet.
   let backstageOpened = $state(false);
   $effect(() => {
@@ -149,8 +163,16 @@
         {#if backstageOpened}
           {#if step.backstage === '3d'}
             {#await backstage3d then { default: Backstage3D }}
-              <Backstage3D {scene} {inspection} {renderWidth} primaryRays={options.primaryRays ?? 0} />
+              <Backstage3D {scene} {inspection} {renderWidth} primaryRays={options.primaryRays ?? 0} {layers} />
             {/await}
+            {#if options.primaryRays}
+              <div class="layers" role="group" aria-label={t('layersLabel')}>
+                {#each layerDefs as l (l.k)}
+                  <label><input type="checkbox" bind:checked={layers[l.k]} /><i style:background={l.color}></i>{l.label}</label>
+                {/each}
+                {#if hasPaths && layers.sky}<p>{t('skyNote')}</p>{/if}
+              </div>
+            {/if}
           {:else if step.backstage === 'section2d'}
             <Section2D {scene} angle={options.sectionRayAngle ?? 0} {locale} />
           {:else if step.backstage === 'ppm'}
@@ -232,6 +254,11 @@
   .pixel-card .b { color: var(--ciel); }
   .bytes { margin: 0; color: var(--text-dim); font-size: 0.8rem; }
 
+  .stage { position: relative; }
+  .layers { position: absolute; left: 10px; top: 10px; display: flex; flex-direction: column; gap: 4px; background: rgb(14 16 32 / 0.85); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; font-size: 0.8rem; max-width: 60%; }
+  .layers label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .layers i { width: 14px; height: 3px; border-radius: 2px; flex: none; }
+  .layers p { margin: 4px 0 0; color: var(--text-dim); font-size: 0.75rem; line-height: 1.35; }
   .stage { height: min(62vh, 560px); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
   .stage.ppm { height: min(56vh, 480px); }
   .inspector { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; }

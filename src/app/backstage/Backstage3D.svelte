@@ -8,7 +8,7 @@
   import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   import type { Scene } from '../../engine/scene';
   import { cameraGeometry } from '../../engine/camera';
-  import { compileScene, hitWorld } from '../../engine/cpu/tracer';
+  import { compileScene, hitWorld, traceSample } from '../../engine/cpu/tracer';
   import type { Vec3 } from '../../engine/vec3';
   import type { Inspection } from '../inspector';
 
@@ -17,9 +17,21 @@
     inspection,
     renderWidth,
     primaryRays = 0,
-  }: { scene: Scene; inspection: Inspection | null; renderWidth: number; primaryRays?: number } = $props();
+    layers = { camera: true, bounces: false, sky: false },
+  }: {
+    scene: Scene;
+    inspection: Inspection | null;
+    renderWidth: number;
+    /** Nombre de rayons échantillonnés par ligne de pixels (0 = aucun). */
+    primaryRays?: number;
+    /** Familles de rayons affichées : caméra, rebonds (GI), segments qui atteignent le ciel. */
+    layers?: { camera: boolean; bounces: boolean; sky: boolean };
+  } = $props();
 
   let host: HTMLDivElement;
+  /** Couleurs des familles de rayons (reprises dans la légende de StepView). */
+  const BOUNCE = [1, 0.66, 0.3];
+  const SKY = [0.56, 0.83, 1];
   const v3 = (v: Vec3) => new THREE.Vector3(v.x, v.y, v.z);
 
   let renderer: THREE.WebGLRenderer;
@@ -112,8 +124,8 @@
     );
     // Rayons primaires : un échantillon régulier de pixels. Un rayon qui touche un objet s'arrête
     // sur sa surface et prend sa couleur ; les autres continuent, colorés par le fond qu'ils voient.
-    if (primaryRays > 0) {
-      const cs = compileScene(scene);
+    if (primaryRays > 0 && (layers.camera || layers.bounces || layers.sky)) {
+      const cs = compileScene({ ...scene, camera: { ...scene.camera, imageWidth: width } });
       const tMin = scene.render.tMin;
       const cols = Math.min(primaryRays, W);
       const rows = Math.max(1, Math.min(H, Math.round((cols * H) / W)));
@@ -122,6 +134,7 @@
       // Longueur dessinée des rayons sans impact : un peu au-delà du viewport et des objets.
       const far = Math.max(0, ...scene.prims.filter((p) => p.radius <= 100).map((p) => Math.hypot(...p['xformOp:translate']) + p.radius));
       const reach = Math.max(1.6, (1.15 * far) / scene.camera.focusDist);
+      const escape = Math.max(0.8, 0.2 * far);
       for (let b = 0; b < rows; b++) {
         for (let a = 0; a < cols; a++) {
           const i = Math.floor(((a + 0.5) * W) / cols);
@@ -142,8 +155,26 @@
             const k = 0.5 * (dir.y + 1);
             c = [1 - k + 0.5 * k, 1 - k + 0.7 * k, 1];
           }
-          pos.push(eye.x, eye.y, eye.z, end.x, end.y, end.z);
-          col.push(...c, ...c);
+          if (layers.camera) {
+            pos.push(eye.x, eye.y, eye.z, end.x, end.y, end.z);
+            col.push(...c, ...c);
+          }
+          // Rebonds (GI) et segments vers le ciel : le chemin du premier sample de ce pixel,
+          // rejoué par le moteur de référence (seulement en path tracing).
+          if ((layers.bounces || layers.sky) && (scene.render.integrator ?? 'path') === 'path') {
+            const path = traceSample(cs, i, j, 0, true).path!;
+            path.forEach((seg, n) => {
+              if (n === 0) return;
+              const a = v3(seg.origin);
+              const dl = v3(seg.direction).normalize();
+              const b = seg.hit ? v3(seg.hit.p) : a.clone().addScaledVector(dl, escape);
+              const show = seg.hit ? layers.bounces : layers.sky;
+              if (!show) return;
+              const cc = seg.hit ? BOUNCE : SKY;
+              pos.push(a.x, a.y, a.z, b.x, b.y, b.z);
+              col.push(...cc, ...cc);
+            });
+          }
         }
       }
       const g = new THREE.BufferGeometry();

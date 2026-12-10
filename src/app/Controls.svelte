@@ -33,7 +33,12 @@
       {/if}
     </label>
   {/each}
-  <button class="reset" onclick={() => (values = defaultValues(step))}>{uiText(locale, 'reset')}</button>
+  <div class="presets">
+    <button class="reset" onclick={() => (values = defaultValues(step))}>{uiText(locale, 'reset')}</button>
+    {#each step.presets ?? [] as p (p.label)}
+      <button class="reset" class:on={Object.entries(p.values).every(([k, v]) => values[k] === v)} onclick={() => (values = { ...values, ...p.values })}>{p.label}</button>
+    {/each}
+  </div>
 </div>
 
 <style>
@@ -43,6 +48,8 @@
   label.primary .name { color: var(--accent); font-weight: 600; }
   output { font-family: var(--font-mono); text-align: right; }
   input[type='range'] { width: 100%; accent-color: var(--accent); min-height: 32px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .reset.on { border-color: var(--accent); color: var(--accent); }
   .reset { align-self: start; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 10px; cursor: pointer; font-size: 0.8rem; }
   @media (max-width: 800px) {
     label { grid-template-columns: 1fr 3.5rem; }

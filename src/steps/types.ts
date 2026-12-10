@@ -116,6 +116,8 @@ export interface StepModule {
    * `source` vient d'un import `?raw` du fichier.
    */
   python?: { file: string; source: string };
+  /** Réglages prédéfinis affichés à côté de « Valeurs du livre » (libellé neutre, ex. « 8 × 8 »). */
+  presets?: { label: string; values: ParamValues }[];
   /** Schéma illustrant le concept (composant de src/app/figures). */
   figure?: 'pixelGrid' | 'rayThroughPixel';
   /** Étape provisoire, absente du parcours final. */

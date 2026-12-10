@@ -97,7 +97,7 @@
             <details><summary>{t('formula')}</summary><pre>{tx.formula}</pre></details>
           {/if}
           {#if tx.bridge}
-            <p class="bridge"><strong>{t('bridge')}{t('colon')}</strong> {tx.bridge}</p>
+            <div class="bridge"><h3>{t('bridge')}</h3><Prose text={tx.bridge} /></div>
           {/if}
         </div>
       {/if}
@@ -196,7 +196,9 @@
   .prose :global(p:last-child) { margin-bottom: 0; }
   .lead { font-size: 1.08rem; }
   .extras { display: flex; flex-direction: column; gap: 8px; max-width: 68ch; }
-  .bridge { margin: 0; color: var(--text-dim); font-size: 0.88rem; }
+  .bridge { color: var(--text-dim); font-size: 0.92rem; border-left: 3px solid var(--or); padding: 2px 0 2px 12px; }
+  .bridge h3 { margin: 0 0 4px; font-size: 0.85rem; color: var(--or); text-transform: uppercase; letter-spacing: 0.08em; }
+  .bridge :global(p:last-child) { margin-bottom: 0; }
   details summary { cursor: pointer; color: var(--text-dim); font-size: 0.9rem; }
   details pre { font-family: var(--font-mono); background: var(--surface); border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; overflow: auto; }
 

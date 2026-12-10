@@ -28,12 +28,13 @@ export const step: StepModule = {
   }),
   backstage: 'ppm',
   requires: [],
+  figure: 'pixelGrid',
   python: { file: 'python/etapes/01_grille.py', source: python },
   texts: {
     fr: {
       title: "L'image est une grille",
       concept:
-        "Avant le moindre rayon, il faut savoir ce qu'est une image. Une image n'est qu'une grille de pixels : des lignes empilées de haut en bas, chaque ligne faite de pixels alignés de gauche à droite.\n\nEt un pixel n'est qu'un triplet de nombres : combien de rouge, combien de vert, combien de bleu. Ici, chaque nombre va de 0 (rien) à 1 (à fond).\n\nTout le travail d'un raytracer se résume à ça : trouver les trois nombres de chaque case de la grille. Pour commencer, on les remplit sans aucun rayon, avec une règle simple : le rouge augmente vers la droite, le vert vers le bas.",
+        "Avant le moindre rayon, regardons ce qu'est une image. Une image peut être vue comme une grille de pixels : des lignes empilées de haut en bas, chaque ligne faite de pixels alignés de gauche à droite. Chaque pixel a donc une adresse : sa colonne i et sa ligne j, comptées à partir de 0 en haut à gauche.\n\nChaque pixel est décrit par trois nombres : combien de rouge, combien de vert, combien de bleu. Ici, chaque nombre va de 0 (rien) à 1 (à fond).\n\nTout le travail d'un raytracer se résume à ça : trouver les trois nombres de chaque case de la grille. Pour commencer, on les remplit sans aucun rayon, avec une règle simple : le rouge augmente vers la droite, le vert vers le bas.",
       code:
         "La grille devient une liste de listes : une liste de lignes (l'axe vertical), chaque ligne étant une liste de pixels (l'axe horizontal). Le pixel devient une liste de 3 nombres. On lit donc un pixel avec `image[j][i]` : la ligne d'abord, puis la colonne.",
       render:
@@ -47,7 +48,7 @@ export const step: StepModule = {
     en: {
       title: 'An image is a grid',
       concept:
-        "Before any ray, we need to know what an image is. An image is just a grid of pixels: rows stacked from top to bottom, each row made of pixels lined up from left to right.\n\nAnd a pixel is just three numbers: how much red, how much green, how much blue. Here, each number goes from 0 (nothing) to 1 (full).\n\nAll the work of a ray tracer comes down to this: finding the three numbers of every cell in the grid. To start, we fill them without any ray, with a simple rule: red grows to the right, green grows downwards.",
+        "Before any ray, let's look at what an image is. An image can be seen as a grid of pixels: rows stacked from top to bottom, each row made of pixels lined up from left to right. So every pixel has an address: its column i and its row j, counted from 0 at the top left.\n\nEach pixel is described by three numbers: how much red, how much green, how much blue. Here, each number goes from 0 (nothing) to 1 (full).\n\nAll the work of a ray tracer comes down to this: finding the three numbers of every cell in the grid. To start, we fill them without any ray, with a simple rule: red grows to the right, green grows downwards.",
       code:
         "The grid becomes a list of lists: a list of rows (the vertical axis), each row being a list of pixels (the horizontal axis). The pixel becomes a list of 3 numbers. So we read a pixel with `image[j][i]`: the row first, then the column.",
       render:

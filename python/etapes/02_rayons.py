@@ -1,9 +1,9 @@
 #fr Étape 2 : des rayons qui partent de la caméra.
-#fr Un point ou une direction, comme un pixel, n'est qu'un triplet de nombres (x, y, z).
-#fr numpy sert seulement à additionner ces triplets d'un coup.
+#fr Un point ou une direction se décrit, comme un pixel, par trois nombres (x, y, z).
+#fr numpy sert à additionner ces triplets d'un coup.
 #en Step 2: rays leaving the camera.
-#en A point or a direction, like a pixel, is just three numbers (x, y, z).
-#en numpy is only used to add these triplets in one go.
+#en A point or a direction is described, like a pixel, by three numbers (x, y, z).
+#en numpy is used to add these triplets in one go.
 import numpy as np
 
 #fr L'image : 400 pixels de large, hauteur déduite du format 16/9.

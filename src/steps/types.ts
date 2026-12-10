@@ -116,6 +116,8 @@ export interface StepModule {
    * `source` vient d'un import `?raw` du fichier.
    */
   python?: { file: string; source: string };
+  /** Schéma illustrant le concept (composant de src/app/figures). */
+  figure?: 'pixelGrid';
   /** Étape provisoire, absente du parcours final. */
   draft?: boolean;
 }

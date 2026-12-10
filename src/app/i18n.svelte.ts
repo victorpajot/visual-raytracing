@@ -49,7 +49,11 @@ const ui = {
     sourceFile: 'Voir sur GitHub',
     reprise: "Repris de l'étape",
     lines: 'lignes',
-    seeBackstage: 'le voir dans les coulisses ↓',
+    seeBackstage: 'le voir dans les coulisses →',
+    tabConcept: 'Concept',
+    tabCode: 'Python',
+    tabRender: 'Rendu',
+    tabBackstage: 'Coulisses',
   },
   en: {
     appTitle: 'Ray tracing, visually',
@@ -98,7 +102,11 @@ const ui = {
     sourceFile: 'View on GitHub',
     reprise: 'Reused from step',
     lines: 'lines',
-    seeBackstage: 'see it backstage ↓',
+    seeBackstage: 'see it backstage →',
+    tabConcept: 'Concept',
+    tabCode: 'Python',
+    tabRender: 'Render',
+    tabBackstage: 'Backstage',
   },
 } satisfies Record<Locale, Record<string, string>>;
 

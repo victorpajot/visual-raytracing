@@ -1,8 +1,9 @@
 <script lang="ts">
   /**
-   * Une étape se lit de haut en bas, dans l'ordre pédagogique :
+   * Une étape se lit en quatre onglets, dans l'ordre pédagogique :
    * 1. le concept en mots simples, 2. sa traduction en Python, 3. le rendu, 4. les coulisses.
-   * La même page sur téléphone et sur desktop.
+   * Les mêmes onglets sur téléphone et sur desktop. Le rendu reste visible en vignette dans les
+   * coulisses (on y clique un pixel pour l'inspecter), et les réglages restent sous la main.
    */
   import { defaultValues, type Locale, type ParamValues, type StepModule } from '../steps/types';
   import { uiText } from './i18n.svelte';
@@ -10,6 +11,7 @@
   import Controls from './Controls.svelte';
   import CodeView from './CodeView.svelte';
   import Prose from './Prose.svelte';
+  import PixelGrid from './figures/PixelGrid.svelte';
   // Three.js chargé à la demande : la page s'affiche sans attendre la vue 3D.
   const backstage3d = import('./backstage/Backstage3D.svelte');
   import InspectorPanel from './backstage/InspectorPanel.svelte';
@@ -44,25 +46,29 @@
     picked && picked.samples > 0 ? inspectPixel($state.snapshot(scene) as typeof scene, picked, picked.samples) : null,
   );
 
-  // Les coulisses (Three.js, coupe, PPM) ne sont montées qu'à l'approche : la page reste légère sur téléphone.
-  let backstageEl = $state<HTMLElement>();
-  let backstageVisible = $state(false);
+  type Tab = 'concept' | 'code' | 'render' | 'backstage';
+  const tabs = $derived<Tab[]>(
+    (['concept', 'code', 'render', 'backstage'] as Tab[]).filter(
+      (k) => (k !== 'code' || step.python) && (k !== 'backstage' || step.backstage !== 'none'),
+    ),
+  );
+  let tab = $state<Tab>('concept');
+  // Les coulisses (Three.js, coupe, PPM) ne sont montées qu'à la première ouverture de l'onglet.
+  let backstageOpened = $state(false);
   $effect(() => {
-    if (!backstageEl) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          backstageVisible = true;
-          io.disconnect();
-        }
-      },
-      { rootMargin: '300px' },
-    );
-    io.observe(backstageEl);
-    return () => io.disconnect();
+    if (tab === 'backstage') backstageOpened = true;
   });
+  const tabLabel: Record<Tab, Parameters<typeof uiText>[1]> = { concept: 'tabConcept', code: 'tabCode', render: 'tabRender', backstage: 'tabBackstage' };
+  const nextTab = $derived(tabs[tabs.indexOf(tab) + 1]);
+  let panelsEl: HTMLElement;
+  let tabsEl: HTMLElement;
+  function go(k: Tab) {
+    tab = k;
+    // Si on a défilé sous les onglets (collants), on remonte au début du nouvel onglet ; sinon on ne bouge pas.
+    const hidden = tabsEl.getBoundingClientRect().bottom - panelsEl.getBoundingClientRect().top;
+    if (hidden > 0) tabsEl.closest('main')?.scrollBy({ top: -hidden - 8 });
+  }
 </script>
-
 <article class="step">
   <header class="head">
     <p class="kicker">
@@ -73,62 +79,65 @@
     <h1>{tx.title}</h1>
   </header>
 
-  <section class="concept">
-    <h2><span class="n">1</span>{t('concept')}</h2>
-    <div class="prose lead"><Prose text={tx.concept} /></div>
-    {#if tx.formula || tx.bridge}
-      <div class="extras">
-        {#if tx.formula}
-          <details><summary>{t('formula')}</summary><pre>{tx.formula}</pre></details>
-        {/if}
-        {#if tx.bridge}
-          <p class="bridge"><strong>{t('bridge')}{t('colon')}</strong> {tx.bridge}</p>
-        {/if}
-      </div>
-    {/if}
-  </section>
+  <div class="tabs" role="tablist" bind:this={tabsEl}>
+    {#each tabs as k, n (k)}
+      <button role="tab" aria-selected={tab === k} class:active={tab === k} onclick={() => go(k)}>
+        <span class="n">{n + 1}</span><span class="label">{t(tabLabel[k])}</span>
+      </button>
+    {/each}
+  </div>
 
-  {#if step.python}
-    <section class="code">
-      <h2><span class="n">2</span>{t('code')}</h2>
-      {#if tx.code}<div class="prose"><Prose text={tx.code} /></div>{/if}
-      <CodeView source={step.python.source} file={step.python.file} {locale} />
+  <div class="panels" data-tab={tab} bind:this={panelsEl}>
+    <section class="concept">
+      <div class="prose lead"><Prose text={tx.concept} /></div>
+      {#if step.figure === 'pixelGrid'}<PixelGrid {locale} />{/if}
+      {#if tx.formula || tx.bridge}
+        <div class="extras">
+          {#if tx.formula}
+            <details><summary>{t('formula')}</summary><pre>{tx.formula}</pre></details>
+          {/if}
+          {#if tx.bridge}
+            <p class="bridge"><strong>{t('bridge')}{t('colon')}</strong> {tx.bridge}</p>
+          {/if}
+        </div>
+      {/if}
     </section>
-  {/if}
 
-  <section class="render">
-    <h2><span class="n">{step.python ? 3 : 2}</span>{t('render')}</h2>
-    {#if tx.render}<div class="prose"><Prose text={tx.render} /></div>{/if}
-    <div class="render-row">
-      <div class="render-box" style:aspect-ratio={aspect}>
-        <RenderView
-          {scene}
-          {locale}
-          selected={picked}
-          fixedWidth={step.resolution === 'scene' ? scene.camera.imageWidth : undefined}
-          onwidth={(w) => (renderWidth = w)}
-          onpick={(p) => {
-            picked = p;
-          }}
-        />
-      </div>
-      <div class="side">
-        <Controls {step} {locale} bind:values />
-        {#if picked}
-          <button class="goto" onclick={() => backstageEl?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-            {t('pixel')} ({picked.i}, {picked.j}) · {t('seeBackstage')}
-          </button>
-        {/if}
-      </div>
+    {#if step.python}
+      <section class="code">
+        {#if tx.code}<div class="prose"><Prose text={tx.code} /></div>{/if}
+        <CodeView source={step.python.source} file={step.python.file} {locale} />
+      </section>
+    {/if}
+
+    <div class="intro render-intro">{#if tx.render}<div class="prose"><Prose text={tx.render} /></div>{/if}</div>
+    <div class="intro backstage-intro">{#if tx.backstage}<div class="prose"><Prose text={tx.backstage} /></div>{/if}</div>
+
+    <div class="render-box" style:aspect-ratio={aspect}>
+      <RenderView
+        {scene}
+        {locale}
+        selected={picked}
+        hold={tab !== 'render'}
+        fixedWidth={step.resolution === 'scene' ? scene.camera.imageWidth : undefined}
+        onwidth={(w) => (renderWidth = w)}
+        onpick={(p) => {
+          picked = p;
+        }}
+      />
     </div>
-  </section>
+    <div class="side">
+      <Controls {step} {locale} bind:values />
+      {#if picked && tab === 'render' && step.backstage !== 'none'}
+        <button class="goto" onclick={() => go('backstage')}>
+          {t('pixel')} ({picked.i}, {picked.j}) · {t('seeBackstage')}
+        </button>
+      {/if}
+    </div>
 
-  {#if step.backstage !== 'none'}
-    <section class="backstage" bind:this={backstageEl}>
-      <h2><span class="n">{step.python ? 4 : 3}</span>{t('backstage')}</h2>
-      {#if tx.backstage}<div class="prose"><Prose text={tx.backstage} /></div>{/if}
+    {#if step.backstage !== 'none'}
       <div class="stage" class:ppm={step.backstage === 'ppm'}>
-        {#if backstageVisible}
+        {#if backstageOpened}
           {#if step.backstage === '3d'}
             {#await backstage3d then { default: Backstage3D }}
               <Backstage3D {scene} {inspection} {renderWidth} primaryRays={options.primaryRays ?? 0} />
@@ -147,19 +156,42 @@
           <p class="hint">{t('pickHint')}</p>
         {/if}
       </div>
-    </section>
-  {:else}
-    <div bind:this={backstageEl}></div>
-  {/if}
+    {/if}
+
+    {#if nextTab}
+      <button class="next" onclick={() => go(nextTab)}>{t('next')}{t('colon')} {t(tabLabel[nextTab])} →</button>
+    {/if}
+  </div>
 </article>
 
 <style>
-  .step { width: 100%; max-width: 980px; margin: 0 auto; padding: 24px 24px 48px; display: flex; flex-direction: column; gap: 40px; }
+  .step { width: 100%; max-width: 1080px; margin: 0 auto; padding: 24px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
   .head h1 { margin: 0; font-size: 2rem; }
   .kicker { margin: 0 0 6px; color: var(--text-dim); font-size: 0.85rem; letter-spacing: 0.02em; }
-  section { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-  h2 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 1.25rem; }
-  .n { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--or); color: var(--encre); font-size: 0.85rem; flex: none; }
+
+  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 2; background: var(--bg); padding-top: 4px; }
+  .tabs button { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: none; border: none; border-bottom: 3px solid transparent; margin-bottom: -1px; cursor: pointer; color: var(--text-dim); font: 600 0.95rem var(--font-display); }
+  .tabs button.active { color: var(--text); border-bottom-color: var(--or); }
+  .tabs .n { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--surface-2); color: var(--text-dim); font-size: 0.8rem; flex: none; }
+  .tabs button.active .n { background: var(--or); color: var(--encre); }
+
+  /* Chaque onglet affiche ses éléments ; le rendu et les réglages servent à deux onglets. */
+  .panels { display: grid; gap: 14px 16px; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+  .panels > * { display: none; min-width: 0; }
+  [data-tab='concept'] .concept,
+  [data-tab='code'] .code { display: flex; grid-column: 1 / -1; }
+  [data-tab='render'] .render-intro,
+  [data-tab='backstage'] .backstage-intro { display: block; grid-column: 1 / -1; }
+  [data-tab='render'] .render-box { display: block; grid-column: 1; grid-row: 2 / span 2; }
+  [data-tab='render'] .side { display: flex; grid-column: 2; grid-row: 2; }
+  [data-tab='backstage'] .stage { display: block; grid-column: 1; grid-row: 2 / span 3; }
+  [data-tab='backstage'] .render-box { display: block; grid-column: 2; grid-row: 2; }
+  [data-tab='backstage'] .render-box :global(.hud) { display: none; }
+  [data-tab='backstage'] .side { display: flex; grid-column: 2; grid-row: 3; }
+  [data-tab='backstage'] .inspector { display: block; grid-column: 1 / -1; }
+  .panels > .next { display: block; grid-column: 1 / -1; justify-self: end; }
+
+  section { flex-direction: column; gap: 16px; }
   .prose { max-width: 68ch; color: var(--text); }
   .prose :global(p:last-child) { margin-bottom: 0; }
   .lead { font-size: 1.08rem; }
@@ -168,25 +200,32 @@
   details summary { cursor: pointer; color: var(--text-dim); font-size: 0.9rem; }
   details pre { font-family: var(--font-mono); background: var(--surface); border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; overflow: auto; }
 
-  .render-row { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
   .render-box { width: 100%; max-height: 70vh; background: var(--render-bg); border-radius: var(--radius); overflow: hidden; }
-  .side { display: flex; flex-direction: column; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+  .side { flex-direction: column; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
   .side :global(label) { grid-template-columns: 1fr 3.5rem !important; }
   .side :global(label .name) { grid-column: 1 / -1; }
   .goto { background: var(--surface-2); border: 1px solid var(--accent); color: var(--accent); border-radius: var(--radius); padding: 8px 10px; cursor: pointer; text-align: left; font-size: 0.85rem; }
 
   .stage { height: min(62vh, 560px); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-  .stage.ppm { height: min(50vh, 420px); }
+  .stage.ppm { height: min(56vh, 480px); }
   .inspector { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; }
   .hint { margin: 0; color: var(--text-dim); font-size: 0.85rem; }
+  .next { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 14px; cursor: pointer; color: var(--accent); font-weight: 600; }
 
   @media (max-width: 800px) {
-    .step { padding: 16px 12px 32px; gap: 32px; }
-    .head h1 { font-size: 1.5rem; }
+    .step { padding: 14px 10px 28px; gap: 12px; }
+    .head h1 { font-size: 1.45rem; }
     .lead { font-size: 1rem; }
-    .render-row { grid-template-columns: 1fr; }
-    .render-box { max-height: none; }
+    .tabs { gap: 0; }
+    .tabs button { flex: 1; flex-direction: column; gap: 3px; padding: 8px 2px; font-size: 0.78rem; }
+    .panels { grid-template-columns: 1fr; }
+    .panels > * { grid-column: 1 !important; grid-row: auto !important; }
+    [data-tab='backstage'] .render-box { width: 55%; order: 2; }
+    [data-tab='backstage'] .stage { order: 1; }
+    [data-tab='backstage'] .side { order: 3; }
+    [data-tab='backstage'] .inspector { order: 4; }
+    .panels > .next { order: 5; }
     .stage { height: 75vw; min-height: 300px; }
-    .stage.ppm { height: 60vw; }
+    .stage.ppm { height: 70vw; }
   }
 </style>

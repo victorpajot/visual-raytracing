@@ -29,6 +29,13 @@ export const step: StepModule = {
   backstage: 'ppm',
   requires: [],
   figure: 'pixelGrid',
+  // Petites grilles pour bien voir les pixels ; 6 × 4 est celle du schéma du concept.
+  presets: [
+    { label: '4 × 4', values: { width: 4, height: 4 } },
+    { label: '6 × 4', values: { width: 6, height: 4 } },
+    { label: '8 × 8', values: { width: 8, height: 8 } },
+    { label: '16 × 16', values: { width: 16, height: 16 } },
+  ],
   python: { file: 'python/etapes/01_grille.py', source: python },
   texts: {
     fr: {

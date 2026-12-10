@@ -1,0 +1,12 @@
+// Déploiement Cloudflare (Workers Builds, assets statiques) : `npm run build` puis `npx wrangler deploy`.
+// Le site est 100 % statique : pas de script Worker, seulement le dossier dist.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "visual-raytracing",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Une URL par étape (/fr/<étape>) : toute route inconnue renvoie index.html.
+    "not_found_handling": "single-page-application"
+  }
+}

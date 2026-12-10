@@ -30,6 +30,11 @@ très légèrement plus sombre (−0,1 % en linéaire), cohérent avec quelques 
 supplémentaires du sol en float32. Pistes si besoin : formule d'intersection plus stable
 (Ray Tracing Gems, chap. 7) côté GPU uniquement, ou décalage du point d'impact le long de la normale.
 
+Divergence mesurée sample par sample (640×360, 1 spp, un pixel sur 9) : **0,86 % des samples**
+prennent un chemin différent entre CPU et GPU. Conséquence pour l'inspecteur de pixel, qui rejoue
+sur CPU : sur un pixel touché, la moyenne rejouée peut s'écarter de la couleur affichée. Le panneau
+le signale alors (« écart float32 ») au lieu de le cacher.
+
 Seuils du test CI (`scripts/parity-gpu.mjs`) : écart moyen < 1 niveau, ≥ 90 % des pixels à ±1 niveau,
 biais global < 0,01.
 

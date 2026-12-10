@@ -31,6 +31,7 @@ npm run test:gpu   # parité CPU / GPU dans Chrome headless (WebGPU via SwiftSha
   - `cpu/` : moteur de référence TypeScript (calqué sur le livre) et son pool de workers.
   - `gpu/` : moteur WebGPU (compute shader WGSL).
 - `src/app/` : le shell (Svelte 5) : navigation, langues FR/EN, mise en page desktop / mobile, rendu progressif.
+- `src/app/backstage/` : vue coulisses 3D (Three.js, chargée à la demande) et panneau de l'inspecteur de pixel.
 - `src/steps/` : une étape = un dossier `src/steps/<id>/index.ts` (contrat dans `types.ts`), découvert automatiquement.
 - `src/scenes/` : scènes du livre.
 - `bench/` : banc d'essai et mesure de parité.

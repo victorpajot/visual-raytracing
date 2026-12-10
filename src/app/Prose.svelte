@@ -1,11 +1,28 @@
 <script lang="ts">
-  /** Texte d'étape : paragraphes séparés par une ligne vide, `code` entre accents graves. */
+  /**
+   * Texte d'étape : paragraphes séparés par une ligne vide, `code` entre accents graves,
+   * liens au format [texte](https://…).
+   */
   let { text }: { text: string } = $props();
-  const paragraphs = $derived(text.split(/\n\s*\n/).map((p) => p.split(/`([^`]+)`/)));
+  type Part = { kind: 'text' | 'code'; text: string } | { kind: 'link'; text: string; href: string };
+  const INLINE = /`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g;
+
+  function parse(p: string): Part[] {
+    const out: Part[] = [];
+    let last = 0;
+    for (const m of p.matchAll(INLINE)) {
+      if (m.index > last) out.push({ kind: 'text', text: p.slice(last, m.index) });
+      out.push(m[1] !== undefined ? { kind: 'code', text: m[1] } : { kind: 'link', text: m[2], href: m[3] });
+      last = m.index + m[0].length;
+    }
+    if (last < p.length) out.push({ kind: 'text', text: p.slice(last) });
+    return out;
+  }
+  const paragraphs = $derived(text.split(/\n\s*\n/).map(parse));
 </script>
 
 {#each paragraphs as parts, n (n)}
-  <p>{#each parts as part, k (k)}{#if k % 2}<code>{part}</code>{:else}{part}{/if}{/each}</p>
+  <p>{#each parts as part, k (k)}{#if part.kind === 'code'}<code>{part.text}</code>{:else if part.kind === 'link'}<a href={part.href} target="_blank" rel="noopener">{part.text}</a>{:else}{part.text}{/if}{/each}</p>
 {/each}
 
 <style>

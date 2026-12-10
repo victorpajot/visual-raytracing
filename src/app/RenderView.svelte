@@ -22,6 +22,7 @@
     onpick,
     onwidth,
     fixedWidth,
+    hold = false,
   }: {
     scene: Scene;
     locale: Locale;
@@ -30,6 +31,12 @@
     onwidth?: (w: number) => void;
     /** Résolution imposée par l'étape (affichée en gros pixels) au lieu de suivre l'écran. */
     fixedWidth?: number;
+    /**
+     * La zone est affichée en vignette ou masquée (onglets mobiles) : on garde la résolution
+     * de rendu au lieu de la recalculer sur la taille de la vignette, sinon changer d'onglet
+     * relancerait le rendu à une autre résolution.
+     */
+    hold?: boolean;
   } = $props();
 
   let canvas: HTMLCanvasElement;
@@ -37,6 +44,8 @@
   let progress = $state<Progress | null>(null);
   let renderer: ProgressiveRender | null = null;
   let boxWidth = $state(0);
+  /** Incrémenté à chaque changement de taille de la zone, même quand la résolution est figée. */
+  let layoutTick = $state(0);
 
   /** Largeur de rendu : taille affichée × densité d'écran, plafonnée (budget mobile). */
   const renderWidth = $derived.by(() => {
@@ -76,6 +85,7 @@
   $effect(() => {
     void progress; // recalcule si l'image change de taille
     void boxWidth;
+    void layoutTick;
     if (!selected || !canvas || selected.width !== canvas.width) {
       marker = null;
       return;
@@ -95,7 +105,12 @@
         emitPick(Math.min(p.width - 1, Math.floor((selected.i + 0.5) * k)), Math.min(p.height - 1, Math.floor((selected.j + 0.5) * k)));
       }
     });
-    const ro = new ResizeObserver(([e]) => (boxWidth = e.contentRect.width));
+    const ro = new ResizeObserver(([e]) => {
+      layoutTick++;
+      const w = e.contentRect.width;
+      // Zone masquée (largeur 0) ou en vignette : la résolution de rendu ne change pas.
+      if (w > 0 && !hold) boxWidth = w;
+    });
     ro.observe(box);
     return () => {
       ro.disconnect();

@@ -59,6 +59,9 @@ const ui = {
     tabCode: 'Python',
     tabRender: 'Rendu',
     tabBackstage: 'Coulisses',
+    home: 'Accueil',
+    soon: 'bientôt',
+    previewBadge: 'aperçu',
   },
   en: {
     appTitle: 'Ray tracing, visually',
@@ -117,6 +120,9 @@ const ui = {
     tabCode: 'Python',
     tabRender: 'Render',
     tabBackstage: 'Backstage',
+    home: 'Home',
+    soon: 'soon',
+    previewBadge: 'preview',
   },
 } satisfies Record<Locale, Record<string, string>>;
 

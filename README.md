@@ -17,7 +17,7 @@ Site prévu : https://raytracing.victorpajot.com
 
 ```sh
 npm install
-npm run dev        # banc d'essai CPU / GPU sur http://localhost:5173
+npm run dev        # app sur http://localhost:5173, banc d'essai sur /bench.html
 npm test           # tests unitaires (Vitest)
 npm run test:gpu   # parité CPU / GPU dans Chrome headless (WebGPU via SwiftShader)
 ```
@@ -30,6 +30,8 @@ npm run test:gpu   # parité CPU / GPU dans Chrome headless (WebGPU via SwiftSha
   - `camera.ts` : caméra du livre (vfov, lookfrom/lookat, défocus).
   - `cpu/` : moteur de référence TypeScript (calqué sur le livre) et son pool de workers.
   - `gpu/` : moteur WebGPU (compute shader WGSL).
+- `src/app/` : le shell (Svelte 5) : navigation, langues FR/EN, mise en page desktop / mobile, rendu progressif.
+- `src/steps/` : une étape = un dossier `src/steps/<id>/index.ts` (contrat dans `types.ts`), découvert automatiquement.
 - `src/scenes/` : scènes du livre.
 - `bench/` : banc d'essai et mesure de parité.
 - `docs/` : notes techniques ([spike de parité](docs/spike-parite.md)).

@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "tests", "bench"]
+  "include": ["src", "tests", "bench", "src/**/*.svelte"]
 }

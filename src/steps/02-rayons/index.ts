@@ -9,7 +9,7 @@ export const step: StepModule = {
   params: [
     { id: 'focal', kind: 'range', min: 0.3, max: 3, step: 0.05, default: 1, primary: true },
     { id: 'viewportHeight', kind: 'range', min: 0.5, max: 4, step: 0.1, default: 2 },
-    { id: 'width', kind: 'range', min: 16, max: 400, step: 1, default: 400 },
+    { id: 'width', kind: 'range', min: 8, max: 400, step: 1, default: 400 },
     { id: 'rays', kind: 'range', min: 0, max: 24, step: 1, default: 8 },
   ],
   resolution: 'scene',
@@ -37,6 +37,13 @@ export const step: StepModule = {
   backstageOptions: (v) => ({ primaryRays: Number(v.rays) }),
   requires: [],
   figure: 'rayThroughPixel',
+  // Petites images (format 16/9) pour bien voir chaque pixel et son rayon.
+  presets: [
+    { label: '8 × 4', values: { width: 8 } },
+    { label: '16 × 9', values: { width: 16 } },
+    { label: '32 × 18', values: { width: 32 } },
+    { label: '64 × 36', values: { width: 64 } },
+  ],
   python: { file: 'python/etapes/02_rayons.py', source: python },
   texts: {
     fr: {

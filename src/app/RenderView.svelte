@@ -108,8 +108,9 @@
     const ro = new ResizeObserver(([e]) => {
       layoutTick++;
       const w = e.contentRect.width;
-      // Zone masquée (largeur 0) ou en vignette : la résolution de rendu ne change pas.
-      if (w > 0 && !hold) boxWidth = w;
+      // Zone masquée (largeur 0) ou en vignette : la résolution de rendu ne change pas,
+      // sauf s'il n'y en a pas encore (vignette affichée avant la vue principale).
+      if (w > 0 && (!hold || !boxWidth)) boxWidth = w;
     });
     ro.observe(box);
     return () => {

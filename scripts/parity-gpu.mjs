@@ -42,7 +42,7 @@ try {
   const page = await browser.newPage();
   page.on('console', (m) => process.stdout.write(`[page] ${m.text()}\n`));
   page.on('pageerror', (e) => process.stdout.write(`[page error] ${e}\n`));
-  const url = `http://127.0.0.1:${port}/?auto=parity&width=${width}&spp=${spp}&depth=${depth}&seed=0`;
+  const url = `http://127.0.0.1:${port}/bench.html?auto=parity&width=${width}&spp=${spp}&depth=${depth}&seed=0`;
   await page.goto(url);
   await page.waitForFunction(() => window.__benchResult !== undefined, null, { timeout: 15 * 60_000 });
   const r = await page.evaluate(() => window.__benchResult);

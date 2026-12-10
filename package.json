@@ -6,16 +6,19 @@
   "license": "CC0-1.0",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run typecheck && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run",
     "test:gpu": "node scripts/parity-gpu.mjs"
   },
   "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@webgpu/types": "^0.1.74",
     "playwright-core": "^1.65.2",
-    "typescript": "^7.0.2",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
+    "typescript": "^6.0.3",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
   }

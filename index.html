@@ -2,41 +2,11 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Visual raytracing — banc d'essai CPU / GPU</title>
-    <style>
-      :root { color-scheme: dark; font-family: system-ui, sans-serif; }
-      body { margin: 0; padding: 16px; background: #1b1b1d; color: #e6e6e6; }
-      h1 { font-size: 1.2rem; margin: 0 0 12px; }
-      .controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; margin-bottom: 12px; }
-      label { display: flex; flex-direction: column; font-size: 0.8rem; gap: 4px; }
-      input, select, button { font: inherit; padding: 6px 8px; border-radius: 6px; border: 1px solid #444; background: #26262a; color: inherit; }
-      button { cursor: pointer; background: #3a3a40; }
-      button:disabled { opacity: 0.5; cursor: default; }
-      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-      figure { margin: 0; background: #808080; padding: 0; }
-      figcaption { background: #1b1b1d; padding: 6px 0; font-size: 0.85rem; }
-      canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; }
-      pre { background: #111; padding: 12px; border-radius: 6px; overflow: auto; font-size: 0.8rem; white-space: pre-wrap; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ray tracing, visuellement</title>
   </head>
   <body>
-    <h1>Banc d'essai : moteur de référence (CPU) vs moteur WebGPU</h1>
-    <div class="controls">
-      <label>Largeur (px) <input id="width" type="number" value="400" min="16" step="16" /></label>
-      <label>Samples / pixel <input id="spp" type="number" value="32" min="1" /></label>
-      <label>Profondeur max <input id="depth" type="number" value="50" min="1" /></label>
-      <label>Graine <input id="seed" type="number" value="0" /></label>
-      <button id="run-gpu">Rendre GPU</button>
-      <button id="run-cpu">Rendre CPU</button>
-      <button id="run-parity">Parité CPU / GPU</button>
-    </div>
-    <div class="grid">
-      <figure><canvas id="cpu"></canvas><figcaption id="cpu-cap">CPU (référence TS, workers)</figcaption></figure>
-      <figure><canvas id="gpu"></canvas><figcaption id="gpu-cap">GPU (WebGPU, WGSL)</figcaption></figure>
-      <figure><canvas id="diff"></canvas><figcaption>Différence ×10 (8 bits, après gamma)</figcaption></figure>
-    </div>
-    <pre id="log"></pre>
-    <script type="module" src="/bench/main.ts"></script>
+    <div id="app"></div>
+    <script type="module" src="/src/app/main.ts"></script>
   </body>
 </html>

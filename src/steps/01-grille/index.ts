@@ -1,5 +1,6 @@
 /** Étape 1 — L'image est une grille (chapitres 2 et 3). */
 import type { StepModule } from '../types';
+import python from '../../../python/etapes/01_grille.py?raw';
 
 export const step: StepModule = {
   id: 'grille',
@@ -27,19 +28,32 @@ export const step: StepModule = {
   }),
   backstage: 'ppm',
   requires: [],
+  python: { file: 'python/etapes/01_grille.py', source: python },
   texts: {
     fr: {
       title: "L'image est une grille",
-      summary:
-        "Avant le moindre rayon : une image n'est qu'une grille de pixels, et un pixel n'est qu'un triplet de nombres (rouge, vert, bleu). Le livre remplit la grille avec deux boucles imbriquées : le rouge augmente de gauche à droite, le vert de haut en bas. Clique sur un pixel pour lire ses coordonnées et sa valeur ; à droite, le même contenu écrit dans un fichier texte PPM.",
+      concept:
+        "Avant le moindre rayon, il faut savoir ce qu'est une image. Une image n'est qu'une grille de pixels : des lignes empilées de haut en bas, chaque ligne faite de pixels alignés de gauche à droite.\n\nEt un pixel n'est qu'un triplet de nombres : combien de rouge, combien de vert, combien de bleu. Ici, chaque nombre va de 0 (rien) à 1 (à fond).\n\nTout le travail d'un raytracer se résume à ça : trouver les trois nombres de chaque case de la grille. Pour commencer, on les remplit sans aucun rayon, avec une règle simple : le rouge augmente vers la droite, le vert vers le bas.",
+      code:
+        "La grille devient une liste de listes : une liste de lignes (l'axe vertical), chaque ligne étant une liste de pixels (l'axe horizontal). Le pixel devient une liste de 3 nombres. On lit donc un pixel avec `image[j][i]` : la ligne d'abord, puis la colonne.",
+      render:
+        "L'image produite par ce code. Change la largeur et la hauteur : la grille grossit ou rétrécit, la règle reste la même. Clique sur un pixel pour lire ses coordonnées et ses trois nombres.",
+      backstage:
+        "La même image écrite comme à la fin du code : un fichier texte PPM, un en-tête, puis un pixel par ligne. Le pixel cliqué y est surligné.",
       formula: 'r = i / (largeur − 1)\ng = j / (hauteur − 1)\nb = 0',
       bridge: 'Résolution, valeur de pixel, formats image (le PPM est un cousin texte de l’EXR).',
       params: { width: 'Largeur (pixels)', height: 'Hauteur (pixels)' },
     },
     en: {
       title: 'An image is a grid',
-      summary:
-        'Before any ray: an image is just a grid of pixels, and a pixel is just three numbers (red, green, blue). The book fills the grid with two nested loops: red grows from left to right, green from top to bottom. Click a pixel to read its coordinates and value; on the right, the same content written as a PPM text file.',
+      concept:
+        "Before any ray, we need to know what an image is. An image is just a grid of pixels: rows stacked from top to bottom, each row made of pixels lined up from left to right.\n\nAnd a pixel is just three numbers: how much red, how much green, how much blue. Here, each number goes from 0 (nothing) to 1 (full).\n\nAll the work of a ray tracer comes down to this: finding the three numbers of every cell in the grid. To start, we fill them without any ray, with a simple rule: red grows to the right, green grows downwards.",
+      code:
+        "The grid becomes a list of lists: a list of rows (the vertical axis), each row being a list of pixels (the horizontal axis). The pixel becomes a list of 3 numbers. So we read a pixel with `image[j][i]`: the row first, then the column.",
+      render:
+        "The image produced by this code. Change the width and height: the grid grows or shrinks, the rule stays the same. Click a pixel to read its coordinates and its three numbers.",
+      backstage:
+        "The same image written as at the end of the code: a PPM text file, a header, then one pixel per line. The clicked pixel is highlighted.",
       formula: 'r = i / (width − 1)\ng = j / (height − 1)\nb = 0',
       bridge: 'Resolution, pixel values, image formats (PPM is a plain-text cousin of EXR).',
       params: { width: 'Width (pixels)', height: 'Height (pixels)' },

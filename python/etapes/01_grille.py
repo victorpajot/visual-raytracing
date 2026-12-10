@@ -4,11 +4,11 @@
 width = 256
 height = 256
 
-#fr Un pixel n'est qu'un triplet de nombres : [rouge, vert, bleu], de 0 à 1.
-#fr Une image n'est qu'une grille : une liste de lignes (l'axe vertical, j),
+#fr Chaque pixel est décrit par trois nombres : [rouge, vert, bleu], de 0 à 1.
+#fr L'image est vue comme une grille : une liste de lignes (l'axe vertical, j),
 #fr chaque ligne étant une liste de pixels (l'axe horizontal, i).
-#en A pixel is just three numbers: [red, green, blue], from 0 to 1.
-#en An image is just a grid: a list of rows (the vertical axis, j),
+#en Each pixel is described by three numbers: [red, green, blue], from 0 to 1.
+#en The image is seen as a grid: a list of rows (the vertical axis, j),
 #en each row being a list of pixels (the horizontal axis, i).
 image = [[[0.0, 0.0, 0.0] for i in range(width)] for j in range(height)]
 

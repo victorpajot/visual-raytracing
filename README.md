@@ -34,5 +34,7 @@ npm run test:gpu   # parité CPU / GPU dans Chrome headless (WebGPU via SwiftSha
 - `src/app/backstage/` : vue coulisses 3D (Three.js, chargée à la demande) et panneau de l'inspecteur de pixel.
 - `src/steps/` : une étape = un dossier `src/steps/<id>/index.ts` (contrat dans `types.ts`), découvert automatiquement.
 - `src/scenes/` : scènes du livre.
+- `python/` : le même raytracer en Python (numpy), code affiché dans l'app, vérifié en CI contre le moteur TS.
+- `fixtures/` : valeurs de référence partagées entre TS et Python.
 - `bench/` : banc d'essai et mesure de parité.
 - `docs/` : notes techniques ([spike de parité](docs/spike-parite.md)).

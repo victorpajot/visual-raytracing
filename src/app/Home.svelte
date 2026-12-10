@@ -1,0 +1,178 @@
+<script lang="ts">
+  import type { Locale } from '../steps/types';
+  import { planEntries, type PlanEntry } from '../steps/plan';
+  import { navigate, routeUrl } from './router.svelte';
+  import { uiText } from './i18n.svelte';
+
+  let { locale }: { locale: Locale } = $props();
+  const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
+
+  const BOOK_URL = 'https://raytracing.github.io/books/RayTracingInOneWeekend.html';
+  const REPO_URL = 'https://github.com/victorpajot/visual-raytracing';
+
+  const text = {
+    fr: {
+      kicker: 'Ray Tracing in One Weekend, en images',
+      title: 'Le ray tracing, rayon par rayon',
+      lead: [
+        "Le livre <em>Ray Tracing in One Weekend</em> (Peter Shirley, Trevor David Black, Steve Hollasch) construit un raytracer complet en un week-end : de la première image jusqu'à une scène de sphères en matière diffuse, en métal et en verre.",
+        "Cette app suit le livre étape par étape, avec un vrai raytracer qui tourne dans ton navigateur, sur ordinateur comme sur téléphone. Elle s'adresse aux graphistes : tu règles des samples, des AOV et des IOR tous les jours, voici ce qu'il y a derrière.",
+      ],
+      start: 'Commencer : étape 1',
+      readBook: 'Lire le livre (en anglais)',
+      howTitle: 'Comment se lit une étape',
+      how: [
+        ['Concept', 'L’idée, en mots simples et avec un schéma, avant tout code.'],
+        ['Python', 'Le même concept traduit en quelques lignes de Python, au plus près des mots.'],
+        ['Rendu', "L'image produite par ce code, calculée en direct ; clique sur un pixel pour l'inspecter."],
+        ['Coulisses', 'La scène vue de l’extérieur : caméra, grille de pixels, rayons et rebonds.'],
+      ],
+      tocTitle: 'Sommaire',
+      tocLead: '12 étapes pour les 14 chapitres du tome 1. Les étapes grisées arrivent bientôt.',
+      chapters: 'chap.',
+      footer:
+        "Projet open source, dans le domaine public (CC0) comme le livre. Code sur <a href=\"" +
+        REPO_URL +
+        '">GitHub</a>.',
+    },
+    en: {
+      kicker: 'Ray Tracing in One Weekend, in pictures',
+      title: 'Ray tracing, one ray at a time',
+      lead: [
+        'The book <em>Ray Tracing in One Weekend</em> (Peter Shirley, Trevor David Black, Steve Hollasch) builds a complete ray tracer over a weekend: from the very first image to a scene of diffuse, metal and glass spheres.',
+        'This app follows the book step by step, with a real ray tracer running in your browser, on desktop and on phone. It is made for CG artists: you tweak samples, AOVs and IORs every day, here is what lies underneath.',
+      ],
+      start: 'Start: step 1',
+      readBook: 'Read the book',
+      howTitle: 'How a step works',
+      how: [
+        ['Concept', 'The idea, in plain words and with a diagram, before any code.'],
+        ['Python', 'The same concept translated into a few lines of Python, as close to the words as possible.'],
+        ['Render', 'The image produced by that code, computed live; click a pixel to inspect it.'],
+        ['Backstage', 'The scene seen from outside: camera, pixel grid, rays and bounces.'],
+      ],
+      tocTitle: 'Contents',
+      tocLead: '12 steps covering the 14 chapters of volume 1. Greyed-out steps are coming soon.',
+      chapters: 'ch.',
+      footer:
+        'Open source project, in the public domain (CC0) like the book. Code on <a href="' + REPO_URL + '">GitHub</a>.',
+    },
+  } as const;
+
+  const tx = $derived(text[locale]);
+  const first = planEntries.find((e) => e.status === 'ready');
+
+  function title(e: PlanEntry): string {
+    return e.status === 'ready' && e.step ? e.step.texts[locale].title : e.title[locale];
+  }
+
+  function open(ev: MouseEvent, e: PlanEntry) {
+    if (!e.step) return;
+    ev.preventDefault();
+    navigate({ stepId: e.step.id });
+  }
+</script>
+
+<article class="home">
+  <section class="hero">
+    <p class="kicker">{tx.kicker}</p>
+    <h1>{tx.title}</h1>
+    {#each tx.lead as p, i (i)}
+      <!-- eslint-disable-next-line svelte/no-at-html-tags -- texte statique -->
+      <p class="lead">{@html p}</p>
+    {/each}
+    <div class="cta">
+      {#if first?.step}
+        <a class="btn primary" href={routeUrl(locale, first.step.id)} onclick={(ev) => open(ev, first)}>{tx.start} →</a>
+      {/if}
+      <a class="btn" href={BOOK_URL} target="_blank" rel="noopener">{tx.readBook} ↗</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>{tx.howTitle}</h2>
+    <ol class="how">
+      {#each tx.how as [name, desc], i (name)}
+        <li><span class="how-num">{i + 1}</span><strong>{name}</strong><span>{desc}</span></li>
+      {/each}
+    </ol>
+  </section>
+
+  <section>
+    <h2>{tx.tocTitle}</h2>
+    <p class="dim">{tx.tocLead}</p>
+    <ol class="toc">
+      {#each planEntries as e (e.order)}
+        <li>
+          {#if e.step}
+            <a class="card" class:preview={e.status === 'preview'} href={routeUrl(locale, e.step.id)} onclick={(ev) => open(ev, e)}>
+              <span class="num">{e.n}</span>
+              <span class="body">
+                <span class="title">{title(e)}{#if e.status === 'preview'}<em class="badge">{t('previewBadge')}</em>{/if}</span>
+                <span class="teaser">{e.teaser[locale]}</span>
+                <span class="meta">{tx.chapters} {e.chapters}</span>
+              </span>
+            </a>
+          {:else}
+            <div class="card soon" aria-disabled="true">
+              <span class="num">{e.n}</span>
+              <span class="body">
+                <span class="title">{title(e)}<em class="badge">{t('soon')}</em></span>
+                <span class="teaser">{e.teaser[locale]}</span>
+                <span class="meta">{tx.chapters} {e.chapters}</span>
+              </span>
+            </div>
+          {/if}
+        </li>
+      {/each}
+    </ol>
+  </section>
+
+  <!-- eslint-disable-next-line svelte/no-at-html-tags -- texte statique -->
+  <footer class="dim">{@html tx.footer}</footer>
+</article>
+
+<style>
+  .home { max-width: 960px; width: 100%; margin: 0 auto; padding: 32px 20px 48px; }
+  .kicker { color: var(--accent); font: 700 0.8rem/1 var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; margin: 0 0 12px; }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 20px; }
+  h2 { font-size: 1.4rem; margin: 40px 0 12px; }
+  .lead { color: var(--text); font-size: 1.05rem; max-width: 68ch; margin: 0 0 12px; }
+  .lead :global(em) { color: var(--accent); font-style: normal; }
+  .dim { color: var(--text-dim); }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .btn { display: inline-block; padding: 10px 18px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface-2); color: var(--text); text-decoration: none; font-weight: 700; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--encre); }
+  .btn.primary:hover { filter: brightness(1.08); }
+
+  .how { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .how li { display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); font-size: 0.9rem; color: var(--text-dim); }
+  .how strong { color: var(--text); font-family: var(--font-display); font-size: 1rem; }
+  .how-num { color: var(--accent); font: 700 0.8rem/1 var(--font-mono); }
+
+  .toc { list-style: none; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .card { display: flex; gap: 14px; height: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); text-decoration: none; }
+  a.card:hover { border-color: var(--accent); background: var(--surface-2); }
+  .card .num { font: 700 1.4rem/1.1 var(--font-display); color: var(--accent); min-width: 1.6em; }
+  .card.soon { opacity: 0.5; }
+  .card.soon .num { color: var(--text-dim); }
+  .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .title { font: 700 1.02rem/1.3 var(--font-display); }
+  .teaser { color: var(--text-dim); font-size: 0.9rem; }
+  .meta { color: var(--pale); font: 0.75rem/1 var(--font-mono); margin-top: 2px; }
+  .badge { margin-left: 8px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); font: 400 0.7rem/1.4 var(--font); font-style: normal; color: var(--text-dim); vertical-align: middle; white-space: nowrap; }
+  .preview .badge { border-color: var(--ciel); color: var(--ciel); }
+
+  footer { margin-top: 40px; font-size: 0.85rem; }
+  footer :global(a) { color: var(--link); }
+
+  @media (max-width: 800px) {
+    .home { padding: 24px 16px 40px; }
+    .how { grid-template-columns: repeat(2, 1fr); }
+    .toc { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 420px) {
+    .how { grid-template-columns: 1fr; }
+  }
+</style>

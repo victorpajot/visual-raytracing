@@ -90,7 +90,7 @@
     const corner = (a: number, b: number) => ul.clone().addScaledVector(du, a).addScaledVector(dv, b);
     const corners = [corner(0, 0), corner(W, 0), corner(W, H), corner(0, H)];
 
-    const lineMat = new THREE.LineBasicMaterial({ color: 0xf2b24c });
+    const lineMat = new THREE.LineBasicMaterial({ color: 0xf2c94c });
     // Pyramide de vision.
     const pyr: THREE.Vector3[] = [];
     corners.forEach((c, k) => pyr.push(eye, c, c, corners[(k + 1) % 4]));
@@ -106,7 +106,7 @@
     cameraGroup.add(
       new THREE.LineSegments(
         new THREE.BufferGeometry().setFromPoints(grid),
-        new THREE.LineBasicMaterial({ color: 0xf2b24c, transparent: true, opacity: 0.25 }),
+        new THREE.LineBasicMaterial({ color: 0xf2c94c, transparent: true, opacity: 0.25 }),
       ),
     );
     // Rayons primaires : un échantillon régulier de pixels, chaque rayon coloré par le fond qu'il voit.
@@ -135,7 +135,7 @@
       cameraGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.7 })));
     }
     const eyeRadius = 0.015 * Math.max(cam.viewportWidth, cam.center.length() || 1);
-    const eyeMesh = new THREE.Mesh(new THREE.SphereGeometry(eyeRadius, 16, 8), new THREE.MeshBasicMaterial({ color: 0xf2b24c }));
+    const eyeMesh = new THREE.Mesh(new THREE.SphereGeometry(eyeRadius, 16, 8), new THREE.MeshBasicMaterial({ color: 0xf2c94c }));
     eyeMesh.position.copy(eye);
     cameraGroup.add(eyeMesh);
   }
@@ -193,7 +193,7 @@
   $effect(() => {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    renderer.setClearColor(0x1f1f23);
+    renderer.setClearColor(0x151a30);
     host.appendChild(renderer.domElement);
     camera3 = new THREE.PerspectiveCamera(45, 1, 0.05, 500);
     controls = new OrbitControls(camera3, renderer.domElement);

@@ -38,5 +38,5 @@
   .ppm { margin: 0; height: 100%; overflow: auto; padding: 12px 16px; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.35; }
   .header { color: var(--accent); }
   .skip { color: var(--text-dim); font-style: italic; }
-  mark { background: var(--accent); color: #000; }
+  mark { background: var(--accent); color: var(--encre); }
 </style>

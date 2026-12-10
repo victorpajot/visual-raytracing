@@ -19,9 +19,17 @@
   <header>
     <button class="toc-btn" onclick={() => (tocOpen = !tocOpen)} aria-expanded={tocOpen}>☰ <span>{t('contents')}</span></button>
     <div class="brand">
-      <strong>{t('appTitle')}</strong>
-      <span class="tagline">{t('tagline')}</span>
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="19" cy="19" r="9.5" fill="var(--or)" />
+        <path d="M3 5 L19 19" stroke="var(--ciel)" stroke-width="2.4" stroke-linecap="round" />
+        <circle cx="3.5" cy="5.5" r="2.2" fill="var(--ciel)" />
+      </svg>
+      <div class="titles">
+        <strong>{t('appTitle')}</strong>
+        <span class="tagline">{t('tagline')}</span>
+      </div>
     </div>
+    <a class="signature" href="https://victorpajot.com/" aria-label={t('signatureLabel')}>Victor <b>Pajot</b></a>
     <nav class="lang" aria-label="Langue / Language">
       {#each LOCALES as l (l)}
         <button class:active={route.locale === l} onclick={() => navigate({ locale: l })}>{l.toUpperCase()}</button>
@@ -50,6 +58,7 @@
           </li>
         {/each}
       </ol>
+      <a class="signature aside-signature" href="https://victorpajot.com/">Victor <b>Pajot</b></a>
     </aside>
 
     <main>
@@ -66,9 +75,16 @@
 </div>
 
 <style>
-  .shell { display: flex; flex-direction: column; height: 100dvh; }
-  header { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--surface); }
-  .brand { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .shell { --header-h: 60px; display: flex; flex-direction: column; height: 100dvh; }
+  header { display: flex; align-items: center; gap: 12px; height: var(--header-h); padding: 0 16px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  .brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+  .logo { width: 30px; height: 30px; flex: none; }
+  .titles { display: flex; flex-direction: column; min-width: 0; }
+  .titles strong { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .signature { font: 700 0.8rem/1 var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text); text-decoration: none; white-space: nowrap; }
+  .signature b { color: var(--or); font-weight: inherit; }
+  .signature:hover { color: var(--or); }
+  .aside-signature { display: block; padding: 16px; border-top: 1px solid var(--border); border-radius: 0; margin-top: 8px; }
   .tagline { color: var(--text-dim); font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lang { display: flex; gap: 4px; }
   header button { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 10px; cursor: pointer; }
@@ -89,7 +105,8 @@
   @media (max-width: 800px) {
     .toc-btn { display: block; }
     .toc-btn span { display: none; }
-    aside { position: fixed; inset: 52px 0 0 0; width: auto; z-index: 10; display: none; }
+    header .signature { display: none; }
+    aside { position: fixed; inset: var(--header-h) 0 0 0; width: auto; z-index: 10; display: none; }
     aside.open { display: block; }
   }
 </style>

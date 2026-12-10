@@ -68,11 +68,11 @@
   .ray { stroke: var(--accent); stroke-width: 1.5; }
   .ray.back { stroke-dasharray: 4 4; opacity: 0.5; }
   .viewport { stroke: var(--text-dim); stroke-width: 3; }
-  .sphere { fill: rgb(255 0 0 / 0.25); stroke: #ff5050; stroke-width: 1.5; }
+  .sphere { fill: color-mix(in srgb, var(--danger) 25%, transparent); stroke: var(--danger); stroke-width: 1.5; }
   .eye { fill: var(--accent); }
   .hit { fill: #fff; stroke: #000; }
-  .hit.behind { fill: #ff5050; }
+  .hit.behind { fill: var(--danger); }
   .label { fill: var(--text); font-size: 11px; font-family: var(--font-mono); }
   .readout { display: flex; justify-content: space-between; gap: 8px; padding: 6px 12px; font-size: 0.85rem; }
-  em { color: #ff7070; font-style: normal; }
+  em { color: var(--danger); font-style: normal; }
 </style>

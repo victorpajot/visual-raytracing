@@ -4,6 +4,11 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "visual-raytracing",
   "compatibility_date": "2026-12-01",
+  // Domaine du site. `custom_domain` fait créer par Cloudflare l'enregistrement DNS et le certificat
+  // dans la zone victorpajot.com à chaque déploiement.
+  "routes": [{ "pattern": "raytracing.victorpajot.com", "custom_domain": true }],
+  // Dès qu'une route est déclarée, l'adresse *.workers.dev est coupée par défaut : on la garde.
+  "workers_dev": true,
   "assets": {
     "directory": "./dist",
     // Une URL par étape (/fr/<étape>) : toute route inconnue renvoie index.html.

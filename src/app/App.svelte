@@ -9,6 +9,13 @@
   const index = $derived(steps.indexOf(step));
   const t = (k: Parameters<typeof uiText>[1]) => uiText(route.locale, k);
   let tocOpen = $state(false);
+  let mainEl: HTMLElement;
+
+  // La page défile dans <main> : nouvelle étape = retour en haut.
+  $effect(() => {
+    void step.id;
+    mainEl?.scrollTo({ top: 0 });
+  });
 
   $effect(() => {
     document.title = `${step.texts[route.locale].title} — ${t('appTitle')}`;
@@ -61,9 +68,9 @@
       <a class="signature aside-signature" href="https://victorpajot.com/">Victor <b>Pajot</b></a>
     </aside>
 
-    <main>
+    <main bind:this={mainEl}>
       {#key step.id}
-        <StepView {step} locale={route.locale} />
+        <StepView {step} {index} locale={route.locale} />
       {/key}
       <footer class="pager">
         <button disabled={index <= 0} onclick={() => navigate({ stepId: steps[index - 1].id })}>← {t('prev')}</button>
@@ -96,7 +103,7 @@
   aside a.current { background: var(--surface-2); color: var(--accent); }
   aside em { color: var(--text-dim); font-style: normal; font-size: 0.75rem; }
   .num { color: var(--text-dim); min-width: 1.5em; }
-  main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow-y: auto; }
   .pager { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; border-top: 1px solid var(--border); }
   .pager button { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 14px; cursor: pointer; }
   .pager button:disabled { opacity: 0.4; cursor: default; }

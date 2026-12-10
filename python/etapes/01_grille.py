@@ -1,0 +1,40 @@
+#fr Étape 1 : l'image est une grille. Python pur, aucune bibliothèque.
+#en Step 1: an image is a grid. Plain Python, no library.
+
+width = 256
+height = 256
+
+#fr Un pixel n'est qu'un triplet de nombres : [rouge, vert, bleu], de 0 à 1.
+#fr Une image n'est qu'une grille : une liste de lignes (l'axe vertical, j),
+#fr chaque ligne étant une liste de pixels (l'axe horizontal, i).
+#en A pixel is just three numbers: [red, green, blue], from 0 to 1.
+#en An image is just a grid: a list of rows (the vertical axis, j),
+#en each row being a list of pixels (the horizontal axis, i).
+image = [[[0.0, 0.0, 0.0] for i in range(width)] for j in range(height)]
+
+#fr Remplir la grille : deux boucles imbriquées, ligne par ligne, puis pixel par pixel.
+#fr Le rouge augmente de gauche à droite, le vert de haut en bas, le bleu reste à 0.
+#en Fill the grid: two nested loops, row by row, then pixel by pixel.
+#en Red grows from left to right, green from top to bottom, blue stays at 0.
+for j in range(height):
+    for i in range(width):
+        r = i / (width - 1)
+        g = j / (height - 1)
+        b = 0.0
+        image[j][i] = [r, g, b]
+
+#fr Lire un pixel : la ligne j d'abord, puis la colonne i.
+#fr En haut à droite (j = 0, i = 255) : rouge pur, [1.0, 0.0, 0.0].
+#en Read a pixel: row j first, then column i.
+#en Top right (j = 0, i = 255): pure red, [1.0, 0.0, 0.0].
+print(image[0][width - 1])
+
+#fr Écrire l'image dans un fichier texte PPM : un en-tête, puis un pixel par ligne,
+#fr chaque canal converti en entier de 0 à 255.
+#en Write the image to a PPM text file: a header, then one pixel per line,
+#en each channel converted to an integer from 0 to 255.
+with open("image.ppm", "w") as f:
+    f.write(f"P3\n{width} {height}\n255\n")
+    for row in image:
+        for pixel in row:
+            f.write(" ".join(str(int(255.999 * c)) for c in pixel) + "\n")

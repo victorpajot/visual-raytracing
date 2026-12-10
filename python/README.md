@@ -20,3 +20,15 @@ Python et TypeScript partagent le même générateur pseudo-aléatoire (PCG, `rn
 graine par sample, et les mêmes opérations dans le même ordre. La CI compare les deux sur des
 pixels de test (`fixtures/reference-pixels.json`, produit par `tests/reference.test.ts`) :
 mêmes chemins, mêmes couleurs à 10⁻⁹ près.
+
+## Les extraits des étapes (`etapes/`)
+
+Chaque étape de l'app affiche un extrait autonome, au plus près du concept : `etapes/01_grille.py`
+en Python pur (une liste de lignes, chaque pixel une liste de 3 nombres), puis numpy pour les
+vecteurs à partir de l'étape 2. Ils s'exécutent tels quels (`python etapes/01_grille.py` écrit
+`image.ppm`) et `tests/test_etapes.py` vérifie qu'ils donnent les mêmes pixels que le moteur de
+l'app (`fixtures/etapes-pixels.json`).
+
+Conventions : `#fr …` / `#en …` sont les commentaires dans chaque langue (l'app n'affiche que
+ceux de la langue courante) ; `# @reprise N` … `# @fin` encadrent les lignes reprises de l'étape N,
+repliées dans l'app.

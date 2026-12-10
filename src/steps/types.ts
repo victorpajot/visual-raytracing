@@ -74,8 +74,17 @@ export type EngineFeature = 'diffuse' | 'metal' | 'dielectric' | 'defocus' | 'po
 
 export interface StepTexts {
   title: string;
-  /** Résumé court (5 à 10 lignes max), en Markdown léger. */
-  summary: string;
+  /**
+   * 1. Le concept, en mots simples, avant tout code. Paragraphes séparés par une ligne vide ;
+   * `code` entre accents graves.
+   */
+  concept: string;
+  /** 2. Comment le code Python traduit le concept (affiché au-dessus de l'extrait). */
+  code?: string;
+  /** 3. Ce que montre le rendu et quoi manipuler. */
+  render?: string;
+  /** 4. Ce que montrent les coulisses. */
+  backstage?: string;
   /** Niveau 2 : la formule (TeX). */
   formula?: string;
   /** Pont avec le vocabulaire de production. */
@@ -102,8 +111,11 @@ export interface StepModule {
   resolution?: 'fit' | 'scene';
   requires: EngineFeature[];
   texts: Record<Locale, StepTexts>;
-  /** Niveau 3 : chemin du fichier Python affiché (paquet python/, vérifié en CI). */
-  pythonSource?: string;
+  /**
+   * 2. L'extrait Python affiché (python/etapes/*.py, exécuté en CI et comparé au moteur).
+   * `source` vient d'un import `?raw` du fichier.
+   */
+  python?: { file: string; source: string };
   /** Étape provisoire, absente du parcours final. */
   draft?: boolean;
 }

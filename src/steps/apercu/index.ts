@@ -27,14 +27,14 @@ export const step: StepModule = {
   texts: {
     fr: {
       title: 'Aperçu : la scène finale',
-      summary:
+      concept:
         "Étape provisoire qui sert à valider le gabarit. L'image est calculée dans ton navigateur, sample après sample : elle part bruitée et s'affine sous tes yeux.",
       bridge: 'Camera AA samples, ray depth, FOV, fStop.',
       params: { spp: 'Samples par pixel', depth: 'Profondeur max', vfov: 'Champ vertical (°)', defocus: 'Angle de défocus (°)' },
     },
     en: {
       title: 'Preview: the final scene',
-      summary:
+      concept:
         'Temporary step used to validate the layout. The image is computed in your browser, sample after sample: it starts noisy and refines before your eyes.',
       bridge: 'Camera AA samples, ray depth, FOV, fStop.',
       params: { spp: 'Samples per pixel', depth: 'Max depth', vfov: 'Vertical FOV (°)', defocus: 'Defocus angle (°)' },

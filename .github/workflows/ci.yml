@@ -23,3 +23,17 @@ jobs:
         run: npm run build
       - name: Parité CPU / GPU (Chrome headless, WebGPU SwiftShader)
         run: CHROME_PATH="$(command -v google-chrome)" npm run test:gpu
+
+  python:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e '.[test]'
+      - name: Parité Python / moteur TypeScript
+        run: pytest -q

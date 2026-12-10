@@ -49,6 +49,7 @@
       {scene}
       {locale}
       selected={picked}
+      hold={tab !== 'render'}
       fixedWidth={step.resolution === 'scene' ? scene.camera.imageWidth : undefined}
       onwidth={(w) => (renderWidth = w)}
       onpick={(p) => {

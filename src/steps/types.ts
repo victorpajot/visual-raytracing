@@ -140,6 +140,8 @@ export interface StepModule {
   python?: PythonSource | ((values: ParamValues) => PythonSource);
   /** Réglages de chaque cas pratique (même ordre que `texts.*.cases`). */
   cases?: ParamValues[];
+  /** Réglages du livre quand les valeurs par défaut de l'app sont plus petites (bouton « Valeurs du livre »). */
+  bookValues?: ParamValues;
   /** Réglages prédéfinis affichés à côté de « Valeurs du livre » (libellé neutre, ex. « 8 × 8 »). */
   presets?: { label: string; values: ParamValues }[];
   /** Schéma illustrant le concept (composant de src/app/figures). */

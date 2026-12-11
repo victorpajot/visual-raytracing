@@ -9,7 +9,7 @@ export const step: StepModule = {
   params: [
     { id: 'focal', kind: 'range', min: 0.3, max: 3, step: 0.05, default: 1, primary: true },
     { id: 'viewportHeight', kind: 'range', min: 0.5, max: 4, step: 0.1, default: 2 },
-    { id: 'width', kind: 'range', min: 8, max: 400, step: 1, default: 400 },
+    { id: 'width', kind: 'range', min: 8, max: 400, step: 1, default: 8 },
     { id: 'rays', kind: 'range', min: 0, max: 24, step: 1, default: 8 },
   ],
   resolution: 'scene',
@@ -38,6 +38,8 @@ export const step: StepModule = {
   requires: [],
   figure: 'rayThroughPixel',
   // Petites images (format 16/9) pour bien voir chaque pixel et son rayon.
+  // 8 × 4 par défaut : chaque rayon et chaque nombre du cas pratique restent lisibles.
+  bookValues: { width: 400 },
   presets: [
     { label: '8 × 4', values: { width: 8 } },
     { label: '16 × 9', values: { width: 16 } },
@@ -56,7 +58,7 @@ export const step: StepModule = {
       cases: [
         {
           title: 'Le rayon du pixel en haut à gauche',
-          text: "Le calcul complet d'un rayon, ligne par ligne, avec les valeurs réelles. Elles suivent les réglages de l'onglet Rendu : essaie le preset 8 × 4, ou change la focale, et reviens ici.",
+          text: "Le calcul complet d'un rayon, ligne par ligne, avec les valeurs réelles. Elles suivent les réglages de l'onglet Rendu : change la focale ou passe aux valeurs du livre (400 × 225), et reviens ici.",
           worked: 'rayPixel00',
         },
         {
@@ -84,7 +86,7 @@ export const step: StepModule = {
       cases: [
         {
           title: 'The ray of the top-left pixel',
-          text: 'The full computation of one ray, line by line, with the actual values. They follow the settings of the Render tab: try the 8 × 4 preset, or change the focal length, and come back here.',
+          text: 'The full computation of one ray, line by line, with the actual values. They follow the settings of the Render tab: change the focal length or switch to the book values (400 × 225), and come back here.',
           worked: 'rayPixel00',
         },
         {

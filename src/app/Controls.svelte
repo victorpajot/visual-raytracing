@@ -34,7 +34,12 @@
     </label>
   {/each}
   <div class="presets">
-    <button class="reset" onclick={() => (values = defaultValues(step))}>{uiText(locale, 'reset')}</button>
+    {#if step.bookValues}
+      <button class="reset" onclick={() => (values = defaultValues(step))}>{uiText(locale, 'defaults')}</button>
+      <button class="reset" class:on={Object.entries(step.bookValues).every(([k, v]) => values[k] === v)} onclick={() => (values = { ...values, ...step.bookValues })}>{uiText(locale, 'reset')}</button>
+    {:else}
+      <button class="reset" onclick={() => (values = defaultValues(step))}>{uiText(locale, 'reset')}</button>
+    {/if}
     {#each step.presets ?? [] as p (p.label)}
       <button class="reset" class:on={Object.entries(p.values).every(([k, v]) => values[k] === v)} onclick={() => (values = { ...values, ...p.values })}>{p.label}</button>
     {/each}

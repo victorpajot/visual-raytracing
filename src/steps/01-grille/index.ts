@@ -8,8 +8,8 @@ export const step: StepModule = {
   order: 101,
   book: { volume: 1, chapter: 2, sections: ['2.1', '2.2', '3'], version: '4.0.2', anchor: 'outputanimage' },
   params: [
-    { id: 'width', kind: 'range', min: 4, max: 256, step: 1, default: 256, primary: true },
-    { id: 'height', kind: 'range', min: 4, max: 256, step: 1, default: 256 },
+    { id: 'width', kind: 'range', min: 4, max: 256, step: 1, default: 8, primary: true },
+    { id: 'height', kind: 'range', min: 4, max: 256, step: 1, default: 8 },
     { id: 'random', kind: 'toggle', default: false },
   ],
   resolution: 'scene',
@@ -32,6 +32,8 @@ export const step: StepModule = {
   requires: [],
   figure: 'pixelGrid',
   // Petites grilles pour bien voir les pixels ; 6 × 4 est celle du schéma du concept.
+  // On commence petit pour voir chaque pixel ; le livre utilise 256 × 256.
+  bookValues: { width: 256, height: 256 },
   presets: [
     { label: '4 × 4', values: { width: 4, height: 4 } },
     { label: '6 × 4', values: { width: 6, height: 4 } },

@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * La focale, vue de profil : dans un vrai appareil le capteur est derrière le trou, à la distance
-   * focale, et l'image s'y forme à l'envers. Le livre pose le capteur devant l'œil, à la même
+   * focale, et l'image s'y forme à l'envers. Un moteur de rendu 3D pose le capteur devant l'œil, à la même
    * distance : mêmes rayons, même angle de vue, image à l'endroit.
    */
   import type { Locale } from '../../steps/types';
@@ -9,19 +9,19 @@
   let { locale }: { locale: Locale } = $props();
   const L = {
     fr: {
-      eye: 'œil (le trou)', real: 'capteur réel', realSub: 'derrière, image à l’envers', book: 'capteur du livre', bookSub: 'devant, image à l’endroit',
+      eye: 'œil (le trou)', real: 'capteur réel', realSub: 'derrière, image à l’envers', book: 'capteur d’un moteur de rendu 3D', bookSub: 'devant, image à l’endroit',
       focal: 'focale', focal2: 'la même focale', scene: 'la scène',
-      caption: "Même focale des deux côtés du trou : le capteur du livre est le capteur réel, prolongé devant l'œil. Même angle de vue, image à l'endroit.",
+      caption: "Même focale des deux côtés du trou : le capteur d'un moteur de rendu 3D est le capteur réel, prolongé devant l'œil. Même angle de vue, image à l'endroit.",
     },
     en: {
-      eye: 'eye (the pinhole)', real: 'real sensor', realSub: 'behind, image upside down', book: 'book sensor', bookSub: 'in front, image upright',
+      eye: 'eye (the pinhole)', real: 'real sensor', realSub: 'behind, image upside down', book: 'sensor of a 3D render engine', bookSub: 'in front, image upright',
       focal: 'focal length', focal2: 'the same focal length', scene: 'the scene',
-      caption: 'The same focal length on both sides of the pinhole: the book sensor is the real sensor, carried in front of the eye. Same angle of view, upright image.',
+      caption: 'The same focal length on both sides of the pinhole: the sensor of a 3D render engine is the real sensor, carried in front of the eye. Same angle of view, upright image.',
     },
   };
   const tx = $derived(L[locale]);
 
-  // Géométrie : trou O, focale F px, capteurs verticaux en O.x − F (réel) et O.x + F (livre), objet à droite.
+  // Géométrie : trou O, focale F px, capteurs verticaux en O.x − F (réel) et O.x + F (moteur), personnage à droite.
   const O = { x: 300, y: 160 }, F = 90, H = 70;
   const obj = { x: 640, top: 70, base: 210 };
   const at = (from: { x: number; y: number }, x: number) => O.y + ((from.y - O.y) * (x - O.x)) / (from.x - O.x);
@@ -32,17 +32,19 @@
 
 <figure>
   <svg viewBox="0 0 720 320" role="img" aria-label={tx.caption}>
-    <defs>
-      <marker id="ff-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
-      </marker>
-    </defs>
+    <!-- Silhouette de personnage : pieds en (x, feet), tête vers feet + h (h < 0 : debout, h > 0 : à l'envers). -->
+    {#snippet person(x: number, feet: number, h: number, cls: string)}
+      <g class="person {cls}" transform="translate({x} {feet}) scale({Math.abs(h)} {h})">
+        <circle cx="0" cy="0.87" r="0.12" />
+        <path d="M0,0.74 V0.38 M-0.26,0.5 L0,0.7 L0.26,0.5 M-0.2,0 L0,0.38 L0.2,0" />
+      </g>
+    {/snippet}
 
     <!-- Axe -->
     <line class="axis" x1={END} y1={O.y} x2="700" y2={O.y} />
 
-    <!-- L'objet de la scène : une flèche debout -->
-    <line class="obj" x1={obj.x} y1={obj.base} x2={obj.x} y2={obj.top + 8} marker-end="url(#ff-arrow)" />
+    <!-- Un personnage debout dans la scène -->
+    {@render person(obj.x, obj.base, obj.top - obj.base, 'obj')}
     <text class="dim" x={obj.x} y={obj.base + 22} text-anchor="middle">{tx.scene}</text>
 
     <!-- Deux rayons : de la pointe et du pied de l'objet, à travers le trou, jusque derrière -->
@@ -51,13 +53,13 @@
 
     <!-- Capteur réel, derrière le trou : l'image y est à l'envers -->
     <line class="sensor" x1={RX} y1={O.y - H} x2={RX} y2={O.y + H} />
-    <line class="img" x1={RX - 14} y1={realBase} x2={RX - 14} y2={realTip + (realTip > realBase ? -8 : 8)} marker-end="url(#ff-arrow)" />
+    {@render person(RX - 16, realBase, realTip - realBase, 'img')}
     <text class="label ciel" x={RX} y={O.y - H - 22} text-anchor="middle">{tx.real}</text>
     <text class="dim" x={RX} y={O.y - H - 8} text-anchor="middle">{tx.realSub}</text>
 
-    <!-- Capteur du livre, devant le trou : l'image y est à l'endroit -->
+    <!-- Capteur d'un moteur de rendu 3D, devant le trou : l'image y est à l'endroit -->
     <line class="sensor" x1={BX} y1={O.y - H} x2={BX} y2={O.y + H} />
-    <line class="img" x1={BX + 14} y1={bookBase} x2={BX + 14} y2={bookTip + (bookTip > bookBase ? -8 : 8)} marker-end="url(#ff-arrow)" />
+    {@render person(BX + 16, bookBase, bookTip - bookBase, 'img')}
     <text class="label ciel" x={BX} y={O.y - H - 22} text-anchor="middle">{tx.book}</text>
     <text class="dim" x={BX} y={O.y - H - 8} text-anchor="middle">{tx.bookSub}</text>
 
@@ -79,10 +81,12 @@
   figure { margin: 0; max-width: 720px; }
   svg { width: 100%; height: auto; display: block; }
   .axis { stroke: var(--border); stroke-dasharray: 4 6; }
-  .obj { stroke: var(--text); stroke-width: 3; color: var(--text); }
   .ray { stroke: var(--rouge); stroke-width: 1.6; opacity: 0.9; }
   .sensor { stroke: var(--ciel); stroke-width: 5; stroke-linecap: round; }
-  .img { stroke: var(--text); stroke-width: 2.5; color: var(--text); }
+  .person circle { fill: var(--text); }
+  .person path { fill: none; stroke: var(--text); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .person.obj path { stroke-width: 3.5; }
+  .person.img path { stroke-width: 2.5; }
   .eye { fill: var(--or); }
   .bracket { stroke: var(--text-dim); }
   text { font-family: var(--font); font-size: 12px; fill: var(--text); }

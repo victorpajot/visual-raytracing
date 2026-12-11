@@ -5,42 +5,14 @@
    * Schéma vu de face : le viewport, son coin, ses bords et le centre du pixel (0, 0).
    */
   import type { Locale, ParamValues } from '../../steps/types';
+  import { rayPixel, n, v3, cssColor } from './rayPixel';
+  import RayStepFigure from './RayStepFigure.svelte';
 
   let { locale, values }: { locale: Locale; values: ParamValues } = $props();
 
-  type V = [number, number, number];
-  const add = (a: V, b: V): V => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-  const sub = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-  const mul = (a: V, k: number): V => [a[0] * k, a[1] * k, a[2] * k];
-  // 4 chiffres significatifs : assez pour voir un pas de pixel (0.008889) sans noyer la lecture.
-  const n = (x: number) => (Math.abs(x) < 1e-9 ? '0' : String(Number(x.toPrecision(4))));
-  const v3 = (a: V) => `[${a.map(n).join(', ')}]`;
-
   // Le pixel choisi (clic sur le schéma ou champs i, j), ramené dans l'image si elle rétrécit.
   let pick = $state({ i: 0, j: 0 });
-  const c = $derived.by(() => {
-    const width = Number(values.width);
-    const height = Math.max(1, Math.trunc(width / (16 / 9)));
-    const focal = Number(values.focal);
-    const vh = Number(values.viewportHeight);
-    const vw = (vh * width) / height;
-    const eye: V = [0, 0, 0];
-    const u: V = [vw, 0, 0];
-    const v: V = [0, -vh, 0];
-    const du = mul(u, 1 / width);
-    const dv = mul(v, 1 / height);
-    const ul = sub(sub(sub(eye, [0, 0, focal]), mul(u, 0.5)), mul(v, 0.5));
-    const p00 = add(ul, mul(add(du, dv), 0.5));
-    const i = Math.min(Math.max(0, Math.round(pick.i) || 0), width - 1);
-    const j = Math.min(Math.max(0, Math.round(pick.j) || 0), height - 1);
-    const center = add(add(p00, mul(du, i)), mul(dv, j));
-    const dir = sub(center, eye);
-    const len = Math.hypot(...dir);
-    const unit = mul(dir, 1 / len);
-    const a = 0.5 * (unit[1] + 1);
-    const color = add(mul([1, 1, 1], 1 - a), mul([0.5, 0.7, 1], a));
-    return { width, height, focal, vh, vw, eye, u, v, du, dv, ul, p00, i, j, center, dir, len, unit, a, color };
-  });
+  const c = $derived(rayPixel(values, pick));
 
   const T = {
     fr: {
@@ -116,7 +88,7 @@
   const NR = $derived(real ? c.height : 4);
   const CW = $derived(W / NC);
   const H = $derived(NR * CW);
-  const sky = $derived(`rgb(${c.color.map((x) => Math.round(255 * x)).join(',')})`);
+  const sky = $derived(cssColor(c.color));
   const sel = $derived({ x: X0 + (c.i + 0.5) * CW, y: Y0 + (c.j + 0.5) * CW });
 </script>
 
@@ -181,6 +153,7 @@
     {#each tx.steps as [title, text], k (k)}
       <li>
         <p><strong>{title}.</strong> {text}</p>
+        <RayStepFigure {k} {c} {locale} {real} />
         <table>
           <tbody>
             {#each rows[k] as [code, value] (code)}

@@ -232,7 +232,6 @@
                   {/each}
                 </tbody>
               </table>
-              {#if k === 8}<span class="swatch" style:background={sky} aria-hidden="true"></span>{/if}
             </li>
           {/each}
         </ol>

@@ -188,7 +188,9 @@
     cameraGroup.add(eyeMesh);
   }
 
-  /** Chemins des samples inspectés, colorés par l'atténuation cumulée (la « contribution »). */
+  /** Chemins des samples du pixel cliqué, en rouge. */
+  const PICK_RED = 0xff3b3b;
+  const MAX_TUBES = 160;
   function buildPaths(scene: Scene, insp: Inspection | null) {
     disposeGroup(pathGroup);
     if (!insp) return;
@@ -199,31 +201,43 @@
     const dv = v3(cam.pixelDeltaV);
     const p0 = ul.clone().addScaledVector(du, insp.pixel.i).addScaledVector(dv, insp.pixel.j);
     const quad = [p0, p0.clone().add(du), p0.clone().add(du).add(dv), p0.clone().add(dv)];
-    pathGroup.add(
-      new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(quad), new THREE.LineBasicMaterial({ color: 0xffffff })),
-    );
+    pathGroup.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(quad), new THREE.LineBasicMaterial({ color: PICK_RED })));
 
+    // Le rayon du pixel cliqué doit sauter aux yeux : rouge vif, en tubes (les lignes WebGL font 1 px).
+    // Au-delà de MAX_TUBES segments (beaucoup de samples), le reste est dessiné en lignes rouges.
+    const radius = Math.max(cam.viewportWidth, cam.viewportHeight) * 0.006;
+    const tubeMat = new THREE.MeshBasicMaterial({ color: PICK_RED });
     const positions: number[] = [];
-    const colors: number[] = [];
     const escape = 6; // longueur dessinée d'un rayon qui part dans le fond
+    let tubes = 0;
     for (const s of insp.samples) {
       for (const seg of s.path) {
         const a = seg.origin;
         const d = seg.direction;
         const len = Math.hypot(d.x, d.y, d.z);
-        const t = seg.hit ? seg.hit.t : escape / len;
-        const b = { x: a.x + d.x * t, y: a.y + d.y * t, z: a.z + d.z * t };
-        const c = seg.throughput;
-        const k = Math.max(c.x, c.y, c.z, 1e-3);
-        const lum = 0.35 + 0.65 * Math.min(1, k); // jamais invisible
-        positions.push(a.x, a.y, a.z, b.x, b.y, b.z);
-        for (let n = 0; n < 2; n++) colors.push((c.x / k) * lum, (c.y / k) * lum, (c.z / k) * lum);
+        const t = seg.hit ? seg.hit.t : Math.max(escape, cam.viewportWidth * 3) / len;
+        const A = new THREE.Vector3(a.x, a.y, a.z);
+        const B = new THREE.Vector3(a.x + d.x * t, a.y + d.y * t, a.z + d.z * t);
+        if (tubes < MAX_TUBES) {
+          tubes++;
+          const l = A.distanceTo(B);
+          const tube = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, l, 8, 1, true), tubeMat);
+          tube.position.copy(A).lerp(B, 0.5);
+          tube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
+          pathGroup.add(tube);
+          if (seg.hit) {
+            const dot = new THREE.Mesh(new THREE.SphereGeometry(radius * 2.2, 12, 8), tubeMat);
+            dot.position.copy(B);
+            pathGroup.add(dot);
+          }
+        } else positions.push(A.x, A.y, A.z, B.x, B.y, B.z);
       }
     }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    pathGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85 })));
+    if (positions.length) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      pathGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: PICK_RED, transparent: true, opacity: 0.6 })));
+    }
   }
 
   /** Cadre la vue : de côté, un peu au-dessus et en arrière de la caméra du livre. */

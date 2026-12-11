@@ -1,0 +1,203 @@
+<script lang="ts">
+  /**
+   * Étape 2, cas pratique : le rayon du pixel en haut à gauche, calculé pas à pas
+   * avec les réglages courants (mêmes noms que dans python/etapes/02_rayons.py).
+   * Schéma vu de face : le viewport, son coin, ses bords et le centre du pixel (0, 0).
+   */
+  import type { Locale, ParamValues } from '../../steps/types';
+
+  let { locale, values }: { locale: Locale; values: ParamValues } = $props();
+
+  type V = [number, number, number];
+  const add = (a: V, b: V): V => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const sub = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const mul = (a: V, k: number): V => [a[0] * k, a[1] * k, a[2] * k];
+  // 4 chiffres significatifs : assez pour voir un pas de pixel (0.008889) sans noyer la lecture.
+  const n = (x: number) => (Math.abs(x) < 1e-9 ? '0' : String(Number(x.toPrecision(4))));
+  const v3 = (a: V) => `[${a.map(n).join(', ')}]`;
+
+  const c = $derived.by(() => {
+    const width = Number(values.width);
+    const height = Math.max(1, Math.trunc(width / (16 / 9)));
+    const focal = Number(values.focal);
+    const vh = Number(values.viewportHeight);
+    const vw = (vh * width) / height;
+    const eye: V = [0, 0, 0];
+    const u: V = [vw, 0, 0];
+    const v: V = [0, -vh, 0];
+    const du = mul(u, 1 / width);
+    const dv = mul(v, 1 / height);
+    const ul = sub(sub(sub(eye, [0, 0, focal]), mul(u, 0.5)), mul(v, 0.5));
+    const p00 = add(ul, mul(add(du, dv), 0.5));
+    const dir = sub(p00, eye);
+    const len = Math.hypot(...dir);
+    const unit = mul(dir, 1 / len);
+    const a = 0.5 * (unit[1] + 1);
+    const color = add(mul([1, 1, 1], 1 - a), mul([0.5, 0.7, 1], a));
+    return { width, height, focal, vh, vw, eye, u, v, du, dv, ul, p00, dir, len, unit, a, color };
+  });
+
+  const T = {
+    fr: {
+      intro: (w: number, h: number) =>
+        `Avec les réglages actuels : une image de ${w} × ${h} pixels. On cherche le rayon du pixel (0, 0), la case en haut à gauche. Chaque ligne ci-dessous est une ligne du code Python.`,
+      steps: [
+        ["L'œil", "La position de la caméra : l'origine de tous les rayons. On la met au centre du monde."],
+        ['La taille du viewport', "Sa hauteur est un réglage. Sa largeur s'en déduit pour garder les proportions de l'image."],
+        ['Ses deux bords', "Deux flèches : le bord du haut, vers la droite, et le bord de gauche, vers le bas. Vers le bas veut dire y négatif, car en 3D y monte, alors que dans l'image la ligne j descend."],
+        ["Le pas d'un pixel", "Chaque bord divisé par le nombre de pixels : le déplacement pour passer d'une case à la voisine."],
+        ['Le coin en haut à gauche', "On part de l'œil, on avance de la focale (la caméra regarde vers −z), puis on recule d'un demi-viewport vers la gauche et on monte d'un demi-viewport."],
+        ['Le centre du pixel (0, 0)', "Depuis le coin, un demi-pas vers la droite et un demi-pas vers le bas : on tombe au milieu de la première case."],
+        ['La direction du rayon', "La flèche qui va de l'œil au centre de la case. Le rayon est la demi-droite œil + t · direction."],
+        ['Sa couleur', "Le rayon ne touche rien : on lit le fond. On ramène la direction à une longueur de 1, on regarde sa hauteur y (entre −1 et 1), qu'on convertit en a entre 0 et 1, puis on mélange blanc et bleu."],
+      ],
+      general: (i: string) => `Pour n'importe quel pixel (i, j), on part du même centre et on avance de i pas vers la droite et j pas vers le bas : ${i}. C'est la seule ligne qui change dans la double boucle.`,
+      corner: 'coin', eyeMark: "l'œil est derrière ce point", p00: 'pixel (0, 0)',
+      caption: "Le viewport vu de face, depuis l'œil. Le centre du pixel (0, 0) est à un demi-pas du coin, dans chaque direction.",
+    },
+    en: {
+      intro: (w: number, h: number) =>
+        `With the current settings: an image of ${w} × ${h} pixels. We look for the ray of pixel (0, 0), the top-left cell. Each line below is a line of the Python code.`,
+      steps: [
+        ['The eye', 'The position of the camera: the origin of every ray. We put it at the centre of the world.'],
+        ['The size of the viewport', 'Its height is a setting. Its width follows, to keep the proportions of the image.'],
+        ['Its two edges', 'Two arrows: the top edge, rightwards, and the left edge, downwards. Downwards means negative y, because in 3D y goes up, whereas in the image the row j goes down.'],
+        ['The step of one pixel', 'Each edge divided by the number of pixels: the move from one cell to the next.'],
+        ['The top-left corner', 'Start from the eye, move forward by the focal length (the camera looks down −z), then go back half a viewport to the left and up half a viewport.'],
+        ['The centre of pixel (0, 0)', 'From the corner, half a step right and half a step down: we land in the middle of the first cell.'],
+        ['The ray direction', 'The arrow from the eye to the centre of the cell. The ray is the half-line eye + t · direction.'],
+        ['Its colour', 'The ray hits nothing: we read the background. We bring the direction to a length of 1, look at its height y (between −1 and 1), turn it into a between 0 and 1, then mix white and blue.'],
+      ],
+      general: (i: string) => `For any pixel (i, j), start from the same centre and move i steps right and j steps down: ${i}. It is the only line that changes in the double loop.`,
+      corner: 'corner', eyeMark: 'the eye is behind this point', p00: 'pixel (0, 0)',
+      caption: 'The viewport seen from the front, from the eye. The centre of pixel (0, 0) is half a step from the corner, in each direction.',
+    },
+  };
+  const tx = $derived(T[locale]);
+
+  const rows = $derived([
+    [['eye = [0, 0, 0]', v3(c.eye)]],
+    [
+      ['viewport_height', n(c.vh)],
+      [`viewport_width = viewport_height × ${c.width} / ${c.height}`, n(c.vw)],
+    ],
+    [
+      ['viewport_u = [viewport_width, 0, 0]', v3(c.u)],
+      ['viewport_v = [0, −viewport_height, 0]', v3(c.v)],
+    ],
+    [
+      [`pixel_delta_u = viewport_u / ${c.width}`, v3(c.du)],
+      [`pixel_delta_v = viewport_v / ${c.height}`, v3(c.dv)],
+    ],
+    [['upper_left = eye − [0, 0, focal_length] − viewport_u / 2 − viewport_v / 2', v3(c.ul)]],
+    [['pixel00 = upper_left + 0.5 × (pixel_delta_u + pixel_delta_v)', v3(c.p00)]],
+    [['direction = pixel00 − eye', v3(c.dir)]],
+    [
+      [`unit = direction / ${n(c.len)}`, v3(c.unit)],
+      ['a = 0.5 × (unit[1] + 1)', n(c.a)],
+      ['color = (1 − a) × [1, 1, 1] + a × [0.5, 0.7, 1]', v3(c.color)],
+    ],
+  ] as [string, string][][]);
+
+  // Schéma : viewport de 8 × 4 cases (illustratif), coin en haut à gauche.
+  const X0 = 120, Y0 = 50, CW = 56, CH = 56, NC = 8, NR = 4;
+  const W = NC * CW, H = NR * CH;
+  const sky = $derived(`rgb(${c.color.map((x) => Math.round(255 * x)).join(',')})`);
+</script>
+
+<div class="worked">
+  <p class="intro">{tx.intro(c.width, c.height)}</p>
+
+  <figure>
+    <svg viewBox="0 0 640 330" role="img" aria-label={tx.caption}>
+      <defs>
+        <marker id="rp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="var(--or)" />
+        </marker>
+        <marker id="rp-arrow-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="var(--ciel)" />
+        </marker>
+      </defs>
+      {#each Array(NR) as _, r (r)}
+        {#each Array(NC) as _, k (k)}
+          <rect class="cell" class:first={r === 0 && k === 0} x={X0 + k * CW} y={Y0 + r * CH} width={CW} height={CH} style:fill={r === 0 && k === 0 ? sky : undefined} />
+        {/each}
+      {/each}
+      <!-- Bords du viewport -->
+      <line class="edge" x1={X0} y1={Y0 - 22} x2={X0 + W} y2={Y0 - 22} marker-end="url(#rp-arrow)" />
+      <text class="code" x={X0 + W / 2} y={Y0 - 30} text-anchor="middle">viewport_u</text>
+      <line class="edge" x1={X0 - 22} y1={Y0} x2={X0 - 22} y2={Y0 + H} marker-end="url(#rp-arrow)" />
+      <text class="code" x={X0 - 30} y={Y0 + H / 2} text-anchor="middle" transform="rotate(-90 {X0 - 30} {Y0 + H / 2})">viewport_v</text>
+      <!-- Pas d'un pixel -->
+      <line class="step" x1={X0 + 1.5 * CW} y1={Y0 + 1.5 * CH} x2={X0 + 2.5 * CW} y2={Y0 + 1.5 * CH} marker-end="url(#rp-arrow-c)" />
+      <text class="code c" x={X0 + 2 * CW} y={Y0 + 1.5 * CH - 10} text-anchor="middle">pixel_delta_u</text>
+      <line class="step" x1={X0 + 6.5 * CW} y1={Y0 + 0.5 * CH} x2={X0 + 6.5 * CW} y2={Y0 + 1.5 * CH} marker-end="url(#rp-arrow-c)" />
+      <text class="code c" x={X0 + 6.5 * CW + 8} y={Y0 + 1.5 * CH + 16}>pixel_delta_v</text>
+      <!-- Coin et centre du pixel (0, 0) -->
+      <circle class="corner" cx={X0} cy={Y0} r="6" />
+      <text class="label" x={X0 - 10} y={Y0 - 8} text-anchor="end">{tx.corner}</text>
+      <text class="code" x={X0 - 10} y={Y0 + 10} text-anchor="end">upper_left</text>
+      <line class="half" x1={X0} y1={Y0} x2={X0 + CW / 2} y2={Y0 + CH / 2} />
+      <circle class="p00" cx={X0 + CW / 2} cy={Y0 + CH / 2} r="6" />
+      <text class="code o" x={X0 + CW / 2 + 4} y={Y0 + H + 26}>pixel00 = {tx.p00}</text>
+      <line class="lead" x1={X0 + CW / 2} y1={Y0 + CH / 2 + 8} x2={X0 + CW / 2} y2={Y0 + H + 12} />
+      <!-- Centre du viewport : l'œil est derrière -->
+      <g class="eye">
+        <line x1={X0 + W / 2 - 8} y1={Y0 + H / 2} x2={X0 + W / 2 + 8} y2={Y0 + H / 2} />
+        <line x1={X0 + W / 2} y1={Y0 + H / 2 - 8} x2={X0 + W / 2} y2={Y0 + H / 2 + 8} />
+      </g>
+      <text class="dim" x={X0 + W / 2} y={Y0 + H / 2 + 22} text-anchor="middle">{tx.eyeMark}</text>
+    </svg>
+    <figcaption>{tx.caption}</figcaption>
+  </figure>
+
+  <ol>
+    {#each tx.steps as [title, text], k (k)}
+      <li>
+        <p><strong>{title}.</strong> {text}</p>
+        <table>
+          <tbody>
+            {#each rows[k] as [code, value] (code)}
+              <tr><td class="f">{code}</td><td class="v">{value}</td></tr>
+            {/each}
+          </tbody>
+        </table>
+        {#if k === 7}<span class="swatch" style:background={sky} aria-hidden="true"></span>{/if}
+      </li>
+    {/each}
+  </ol>
+  <p class="general">{tx.general('pixel00 + i × pixel_delta_u + j × pixel_delta_v')}</p>
+</div>
+
+<style>
+  .worked { display: flex; flex-direction: column; gap: 10px; max-width: 72ch; }
+  .intro, .general { margin: 0; }
+  figure { margin: 0; max-width: 640px; }
+  svg { width: 100%; height: auto; display: block; }
+  figcaption { margin-top: 4px; color: var(--text-dim); font-size: 0.85rem; }
+  .cell { fill: var(--surface-2); stroke: var(--sourd); stroke-width: 1; }
+  .cell.first { stroke: var(--texte); stroke-width: 2; }
+  .edge { stroke: var(--or); stroke-width: 2.5; }
+  .step { stroke: var(--ciel); stroke-width: 2; }
+  .half { stroke: var(--texte); stroke-dasharray: 3 4; }
+  .lead { stroke: var(--sourd); stroke-dasharray: 2 4; }
+  .corner { fill: var(--or); }
+  .p00 { fill: var(--encre); stroke: var(--texte); stroke-width: 2; }
+  .eye line { stroke: var(--sourd); stroke-width: 2; }
+  .label { fill: var(--texte); font: 600 14px var(--font-display); }
+  .code { fill: var(--or); font: 500 13px var(--font-mono); }
+  .code.c { fill: var(--ciel); }
+  .code.o { fill: var(--texte); }
+  .dim { fill: var(--sourd); font: 12px var(--font); }
+  ol { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 12px; }
+  li p { margin: 0 0 4px; }
+  table { border-collapse: collapse; font-family: var(--font-mono); font-size: 0.82rem; width: 100%; }
+  td { padding: 3px 8px; background: var(--surface-2); border-bottom: 1px solid var(--bg); vertical-align: top; }
+  td.f { color: var(--text); word-break: break-word; }
+  td.v { color: var(--ciel); white-space: nowrap; text-align: right; width: 1%; }
+  .swatch { display: inline-block; width: 48px; height: 18px; border-radius: 4px; margin-top: 4px; border: 1px solid var(--border); }
+  @media (max-width: 640px) {
+    table, tbody, tr, td { display: block; width: auto; }
+    td.v { text-align: left; border-bottom: 6px solid var(--bg); }
+  }
+</style>

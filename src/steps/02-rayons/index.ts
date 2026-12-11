@@ -53,15 +53,24 @@ export const step: StepModule = {
         "**Un rayon par pixel.** Une demi-droite qui part de l'œil et passe par le centre de la case. Elle se décrit par un point de départ et une direction : deux triplets de nombres, comme un pixel.",
         "**La couleur du pixel, c'est ce que voit son rayon.**",
       ],
-      practice:
-        "La scène est encore vide : les rayons ne touchent rien. Pour leur donner quand même une couleur, le livre choisit un fond en dégradé : plus le rayon pointe vers le haut, plus il est bleu ; plus il pointe vers le bas, plus il est blanc. C'est un choix arbitraire, l'équivalent d'un dôme d'environnement minimal, qui sert de test : si le dégradé était à l'envers, la caméra le serait aussi.",
+      cases: [
+        {
+          title: 'Le rayon du pixel en haut à gauche',
+          text: "Le calcul complet d'un rayon, ligne par ligne, avec les valeurs réelles. Elles suivent les réglages de l'onglet Rendu : essaie le preset 8 × 4, ou change la focale, et reviens ici.",
+          worked: 'rayPixel00',
+        },
+        {
+          title: 'La couleur du fond',
+          text: "La scène est encore vide : les rayons ne touchent rien. Pour leur donner quand même une couleur, le livre choisit un fond en dégradé : plus le rayon pointe vers le haut, plus il est bleu ; plus il pointe vers le bas, plus il est blanc. C'est un choix arbitraire, l'équivalent d'un dôme d'environnement minimal, qui sert de test : si le dégradé était à l'envers, la caméra le serait aussi.",
+          formula: 'a = 0,5 × (y + 1)\ny : hauteur de la direction, entre −1 et 1\ncouleur = (1 − a) × blanc + a × bleu\n\na = 0 : blanc (rayon vers le bas), a = 1 : bleu (rayon vers le haut)',
+        },
+      ],
       code:
         "La caméra devient quelques triplets : la position de l'œil, les deux bords du viewport et le pas d'un pixel au suivant. La boucle est celle de l'étape 1 ; seule change la façon de trouver les trois nombres : on construit la direction du rayon, puis `ray_color` en donne la couleur.",
       render:
         "Le ciel vu par la caméra. Change la focale : le viewport s'éloigne, les rayons se resserrent et l'image zoome, alors que rien n'a bougé dans la scène.",
       backstage:
         "La caméra, le viewport et une partie des rayons, en 3D. Clique sur un pixel du rendu pour afficher son rayon.",
-      formula: 'P(t) = A + t·b\na = 0,5 · (ŷ + 1)\ncouleur = (1 − a)·blanc + a·bleu',
       bridge: 'Focale, film back (hauteur du viewport), ratio d’image.',
       params: { focal: 'Focale', viewportHeight: 'Hauteur du viewport', width: 'Largeur (pixels)', rays: 'Rayons affichés par ligne' },
     },
@@ -72,15 +81,24 @@ export const step: StepModule = {
         "**One ray per pixel.** A half-line that leaves the eye and goes through the centre of the cell. It is described by a starting point and a direction: two triplets of numbers, like a pixel.",
         "**The colour of the pixel is what its ray sees.**",
       ],
-      practice:
-        "The scene is still empty: the rays hit nothing. To give them a colour anyway, the book picks a gradient background: the more the ray points up, the bluer; the more it points down, the whiter. It is an arbitrary choice, the equivalent of a minimal environment dome, and it works as a test: if the gradient were upside down, so would the camera.",
+      cases: [
+        {
+          title: 'The ray of the top-left pixel',
+          text: 'The full computation of one ray, line by line, with the actual values. They follow the settings of the Render tab: try the 8 × 4 preset, or change the focal length, and come back here.',
+          worked: 'rayPixel00',
+        },
+        {
+          title: 'The background colour',
+          text: 'The scene is still empty: the rays hit nothing. To give them a colour anyway, the book picks a gradient background: the more the ray points up, the bluer; the more it points down, the whiter. It is an arbitrary choice, the equivalent of a minimal environment dome, and it works as a test: if the gradient were upside down, so would the camera.',
+          formula: 'a = 0.5 × (y + 1)\ny: height of the direction, between −1 and 1\ncolor = (1 − a) × white + a × blue\n\na = 0: white (ray pointing down), a = 1: blue (ray pointing up)',
+        },
+      ],
       code:
         "The camera becomes a few triplets: the position of the eye, the two edges of the viewport and the step from one pixel to the next. The loop is the one from step 1; only the way of finding the three numbers changes: we build the ray direction, then `ray_color` gives its colour.",
       render:
         "The sky as seen by the camera. Change the focal length: the viewport moves away, the rays get closer together and the image zooms in, yet nothing moved in the scene.",
       backstage:
         "The camera, the viewport and some of the rays, in 3D. Click a pixel in the render to show its ray.",
-      formula: 'P(t) = A + t·b\na = 0.5 · (ŷ + 1)\ncolor = (1 − a)·white + a·blue',
       bridge: 'Focal length, film back (viewport height), aspect ratio.',
       params: { focal: 'Focal length', viewportHeight: 'Viewport height', width: 'Width (pixels)', rays: 'Rays shown per row' },
     },

@@ -13,6 +13,7 @@
   import Prose from './Prose.svelte';
   import PixelGrid from './figures/PixelGrid.svelte';
   import RayThroughPixel from './figures/RayThroughPixel.svelte';
+  import RayPixel00 from './figures/RayPixel00.svelte';
   // Three.js chargé à la demande : la page s'affiche sans attendre la vue 3D.
   const backstage3d = import('./backstage/Backstage3D.svelte');
   import InspectorPanel from './backstage/InspectorPanel.svelte';
@@ -135,6 +136,7 @@
             <h3>{t('practice')} {n + 1} · {c.title}</h3>
             <Prose text={c.text} />
             {#if c.formula}<pre class="case-formula">{c.formula}</pre>{/if}
+            {#if c.worked === 'rayPixel00'}<RayPixel00 {locale} {values} />{/if}
             {#if step.cases?.[n]}
               {#if activeCase === n}
                 <p class="case-on">✓ {t('caseShown')}</p>
@@ -283,7 +285,7 @@
   .practice.on { background: color-mix(in srgb, var(--ciel) 6%, transparent); }
   .practice-lead { max-width: 72ch; }
   .practice-lead :global(p) { margin: 0; }
-  .case-formula { margin: 0; padding: 8px 12px; background: var(--surface-2); border-radius: 8px; font-family: var(--mono, 'JetBrains Mono', monospace); font-size: 0.88rem; color: var(--text); white-space: pre; }
+  .case-formula { max-width: 100%; overflow-x: auto; box-sizing: border-box; margin: 0; padding: 8px 12px; background: var(--surface-2); border-radius: 8px; font-family: var(--font-mono); font-size: 0.88rem; color: var(--text); white-space: pre; }
   .practice button { background: var(--surface-2); border: 1px solid var(--ciel); color: var(--ciel); border-radius: var(--radius); padding: 6px 12px; cursor: pointer; font-size: 0.85rem; }
   .case-on { margin: 0; color: var(--ciel); font-size: 0.85rem; }
   .case-note { margin: 0 0 6px; color: var(--ciel); font-size: 0.88rem; font-weight: 600; }

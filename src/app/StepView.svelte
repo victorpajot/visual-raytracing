@@ -34,7 +34,13 @@
   const scene = $derived(step.scene(values));
   const options = $derived(step.backstageOptions?.(values) ?? {});
   const python = $derived(pythonFor(step, values));
-  const variationOn = $derived(!!step.variation && Object.entries(step.variation).every(([k, v]) => values[k] === v));
+  // Cas pratique actif : le premier dont les réglages correspondent aux valeurs courantes.
+  const activeCase = $derived(
+    step.cases ? step.cases.findIndex((c) => Object.entries(c).every(([k, v]) => values[k] === v)) : -1,
+  );
+  const caseLabel = $derived(
+    activeCase >= 0 && tx.cases?.[activeCase] ? `${t('practice')} ${activeCase + 1} · ${tx.cases[activeCase].title}` : '',
+  );
   const aspect = $derived(scene.camera.aspectRatio);
 
   let renderWidth = $state(0);
@@ -117,21 +123,27 @@
         <div class="prose lead"><Prose text={tx.concept} /></div>
       {/if}
       {#if step.figure === 'pixelGrid'}<PixelGrid {locale} />{:else if step.figure === 'rayThroughPixel'}<RayThroughPixel {locale} />{/if}
-      {#if tx.practice}
+      {#if tx.practice && !tx.cases}
         <div class="practice">
           <h3>{t('practice')}</h3>
           <Prose text={tx.practice} />
-          {#if tx.variation && step.variation}
-            <div class="variation">
-              <Prose text={tx.variation} />
-              {#if variationOn}
-                <button onclick={() => { values = { ...values, ...Object.fromEntries(Object.keys(step.variation!).map((k) => [k, defaultValues(step)[k]])) }; }}>{t('variationOff')}</button>
-              {:else}
-                <button onclick={() => { values = { ...values, ...step.variation }; go('render'); }}>{t('variationTry')} →</button>
-              {/if}
-            </div>
-          {/if}
         </div>
+      {:else if tx.cases}
+        {#if tx.practice}<div class="practice-lead"><Prose text={tx.practice} /></div>{/if}
+        {#each tx.cases as c, n (n)}
+          <div class="practice" class:on={activeCase === n}>
+            <h3>{t('practice')} {n + 1} · {c.title}</h3>
+            <Prose text={c.text} />
+            {#if c.formula}<pre class="case-formula">{c.formula}</pre>{/if}
+            {#if step.cases?.[n]}
+              {#if activeCase === n}
+                <p class="case-on">✓ {t('caseShown')}</p>
+              {:else}
+                <button onclick={() => { values = { ...values, ...step.cases![n] }; }}>{t('caseUse')}</button>
+              {/if}
+            {/if}
+          </div>
+        {/each}
       {/if}
       {#if tx.formula || tx.bridge}
         <div class="extras">
@@ -148,12 +160,12 @@
     {#if python}
       <section class="code">
         {#if tx.code}<div class="prose"><Prose text={tx.code} /></div>{/if}
-        {#if variationOn && tx.variation}<p class="variation-note">{t('variationCode')}</p>{/if}
+        {#if caseLabel}<p class="case-note">{caseLabel}</p>{/if}
         {#key python.file}<CodeView source={python.source} file={python.file} {locale} />{/key}
       </section>
     {/if}
 
-    <div class="intro render-intro">{#if tx.render}<div class="prose"><Prose text={tx.render} /></div>{/if}</div>
+    <div class="intro render-intro">{#if caseLabel}<p class="case-note">{caseLabel}</p>{/if}{#if tx.render}<div class="prose"><Prose text={tx.render} /></div>{/if}</div>
     <div class="intro backstage-intro">{#if tx.backstage}<div class="prose"><Prose text={tx.backstage} /></div>{/if}</div>
 
     <div class="render-box" style:aspect-ratio={aspect}>
@@ -267,10 +279,14 @@
   .idea ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; font-size: 1.02rem; }
   .idea li::marker { color: var(--or); }
   .idea :global(p), .practice :global(p) { margin: 0; }
-  .practice { display: flex; flex-direction: column; gap: 8px; }
-  .variation { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding-top: 8px; border-top: 1px dashed var(--border); color: var(--text-dim); }
-  .variation button { background: var(--surface-2); border: 1px solid var(--ciel); color: var(--ciel); border-radius: var(--radius); padding: 6px 12px; cursor: pointer; font-size: 0.85rem; }
-  .variation-note { margin: 0; color: var(--ciel); font-size: 0.88rem; }
+  .practice { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .practice.on { background: color-mix(in srgb, var(--ciel) 6%, transparent); }
+  .practice-lead { max-width: 72ch; }
+  .practice-lead :global(p) { margin: 0; }
+  .case-formula { margin: 0; padding: 8px 12px; background: var(--surface-2); border-radius: 8px; font-family: var(--mono, 'JetBrains Mono', monospace); font-size: 0.88rem; color: var(--text); white-space: pre; }
+  .practice button { background: var(--surface-2); border: 1px solid var(--ciel); color: var(--ciel); border-radius: var(--radius); padding: 6px 12px; cursor: pointer; font-size: 0.85rem; }
+  .case-on { margin: 0; color: var(--ciel); font-size: 0.85rem; }
+  .case-note { margin: 0 0 6px; color: var(--ciel); font-size: 0.88rem; font-weight: 600; }
   .extras { display: flex; flex-direction: column; gap: 8px; max-width: 68ch; }
   .bridge { color: var(--text-dim); font-size: 0.92rem; border-left: 3px solid var(--or); padding: 2px 0 2px 12px; }
   .bridge h3 { margin: 0 0 4px; font-size: 0.85rem; color: var(--or); text-transform: uppercase; letter-spacing: 0.08em; }

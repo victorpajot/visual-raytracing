@@ -25,7 +25,7 @@ describe('extraits Python affichés', () => {
   // Toutes les sources d'une étape : celle par défaut et celle de sa variation éventuelle.
   const sources: [string, PythonSource][] = [];
   for (const step of steps) {
-    for (const v of [{}, step.variation ?? {}]) {
+    for (const v of [{}, ...(step.cases ?? [])]) {
       const py = pythonFor(step, { ...Object.fromEntries(step.params.map((p) => [p.id, p.default])), ...v });
       if (py && !sources.some(([, s]) => s.file === py.file)) sources.push([step.id, py]);
     }

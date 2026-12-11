@@ -363,7 +363,8 @@
   .sub-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; background: none; border: none; cursor: pointer; color: var(--text); text-align: left; font: inherit; min-height: 44px; }
   .sub-head:hover { background: var(--surface-2); }
   .sub .pn { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--surface-2); color: var(--text-dim); font-size: 0.85rem; flex: none; }
-  .sub.open .pn { background: var(--texte); color: var(--encre); }
+  /* Numéro discret : pas de pastille pleine, juste un cercle fin et un chiffre sourd. */
+  .sub .pn { background: none; border: 1px solid var(--border); color: var(--text-dim); font-size: 0.8rem; }
   .sub .pt { flex: 1; font: 600 1rem var(--font-display); }
   .sub .chev { color: var(--text-dim); font-size: 0.75rem; }
   .sub dl { padding: 0 12px 12px; }

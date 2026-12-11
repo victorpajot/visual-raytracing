@@ -7,6 +7,7 @@
    */
   import { defaultValues, pythonFor, type Locale, type ParamValues, type StepModule } from '../steps/types';
   import { uiText } from './i18n.svelte';
+  import { swipe, entry } from './swipe';
   import RenderView from './RenderView.svelte';
   import Controls from './Controls.svelte';
   import CodeView from './CodeView.svelte';
@@ -14,7 +15,6 @@
   import PixelGrid from './figures/PixelGrid.svelte';
   import RayThroughPixel from './figures/RayThroughPixel.svelte';
   import RayPixel00 from './figures/RayPixel00.svelte';
-  import { swipe, entry } from './swipe';
   // Three.js chargé à la demande : la page s'affiche sans attendre la vue 3D.
   const backstage3d = import('./backstage/Backstage3D.svelte');
   import InspectorPanel from './backstage/InspectorPanel.svelte';
@@ -73,7 +73,7 @@
   // svelte-ignore state_referenced_locally
   let tab = $state<Tab>(entry.atEnd ? tabs[tabs.length - 1] : 'concept');
   entry.atEnd = false;
-  // Balayage : onglet suivant / précédent, puis leçon suivante / précédente en bout de course.
+  // Balayage sur la barre d'onglets : onglet suivant / précédent, puis leçon suivante / précédente en bout de course.
   function swipeBy(d: 1 | -1) {
     const k = tabs.indexOf(tab) + d;
     if (k >= 0 && k < tabs.length) go(tabs[k]);
@@ -113,7 +113,7 @@
     if (hidden > 0) tabsEl.closest('main')?.scrollBy({ top: -hidden - 8 });
   }
 </script>
-<article class="step" use:swipe={{ left: () => swipeBy(1), right: () => swipeBy(-1) }}>
+<article class="step">
   <header class="head">
     <p class="kicker">
       {t('step')} {index + 1} ·
@@ -123,7 +123,7 @@
     <h1>{tx.title}</h1>
   </header>
 
-  <div class="tabs" role="tablist" bind:this={tabsEl}>
+  <div class="tabs" role="tablist" bind:this={tabsEl} use:swipe={{ left: () => swipeBy(1), right: () => swipeBy(-1) }}>
     {#each tabs as k, n (k)}
       <button role="tab" aria-selected={tab === k} class:active={tab === k} onclick={() => go(k)}>
         <span class="n">{n + 1}</span><span class="label">{t(tabLabel[k])}</span>
@@ -258,6 +258,8 @@
 
     {#if nextTab}
       <button class="next" onclick={() => go(nextTab)}>{t('next')}{t('colon')} {t(tabLabel[nextTab])} →</button>
+    {:else if onNextStep}
+      <button class="next" onclick={onNextStep}>{t('nextLesson')} →</button>
     {/if}
   </div>
 </article>

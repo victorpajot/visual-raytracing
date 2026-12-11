@@ -66,7 +66,7 @@
     return { left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, scale };
   }
 
-  // Un glissé (balayage entre onglets) n'est pas un clic : on ne sélectionne pas de pixel.
+  // Un glissé (défilement au doigt) n'est pas un clic : on ne sélectionne pas de pixel.
   let downAt: { x: number; y: number } | null = null;
   function pick(e: PointerEvent) {
     const moved = downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 10;
@@ -134,7 +134,7 @@
 </script>
 
 <div class="render-view" bind:this={box}>
-  <canvas bind:this={canvas} data-swipe onpointerdown={(e) => (downAt = { x: e.clientX, y: e.clientY })} onpointerup={pick}></canvas>
+  <canvas bind:this={canvas} onpointerdown={(e) => (downAt = { x: e.clientX, y: e.clientY })} onpointerup={pick}></canvas>
   {#if marker}
     <div class="marker" style:left="{marker.x}px" style:top="{marker.y}px" style:width="{marker.size}px" style:height="{marker.size}px"></div>
   {/if}

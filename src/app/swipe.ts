@@ -1,30 +1,16 @@
 /**
- * Balayage horizontal au doigt (mobile) : gauche = suivant, droite = précédent.
- * Ignoré quand le geste commence sur un élément qui a besoin du glisser horizontal
- * (vue 3D, curseurs, code ou formule qui défilent en largeur). Le rendu (canvas marqué
- * `data-swipe`) laisse passer : il ne réagit qu'au clic.
+ * Balayage horizontal au doigt (mobile), limité à la barre d'onglets : gauche = suivant,
+ * droite = précédent. Le reste de la page (schémas 3D à tourner, curseurs, rendu) ne balaie
+ * pas, pour ne pas confondre les gestes.
  */
 const MIN_DX = 60;
 const MAX_MS = 700;
-
-function blocked(target: EventTarget | null, root: HTMLElement): boolean {
-  let el = target instanceof Element ? target : null;
-  if (el?.closest('canvas:not([data-swipe]), input, textarea, select, [data-no-swipe]')) return true;
-  while (el && el !== root) {
-    if (el instanceof HTMLElement && el.scrollWidth > el.clientWidth + 1) {
-      const ox = getComputedStyle(el).overflowX;
-      if (ox === 'auto' || ox === 'scroll') return true;
-    }
-    el = el.parentElement;
-  }
-  return false;
-}
 
 export function swipe(node: HTMLElement, handlers: { left: () => void; right: () => void }) {
   let h = handlers;
   let start: { x: number; y: number; t: number } | null = null;
   const down = (e: TouchEvent) => {
-    start = e.touches.length === 1 && !blocked(e.target, node) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.timeStamp } : null;
+    start = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.timeStamp } : null;
   };
   const up = (e: TouchEvent) => {
     if (!start) return;

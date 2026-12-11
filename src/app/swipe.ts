@@ -1,5 +1,5 @@
 /**
- * Balayage horizontal au doigt (mobile), limité à la barre d'onglets : gauche = suivant,
+ * Balayage horizontal au doigt (mobile), limité à l'en-tête de la leçon : gauche = suivant,
  * droite = précédent. Le reste de la page (schémas 3D à tourner, curseurs, rendu) ne balaie
  * pas, pour ne pas confondre les gestes.
  */
@@ -38,6 +38,3 @@ export function swipe(node: HTMLElement, handlers: { left: () => void; right: ()
     },
   };
 }
-
-/** Arrivée par un balayage vers la droite : la leçon précédente s'ouvre sur son dernier onglet. */
-export const entry = { atEnd: false };

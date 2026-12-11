@@ -7,7 +7,8 @@
    */
   import { defaultValues, pythonFor, type Locale, type ParamValues, type StepModule } from '../steps/types';
   import { uiText } from './i18n.svelte';
-  import { swipe, entry } from './swipe';
+  import { tabsOf, TAB_KEYS } from './tabs';
+  import { lesson } from './ui.svelte';
   import RenderView from './RenderView.svelte';
   import SettingsDrawer from './SettingsDrawer.svelte';
   import CodeView from './CodeView.svelte';
@@ -22,14 +23,14 @@
   import Section2D from './backstage/Section2D.svelte';
   import { inspectPixel, MAX_INSPECTED, type Inspection } from './inspector';
   import type { Pick } from './RenderView.svelte';
+  import type { Tab } from './tabs';
 
   let {
     step,
     locale,
-    index,
-    onPrevStep,
     onNextStep,
-  }: { step: StepModule; locale: Locale; index: number; onPrevStep?: () => void; onNextStep?: () => void } = $props();
+    onTab,
+  }: { step: StepModule; locale: Locale; onNextStep?: () => void; onTab: (tab: Tab) => void } = $props();
   const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
   const tx = $derived(step.texts[locale]);
   const bookUrl = $derived(
@@ -63,26 +64,9 @@
     picked && picked.samples > 0 ? inspectPixel($state.snapshot(scene) as typeof scene, picked, picked.samples) : null,
   );
 
-  type Tab = 'concept' | 'code' | 'render' | 'backstage';
-  const tabs = $derived<Tab[]>(
-    (['concept', 'code', 'render', 'backstage'] as Tab[]).filter(
-      (k) => (k !== 'code' || !!step.python) && (k !== 'backstage' || step.backstage !== 'none'),
-    ),
-  );
-  // Arrivée par un balayage vers la droite : on ouvre la leçon sur son dernier onglet.
-  // svelte-ignore state_referenced_locally
-  let tab = $state<Tab>(entry.atEnd ? tabs[tabs.length - 1] : 'concept');
-  entry.atEnd = false;
-  // Balayage sur la barre d'onglets : onglet suivant / précédent, puis leçon suivante / précédente en bout de course.
-  function swipeBy(d: 1 | -1) {
-    const k = tabs.indexOf(tab) + d;
-    if (k >= 0 && k < tabs.length) go(tabs[k]);
-    else if (d > 0) onNextStep?.();
-    else if (onPrevStep) {
-      entry.atEnd = true;
-      onPrevStep();
-    }
-  }
+  const tabs = $derived(tabsOf(step));
+  // L'onglet courant vient de l'en-tête (menu « Étape ») ; repli sur le premier s'il n'existe pas ici.
+  const tab = $derived<Tab>(tabs.includes(lesson.tab) ? lesson.tab : 'concept');
   // Familles de rayons affichées dans la vue 3D. Rebonds et ciel n'existent qu'en path tracing.
   let layers = $state({ camera: true, bounces: false, sky: false });
   const hasPaths = $derived((scene.render.integrator ?? 'path') === 'path');
@@ -102,37 +86,15 @@
   $effect(() => {
     if (tab === 'backstage') backstageOpened = true;
   });
-  const tabLabel: Record<Tab, Parameters<typeof uiText>[1]> = { concept: 'tabConcept', code: 'tabCode', render: 'tabRender', backstage: 'tabBackstage' };
   const nextTab = $derived(tabs[tabs.indexOf(tab) + 1]);
-  let panelsEl: HTMLElement;
-  let tabsEl: HTMLElement;
-  function go(k: Tab) {
-    tab = k;
-    // Si on a défilé sous les onglets (collants), on remonte au début du nouvel onglet ; sinon on ne bouge pas.
-    const hidden = tabsEl.getBoundingClientRect().bottom - panelsEl.getBoundingClientRect().top;
-    if (hidden > 0) tabsEl.closest('main')?.scrollBy({ top: -hidden - 8 });
-  }
 </script>
 <article class="step">
-  <header class="head">
-    <p class="kicker">
-      {t('step')} {index + 1} ·
-      <a href={bookUrl} target="_blank" rel="noopener">{t('book')}{t('colon')} {t('chapter')} {step.book.chapter}</a>
-      (v{step.book.version})
-    </p>
-    <h1>{tx.title}</h1>
-  </header>
-
-  <div class="tabs" role="tablist" bind:this={tabsEl} use:swipe={{ left: () => swipeBy(1), right: () => swipeBy(-1) }}>
-    {#each tabs as k, n (k)}
-      <button role="tab" aria-selected={tab === k} class:active={tab === k} onclick={() => go(k)}>
-        <span class="n">{n + 1}</span><span class="label">{t(tabLabel[k])}</span>
-      </button>
-    {/each}
-  </div>
-
-  <div class="panels" data-tab={tab} bind:this={panelsEl}>
+  <div class="panels" data-tab={tab}>
     <section class="concept">
+      <p class="kicker">
+        <a href={bookUrl} target="_blank" rel="noopener">{t('book')}{t('colon')} {t('chapter')} {step.book.chapter}</a>
+        (v{step.book.version})
+      </p>
       {#if tx.ideas}
         <div class="idea">
           <h3>{t('idea')}</h3>
@@ -256,7 +218,7 @@
     {/if}
 
     {#if nextTab}
-      <button class="next" onclick={() => go(nextTab)}>{t('next')}{t('colon')} {t(tabLabel[nextTab])} →</button>
+      <button class="next" onclick={() => onTab(nextTab)}>{t('next')}{t('colon')} {t(TAB_KEYS[nextTab])} →</button>
     {:else if onNextStep}
       <button class="next" onclick={onNextStep}>{t('nextLesson')} →</button>
     {/if}
@@ -267,14 +229,8 @@
 
 <style>
   .step { width: 100%; max-width: 1080px; margin: 0 auto; padding: 24px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
-  .head h1 { margin: 0; font-size: 2rem; }
-  .kicker { margin: 0 0 6px; color: var(--text-dim); font-size: 0.85rem; letter-spacing: 0.02em; }
+  .kicker { margin: 0; color: var(--text-dim); font-size: 0.85rem; letter-spacing: 0.02em; }
 
-  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 2; background: var(--bg); padding-top: 4px; }
-  .tabs button { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: none; border: none; border-bottom: 3px solid transparent; margin-bottom: -1px; cursor: pointer; color: var(--text-dim); font: 600 0.95rem var(--font-display); }
-  .tabs button.active { color: var(--text); border-bottom-color: var(--or); }
-  .tabs .n { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--surface-2); color: var(--text-dim); font-size: 0.8rem; flex: none; }
-  .tabs button.active .n { background: var(--or); color: var(--encre); }
 
   /* Chaque onglet affiche ses éléments ; le rendu et les réglages servent à deux onglets. */
   .panels { display: grid; gap: 14px 16px; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
@@ -347,10 +303,7 @@
 
   @media (max-width: 800px) {
     .step { padding: 14px 10px 28px; gap: 12px; }
-    .head h1 { font-size: 1.45rem; }
     .lead { font-size: 1rem; }
-    .tabs { gap: 0; }
-    .tabs button { flex: 1; flex-direction: column; gap: 3px; padding: 8px 2px; font-size: 0.78rem; }
     .panels { grid-template-columns: 1fr; }
     .panels > * { grid-column: 1 !important; grid-row: auto !important; }
     [data-tab='backstage'] .render-box { width: 55%; order: 3; }

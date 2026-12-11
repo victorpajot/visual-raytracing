@@ -57,9 +57,9 @@ export const step: StepModule = {
     fr: {
       title: 'Rayons et caméra',
       ideas: [
-        "**Une caméra et son capteur.** Devant l'œil, on pose un rectangle : le capteur (le livre l'appelle viewport), posé dans la scène et mesuré en unités de scène. Pour simplifier, ici 1 unité = 1 mm : capteur de 16 × 8 mm, focale de 4 mm. Les pixels disent seulement en combien de cases on le découpe.",
-        "**Un rayon par pixel.** Une demi-droite qui part de l'œil et passe par le centre de la case. Elle se décrit par un point de départ et une direction : deux triplets de nombres, comme un pixel.",
-        "**La couleur du pixel, c'est ce que voit son rayon.**",
+        "**Une caméra et son {{ciel:capteur}}.** Devant l'{{or:œil}}, on pose un rectangle : le {{ciel:capteur}} (le livre l'appelle viewport), posé dans la scène et mesuré en unités de scène. Pour simplifier, ici 1 unité = 1 mm : capteur de 16 × 8 mm, focale de 4 mm. Les pixels disent seulement en combien de cases on le découpe.",
+        "**Un {{rouge:rayon}} par pixel.** Une demi-droite qui part de l'{{or:œil}} et passe par le centre de la case. Elle se décrit par un point de départ et une direction : deux triplets de nombres, comme un pixel.",
+        "**La couleur du pixel, c'est ce que voit son {{rouge:rayon}}.**",
       ],
       cases: [
         {
@@ -85,9 +85,9 @@ export const step: StepModule = {
     en: {
       title: 'Rays and camera',
       ideas: [
-        "**A camera and its sensor.** In front of the eye, we place a rectangle: the sensor (the book calls it the viewport), placed in the scene and measured in scene units. To keep it simple, here 1 unit = 1 mm: a 16 × 8 mm sensor, a 4 mm focal length. The pixels only say how many cells we cut it into.",
-        "**One ray per pixel.** A half-line that leaves the eye and goes through the centre of the cell. It is described by a starting point and a direction: two triplets of numbers, like a pixel.",
-        "**The colour of the pixel is what its ray sees.**",
+        "**A camera and its {{ciel:sensor}}.** In front of the {{or:eye}}, we place a rectangle: the {{ciel:sensor}} (the book calls it the viewport), placed in the scene and measured in scene units. To keep it simple, here 1 unit = 1 mm: a 16 × 8 mm sensor, a 4 mm focal length. The pixels only say how many cells we cut it into.",
+        "**One {{rouge:ray}} per pixel.** A half-line that leaves the {{or:eye}} and goes through the centre of the cell. It is described by a starting point and a direction: two triplets of numbers, like a pixel.",
+        "**The colour of the pixel is what its {{rouge:ray}} sees.**",
       ],
       cases: [
         {

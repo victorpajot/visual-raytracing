@@ -67,10 +67,10 @@
       case 2: return [['red', `viewport_u = ${v3(c.u)}`], ['red', `viewport_v = ${v3(c.v)} · ${t.down}`]];
       case 3: return [['red', `pixel_delta_u = ${v3(c.du)}`], ['red', `pixel_delta_v = ${v3(c.dv)}`], ...(real ? [] : [['dim', t.simple] as [string, string]])];
       case 4: return [['or', '① − [0, 0, focal_length]    ② − viewport_u / 2'], ['or', '③ − viewport_v / 2'], ['red', `upper_left = ${v3(c.ul)}`]];
-      case 5: return [['ciel', `0.5 × pixel_delta_u = ${v3(mul(c.du, 0.5))}`], ['ciel', `0.5 × pixel_delta_v = ${v3(mul(c.dv, 0.5))}`], ['red', `pixel00 = ${v3(c.p00)}`]];
-      case 6: return [['ciel', `${c.i} × pixel_delta_u, ${c.j} × pixel_delta_v${real ? '' : ` · ${t.simple}`}`], ['red', `pixel_center = ${v3(c.center)}`]];
+      case 5: return [['pale', `0.5 × pixel_delta_u = ${v3(mul(c.du, 0.5))}`], ['pale', `0.5 × pixel_delta_v = ${v3(mul(c.dv, 0.5))}`], ['red', `pixel00 = ${v3(c.p00)}`]];
+      case 6: return [['pale', `${c.i} × pixel_delta_u, ${c.j} × pixel_delta_v${real ? '' : ` · ${t.simple}`}`], ['red', `pixel_center = ${v3(c.center)}`]];
       case 7: return [['red', `direction = pixel_center − eye = ${v3(c.dir)}`]];
-      default: return [['red', `unit = ${v3(c.unit)} · ${t.unit}`], ['ciel', `unit[1] = ${n(c.unit[1])}  →  a = ${n(c.a)}`], ['tx', `${t.result} = ${v3(c.color)}`]];
+      default: return [['red', `unit = ${v3(c.unit)} · ${t.unit}`], ['pale', `unit[1] = ${n(c.unit[1])}  →  a = ${n(c.a)}`], ['tx', `${t.result} = ${v3(c.color)}`]];
     }
   });
 
@@ -143,7 +143,7 @@
 >
   <defs>
     <marker id="{uid}-or" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--or)" /></marker>
-    <marker id="{uid}-ciel" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ciel)" /></marker>
+    <marker id="{uid}-pale" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--pale)" /></marker>
     <marker id="{uid}-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--rouge)" /></marker>
     <marker id="{uid}-ax" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--sourd)" /></marker>
     <linearGradient id="{uid}-sky" x1="0" y1="0" x2="0" y2="1">
@@ -196,7 +196,7 @@
       <text class="code red" x={mid(a0, au).x} y={mid(a0, au).y - 8} text-anchor="middle">viewport_u</text>
       <line class="vec red" x1={a0.x} y1={a0.y} x2={av.x} y2={av.y} marker-end="url(#{uid}-red)" />
       <text class="code red" x={mid(a0, av).x - 8} y={mid(a0, av).y + 4} text-anchor="end">viewport_v</text>
-      <circle class="dot or" cx={a0.x} cy={a0.y} r="4" />
+      <circle class="dot ciel" cx={a0.x} cy={a0.y} r="4" />
     {:else if k === 3 || k === 6}
       <!-- La grille des pixels -->
       <polygon class="vp" points={pts(corners)} />
@@ -229,8 +229,8 @@
           {@const o = sub(c.center, mul(add(c.du, c.dv), 0.5))}
           <polygon class="cell" points={pts([o, add(o, c.du), add(add(o, c.du), c.dv), add(o, c.dv)])} style:fill={sky} />
         {/if}
-        {#if c.i > 0}<line class="vec ciel" x1={q0.x} y1={q0.y} x2={q1.x} y2={q1.y} marker-end={c.j > 0 ? undefined : `url(#${uid}-ciel)`} />{/if}
-        {#if c.j > 0}<line class="vec ciel" x1={q1.x} y1={q1.y} x2={q2.x} y2={q2.y} marker-end="url(#{uid}-ciel)" />{/if}
+        {#if c.i > 0}<line class="vec pale" x1={q0.x} y1={q0.y} x2={q1.x} y2={q1.y} marker-end={c.j > 0 ? undefined : `url(#${uid}-pale)`} />{/if}
+        {#if c.j > 0}<line class="vec pale" x1={q1.x} y1={q1.y} x2={q2.x} y2={q2.y} marker-end="url(#{uid}-pale)" />{/if}
         <circle class="dot tx" cx={q0.x} cy={q0.y} r="4" />
         <text class="code" x={q0.x - 8} y={q0.y - 8} text-anchor="end">pixel00</text>
         <circle class="dot red" cx={q2.x} cy={q2.y} r="6" />
@@ -258,12 +258,12 @@
       {@const h = P(add(c.ul, mul(c.du, 0.5)))}
       {@const q = P(c.p00)}
       <polygon class="cell" points={pts(cellUL)} />
-      <circle class="dot or" cx={a0.x} cy={a0.y} r="6" />
-      <text class="code or" x={a0.x - 8} y={a0.y + 4} text-anchor="end">upper_left</text>
-      <line class="vec ciel" x1={a0.x} y1={a0.y} x2={h.x} y2={h.y} marker-end="url(#{uid}-ciel)" />
-      <text class="code ciel" x={mid(a0, h).x} y={mid(a0, h).y - 10} text-anchor="middle">0.5 × pixel_delta_u</text>
-      <line class="vec ciel" x1={h.x} y1={h.y} x2={q.x} y2={q.y} marker-end="url(#{uid}-ciel)" />
-      <text class="code ciel" x={mid(h, q).x + 8} y={mid(h, q).y + 4}>0.5 × pixel_delta_v</text>
+      <circle class="dot ciel" cx={a0.x} cy={a0.y} r="6" />
+      <text class="code ciel" x={a0.x - 8} y={a0.y + 4} text-anchor="end">upper_left</text>
+      <line class="vec pale" x1={a0.x} y1={a0.y} x2={h.x} y2={h.y} marker-end="url(#{uid}-pale)" />
+      <text class="code pale" x={mid(a0, h).x} y={mid(a0, h).y - 10} text-anchor="middle">0.5 × pixel_delta_u</text>
+      <line class="vec pale" x1={h.x} y1={h.y} x2={q.x} y2={q.y} marker-end="url(#{uid}-pale)" />
+      <text class="code pale" x={mid(h, q).x + 8} y={mid(h, q).y + 4}>0.5 × pixel_delta_v</text>
       <circle class="dot red" cx={q.x} cy={q.y} r="6" />
       <text class="code red" x={q.x + 10} y={q.y + 20}>pixel00</text>
     {:else if k === 7}
@@ -284,8 +284,8 @@
       {@const foot = P([c.unit[0], 0, c.unit[2]])}
       {@const far = P(mul(c.unit, 1.9))}
       <line class="vec faint" x1={eye.x} y1={eye.y} x2={far.x} y2={far.y} />
-      <line class="vec ciel" x1={foot.x} y1={foot.y} x2={uq.x} y2={uq.y} />
-      <text class="code ciel" x={uq.x + 8} y={mid(foot, uq).y + 4}>y</text>
+      <line class="vec pale" x1={foot.x} y1={foot.y} x2={uq.x} y2={uq.y} />
+      <text class="code pale" x={uq.x + 8} y={mid(foot, uq).y + 4}>y</text>
       <line class="vec red thick" x1={eye.x} y1={eye.y} x2={uq.x} y2={uq.y} marker-end="url(#{uid}-red)" />
       <circle class="dot or" cx={eye.x} cy={eye.y} r="5" />
       <text class="code" x={eye.x - 8} y={eye.y - 8} text-anchor="end">eye</text>
@@ -299,7 +299,7 @@
     <text class="dim" x="330" y={area.y0 - 2} text-anchor="end">y = 1 · {t.blue}</text>
     <text class="dim" x="330" y={area.y1 + 8} text-anchor="end">y = −1 · {t.white}</text>
     <line class="mark" x1="330" y1={gaugeY(c.unit[1])} x2="358" y2={gaugeY(c.unit[1])} />
-    <text class="code ciel" x="362" y={gaugeY(c.unit[1]) + 4}>y</text>
+    <text class="code pale" x="362" y={gaugeY(c.unit[1]) + 4}>y</text>
   {/if}
 
   <text class="dim hint" x={W - 8} y="14" text-anchor="end">↻ {t.hint}</text>
@@ -313,32 +313,34 @@
 </svg>
 
 <style>
-  svg { --rouge: #ff3b3b; width: 100%; max-width: 420px; height: auto; display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin: 4px 0; touch-action: pan-y; cursor: grab; user-select: none; }
+  svg { width: 100%; max-width: 420px; height: auto; display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin: 4px 0; touch-action: pan-y; cursor: grab; user-select: none; }
   svg.dragging { cursor: grabbing; }
   .ax { stroke: var(--sourd); stroke-width: 1; opacity: 0.8; }
   .tick { stroke: var(--sourd); stroke-width: 1; opacity: 0.8; }
   .num { fill: var(--pale); font: 9px var(--font-mono); }
   .axname { fill: var(--texte); font: 600 12px var(--font-mono); }
   .axname.dim { fill: var(--sourd); font-weight: 400; }
-  .vp { fill: color-mix(in srgb, var(--ciel) 8%, transparent); stroke: var(--or); stroke-width: 1.2; }
-  .vp.faint { stroke: var(--or); fill: none; stroke-dasharray: 4 4; opacity: 0.6; }
+  .vp { fill: color-mix(in srgb, var(--ciel) 10%, transparent); stroke: var(--ciel); stroke-width: 1.5; }
+  .vp.faint { stroke: var(--ciel); fill: none; stroke-dasharray: 4 4; opacity: 0.7; }
   .grid { stroke: var(--trait); stroke-width: 1; }
   .cell { fill: color-mix(in srgb, var(--ciel) 30%, transparent); stroke: var(--texte); stroke-width: 1.5; }
   .vec { stroke-width: 2.5; }
   .vec.or { stroke: var(--or); }
-  .vec.ciel { stroke: var(--ciel); }
+  .vec.pale { stroke: var(--pale); }
   .vec.red { stroke: var(--rouge); }
   .vec.faint { stroke: var(--trait); stroke-width: 1.5; stroke-dasharray: 3 4; }
   .vec.thick { stroke-width: 3.5; }
   .ray.far { stroke: var(--rouge); stroke-width: 2; stroke-dasharray: 6 5; opacity: 0.6; }
   .cote { stroke: var(--rouge); stroke-width: 1.5; }
   .dot.or { fill: var(--or); }
+  .dot.ciel { fill: var(--ciel); }
   .dot.red { fill: var(--rouge); stroke: var(--encre); stroke-width: 1.5; }
   .dot.tx { fill: var(--encre); stroke: var(--texte); stroke-width: 2; }
   .code { fill: var(--texte); font: 500 11.5px var(--font-mono); }
   .code.tx { fill: var(--texte); }
   .code.or { fill: var(--or); }
   .code.ciel { fill: var(--ciel); }
+  .code.pale { fill: var(--pale); }
   .code.red { fill: var(--rouge); }
   .code.dim { fill: var(--sourd); font: 11px var(--font); }
   .dim { fill: var(--sourd); font: 11px var(--font); }

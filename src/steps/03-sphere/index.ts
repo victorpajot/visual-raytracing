@@ -11,7 +11,7 @@ export const step: StepModule = {
     { id: 'sphereZ', kind: 'range', min: -3, max: 2, step: 0.05, default: -1, primary: true },
     { id: 'sphereY', kind: 'range', min: -1, max: 1, step: 0.05, default: 0 },
     { id: 'negativeT', kind: 'toggle', default: true },
-    { id: 'width', kind: 'range', min: 8, max: 400, step: 1, default: 32 },
+    { id: 'width', kind: 'range', min: 1, max: 400, step: 1, default: 32 },
     { id: 'rays', kind: 'range', min: 0, max: 24, step: 1, default: 12 },
     { id: 'rayAngle', kind: 'range', min: -45, max: 45, step: 0.5, default: 10 },
   ],
@@ -43,6 +43,9 @@ export const step: StepModule = {
   // Petites images (format 16/9) pour bien voir les pixels qui touchent la sphère.
   bookValues: { width: 400 },
   presets: [
+    { label: '1 px', values: { width: 1 } },
+    { label: '2 × 1', values: { width: 2 } },
+    { label: '4 × 2', values: { width: 4 } },
     { label: '8 × 4', values: { width: 8 } },
     { label: '16 × 9', values: { width: 16 } },
     { label: '32 × 18', values: { width: 32 } },

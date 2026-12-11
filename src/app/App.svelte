@@ -71,11 +71,10 @@
   {#if step}
     <!-- En-tête d'une leçon : le chapitre et l'étape, cliquables ; rien d'autre. -->
     <header class="lesson" use:swipe={{ left: () => swipeBy(1), right: () => swipeBy(-1) }}>
-      <a class="brand" href={routeUrl(route.locale, HOME)} onclick={goHome} aria-label={t('home')}>
-        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
-          <circle cx="19" cy="19" r="9.5" fill="var(--or)" />
-          <path d="M3 5 L19 19" stroke="var(--ciel)" stroke-width="2.4" stroke-linecap="round" />
-          <circle cx="3.5" cy="5.5" r="2.2" fill="var(--ciel)" />
+      <a class="home" href={routeUrl(route.locale, HOME)} onclick={goHome} aria-label={t('home')} title={t('home')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 11.5 L12 4 L21 11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M5.5 10.2 V20 H10 V14.5 H14 V20 H18.5 V10.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
         </svg>
       </a>
       <div class="crumb chapter">
@@ -130,7 +129,8 @@
 
 <style>
   .shell { --header-h: 60px; display: flex; flex-direction: column; height: 100dvh; }
-  header { display: flex; align-items: center; gap: 12px; height: var(--header-h); padding: 0 16px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  /* L'en-tête fait partie du cadre, pas de la page : teinte pétrole (--cadre). */
+  header { display: flex; align-items: center; gap: 12px; height: var(--header-h); padding: 0 16px; border-bottom: 1px solid var(--cadre-trait); background: var(--cadre); }
   .brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; color: var(--text); text-decoration: none; }
   .brand:hover strong { color: var(--accent); }
   .logo { width: 30px; height: 30px; flex: none; }
@@ -141,13 +141,14 @@
   .signature:hover { color: var(--or); }
   .tagline { color: var(--text-dim); font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lang { display: flex; gap: 4px; }
-  header button { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 10px; cursor: pointer; }
+  header button { background: var(--cadre-2); border: 1px solid var(--cadre-trait); border-radius: var(--radius); padding: 6px 10px; cursor: pointer; }
   .lang button.active { border-color: var(--accent); color: var(--accent); }
 
   /* En-tête de leçon : logo, chapitre › étape, signature, langue. */
   header.lesson { gap: 6px; }
-  header.lesson .brand { flex: none; }
-  header.lesson .logo { width: 26px; height: 26px; }
+  .home { display: flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; margin-left: -8px; border-radius: var(--radius); color: var(--or); }
+  .home svg { width: 24px; height: 24px; }
+  .home:hover { background: var(--cadre-2); }
   .crumb { min-width: 0; }
   .crumb.chapter { flex: 1 1 auto; max-width: max-content; }
   .crumb.tab { flex: 1 1 auto; max-width: max-content; }
@@ -163,7 +164,7 @@
   @media (max-width: 800px) {
     header { padding: 0 8px; }
     header .signature { display: none; }
-    header.lesson .brand { display: none; }
+    .home { width: 36px; height: 36px; margin-left: -4px; }
     .crumb.chapter, .crumb.tab { flex: 1 1 0; max-width: none; }
     .lang-one { margin-left: auto; padding: 6px 8px; }
   }

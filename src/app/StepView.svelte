@@ -15,6 +15,7 @@
   import Prose from './Prose.svelte';
   import PixelGrid from './figures/PixelGrid.svelte';
   import RayThroughPixel from './figures/RayThroughPixel.svelte';
+  import FocalFigure from './figures/FocalFigure.svelte';
   import RayPixel00 from './figures/RayPixel00.svelte';
   // Three.js chargé à la demande : la page s'affiche sans attendre la vue 3D.
   const backstage3d = import('./backstage/Backstage3D.svelte');
@@ -116,7 +117,9 @@
       {:else if tx.concept}
         <div class="prose lead"><Prose text={tx.concept} /></div>
       {/if}
-      {#if step.figure === 'pixelGrid'}<PixelGrid {locale} />{:else if step.figure === 'rayThroughPixel'}<RayThroughPixel {locale} />{/if}
+      {#each [step.figure ?? []].flat() as fig (fig)}
+        {#if fig === 'pixelGrid'}<PixelGrid {locale} />{:else if fig === 'rayThroughPixel'}<RayThroughPixel {locale} />{:else if fig === 'focal'}<FocalFigure {locale} />{/if}
+      {/each}
       {#if tx.formulaSection}
         {@const f = tx.formulaSection}
         <!-- La formule clé, en grand, puis ses termes et ses opérations. -->

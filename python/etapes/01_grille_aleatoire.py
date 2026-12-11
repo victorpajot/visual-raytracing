@@ -1,5 +1,5 @@
-#fr Étape 1, variation : la même grille, mais chaque pixel reçoit trois nombres tirés au hasard.
-#en Step 1, variation: the same grid, but each pixel gets three random numbers.
+#fr Étape 1, cas pratique 2 : la même grille, mais chaque pixel reçoit trois nombres tirés au hasard.
+#en Step 1, case 2: the same grid, but each pixel gets three random numbers.
 import random
 
 width = 256

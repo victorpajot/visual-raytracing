@@ -72,6 +72,14 @@ export interface BackstageOptions {
 /** Fonctionnalités moteur requises (verrouille les réglages des étapes suivantes). */
 export type EngineFeature = 'diffuse' | 'metal' | 'dielectric' | 'defocus' | 'positionableCamera';
 
+export interface PracticeCase {
+  /** Titre court (ex. « Un dégradé »). */
+  title: string;
+  text: string;
+  /** La formule, affichée telle quelle sous le texte. */
+  formula?: string;
+}
+
 export interface StepTexts {
   title: string;
   /**
@@ -84,8 +92,11 @@ export interface StepTexts {
   ideas?: string[];
   /** Cas pratique : ce qu'on range concrètement dans les pixels à cette étape. */
   practice?: string;
-  /** Variation proposée dans le cas pratique (bouton qui applique `StepModule.variation`). */
-  variation?: string;
+  /**
+   * Plusieurs cas pratiques à la suite (remplace `practice`), chacun avec sa formule.
+   * Le n-ième s'applique avec les réglages `StepModule.cases[n]`.
+   */
+  cases?: PracticeCase[];
   /** 2. Comment le code Python traduit le concept (affiché au-dessus de l'extrait). */
   code?: string;
   /** 3. Ce que montre le rendu et quoi manipuler. */
@@ -125,8 +136,8 @@ export interface StepModule {
    * `source` vient d'un import `?raw` du fichier.
    */
   python?: PythonSource | ((values: ParamValues) => PythonSource);
-  /** Réglages appliqués par le bouton « Essayer la variation » du cas pratique. */
-  variation?: ParamValues;
+  /** Réglages de chaque cas pratique (même ordre que `texts.*.cases`). */
+  cases?: ParamValues[];
   /** Réglages prédéfinis affichés à côté de « Valeurs du livre » (libellé neutre, ex. « 8 × 8 »). */
   presets?: { label: string; values: ParamValues }[];
   /** Schéma illustrant le concept (composant de src/app/figures). */

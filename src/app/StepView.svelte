@@ -117,17 +117,40 @@
         <div class="prose lead"><Prose text={tx.concept} /></div>
       {/if}
       {#if step.figure === 'pixelGrid'}<PixelGrid {locale} />{:else if step.figure === 'rayThroughPixel'}<RayThroughPixel {locale} />{/if}
+      {#if tx.formulaSection}
+        {@const f = tx.formulaSection}
+        <!-- La formule clé, en grand, puis ses termes et ses opérations. -->
+        <section class="formula">
+          <h3>{t('formulaTitle')}</h3>
+          <div class="expr"><Prose text={f.expr} /></div>
+          {#if f.read}<div class="read"><Prose text={f.read} /></div>{/if}
+          <h4>{t('formulaTerms')}</h4>
+          <dl>
+            {#each f.terms as term, n (n)}
+              <div class="term"><dt><span class="sym"><Prose text={term.sym} /></span><span class="name">{term.name}</span></dt><dd><Prose text={term.text} /></dd></div>
+            {/each}
+          </dl>
+          {#if f.ops}
+            <h4>{t('formulaOps')}</h4>
+            <dl>
+              {#each f.ops as op, n (n)}
+                <div class="term"><dt><span class="sym"><Prose text={op.sym} /></span><span class="name">{op.name}</span></dt><dd><Prose text={op.text} /></dd></div>
+              {/each}
+            </dl>
+          {/if}
+          {#if f.example}<div class="example"><h4>{t('formulaExample')}</h4><Prose text={f.example} /></div>{/if}
+        </section>
+      {/if}
       {#if tx.practice && !tx.cases}
         <div class="practice">
           <h3>{t('practice')}</h3>
           <Prose text={tx.practice} />
         </div>
       {:else if tx.cases}
-        {#if tx.practice}<div class="practice-lead"><Prose text={tx.practice} /></div>{/if}
         {#each tx.cases as c, n (n)}
           <div class="practice" class:on={activeCase === n}>
             <h3>{t('practice')} {n + 1} · {c.title}</h3>
-            <Prose text={c.text} />
+            {#if c.text}<Prose text={c.text} />{/if}
             {#if c.formula}<pre class="case-formula">{c.formula}</pre>{/if}
             {#if c.worked === 'rayPixel00'}<RayPixel00 {locale} {values} />{/if}
             {#if step.cases?.[n]}
@@ -276,8 +299,22 @@
   .idea :global(p), .practice :global(p) { margin: 0; }
   .practice { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
   .practice.on { background: color-mix(in srgb, var(--ciel) 6%, transparent); }
-  .practice-lead { max-width: 72ch; }
-  .practice-lead :global(p) { margin: 0; }
+  .formula { max-width: 72ch; border-left: 3px solid var(--texte); padding: 2px 0 2px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .formula h3 { margin: 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--texte); }
+  .formula h4 { margin: 8px 0 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); }
+  .formula .expr { padding: 12px 16px; background: var(--surface-2); border-radius: 8px; overflow-x: auto; }
+  .formula .expr :global(p) { margin: 0; font: 600 1.35rem/1.4 var(--font-mono); white-space: nowrap; }
+  .formula .read :global(p) { margin: 0; color: var(--sourd); }
+  .formula dl { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .formula .term { display: grid; grid-template-columns: minmax(9rem, max-content) 1fr; gap: 4px 14px; align-items: baseline; }
+  .formula dt { display: flex; flex-direction: column; gap: 2px; }
+  .formula .sym :global(p) { margin: 0; font: 600 1.05rem var(--font-mono); white-space: nowrap; }
+  .formula .name { font-size: 0.8rem; color: var(--text-dim); }
+  .formula dd { margin: 0; }
+  .formula dd :global(p) { margin: 0; }
+  .formula .example { padding: 8px 12px; background: var(--surface-2); border-radius: 8px; }
+  .formula .example h4 { margin: 0 0 4px; }
+  .formula .example :global(p) { margin: 0; font-family: var(--font-mono); font-size: 0.9rem; }
   .case-formula { max-width: 100%; overflow-x: auto; box-sizing: border-box; margin: 0; padding: 8px 12px; background: var(--surface-2); border-radius: 8px; font-family: var(--font-mono); font-size: 0.88rem; color: var(--text); white-space: pre; }
   .practice button { background: var(--surface-2); border: 1px solid var(--ciel); color: var(--ciel); border-radius: var(--radius); padding: 6px 12px; cursor: pointer; font-size: 0.85rem; }
   .case-on { margin: 0; color: var(--ciel); font-size: 0.85rem; }
@@ -318,6 +355,8 @@
   @media (max-width: 800px) {
     .step { padding: 14px 10px 28px; gap: 12px; }
     .lead { font-size: 1rem; }
+    .formula .term { grid-template-columns: 1fr; gap: 2px; }
+    .formula .expr :global(p) { font-size: 1.1rem; }
     .panels { grid-template-columns: 1fr; }
     .panels > * { grid-column: 1 !important; grid-row: auto !important; }
     [data-tab='backstage'] .render-box { width: 55%; order: 3; }

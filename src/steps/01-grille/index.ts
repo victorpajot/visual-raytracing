@@ -52,8 +52,6 @@ export const step: StepModule = {
         "**Une grille de pixels.** Une image peut être vue comme une grille : des lignes empilées de haut en bas, des pixels alignés de gauche à droite. Chaque pixel a une adresse : sa colonne i et sa ligne j, comptées depuis 0 en haut à gauche.",
         "**Des données dans chaque pixel.** Le plus souvent une couleur (rouge, vert, bleu), mais aussi un alpha, une profondeur Z, un vecteur de mouvement… autant de canaux, comme les AOV d'un EXR. Le travail d'un raytracer : trouver ces données pour chaque case.",
       ],
-      practice:
-        "Ici, chaque pixel ne porte qu'une couleur : trois canaux (rouge, vert, bleu), chacun entre 0 et 1. Pour la remplir, il faut une règle qui donne ces trois nombres à partir de l'adresse (i, j). Aucun rayon pour l'instant. Deux règles possibles :",
       cases: [
         {
           title: 'Un dégradé (le livre)',
@@ -82,8 +80,6 @@ export const step: StepModule = {
         "**A grid of pixels.** An image can be seen as a grid: rows stacked from top to bottom, pixels lined up from left to right. Each pixel has an address: its column i and its row j, counted from 0 at the top left.",
         "**Data in every pixel.** Most often a colour (red, green, blue), but also an alpha, a depth Z, a motion vector… as many channels, like the AOVs of an EXR. The job of a ray tracer: finding that data for every cell.",
       ],
-      practice:
-        "Here, each pixel only carries a colour: three channels (red, green, blue), each between 0 and 1. To fill it, we need a rule that gives these three numbers from the address (i, j). No ray yet. Two possible rules:",
       cases: [
         {
           title: 'A gradient (the book)',

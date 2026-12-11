@@ -9,8 +9,8 @@
   let { locale }: { locale: Locale } = $props();
   const W = 6, H = 4, C = 64, X0 = 64, Y0 = 52;
   const L = {
-    fr: { cols: 'colonne i →', rows: 'ligne j ↓', caption: 'Une image de 6 × 4 pixels. Chaque case porte son adresse (i, j) ; en Python, on la lit image[j][i].', pixel: 'image[0][5] =' },
-    en: { cols: 'column i →', rows: 'row j ↓', caption: 'A 6 × 4 pixel image. Each cell shows its address (i, j); in Python, we read it as image[j][i].', pixel: 'image[0][5] =' },
+    fr: { cols: 'colonne i →', rows: 'ligne j ↓', caption: 'Une image de 6 × 4 pixels : chaque case porte son adresse (i, j).', pixel: 'image[0][5] =' },
+    en: { cols: 'column i →', rows: 'row j ↓', caption: 'A 6 × 4 pixel image: each cell shows its address (i, j).', pixel: 'image[0][5] =' },
   };
   const tx = $derived(L[locale]);
   const cells = Array.from({ length: W * H }, (_, k) => {

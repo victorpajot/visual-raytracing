@@ -69,7 +69,24 @@ export const step: StepModule = {
         "Le disque rouge, c'est l'ensemble des rayons qui touchent. Déplace la sphère, puis pousse-la derrière la caméra : elle apparaît quand même, car ce test ne regarde pas de quel côté de l'œil se trouve la sphère. Le correctif (ne garder que t > 0) arrive au chapitre suivant.",
       backstage:
         "En 3D, la caméra, la sphère et une partie des rayons : ceux qui touchent la sphère s'arrêtent sur sa surface et deviennent rouges, les autres filent vers le ciel. Clique sur un pixel du rendu pour voir son rayon.\n\nEn dessous, une coupe de la scène dans le plan vertical de la caméra. Change l'angle du rayon étudié et regarde le discriminant changer de signe quand le rayon quitte la sphère.",
-      formula: '(b·b)·t² − 2·b·(C − Q)·t + (C − Q)·(C − Q) − r² = 0\ndiscriminant = h² − a·c',
+      formulaSection: {
+        expr: 'a·t² − 2h·t + c = 0   avec   a = {{rouge:d}}·{{rouge:d}}   h = {{rouge:d}}·(C − {{or:Q}})   c = (C − {{or:Q}})·(C − {{or:Q}}) − r²',
+        read: "« À quelle distance t le point P(t) du {{rouge:rayon}} est-il exactement à r du centre C ? » Une équation du second degré en t ; son discriminant h² − a·c dit s'il y a une réponse.",
+        terms: [
+          { sym: '{{or:Q}}', name: 'l’origine du rayon', text: "L'œil, [0, 0, 0] ici. (Le livre écrit Q pour ne pas confondre avec le centre C.)" },
+          { sym: '{{rouge:d}}', name: 'la direction du rayon', text: "La flèche de l'étape 2 : pixel_center − œil." },
+          { sym: 'C', name: 'le centre de la sphère', text: 'Un point, réglable ici en y et en z.' },
+          { sym: 'r', name: 'le rayon de la sphère', text: 'Sa taille, un nombre. Rien à voir avec les rayons lancés depuis la caméra.' },
+          { sym: 't', name: 'l’inconnue', text: 'Le nombre de pas le long du rayon. S’il existe un t, le rayon touche la sphère ; le plus petit t positif est le point d’entrée.' },
+          { sym: 'a, h, c', name: 'trois nombres', text: 'Les coefficients de l’équation, calculés une fois par rayon avec trois produits scalaires.' },
+        ],
+        ops: [
+          { sym: 'u·v', name: 'le produit scalaire', text: 'Deux flèches → un seul nombre : [a, b, c]·[x, y, z] = a·x + b·y + c·z. Il mesure à quel point les deux flèches vont dans le même sens : positif si elles se suivent, nul si elles sont perpendiculaires, négatif si elles s’opposent.' },
+          { sym: 'v·v', name: 'une longueur au carré', text: 'Le produit scalaire d’une flèche avec elle-même, c’est sa longueur au carré : x² + y² + z². C’est ainsi que « distance au centre = r » devient « (P − C)·(P − C) = r² », sans racine carrée.' },
+          { sym: 'C − {{or:Q}}', name: 'soustraire deux points', text: 'La flèche de l’œil au centre de la sphère.' },
+          { sym: 'h² − a·c', name: 'le discriminant', text: 'Négatif : aucune solution, le rayon rate la sphère. Nul : il la frôle. Positif : deux solutions, il entre et il ressort.' },
+        ],
+      },
       bridge: 'Test d’intersection, coût par objet (chaque rayon teste chaque sphère).',
       params: {
         sphereZ: 'Position de la sphère (z)',
@@ -95,7 +112,24 @@ export const step: StepModule = {
         "The red disc is the set of rays that hit. Move the sphere, then push it behind the camera: it still shows up, because this test does not check on which side of the eye the sphere is. The fix (keep only t > 0) comes in the next chapter.",
       backstage:
         "In 3D, the camera, the sphere and some of the rays: those that hit the sphere stop on its surface and turn red, the others fly off to the sky. Click a pixel in the render to see its ray.\n\nBelow, a section of the scene in the camera's vertical plane. Change the angle of the studied ray and watch the discriminant change sign when the ray leaves the sphere.",
-      formula: '(b·b)·t² − 2·b·(C − Q)·t + (C − Q)·(C − Q) − r² = 0\ndiscriminant = h² − a·c',
+      formulaSection: {
+        expr: 'a·t² − 2h·t + c = 0   with   a = {{rouge:d}}·{{rouge:d}}   h = {{rouge:d}}·(C − {{or:Q}})   c = (C − {{or:Q}})·(C − {{or:Q}}) − r²',
+        read: '“At which distance t is the point P(t) of the {{rouge:ray}} exactly r away from the centre C?” A quadratic equation in t; its discriminant h² − a·c says whether there is an answer.',
+        terms: [
+          { sym: '{{or:Q}}', name: 'the ray origin', text: 'The eye, [0, 0, 0] here. (The book writes Q so as not to confuse it with the centre C.)' },
+          { sym: '{{rouge:d}}', name: 'the ray direction', text: 'The arrow from step 2: pixel_center − eye.' },
+          { sym: 'C', name: 'the centre of the sphere', text: 'A point, adjustable here in y and z.' },
+          { sym: 'r', name: 'the radius of the sphere', text: 'Its size, a number. Nothing to do with the rays cast from the camera.' },
+          { sym: 't', name: 'the unknown', text: 'The number of steps along the ray. If a t exists, the ray hits the sphere; the smallest positive t is the entry point.' },
+          { sym: 'a, h, c', name: 'three numbers', text: 'The coefficients of the equation, computed once per ray with three dot products.' },
+        ],
+        ops: [
+          { sym: 'u·v', name: 'the dot product', text: 'Two arrows → a single number: [a, b, c]·[x, y, z] = a·x + b·y + c·z. It measures how much the two arrows point the same way: positive if they agree, zero if perpendicular, negative if they oppose.' },
+          { sym: 'v·v', name: 'a squared length', text: 'The dot product of an arrow with itself is its squared length: x² + y² + z². That is how “distance to the centre = r” becomes “(P − C)·(P − C) = r²”, with no square root.' },
+          { sym: 'C − {{or:Q}}', name: 'subtract two points', text: 'The arrow from the eye to the centre of the sphere.' },
+          { sym: 'h² − a·c', name: 'the discriminant', text: 'Negative: no solution, the ray misses the sphere. Zero: it grazes it. Positive: two solutions, it goes in and comes out.' },
+        ],
+      },
       bridge: 'Intersection test, per-object cost (every ray tests every sphere).',
       params: {
         sphereZ: 'Sphere position (z)',

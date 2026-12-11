@@ -72,10 +72,24 @@ export interface BackstageOptions {
 /** Fonctionnalités moteur requises (verrouille les réglages des étapes suivantes). */
 export type EngineFeature = 'diffuse' | 'metal' | 'dielectric' | 'defocus' | 'positionableCamera';
 
+export interface FormulaSection {
+  /** La formule telle qu'affichée, en police mono. */
+  expr: string;
+  /** Sa lecture en une phrase. */
+  read?: string;
+  /** Les termes : symbole, nom court, explication. */
+  terms: { sym: string; name: string; text: string }[];
+  /** Les opérations mathématiques : symbole, nom, explication. */
+  ops?: { sym: string; name: string; text: string }[];
+  /** Un exemple chiffré. */
+  example?: string;
+}
+
 export interface PracticeCase {
   /** Titre court (ex. « Un dégradé »). */
   title: string;
-  text: string;
+  /** Texte du cas (pas de description de ce qui va suivre : le titre suffit). */
+  text?: string;
   /** La formule, affichée telle quelle sous le texte. */
   formula?: string;
   /** Calcul détaillé, pas à pas, avec les réglages courants (composant de src/app/figures). */
@@ -99,6 +113,11 @@ export interface StepTexts {
    * Le n-ième s'applique avec les réglages `StepModule.cases[n]`.
    */
   cases?: PracticeCase[];
+  /**
+   * « La formule » : la formule clé de l'étape, en grand, puis chaque terme et chaque opération
+   * expliqués (jetons de couleur {{or:…}} {{ciel:…}} {{rouge:…}} autorisés partout).
+   */
+  formulaSection?: FormulaSection;
   /** 2. Comment le code Python traduit le concept (affiché au-dessus de l'extrait). */
   code?: string;
   /** 3. Ce que montre le rendu et quoi manipuler. */

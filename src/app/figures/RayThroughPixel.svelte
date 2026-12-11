@@ -12,13 +12,13 @@
       eye: 'œil', eyeSub: 'origine du rayon', viewport: 'capteur', pixels: 'une case = un pixel',
       center: 'centre du pixel', dir: 'direction = centre − œil', beyond: 'le rayon continue vers la scène',
       behind: 'rien derrière l’œil', focal: 'focale', axis: 'axe de visée',
-      caption: "Vue de profil. Le rayon part de l'œil, passe par le centre d'une case du viewport et continue tout droit, sans fin, d'un seul côté : c'est une demi-droite. Chacun de ses points s'écrit P(t) = œil + t · direction.",
+      caption: "Vue de profil : le rayon part de l'œil, passe par le centre d'une case du capteur et continue tout droit.",
     },
     en: {
       eye: 'eye', eyeSub: 'ray origin', viewport: 'sensor', pixels: 'one cell = one pixel',
       center: 'pixel centre', dir: 'direction = centre − eye', beyond: 'the ray goes on into the scene',
       behind: 'nothing behind the eye', focal: 'focal length', axis: 'viewing axis',
-      caption: "Side view. The ray leaves the eye, goes through the centre of a viewport cell and keeps going straight, endlessly, in one direction only: it is a half-line. Each of its points is written P(t) = eye + t · direction.",
+      caption: "Side view: the ray leaves the eye, goes through the centre of a sensor cell and keeps going straight.",
     },
   };
   const tx = $derived(L[locale]);

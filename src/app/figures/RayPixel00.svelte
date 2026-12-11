@@ -17,7 +17,7 @@
   const T = {
     fr: {
       intro: (w: number, h: number) =>
-        `Avec les réglages actuels : une image de ${w} × ${h} pixels. Choisis un pixel en cliquant sur sa case du schéma, ou avec i et j : le calcul suit. Chaque ligne ci-dessous est une ligne du code Python.`,
+        `Avec les réglages actuels : une image de ${w} × ${h} pixels. Choisis un pixel en cliquant sur sa case du schéma, ou avec i et j : le calcul suit. Chaque ligne ci-dessous est une ligne du code Python ; clique sur une variable soulignée pour retrouver la ligne qui la calcule.`,
       steps: [
         ["L'œil", "La position de la caméra : l'origine de tous les rayons. On la met au centre du monde."],
         ['La taille du viewport', "Sa hauteur est un réglage. Sa largeur s'en déduit pour garder les proportions de l'image."],
@@ -29,13 +29,13 @@
         ['La direction du rayon', "La flèche qui va de l'œil au centre de la case. Le rayon est la demi-droite œil + t · direction."],
         ['Sa couleur', "Le rayon ne touche rien : on lit le fond. On ramène la direction à une longueur de 1, on regarde sa hauteur y (entre −1 et 1), qu'on convertit en a entre 0 et 1, puis on mélange blanc et bleu."],
       ],
-      chosen: 'pixel choisi', col: 'i (colonne)', row: 'j (ligne)',
+      chosen: 'pixel choisi', col: 'i (colonne)', row: 'j (ligne)', goto: 'Voir le calcul, ligne',
       corner: 'coin', eyeMark: "l'œil est derrière ce point", p00: 'pixel (0, 0)',
       caption: "Le viewport vu de face, depuis l'œil. Le centre du pixel (0, 0) est à un demi-pas du coin, dans chaque direction. Clique sur une case pour choisir le pixel.",
     },
     en: {
       intro: (w: number, h: number) =>
-        `With the current settings: an image of ${w} × ${h} pixels. Pick a pixel by clicking its cell (or with i and j): the computation follows. Each line below is a line of the Python code.`,
+        `With the current settings: an image of ${w} × ${h} pixels. Pick a pixel by clicking its cell (or with i and j): the computation follows. Each line below is a line of the Python code; click an underlined variable to find the line that computes it.`,
       steps: [
         ['The eye', 'The position of the camera: the origin of every ray. We put it at the centre of the world.'],
         ['The size of the viewport', 'Its height is a setting. Its width follows, to keep the proportions of the image.'],
@@ -47,7 +47,7 @@
         ['The ray direction', 'The arrow from the eye to the centre of the cell. The ray is the half-line eye + t · direction.'],
         ['Its colour', 'The ray hits nothing: we read the background. We bring the direction to a length of 1, look at its height y (between −1 and 1), turn it into a between 0 and 1, then mix white and blue.'],
       ],
-      chosen: 'chosen pixel', col: 'i (column)', row: 'j (row)',
+      chosen: 'chosen pixel', col: 'i (column)', row: 'j (row)', goto: 'See the computation, line',
       corner: 'corner', eyeMark: 'the eye is behind this point', p00: 'pixel (0, 0)',
       caption: 'The viewport seen from the front, from the eye. The centre of pixel (0, 0) is half a step from the corner, in each direction. Click a cell to pick the pixel.',
     },
@@ -79,6 +79,34 @@
       ['color = (1 − a) × [1, 1, 1] + a × [0.5, 0.7, 1]', v3(c.color)],
     ],
   ] as [string, string][][]);
+
+  // Chaque variable d'une formule renvoie à la ligne qui la calcule (clic → défilement + surbrillance).
+  const DEFINED_AT: Record<string, number> = {
+    eye: 0, viewport_height: 1, viewport_width: 1, viewport_u: 2, viewport_v: 2, pixel_delta_u: 3, pixel_delta_v: 3,
+    upper_left: 4, pixel00: 5, pixel_center: 6, direction: 7, length: 8, unit: 8,
+  };
+  type Part = { text: string; to?: number };
+  function parts(code: string, here: number): Part[] {
+    const out: Part[] = [];
+    let last = 0;
+    for (const m of code.matchAll(/[A-Za-z_][A-Za-z0-9_]*/g)) {
+      const to = DEFINED_AT[m[0]];
+      if (to === undefined || to === here) continue;
+      if (m.index! > last) out.push({ text: code.slice(last, m.index) });
+      out.push({ text: m[0], to });
+      last = m.index! + m[0].length;
+    }
+    if (last < code.length) out.push({ text: code.slice(last) });
+    return out;
+  }
+  let flash = $state(-1);
+  let flashTimer: ReturnType<typeof setTimeout> | undefined;
+  function jump(to: number) {
+    document.getElementById(`rp-step-${to}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    flash = to;
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => (flash = -1), 1600);
+  }
 
   // Schéma : la vraie grille de l'image tant qu'elle reste lisible (≤ 32 colonnes), sinon une grille
   // illustrative de 8 × 4 et le choix du pixel passe par les champs i, j.
@@ -151,13 +179,16 @@
 
   <ol>
     {#each tx.steps as [title, text], k (k)}
-      <li>
+      <li id="rp-step-{k}" class:flash={flash === k}>
         <p><strong>{title}.</strong> {text}</p>
         <RayStepFigure {k} {c} {locale} {real} />
         <table>
           <tbody>
             {#each rows[k] as [code, value] (code)}
-              <tr><td class="f">{code}</td><td class="v">{value}</td></tr>
+              <tr>
+                <td class="f">{#each parts(code, k) as part, n (n)}{#if part.to !== undefined}<button class="var" title={`${tx.goto} ${part.to + 1}`} onclick={() => jump(part.to!)}>{part.text}</button>{:else}{part.text}{/if}{/each}</td>
+                <td class="v">{value}</td>
+              </tr>
             {/each}
           </tbody>
         </table>
@@ -194,6 +225,10 @@
   .dim { fill: var(--sourd); font: 12px var(--font); }
   ol { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 12px; }
   li p { margin: 0 0 4px; }
+  li { border-radius: 8px; transition: background 0.4s, box-shadow 0.4s; }
+  li.flash { background: color-mix(in srgb, var(--or) 10%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--or) 10%, transparent); }
+  .var { all: unset; cursor: pointer; color: var(--ciel); text-decoration: underline dotted; text-underline-offset: 3px; border-radius: 3px; }
+  .var:hover, .var:focus-visible { background: color-mix(in srgb, var(--ciel) 18%, transparent); outline: none; }
   table { border-collapse: collapse; font-family: var(--font-mono); font-size: 0.82rem; width: 100%; }
   td { padding: 3px 8px; background: var(--surface-2); border-bottom: 1px solid var(--bg); vertical-align: top; }
   td.f { color: var(--text); word-break: break-word; }

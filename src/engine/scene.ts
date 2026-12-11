@@ -48,10 +48,12 @@ export interface CameraParams {
  *  - background : chapitre 4, couleur du fond selon la direction du rayon ;
  *  - flat : chapitre 5, couleur unie de l'objet touché ;
  *  - normals : chapitre 6, couleur = normale au point touché ;
- *  - path : chapitres 9 et suivants, path tracing complet.
+ *  - path : chapitres 9 et suivants, path tracing complet ;
+ *  - random : variation de l'étape 1, trois nombres tirés au hasard par pixel (pas de rayon).
  */
-export type Integrator = 'gradient' | 'background' | 'flat' | 'normals' | 'path';
-export const INTEGRATORS: Integrator[] = ['gradient', 'background', 'flat', 'normals', 'path'];
+export type Integrator = 'gradient' | 'background' | 'flat' | 'normals' | 'path' | 'random';
+// L'ordre fixe le code passé au GPU (3 bits) : ne pas réordonner, ajouter à la fin.
+export const INTEGRATORS: Integrator[] = ['gradient', 'background', 'flat', 'normals', 'path', 'random'];
 
 export interface RenderSettings {
   samplesPerPixel: number;

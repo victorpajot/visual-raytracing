@@ -48,8 +48,13 @@ export const step: StepModule = {
   texts: {
     fr: {
       title: 'Rayons et caméra',
-      concept:
-        "Pour remplir la grille avec une vraie scène, on se met à la place de la caméra. Devant elle, on pose un rectangle, le viewport, découpé comme la grille de l'image : une case par pixel.\n\nPour chaque pixel, on lance un rayon : une demi-droite qui part de l'œil et passe par le centre de la case. Un rayon se décrit par un point de départ et une direction, deux triplets de nombres, comme un pixel.\n\nLa couleur du pixel, c'est ce que voit son rayon. Mais la scène est encore vide : le rayon ne touche rien. Il faut pourtant lui donner une couleur, celle du fond.\n\nPour simplifier, le livre choisit un fond en dégradé : plus le rayon pointe vers le haut, plus il est bleu ; plus il pointe vers le bas, plus il est blanc. C'est un choix arbitraire, l'équivalent d'un dôme d'environnement très simple, pas un phénomène physique. Les rayons du haut de l'image pointent vers le haut, donc le haut de l'image est bleu ; ceux du bas pointent vers le bas, donc le bas est blanc.\n\nCe dégradé sert de test : il montre d'un coup d'œil que chaque rayon part dans la bonne direction. S'il était à l'envers, la caméra le serait aussi.",
+      ideas: [
+        "**Une caméra et son viewport.** Devant l'œil, on pose un rectangle découpé comme la grille de l'image : une case par pixel.",
+        "**Un rayon par pixel.** Une demi-droite qui part de l'œil et passe par le centre de la case. Elle se décrit par un point de départ et une direction : deux triplets de nombres, comme un pixel.",
+        "**La couleur du pixel, c'est ce que voit son rayon.**",
+      ],
+      practice:
+        "La scène est encore vide : les rayons ne touchent rien. Pour leur donner quand même une couleur, le livre choisit un fond en dégradé : plus le rayon pointe vers le haut, plus il est bleu ; plus il pointe vers le bas, plus il est blanc. C'est un choix arbitraire, l'équivalent d'un dôme d'environnement minimal, qui sert de test : si le dégradé était à l'envers, la caméra le serait aussi.",
       code:
         "La caméra devient quelques triplets : la position de l'œil, les deux bords du viewport et le pas d'un pixel au suivant. La boucle est celle de l'étape 1 ; seule change la façon de trouver les trois nombres : on construit la direction du rayon, puis `ray_color` en donne la couleur.",
       render:
@@ -62,8 +67,13 @@ export const step: StepModule = {
     },
     en: {
       title: 'Rays and camera',
-      concept:
-        "To fill the grid with a real scene, we stand where the camera is. In front of it, we place a rectangle, the viewport, divided like the image grid: one cell per pixel.\n\nFor each pixel, we cast a ray: a half-line that leaves the eye and goes through the centre of the cell. A ray is described by a starting point and a direction, two triplets of numbers, like a pixel.\n\nThe colour of the pixel is what its ray sees. But the scene is still empty: the ray hits nothing. We still have to give it a colour, the background colour.\n\nTo keep things simple, the book picks a gradient background: the more the ray points up, the bluer it is; the more it points down, the whiter it is. It is an arbitrary choice, the equivalent of a very simple environment dome, not a physical phenomenon. Rays at the top of the image point up, so the top of the image is blue; rays at the bottom point down, so the bottom is white.\n\nThis gradient is a test: it shows at a glance that every ray leaves in the right direction. If it were upside down, so would the camera.",
+      ideas: [
+        "**A camera and its viewport.** In front of the eye, we place a rectangle divided like the image grid: one cell per pixel.",
+        "**One ray per pixel.** A half-line that leaves the eye and goes through the centre of the cell. It is described by a starting point and a direction: two triplets of numbers, like a pixel.",
+        "**The colour of the pixel is what its ray sees.**",
+      ],
+      practice:
+        "The scene is still empty: the rays hit nothing. To give them a colour anyway, the book picks a gradient background: the more the ray points up, the bluer; the more it points down, the whiter. It is an arbitrary choice, the equivalent of a minimal environment dome, and it works as a test: if the gradient were upside down, so would the camera.",
       code:
         "The camera becomes a few triplets: the position of the eye, the two edges of the viewport and the step from one pixel to the next. The loop is the one from step 1; only the way of finding the three numbers changes: we build the ray direction, then `ray_color` gives its colour.",
       render:

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { localizedSource, parsePython } from '../src/app/python';
 import { steps } from '../src/steps/registry';
-import { LOCALES } from '../src/steps/types';
+import { LOCALES, pythonFor, type PythonSource } from '../src/steps/types';
 
 const SRC = `#fr Bonjour
 #en Hello
@@ -22,9 +22,17 @@ describe('extraits Python affichés', () => {
     expect(localizedSource(SRC, 'en')).toBe('# Hello\nx = 1\ny = "a # pas un commentaire"');
   });
 
-  for (const step of steps.filter((s) => s.python)) {
-    it(`${step.id} : chaque commentaire existe dans toutes les langues`, () => {
-      const src = step.python!.source;
+  // Toutes les sources d'une étape : celle par défaut et celle de sa variation éventuelle.
+  const sources: [string, PythonSource][] = [];
+  for (const step of steps) {
+    for (const v of [{}, step.variation ?? {}]) {
+      const py = pythonFor(step, { ...Object.fromEntries(step.params.map((p) => [p.id, p.default])), ...v });
+      if (py && !sources.some(([, s]) => s.file === py.file)) sources.push([step.id, py]);
+    }
+  }
+  for (const [id, py] of sources) {
+    it(`${id} (${py.file}) : chaque commentaire existe dans toutes les langues`, () => {
+      const src = py.source;
       const count = (l: string) => src.split('\n').filter((x) => x.trimStart().startsWith(`#${l} `)).length;
       for (const l of LOCALES) expect(count(l), l).toBeGreaterThan(0);
       for (const l of LOCALES) expect(count(l), l).toBe(count(LOCALES[0]));

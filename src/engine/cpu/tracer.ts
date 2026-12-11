@@ -248,6 +248,11 @@ export function traceSample(cs: CompiledScene, i: number, j: number, sample: num
     const { imageWidth: w, imageHeight: h } = cs.camera;
     return { color: new Vec3(i / Math.max(1, w - 1), j / Math.max(1, h - 1), 0), path: recordPath ? [] : undefined, randomCalls: 0 };
   }
+  if (render.integrator === 'random') {
+    // Variation de l'étape 1 : trois nombres au hasard, tirés avec le générateur du sample.
+    const c = new Vec3(rng.random(), rng.random(), rng.random());
+    return { color: c, path: recordPath ? [] : undefined, randomCalls: rng.count };
+  }
   const path = recordPath ? [] : undefined;
   const r = getRay(cs.camera, i, j, rng, render.jitter ?? true);
   const color = rayColor(cs, r, render.maxDepth, rng, path);

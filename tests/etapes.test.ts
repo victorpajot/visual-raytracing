@@ -9,14 +9,15 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { compileScene, traceSample } from '../src/engine/cpu/tracer';
 import { steps } from '../src/steps/registry';
-import { defaultValues } from '../src/steps/types';
+import { defaultValues, pythonFor } from '../src/steps/types';
 
 const FILE = new URL('../fixtures/etapes-pixels.json', import.meta.url);
 
 function compute() {
   const out: Record<string, { script: string; width: number; height: number; pixels: { i: number; j: number; color: number[] }[] }> = {};
   for (const step of steps) {
-    if (!step.python) continue;
+    const py = pythonFor(step, defaultValues(step));
+    if (!py) continue;
     const cs = compileScene(step.scene(defaultValues(step)));
     const { imageWidth: w, imageHeight: h } = cs.camera;
     const pixels = [];
@@ -25,7 +26,7 @@ function compute() {
     for (let gy = 0; gy < 6; gy++)
       for (let gx = 0; gx < 8; gx++) coords.push([Math.floor(((gx + 0.5) * w) / 8), Math.floor(((gy + 0.5) * h) / 6)]);
     for (const [i, j] of coords) pixels.push({ i, j, color: traceSample(cs, i, j, 0).color.toArray() });
-    out[step.id] = { script: step.python.file, width: w, height: h, pixels };
+    out[step.id] = { script: py.file, width: w, height: h, pixels };
   }
   return { generatedBy: 'tests/etapes.test.ts', steps: out };
 }

@@ -46,6 +46,7 @@ const runs = [
   { label: 'flat', query: '&integrator=flat&jitter=0' },
   { label: 'flat t<0', query: '&integrator=flat&jitter=0&tmin=-inf' },
   { label: 'gradient', query: '&integrator=gradient' },
+  { label: 'random', query: '&integrator=random' },
 ];
 
 for (const run of runs) try {

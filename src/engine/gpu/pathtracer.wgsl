@@ -14,7 +14,7 @@ struct Params {
   defocusU: vec3f, sampleCount: u32,
   defocusV: vec3f, maxDepth: u32,
   defocusAngle: f32, tMin: f32, sphereCount: u32,
-  // bits 0-2 : intégrateur (0 gradient, 1 background, 2 flat, 3 normals, 4 path) ; bit 3 : pas de jitter.
+  // bits 0-2 : intégrateur (0 gradient, 1 background, 2 flat, 3 normals, 4 path, 5 random) ; bit 3 : pas de jitter.
   flags: u32,
 };
 
@@ -134,6 +134,7 @@ const INT_GRADIENT = 0u;
 const INT_BACKGROUND = 1u;
 const INT_NORMALS = 3u;
 const INT_PATH = 4u;
+const INT_RANDOM = 5u;
 
 // Intégrateurs des premiers chapitres (directColor() en TS) : un seul rayon, pas de rebond.
 fn directColor(ro: vec3f, rd: vec3f, integrator: u32) -> vec3f {
@@ -200,6 +201,13 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
       continue;
     }
     var state = sampleSeed(P.seed, pixelIndex, P.sampleStart + k);
+    if (integrator == INT_RANDOM) {
+      let r = random(&state);
+      let g = random(&state);
+      let b = random(&state);
+      sum += vec3f(r, g, b);
+      continue;
+    }
     // camera::get_ray ; avant le chapitre 8, rayon au centre du pixel, sans tirage.
     var ox = 0.0;
     var oy = 0.0;

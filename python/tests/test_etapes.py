@@ -24,3 +24,12 @@ def test_extrait_identique_au_moteur(step_id, tmp_path, monkeypatch, capsys):
         assert image[p["j"]][p["i"]] == pytest.approx(p["color"], abs=1e-9), f"pixel ({p['i']}, {p['j']})"
     header = (tmp_path / "image.ppm").read_text().splitlines()[:3]
     assert header == ["P3", f"{ref['width']} {ref['height']}", "255"]
+
+
+def test_variation_aleatoire(tmp_path, monkeypatch):
+    """La variation tire ses nombres avec random : on vérifie la forme et les bornes, pas les valeurs."""
+    monkeypatch.chdir(tmp_path)
+    image = runpy.run_path(str(ROOT / "python" / "etapes" / "01_grille_aleatoire.py"))["image"]
+    assert (len(image[0]), len(image)) == (256, 256)
+    assert all(len(p) == 3 and all(0.0 <= c < 1.0 for c in p) for row in image for p in row)
+    assert (tmp_path / "image.ppm").read_text().startswith("P3\n256 256\n255\n")

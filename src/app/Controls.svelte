@@ -13,7 +13,6 @@
 </script>
 
 <div class="controls">
-  <h3>{uiText(locale, 'controls')}</h3>
   {#each ordered as p (p.id)}
     <label class:primary={p.primary}>
       <span class="name">{labels[p.id] ?? p.id}</span>
@@ -48,7 +47,6 @@
 
 <style>
   .controls { display: flex; flex-direction: column; gap: 10px; }
-  h3 { margin: 0; font-size: 0.9rem; color: var(--text-dim); font-weight: 600; }
   label { display: grid; grid-template-columns: 9rem 1fr 3.5rem; align-items: center; gap: 8px; font-size: 0.85rem; }
   label.primary .name { color: var(--accent); font-weight: 600; }
   output { font-family: var(--font-mono); text-align: right; }

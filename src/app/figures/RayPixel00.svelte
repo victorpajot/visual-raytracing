@@ -93,7 +93,8 @@
     [['pixel00 = upper_left + 0.5 × (pixel_delta_u + pixel_delta_v)', v3(c.p00)]],
     [['direction = pixel00 − eye', v3(c.dir)]],
     [
-      [`unit = direction / ${n(c.len)}`, v3(c.unit)],
+      [`length = √(${c.dir.map((x) => (x < 0 ? `(${n(x)})²` : `${n(x)}²`)).join(' + ')})`, n(c.len)],
+      ['unit = direction / length', v3(c.unit)],
       ['a = 0.5 × (unit[1] + 1)', n(c.a)],
       ['color = (1 − a) × [1, 1, 1] + a × [0.5, 0.7, 1]', v3(c.color)],
     ],

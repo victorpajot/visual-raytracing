@@ -7,8 +7,8 @@ export const step: StepModule = {
   order: 102,
   book: { volume: 1, chapter: 4, version: '4.0.2', anchor: 'rays,asimplecamera,andbackground' },
   params: [
-    { id: 'focal', kind: 'range', min: 0.3, max: 3, step: 0.05, default: 1, primary: true },
-    { id: 'viewportHeight', kind: 'range', min: 0.5, max: 4, step: 0.1, default: 2 },
+    { id: 'focal', kind: 'range', min: 1, max: 12, step: 0.5, default: 4, primary: true },
+    { id: 'viewportHeight', kind: 'range', min: 2, max: 16, step: 1, default: 8 },
     { id: 'width', kind: 'range', min: 8, max: 400, step: 1, default: 8 },
     { id: 'rays', kind: 'range', min: 0, max: 24, step: 1, default: 8 },
   ],
@@ -38,8 +38,10 @@ export const step: StepModule = {
   requires: [],
   figure: 'rayThroughPixel',
   // Petites images (format 16/9) pour bien voir chaque pixel et son rayon.
-  // 8 × 4 par défaut : chaque rayon et chaque nombre du cas pratique restent lisibles.
-  bookValues: { width: 400 },
+  // 8 × 4 par défaut, viewport 16 × 8 à une focale de 4 : un pixel mesure 2, et tous les nombres
+  // du cas pratique (coin, pas, centre du pixel (0, 0), direction) sont entiers. Même champ de
+  // vision que le livre (focale 1, viewport de hauteur 2).
+  bookValues: { width: 400, focal: 1, viewportHeight: 2 },
   presets: [
     { label: '8 × 4', values: { width: 8 } },
     { label: '16 × 9', values: { width: 16 } },

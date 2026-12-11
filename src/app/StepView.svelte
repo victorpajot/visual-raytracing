@@ -55,6 +55,11 @@
 
   let renderWidth = $state(0);
   let picked = $state<Pick | null>(null);
+  // Sections de l'onglet Concept repliées (clé = étape:section) ; tout est ouvert au départ.
+  let folded = $state<Record<string, boolean>>({});
+  const fkey = (k: string) => `${step.id}:${k}`;
+  const isOpen = (k: string) => !folded[fkey(k)];
+  const toggle = (k: string) => (folded[fkey(k)] = !folded[fkey(k)]);
   // Une nouvelle scène invalide la sélection : les chemins ne correspondraient plus.
   $effect(() => {
     void scene;
@@ -89,6 +94,11 @@
   });
   const nextTab = $derived(tabs[tabs.indexOf(tab) + 1]);
 </script>
+
+{#snippet fold(key: string, label: string)}
+  <button class="fold" aria-expanded={isOpen(key)} onclick={() => toggle(key)}>{label}<span class="chev" aria-hidden="true">{isOpen(key) ? '▾' : '▸'}</span></button>
+{/snippet}
+
 <article class="step">
   <div class="panels" data-tab={tab}>
     <section class="concept">
@@ -97,8 +107,9 @@
         (v{step.book.version})
       </p>
       {#if tx.ideas}
-        <div class="idea">
-          <h3>{t('idea')}</h3>
+        <div class="idea" class:folded={!isOpen('idea')}>
+          <h3>{@render fold('idea', t('idea'))}</h3>
+          {#if isOpen('idea')}
           <ul>
             {#each tx.ideas as idea, n (n)}
               {@const m = idea.match(/^\*\*(.+?)\*\*\s*(.*)$/s)}
@@ -113,6 +124,7 @@
               </li>
             {/each}
           </ul>
+          {/if}
         </div>
       {:else if tx.concept}
         <div class="prose lead"><Prose text={tx.concept} /></div>
@@ -123,8 +135,9 @@
       {#if tx.formulaSection}
         {@const f = tx.formulaSection}
         <!-- La formule clé, en grand, puis ses termes et ses opérations. -->
-        <section class="formula">
-          <h3>{t('formulaTitle')}</h3>
+        <section class="formula" class:folded={!isOpen('formula')}>
+          <h3>{@render fold('formula', t('formulaTitle'))}</h3>
+          {#if isOpen('formula')}
           <div class="expr"><Prose text={f.expr} /></div>
           {#if f.read}<div class="read"><Prose text={f.read} /></div>{/if}
           <h4>{t('formulaTerms')}</h4>
@@ -142,17 +155,19 @@
             </dl>
           {/if}
           {#if f.example}<div class="example"><h4>{t('formulaExample')}</h4><Prose text={f.example} /></div>{/if}
+          {/if}
         </section>
       {/if}
       {#if tx.practice && !tx.cases}
-        <div class="practice">
-          <h3>{t('practice')}</h3>
-          <Prose text={tx.practice} />
+        <div class="practice" class:folded={!isOpen('practice')}>
+          <h3>{@render fold('practice', t('practice'))}</h3>
+          {#if isOpen('practice')}<Prose text={tx.practice} />{/if}
         </div>
       {:else if tx.cases}
         {#each tx.cases as c, n (n)}
-          <div class="practice" class:on={activeCase === n}>
-            <h3>{t('practice')} {n + 1} · {c.title}</h3>
+          <div class="practice" class:on={activeCase === n} class:folded={!isOpen(`case${n}`)}>
+            <h3>{@render fold(`case${n}`, `${t('practice')} ${n + 1} · ${c.title}`)}</h3>
+            {#if isOpen(`case${n}`)}
             {#if c.text}<Prose text={c.text} />{/if}
             {#if c.formula}<pre class="case-formula">{c.formula}</pre>{/if}
             {#if c.worked === 'rayPixel00'}<RayPixel00 {locale} {values} />{:else if c.worked === 'background'}<RayPixel00 {locale} {values} only="color" />{/if}
@@ -163,6 +178,7 @@
                 <button onclick={() => { values = { ...values, ...step.cases![n] }; }}>{t('caseUse')}</button>
               {/if}
             {/if}
+            {/if}
           </div>
         {/each}
       {/if}
@@ -172,7 +188,7 @@
             <details><summary>{t('formula')}</summary><pre>{tx.formula}</pre></details>
           {/if}
           {#if tx.bridge}
-            <div class="bridge"><h3>{t('bridge')}</h3><Prose text={tx.bridge} /></div>
+            <div class="bridge" class:folded={!isOpen('bridge')}><h3>{@render fold('bridge', t('bridge'))}</h3>{#if isOpen('bridge')}<Prose text={tx.bridge} />{/if}</div>
           {/if}
         </div>
       {/if}
@@ -290,6 +306,10 @@
   .prose { max-width: 68ch; color: var(--text); }
   .prose :global(p:last-child) { margin-bottom: 0; }
   .lead { font-size: 1.08rem; }
+  /* Titre de section cliquable : replie ou déplie la section. */
+  .fold { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; background: none; border: none; cursor: pointer; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; text-align: left; }
+  .fold .chev { margin-left: auto; font-size: 0.75rem; color: var(--text-dim); }
+  .folded h3 { margin-bottom: 0; }
   .idea, .practice { max-width: 72ch; border-left: 3px solid var(--or); padding: 2px 0 2px 14px; }
   .practice { border-left-color: var(--ciel); }
   .idea h3, .practice h3 { margin: 0 0 6px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--or); }

@@ -9,7 +9,7 @@
   import { uiText } from './i18n.svelte';
   import { swipe, entry } from './swipe';
   import RenderView from './RenderView.svelte';
-  import Controls from './Controls.svelte';
+  import SettingsDrawer from './SettingsDrawer.svelte';
   import CodeView from './CodeView.svelte';
   import Prose from './Prose.svelte';
   import PixelGrid from './figures/PixelGrid.svelte';
@@ -203,9 +203,8 @@
         }}
       />
     </div>
-    <div class="side">
-      <Controls {step} {locale} bind:values />
-      {#if picked && tab === 'render'}
+    {#if picked && tab === 'render'}
+      <div class="side">
         <div class="pixel-card">
           <h3>{t('pixel')} ({picked.i}, {picked.j})</h3>
           <code class="addr">image[{picked.j}][{picked.i}]</code>
@@ -217,8 +216,8 @@
             <p class="bytes">{t('in8bits')}{t('colon')} <code>{picked.displayed.join(' ')}</code></p>
           {/if}
         </div>
-      {/if}
-    </div>
+      </div>
+    {/if}
 
     {#if step.backstage !== 'none'}
       <div class="stage" class:ppm={step.backstage === 'ppm'}>
@@ -262,6 +261,8 @@
       <button class="next" onclick={onNextStep}>{t('nextLesson')} →</button>
     {/if}
   </div>
+
+  <SettingsDrawer {step} {locale} bind:values />
 </article>
 
 <style>

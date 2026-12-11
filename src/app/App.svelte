@@ -4,20 +4,57 @@
   import { planEntries } from '../steps/plan';
   import { route, navigate, routeUrl, HOME } from './router.svelte';
   import { uiText } from './i18n.svelte';
+  import { tabsOf, TAB_KEYS, type Tab } from './tabs';
+  import { lesson } from './ui.svelte';
+  import { swipe } from './swipe';
+  import Menu, { type MenuItem } from './Menu.svelte';
   import StepView from './StepView.svelte';
   import Home from './Home.svelte';
 
   const step = $derived(findStep(route.stepId));
   const index = $derived(step ? steps.indexOf(step) : -1);
-
-  function go(e: MouseEvent, stepId: string) {
-    e.preventDefault();
-    navigate({ stepId });
-    tocOpen = false;
-  }
   const t = (k: Parameters<typeof uiText>[1]) => uiText(route.locale, k);
-  let tocOpen = $state(false);
   let mainEl: HTMLElement;
+
+  /** Change de leçon ; on arrive sur l'onglet demandé (le premier par défaut). */
+  function goStep(stepId: string, tab: Tab = 'concept') {
+    navigate({ stepId });
+    lesson.tab = tab;
+  }
+  function goTab(tab: Tab) {
+    lesson.tab = tab;
+    mainEl?.scrollTo({ top: 0 });
+  }
+  function goHome(e: MouseEvent) {
+    e.preventDefault();
+    goStep(HOME);
+  }
+
+  // Les deux menus de l'en-tête : le chapitre (la leçon) et l'étape (l'onglet).
+  const tabs = $derived(step ? tabsOf(step) : []);
+  const chapterItems = $derived<MenuItem[]>([
+    { id: HOME, label: `⌂ ${t('home')}` },
+    ...planEntries.map((e) => ({
+      id: e.step?.id ?? `soon-${e.order}`,
+      label: `${e.n}. ${e.status === 'ready' && e.step ? e.step.texts[route.locale].title : e.title[route.locale]}`,
+      hint: e.status === 'preview' ? t('previewBadge') : e.status === 'soon' ? t('soon') : undefined,
+      disabled: !e.step,
+    })),
+  ]);
+  const tabItems = $derived<MenuItem[]>(tabs.map((k, n) => ({ id: k, label: `${n + 1}. ${t(TAB_KEYS[k])}` })));
+  const otherLocale = $derived(LOCALES.find((l) => l !== route.locale) ?? route.locale);
+
+  // Balayage sur l'en-tête (téléphone) : onglet suivant / précédent, puis leçon suivante / précédente.
+  function swipeBy(d: 1 | -1) {
+    if (!step) return;
+    const k = tabs.indexOf(lesson.tab) + d;
+    if (k >= 0 && k < tabs.length) goTab(tabs[k]);
+    else if (d > 0 && index < steps.length - 1) goStep(steps[index + 1].id);
+    else if (d < 0 && index > 0) {
+      const prev = steps[index - 1];
+      goStep(prev.id, tabsOf(prev).at(-1));
+    }
+  }
 
   // La page défile dans <main> : nouvelle étape = retour en haut.
   $effect(() => {
@@ -31,82 +68,64 @@
 </script>
 
 <div class="shell">
-  <header>
-    <button class="toc-btn" onclick={() => (tocOpen = !tocOpen)} aria-expanded={tocOpen}>☰ <span>{t('contents')}</span></button>
-    <a class="brand" href={routeUrl(route.locale, HOME)} onclick={(e) => go(e, HOME)}>
-      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
-        <circle cx="19" cy="19" r="9.5" fill="var(--or)" />
-        <path d="M3 5 L19 19" stroke="var(--ciel)" stroke-width="2.4" stroke-linecap="round" />
-        <circle cx="3.5" cy="5.5" r="2.2" fill="var(--ciel)" />
-      </svg>
-      <div class="titles">
-        <strong>{t('appTitle')}</strong>
-        <span class="tagline">{t('tagline')}</span>
+  {#if step}
+    <!-- En-tête d'une leçon : le chapitre et l'étape, cliquables ; rien d'autre. -->
+    <header class="lesson" use:swipe={{ left: () => swipeBy(1), right: () => swipeBy(-1) }}>
+      <a class="brand" href={routeUrl(route.locale, HOME)} onclick={goHome} aria-label={t('home')}>
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="19" cy="19" r="9.5" fill="var(--or)" />
+          <path d="M3 5 L19 19" stroke="var(--ciel)" stroke-width="2.4" stroke-linecap="round" />
+          <circle cx="3.5" cy="5.5" r="2.2" fill="var(--ciel)" />
+        </svg>
+      </a>
+      <div class="crumb chapter">
+        <Menu kicker={t('chapterMenu')} label={step.texts[route.locale].title} items={chapterItems} current={step.id} onpick={(id) => goStep(id)} />
       </div>
-    </a>
-    <a class="signature" href="https://victorpajot.com/" aria-label={t('signatureLabel')}>Victor <b>Pajot</b></a>
-    <nav class="lang" aria-label="Langue / Language">
-      {#each LOCALES as l (l)}
-        <button class:active={route.locale === l} onclick={() => navigate({ locale: l })}>{l.toUpperCase()}</button>
-      {/each}
-    </nav>
-  </header>
-
-  <div class="body">
-    <aside class:open={tocOpen}>
-      <ol>
-        <li>
-          <a href={routeUrl(route.locale, HOME)} class:current={!step} onclick={(e) => go(e, HOME)}>
-            <span class="num">⌂</span>
-            {t('home')}
-          </a>
-        </li>
-        {#each planEntries as e (e.order)}
-          <li>
-            {#if e.step}
-              {@const s = e.step}
-              <a href={routeUrl(route.locale, s.id)} class:current={s.id === step?.id} onclick={(ev) => go(ev, s.id)}>
-                <span class="num">{e.n}</span>
-                <span>
-                  {e.status === 'ready' ? s.texts[route.locale].title : e.title[route.locale]}
-                  {#if e.status === 'preview'}<em>({t('previewBadge')})</em>{/if}
-                </span>
-              </a>
-            {:else}
-              <span class="soon" aria-disabled="true">
-                <span class="num">{e.n}</span>
-                <span>{e.title[route.locale]} <em>({t('soon')})</em></span>
-              </span>
-            {/if}
-          </li>
+      <span class="sep" aria-hidden="true">›</span>
+      <div class="crumb tab">
+        <Menu kicker={t('stepMenu')} label={t(TAB_KEYS[tabs.includes(lesson.tab) ? lesson.tab : 'concept'])} items={tabItems} current={lesson.tab} onpick={(id) => goTab(id as Tab)} align="right" />
+      </div>
+      <a class="signature" href="https://victorpajot.com/" aria-label={t('signatureLabel')}>Victor <b>Pajot</b></a>
+      <button class="lang-one" onclick={() => navigate({ locale: otherLocale })} aria-label={otherLocale === 'fr' ? 'Français' : 'English'}>{otherLocale.toUpperCase()}</button>
+    </header>
+  {:else}
+    <header>
+      <a class="brand" href={routeUrl(route.locale, HOME)} onclick={goHome}>
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="19" cy="19" r="9.5" fill="var(--or)" />
+          <path d="M3 5 L19 19" stroke="var(--ciel)" stroke-width="2.4" stroke-linecap="round" />
+          <circle cx="3.5" cy="5.5" r="2.2" fill="var(--ciel)" />
+        </svg>
+        <div class="titles">
+          <strong>{t('appTitle')}</strong>
+          <span class="tagline">{t('tagline')}</span>
+        </div>
+      </a>
+      <a class="signature" href="https://victorpajot.com/" aria-label={t('signatureLabel')}>Victor <b>Pajot</b></a>
+      <nav class="lang" aria-label="Langue / Language">
+        {#each LOCALES as l (l)}
+          <button class:active={route.locale === l} onclick={() => navigate({ locale: l })}>{l.toUpperCase()}</button>
         {/each}
-      </ol>
-      <a class="signature aside-signature" href="https://victorpajot.com/">Victor <b>Pajot</b></a>
-    </aside>
+      </nav>
+    </header>
+  {/if}
 
-    <main bind:this={mainEl}>
-      {#if step}
-        {#key step.id}
-          <StepView
-            {step}
-            {index}
-            locale={route.locale}
-            onPrevStep={index > 0 ? () => navigate({ stepId: steps[index - 1].id }) : undefined}
-            onNextStep={index < steps.length - 1 ? () => navigate({ stepId: steps[index + 1].id }) : undefined}
-          />
-        {/key}
-        <footer class="pager">
-          <button onclick={() => navigate({ stepId: index <= 0 ? HOME : steps[index - 1].id })}>
-            ← {index <= 0 ? t('home') : t('prev')}
-          </button>
-          <span>{index + 1} / {steps.length}</span>
-          <button disabled={index >= steps.length - 1} onclick={() => navigate({ stepId: steps[index + 1].id })}>{t('next')} →</button>
-        </footer>
-      {:else}
-        <Home locale={route.locale} />
-      {/if}
-    </main>
-  </div>
+  <main bind:this={mainEl}>
+    {#if step}
+      {#key step.id}
+        <StepView {step} locale={route.locale} onNextStep={index < steps.length - 1 ? () => goStep(steps[index + 1].id) : undefined} onTab={goTab} />
+      {/key}
+      <footer class="pager">
+        <button onclick={() => goStep(index <= 0 ? HOME : steps[index - 1].id)}>
+          ← {index <= 0 ? t('home') : t('prev')}
+        </button>
+        <span>{index + 1} / {steps.length}</span>
+        <button disabled={index >= steps.length - 1} onclick={() => goStep(steps[index + 1].id)}>{t('next')} →</button>
+      </footer>
+    {:else}
+      <Home locale={route.locale} />
+    {/if}
+  </main>
 </div>
 
 <style>
@@ -120,31 +139,32 @@
   .signature { font: 700 0.8rem/1 var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text); text-decoration: none; white-space: nowrap; }
   .signature b { color: var(--or); font-weight: inherit; }
   .signature:hover { color: var(--or); }
-  .aside-signature { display: block; padding: 16px; border-top: 1px solid var(--border); border-radius: 0; margin-top: 8px; }
   .tagline { color: var(--text-dim); font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lang { display: flex; gap: 4px; }
   header button { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 10px; cursor: pointer; }
   .lang button.active { border-color: var(--accent); color: var(--accent); }
-  .body { flex: 1; display: flex; min-height: 0; }
-  aside { width: 260px; border-right: 1px solid var(--border); overflow: auto; background: var(--surface); }
-  aside ol { list-style: none; margin: 0; padding: 8px; }
-  aside a, aside .soon { display: flex; gap: 8px; padding: 8px; border-radius: var(--radius); color: var(--text); text-decoration: none; font-size: 0.9rem; }
-  aside .soon { color: var(--text-dim); opacity: 0.6; cursor: default; }
-  aside a:hover { background: var(--surface-2); }
-  aside a.current { background: var(--surface-2); color: var(--accent); }
-  aside em { color: var(--text-dim); font-style: normal; font-size: 0.75rem; }
-  .num { color: var(--text-dim); min-width: 1.5em; }
+
+  /* En-tête de leçon : logo, chapitre › étape, signature, langue. */
+  header.lesson { gap: 6px; }
+  header.lesson .brand { flex: none; }
+  header.lesson .logo { width: 26px; height: 26px; }
+  .crumb { min-width: 0; }
+  .crumb.chapter { flex: 1 1 auto; max-width: max-content; }
+  .crumb.tab { flex: 1 1 auto; max-width: max-content; }
+  .sep { color: var(--text-dim); font-size: 1.3rem; }
+  header.lesson .signature { margin-left: auto; }
+  .lang-one { font-weight: 600; }
+
   main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow-y: auto; }
   .pager { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; border-top: 1px solid var(--border); }
   .pager button { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 14px; cursor: pointer; }
   .pager button:disabled { opacity: 0.4; cursor: default; }
-  .toc-btn { display: none; }
 
   @media (max-width: 800px) {
-    .toc-btn { display: block; }
-    .toc-btn span { display: none; }
+    header { padding: 0 8px; }
     header .signature { display: none; }
-    aside { position: fixed; inset: var(--header-h) 0 0 0; width: auto; z-index: 10; display: none; }
-    aside.open { display: block; }
+    header.lesson .brand { display: none; }
+    .crumb.chapter, .crumb.tab { flex: 1 1 0; max-width: none; }
+    .lang-one { margin-left: auto; padding: 6px 8px; }
   }
 </style>

@@ -103,7 +103,8 @@
     const corner = (a: number, b: number) => ul.clone().addScaledVector(du, a).addScaledVector(dv, b);
     const corners = [corner(0, 0), corner(W, 0), corner(W, H), corner(0, H)];
 
-    const lineMat = new THREE.LineBasicMaterial({ color: 0xf2c94c });
+    // Le capteur (viewport) en ciel, comme dans les textes et les schémas ; l'œil reste en or.
+    const lineMat = new THREE.LineBasicMaterial({ color: 0x8fd3ff });
     // Pyramide de vision.
     const pyr: THREE.Vector3[] = [];
     corners.forEach((c, k) => pyr.push(eye, c, c, corners[(k + 1) % 4]));
@@ -119,7 +120,7 @@
     cameraGroup.add(
       new THREE.LineSegments(
         new THREE.BufferGeometry().setFromPoints(grid),
-        new THREE.LineBasicMaterial({ color: 0xf2c94c, transparent: true, opacity: 0.25 }),
+        new THREE.LineBasicMaterial({ color: 0x8fd3ff, transparent: true, opacity: 0.25 }),
       ),
     );
     // Rayons primaires : un échantillon régulier de pixels. Un rayon qui touche un objet s'arrête

@@ -9,13 +9,13 @@
   let { locale }: { locale: Locale } = $props();
   const L = {
     fr: {
-      eye: 'œil', eyeSub: 'origine du rayon', viewport: 'viewport', pixels: 'une case = un pixel',
+      eye: 'œil', eyeSub: 'origine du rayon', viewport: 'capteur', pixels: 'une case = un pixel',
       center: 'centre du pixel', dir: 'direction = centre − œil', beyond: 'le rayon continue vers la scène',
       behind: 'rien derrière l’œil', focal: 'focale', axis: 'axe de visée',
       caption: "Vue de profil. Le rayon part de l'œil, passe par le centre d'une case du viewport et continue tout droit, sans fin, d'un seul côté : c'est une demi-droite. Chacun de ses points s'écrit P(t) = œil + t · direction.",
     },
     en: {
-      eye: 'eye', eyeSub: 'ray origin', viewport: 'viewport', pixels: 'one cell = one pixel',
+      eye: 'eye', eyeSub: 'ray origin', viewport: 'sensor', pixels: 'one cell = one pixel',
       center: 'pixel centre', dir: 'direction = centre − eye', beyond: 'the ray goes on into the scene',
       behind: 'nothing behind the eye', focal: 'focal length', axis: 'viewing axis',
       caption: "Side view. The ray leaves the eye, goes through the centre of a viewport cell and keeps going straight, endlessly, in one direction only: it is a half-line. Each of its points is written P(t) = eye + t · direction.",
@@ -37,7 +37,7 @@
   <svg viewBox="0 0 720 360" role="img" aria-label={tx.caption}>
     <defs>
       <marker id="rtp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M0,0 L10,5 L0,10 z" fill="var(--or)" />
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--rouge)" />
       </marker>
     </defs>
 
@@ -49,7 +49,7 @@
     {#each Array(N) as _, k (k)}
       <rect class="cell" class:hit={k === J} x={VX - 7} y={TOP + k * CELL} width="14" height={CELL} />
     {/each}
-    <text class="label" x={VX} y={TOP - 14} text-anchor="middle">{tx.viewport}</text>
+    <text class="label vp" x={VX} y={TOP - 14} text-anchor="middle">{tx.viewport}</text>
     <text class="dim" x={VX + 16} y={TOP + N * CELL - 6}>{tx.pixels}</text>
 
     <!-- Focale -->
@@ -88,19 +88,20 @@
   figure { margin: 0; max-width: 720px; }
   svg { width: 100%; height: auto; display: block; }
   .axis { stroke: var(--trait); stroke-dasharray: 4 6; }
-  .cell { fill: var(--surface-2); stroke: var(--sourd); stroke-width: 1; }
+  .cell { fill: color-mix(in srgb, var(--ciel) 10%, transparent); stroke: var(--ciel); stroke-width: 1.2; }
   .cell.hit { fill: var(--ciel); }
   .bracket { stroke: var(--sourd); }
   .behind { stroke: var(--pale); stroke-width: 2; stroke-dasharray: 2 6; }
-  .ray { stroke: var(--or); stroke-width: 3; }
+  .ray { stroke: var(--rouge); stroke-width: 3; }
   .ray.beyond { stroke-dasharray: 10 6; }
   .pt { fill: var(--texte); }
   .pt.eye { fill: var(--or); }
   .label { fill: var(--texte); font: 600 15px var(--font-display); }
-  .dir { fill: var(--or); font: 500 13px var(--font-mono); }
+  .label.vp { fill: var(--ciel); }
+  .dir { fill: var(--rouge); font: 500 13px var(--font-mono); }
   .dim { fill: var(--sourd); font: 13px var(--font); }
   .small { font-size: 12px; }
   .t { fill: var(--texte); font: 13px var(--font-mono); }
-  .formula { fill: var(--or); font: 600 16px var(--font-mono); }
+  .formula { fill: var(--rouge-texte); font: 600 16px var(--font-mono); }
   figcaption { margin-top: 6px; color: var(--text-dim); font-size: 0.85rem; }
 </style>

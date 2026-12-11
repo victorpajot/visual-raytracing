@@ -25,6 +25,9 @@
   --pale: #7b7fa0;
   --or: #f2c94c;
   --ciel: #8fd3ff;
+  /* Code couleur des concepts, le même dans les textes et les schémas : œil = or, capteur = ciel, rayon et résultat = rouge, pas intermédiaires = pâle. */
+  --rouge: #ff3b3b;
+  --rouge-texte: #ff6b6b;
 
   /* Jetons de l'app */
   --bg: var(--encre);

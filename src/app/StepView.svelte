@@ -155,7 +155,7 @@
             <h3>{t('practice')} {n + 1} · {c.title}</h3>
             {#if c.text}<Prose text={c.text} />{/if}
             {#if c.formula}<pre class="case-formula">{c.formula}</pre>{/if}
-            {#if c.worked === 'rayPixel00'}<RayPixel00 {locale} {values} />{/if}
+            {#if c.worked === 'rayPixel00'}<RayPixel00 {locale} {values} />{:else if c.worked === 'background'}<RayPixel00 {locale} {values} only="color" />{/if}
             {#if step.cases?.[n]}
               {#if activeCase === n}
                 <p class="case-on">✓ {t('caseShown')}</p>

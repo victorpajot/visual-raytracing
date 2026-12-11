@@ -10,6 +10,8 @@
   /** Curseur log : position 0..1000 ↔ valeur. */
   const toPos = (v: number, min: number, max: number) => (1000 * Math.log(v / min)) / Math.log(max / min);
   const fromPos = (p: number, min: number, max: number) => Math.round(min * Math.pow(max / min, p / 1000));
+  /** Une valeur hors grille (ex. « Valeurs du livre » : 32/9) s'affiche avec deux décimales. */
+  const fmt = (v: unknown) => (typeof v === 'number' && !Number.isInteger(v) ? String(+v.toFixed(2)) : String(v));
 </script>
 
 <div class="controls">
@@ -20,9 +22,10 @@
         {#if p.scale === 'log'}
           <input type="range" min="0" max="1000" value={toPos(Number(values[p.id]), p.min, p.max)} oninput={(e) => (values[p.id] = fromPos(+e.currentTarget.value, p.min, p.max))} />
         {:else}
-          <input type="range" min={p.min} max={p.max} step={p.step} bind:value={values[p.id]} />
+          <!-- value + oninput plutôt que bind : une valeur hors grille ne doit pas être ramenée au pas par le navigateur. -->
+          <input type="range" min={p.min} max={p.max} step={p.step} value={values[p.id]} oninput={(e) => (values[p.id] = +e.currentTarget.value)} />
         {/if}
-        <output>{values[p.id]}</output>
+        <output>{fmt(values[p.id])}</output>
       {:else if p.kind === 'toggle'}
         <input type="checkbox" checked={!!values[p.id]} onchange={(e) => (values[p.id] = e.currentTarget.checked)} />
       {:else}

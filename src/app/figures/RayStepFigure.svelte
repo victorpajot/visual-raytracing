@@ -12,12 +12,12 @@
 
   const L = {
     fr: {
-      hint: 'glisser pour tourner', simple: 'grille simplifiée', down: 'vers le bas (y < 0)',
+      hint: 'glisser pour tourner', simple: 'grille simplifiée', down: 'vers le bas (y < 0)', image: 'image :',
       white: 'blanc', blue: 'bleu', result: 'couleur du pixel', unit: 'longueur 1', front: '−z : devant la caméra',
       units: 'graduations : 1 unité de scène',
     },
     en: {
-      hint: 'drag to rotate', simple: 'simplified grid', down: 'downwards (y < 0)',
+      hint: 'drag to rotate', simple: 'simplified grid', down: 'downwards (y < 0)', image: 'image:',
       white: 'white', blue: 'blue', result: 'pixel colour', unit: 'length 1', front: '−z: in front of the camera',
       units: 'ticks: 1 scene unit',
     },
@@ -63,7 +63,7 @@
   const legend = $derived.by((): [string, string][] => {
     switch (k) {
       case 0: return [['red', `eye = ${v3(c.eye)}`], ['dim', `${t.front} · ${t.units}`]];
-      case 1: return [['red', `viewport_height = ${n(c.vh)}`], ['red', `viewport_width = ${n(c.vh)} × ${c.width} / ${c.height} = ${n(c.vw)}`]];
+      case 1: return [['red', `sensor_width = ${n(c.vw)}   sensor_height = ${n(c.vh)}`], ['tx', `${t.image} ${c.width} × ${c.height} px`]];
       case 2: return [['red', `viewport_u = ${v3(c.u)}`], ['red', `viewport_v = ${v3(c.v)} · ${t.down}`]];
       case 3: return [['red', `pixel_delta_u = ${v3(c.du)}`], ['red', `pixel_delta_v = ${v3(c.dv)}`], ...(real ? [] : [['dim', t.simple] as [string, string]])];
       case 4: return [['or', '① − [0, 0, focal_length]    ② − viewport_u / 2'], ['or', '③ − viewport_v / 2'], ['red', `upper_left = ${v3(c.ul)}`]];
@@ -175,16 +175,16 @@
       <circle class="dot red" cx={eye.x} cy={eye.y} r="7" />
       <text class="code red" x={eye.x + 10} y={eye.y - 10}>eye</text>
     {:else if k === 1}
-      <!-- La taille du viewport : deux cotes -->
+      <!-- La taille du capteur : deux cotes -->
       <circle class="dot or" cx={eye.x} cy={eye.y} r="4" />
       <polygon class="vp" points={pts(corners)} />
       {@const r0 = P(corners[1])}
       {@const r1 = P(corners[2])}
       {@const b0 = P(corners[3])}
       <line class="cote" x1={r0.x} y1={r0.y} x2={r1.x} y2={r1.y} marker-start="url(#{uid}-red)" marker-end="url(#{uid}-red)" />
-      <text class="code red" x={mid(r0, r1).x + 10} y={mid(r0, r1).y + 4}>viewport_height</text>
+      <text class="code red" x={mid(r0, r1).x + 10} y={mid(r0, r1).y + 4}>sensor_height</text>
       <line class="cote" x1={b0.x} y1={b0.y} x2={r1.x} y2={r1.y} marker-start="url(#{uid}-red)" marker-end="url(#{uid}-red)" />
-      <text class="code red" x={mid(b0, r1).x} y={mid(b0, r1).y + 18} text-anchor="middle">viewport_width</text>
+      <text class="code red" x={mid(b0, r1).x} y={mid(b0, r1).y + 18} text-anchor="middle">sensor_width</text>
     {:else if k === 2}
       <!-- Les deux bords : deux flèches depuis le coin -->
       <circle class="dot or" cx={eye.x} cy={eye.y} r="4" />

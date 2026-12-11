@@ -36,16 +36,18 @@ export interface RayPixelCalc {
   color: V;
 }
 
-/** Hauteur du viewport par défaut : 8 (le livre : 2, à la focale 1 ; même champ de vision avec la focale 4). */
-export const VIEWPORT_HEIGHT = 8;
+/** Capteur par défaut, en unités de scène (1 unité = 1 mm ici) : 16 × 8. Le livre : viewport 2 de haut au format 16/9, à la focale 1 ; même champ de vision avec la focale 4. */
+export const SENSOR_WIDTH = 16;
+export const SENSOR_HEIGHT = 8;
 
 /** Le calcul complet pour le pixel (i, j) demandé, ramené dans l'image. */
 export function rayPixel(values: ParamValues, pick: { i: number; j: number }): RayPixelCalc {
   const width = Number(values.width);
-  const height = Math.max(1, Math.trunc(width / (16 / 9)));
+  const vw = Number(values.sensorWidth ?? SENSOR_WIDTH);
+  const vh = Number(values.sensorHeight ?? SENSOR_HEIGHT);
+  // Le format de l'image vient du capteur (même calcul que le moteur : aspect = largeur / hauteur du capteur).
+  const height = Math.max(1, Math.trunc(width / (vw / vh)));
   const focal = Number(values.focal);
-  const vh = Number(values.viewportHeight ?? VIEWPORT_HEIGHT);
-  const vw = (vh * width) / height;
   const eye: V = [0, 0, 0];
   const u: V = [vw, 0, 0];
   const v: V = [0, -vh, 0];

@@ -1,7 +1,7 @@
 /** Étape 2 — Rayons et caméra (chapitre 4). */
 import type { StepModule } from '../types';
 import python from '../../../python/etapes/02_rayons.py?raw';
-import { VIEWPORT_HEIGHT } from '../../app/figures/rayPixel';
+import { SENSOR_HEIGHT, SENSOR_WIDTH } from '../../app/figures/rayPixel';
 
 export const step: StepModule = {
   id: 'rayons',
@@ -9,20 +9,22 @@ export const step: StepModule = {
   book: { volume: 1, chapter: 4, version: '4.0.2', anchor: 'rays,asimplecamera,andbackground' },
   params: [
     { id: 'focal', kind: 'range', min: 1, max: 12, step: 0.5, default: 4, primary: true },
-    { id: 'viewportHeight', kind: 'range', min: 2, max: 16, step: 1, default: VIEWPORT_HEIGHT },
+    { id: 'sensorWidth', kind: 'range', min: 2, max: 32, step: 1, default: SENSOR_WIDTH },
+    { id: 'sensorHeight', kind: 'range', min: 2, max: 32, step: 1, default: SENSOR_HEIGHT },
     { id: 'width', kind: 'range', min: 8, max: 400, step: 1, default: 8 },
     { id: 'rays', kind: 'range', min: 0, max: 24, step: 1, default: 8 },
   ],
   resolution: 'scene',
   scene: (v) => {
     const focal = Number(v.focal);
-    const vh = Number(v.viewportHeight);
+    const sw = Number(v.sensorWidth);
+    const sh = Number(v.sensorHeight);
     return {
       camera: {
-        aspectRatio: 16 / 9,
+        // Le capteur (le viewport du livre) donne le format de l'image et, avec la focale, l'angle de vue.
+        aspectRatio: sw / sh,
         imageWidth: Number(v.width),
-        // Le livre décrit la caméra par une focale et une hauteur de viewport ; c'est la même chose qu'un champ vertical.
-        vfov: (2 * Math.atan(vh / 2 / focal) * 180) / Math.PI,
+        vfov: (2 * Math.atan(sh / 2 / focal) * 180) / Math.PI,
         lookfrom: [0, 0, 0],
         lookat: [0, 0, -1],
         vup: [0, 1, 0],
@@ -39,23 +41,23 @@ export const step: StepModule = {
   requires: [],
   figure: 'rayThroughPixel',
   // Petites images (format 16/9) pour bien voir chaque pixel et son rayon.
-  // 8 × 4 par défaut, viewport 16 × 8 à une focale de 4 : un pixel mesure 2, et tous les nombres
-  // du cas pratique (coin, pas, centre du pixel, direction) sont entiers. Même champ de vision que
-  // le livre (focale 1, viewport de hauteur 2), image identique. Les trois réglages de la caméra
-  // (focale, hauteur du viewport, largeur en pixels) restent accessibles : ce sont les trois rôles.
-  bookValues: { width: 400, focal: 1, viewportHeight: 2 },
+  // 8 × 4 par défaut : capteur 16 × 8 (1 unité de scène = 1 mm, pour simplifier) à une focale de 4,
+  // un pixel mesure 2 et tous les nombres du cas pratique sont entiers. Même champ de vision que le
+  // livre (focale 1, viewport 2 de haut au format 16/9), image identique. Le capteur est libre en
+  // largeur et en hauteur : le format de l'image en découle.
+  bookValues: { width: 400, focal: 1, sensorWidth: (2 * 16) / 9, sensorHeight: 2 },
   presets: [
-    { label: '8 × 4', values: { width: 8 } },
-    { label: '16 × 9', values: { width: 16 } },
-    { label: '32 × 18', values: { width: 32 } },
-    { label: '64 × 36', values: { width: 64 } },
+    { label: '8 px', values: { width: 8 } },
+    { label: '16 px', values: { width: 16 } },
+    { label: '32 px', values: { width: 32 } },
+    { label: '64 px', values: { width: 64 } },
   ],
   python: { file: 'python/etapes/02_rayons.py', source: python },
   texts: {
     fr: {
       title: 'Rayons et caméra',
       ideas: [
-        "**Une caméra et son viewport.** Devant l'œil, on pose un rectangle : le viewport. Il joue le rôle du capteur, mais posé dans la scène, devant l'œil : il se mesure en unités de scène (16 × 8 par défaut), pas en millimètres ni en pixels. Les pixels disent seulement en combien de cases on le découpe.",
+        "**Une caméra et son capteur.** Devant l'œil, on pose un rectangle : le capteur (le livre l'appelle viewport), posé dans la scène et mesuré en unités de scène. Pour simplifier, ici 1 unité = 1 mm : capteur de 16 × 8 mm, focale de 4 mm. Les pixels disent seulement en combien de cases on le découpe.",
         "**Un rayon par pixel.** Une demi-droite qui part de l'œil et passe par le centre de la case. Elle se décrit par un point de départ et une direction : deux triplets de nombres, comme un pixel.",
         "**La couleur du pixel, c'est ce que voit son rayon.**",
       ],
@@ -74,16 +76,16 @@ export const step: StepModule = {
       code:
         "La caméra devient quelques triplets : la position de l'œil, les deux bords du viewport et le pas d'un pixel au suivant. La boucle est celle de l'étape 1 ; seule change la façon de trouver les trois nombres : on construit la direction du rayon, puis `ray_color` en donne la couleur.",
       render:
-        "Le ciel vu par la caméra. Change la focale : le viewport s'éloigne, les rayons se resserrent et l'image zoome, alors que rien n'a bougé dans la scène.",
+        "Le ciel vu par la caméra. Change la focale : le capteur s'éloigne, les rayons se resserrent et l'image zoome, alors que rien n'a bougé dans la scène.",
       backstage:
-        "La caméra, le viewport et une partie des rayons, en 3D. Clique sur un pixel du rendu pour afficher son rayon.",
-      bridge: 'Focale et film back : seul leur rapport compte (8 / 4 = 24 mm / 12 mm) ; ratio d’image.',
-      params: { focal: 'Focale', viewportHeight: 'Hauteur du viewport (unités de scène)', width: 'Largeur (pixels)', rays: 'Rayons affichés par ligne' },
+        "La caméra, le capteur et une partie des rayons, en 3D. Clique sur un pixel du rendu pour afficher son rayon.",
+      bridge: 'Focale et film back en mm ; le ratio d’image vient du capteur.',
+      params: { focal: 'Focale (mm)', sensorWidth: 'Largeur du capteur (mm)', sensorHeight: 'Hauteur du capteur (mm)', width: 'Largeur de l’image (pixels)', rays: 'Rayons affichés par ligne' },
     },
     en: {
       title: 'Rays and camera',
       ideas: [
-        "**A camera and its viewport.** In front of the eye, we place a rectangle: the viewport. It plays the role of the sensor, but placed in the scene, in front of the eye: it is measured in scene units (16 × 8 by default), not in millimetres nor in pixels. The pixels only say how many cells we cut it into.",
+        "**A camera and its sensor.** In front of the eye, we place a rectangle: the sensor (the book calls it the viewport), placed in the scene and measured in scene units. To keep it simple, here 1 unit = 1 mm: a 16 × 8 mm sensor, a 4 mm focal length. The pixels only say how many cells we cut it into.",
         "**One ray per pixel.** A half-line that leaves the eye and goes through the centre of the cell. It is described by a starting point and a direction: two triplets of numbers, like a pixel.",
         "**The colour of the pixel is what its ray sees.**",
       ],
@@ -102,11 +104,11 @@ export const step: StepModule = {
       code:
         "The camera becomes a few triplets: the position of the eye, the two edges of the viewport and the step from one pixel to the next. The loop is the one from step 1; only the way of finding the three numbers changes: we build the ray direction, then `ray_color` gives its colour.",
       render:
-        "The sky as seen by the camera. Change the focal length: the viewport moves away, the rays get closer together and the image zooms in, yet nothing moved in the scene.",
+        "The sky as seen by the camera. Change the focal length: the sensor moves away, the rays get closer together and the image zooms in, yet nothing moved in the scene.",
       backstage:
-        "The camera, the viewport and some of the rays, in 3D. Click a pixel in the render to show its ray.",
-      bridge: 'Focal length and film back: only their ratio matters (8 / 4 = 24 mm / 12 mm); aspect ratio.',
-      params: { focal: 'Focal length', viewportHeight: 'Viewport height (scene units)', width: 'Width (pixels)', rays: 'Rays shown per row' },
+        "The camera, the sensor and some of the rays, in 3D. Click a pixel in the render to show its ray.",
+      bridge: 'Focal length and film back in mm; the aspect ratio comes from the sensor.',
+      params: { focal: 'Focal length (mm)', sensorWidth: 'Sensor width (mm)', sensorHeight: 'Sensor height (mm)', width: 'Image width (pixels)', rays: 'Rays shown per row' },
     },
   },
 };

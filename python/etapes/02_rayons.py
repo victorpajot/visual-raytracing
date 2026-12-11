@@ -6,28 +6,33 @@
 #en numpy is used to add these triplets in one go.
 import numpy as np
 
-#fr L'image : 8 pixels de large (le livre en utilise 400), hauteur déduite du format 16/9.
-#en The image: 8 pixels wide (the book uses 400), height from the 16:9 aspect ratio.
-width = 8
-height = int(width / (16 / 9))
-
-#fr La caméra : un œil à l'origine, et devant lui un rectangle, le viewport,
-#fr à une distance focal_length. L'image est posée sur ce rectangle.
-#en The camera: an eye at the origin, and in front of it a rectangle, the viewport,
-#en at a distance focal_length. The image is laid on that rectangle.
-#fr Focale 4 et viewport de hauteur 8 : un pixel mesure 2 et les calculs tombent juste.
-#fr Le livre utilise 1 et 2 : même rapport, donc même champ de vision et même image.
-#en Focal length 4 and a viewport 8 high: a pixel measures 2 and the numbers stay whole.
-#en The book uses 1 and 2: same ratio, so same field of view and same image.
+#fr La caméra : un œil à l'origine et, devant lui, un rectangle : le capteur (le livre
+#fr l'appelle viewport), à une distance focal_length. L'image est posée sur ce rectangle.
+#fr Tout se mesure en unités de scène ; pour simplifier, ici 1 unité = 1 mm.
+#fr Capteur 16 × 8 à la focale 4 : un pixel mesure 2 et les calculs tombent juste.
+#fr Le livre prend un viewport de 2 de haut (format 16/9) à la focale 1 : même rapport,
+#fr donc même champ de vision et même image.
+#en The camera: an eye at the origin and, in front of it, a rectangle: the sensor (the book
+#en calls it the viewport), at a distance focal_length. The image is laid on that rectangle.
+#en Everything is measured in scene units; to keep it simple, here 1 unit = 1 mm.
+#en A 16 × 8 sensor at a focal length of 4: a pixel measures 2 and the numbers stay whole.
+#en The book takes a viewport 2 high (16:9) at a focal length of 1: same ratio,
+#en so same field of view and same image.
+sensor_width = 16.0
+sensor_height = 8.0
 focal_length = 4.0
-viewport_height = 8.0
-viewport_width = viewport_height * width / height
+
+#fr L'image : 8 pixels de large (le livre en utilise 400) ; sa hauteur suit le format du capteur.
+#en The image: 8 pixels wide (the book uses 400); its height follows the sensor's format.
+width = 8
+height = max(1, int(width * sensor_height / sensor_width))
+
 eye = np.array([0.0, 0.0, 0.0])
 
-#fr Les deux bords du viewport (vers la droite, vers le bas) et le pas d'un pixel au suivant.
-#en The two edges of the viewport (rightwards, downwards) and the step from one pixel to the next.
-viewport_u = np.array([viewport_width, 0.0, 0.0])
-viewport_v = np.array([0.0, -viewport_height, 0.0])
+#fr Les deux bords du capteur (vers la droite, vers le bas) et le pas d'un pixel au suivant.
+#en The two edges of the sensor (rightwards, downwards) and the step from one pixel to the next.
+viewport_u = np.array([sensor_width, 0.0, 0.0])
+viewport_v = np.array([0.0, -sensor_height, 0.0])
 pixel_delta_u = viewport_u / width
 pixel_delta_v = viewport_v / height
 

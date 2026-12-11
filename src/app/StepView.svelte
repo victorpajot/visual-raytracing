@@ -99,7 +99,18 @@
         <div class="idea">
           <h3>{t('idea')}</h3>
           <ul>
-            {#each tx.ideas as idea, n (n)}<li><Prose text={idea} /></li>{/each}
+            {#each tx.ideas as idea, n (n)}
+              {@const m = idea.match(/^\*\*(.+?)\*\*\s*(.*)$/s)}
+              <li>
+                {#if m}
+                  <!-- Le titre de l'idée sur sa propre ligne, en titre ; le texte en dessous. -->
+                  <div class="idea-title"><Prose text={`**${m[1].replace(/[.:]\s*$/, '')}**`} /></div>
+                  {#if m[2]}<div class="idea-body"><Prose text={m[2]} /></div>{/if}
+                {:else}
+                  <Prose text={idea} />
+                {/if}
+              </li>
+            {/each}
           </ul>
         </div>
       {:else if tx.concept}
@@ -257,7 +268,10 @@
   .practice { border-left-color: var(--ciel); }
   .idea h3, .practice h3 { margin: 0 0 6px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--or); }
   .practice h3 { color: var(--ciel); }
-  .idea ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; font-size: 1.02rem; }
+  .idea ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 12px; font-size: 1.02rem; }
+  .idea-title :global(p) { font: 700 1.15rem/1.3 var(--font-display); }
+  .idea-body { margin-top: 3px; color: var(--sourd); }
+  .idea-body :global(strong) { color: var(--text); }
   .idea li::marker { color: var(--or); }
   .idea :global(p), .practice :global(p) { margin: 0; }
   .practice { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }

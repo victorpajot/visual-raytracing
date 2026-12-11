@@ -53,7 +53,7 @@ export const step: StepModule = {
     fr: {
       title: 'Rayons et caméra',
       ideas: [
-        "**Une caméra et son viewport.** Devant l'œil, on pose un rectangle découpé comme la grille de l'image : une case par pixel.",
+        "**Une caméra et son viewport.** Devant l'œil, on pose un rectangle, comme un film back : il se mesure en unités de la scène (ici 16 × 8), pas en pixels. Les pixels disent seulement en combien de cases on le découpe.",
         "**Un rayon par pixel.** Une demi-droite qui part de l'œil et passe par le centre de la case. Elle se décrit par un point de départ et une direction : deux triplets de nombres, comme un pixel.",
         "**La couleur du pixel, c'est ce que voit son rayon.**",
       ],
@@ -81,7 +81,7 @@ export const step: StepModule = {
     en: {
       title: 'Rays and camera',
       ideas: [
-        "**A camera and its viewport.** In front of the eye, we place a rectangle divided like the image grid: one cell per pixel.",
+        "**A camera and its viewport.** In front of the eye, we place a rectangle, like a film back: it is measured in scene units (here 16 × 8), not in pixels. The pixels only say how many cells we cut it into.",
         "**One ray per pixel.** A half-line that leaves the eye and goes through the centre of the cell. It is described by a starting point and a direction: two triplets of numbers, like a pixel.",
         "**The colour of the pixel is what its ray sees.**",
       ],

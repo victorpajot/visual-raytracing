@@ -26,9 +26,9 @@ for j in range(height):
         image[j][i] = [r, g, b]
 
 #fr Lire un pixel : la ligne j d'abord, puis la colonne i.
-#fr En haut à droite (j = 0, i = 255) : rouge pur, [1.0, 0.0, 0.0].
+#fr En haut à droite (j = 0, i = 7) : rouge pur, [1.0, 0.0, 0.0].
 #en Read a pixel: row j first, then column i.
-#en Top right (j = 0, i = 255): pure red, [1.0, 0.0, 0.0].
+#en Top right (j = 0, i = 7): pure red, [1.0, 0.0, 0.0].
 print(image[0][width - 1])
 
 #fr Écrire l'image dans un fichier texte PPM : un en-tête, puis un pixel par ligne,

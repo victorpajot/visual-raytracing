@@ -5,7 +5,7 @@
    * Les mêmes onglets sur téléphone et sur desktop. Le rendu reste visible en vignette dans les
    * coulisses (on y clique un pixel pour l'inspecter), et les réglages restent sous la main.
    */
-  import { defaultValues, pythonFor, type Locale, type ParamValues, type StepModule } from '../steps/types';
+  import { defaultValues, pythonFor, type Figure, type Locale, type ParamValues, type StepModule } from '../steps/types';
   import { uiText } from './i18n.svelte';
   import { tabsOf, TAB_KEYS } from './tabs';
   import { lesson } from './ui.svelte';
@@ -16,7 +16,9 @@
   import PixelGrid from './figures/PixelGrid.svelte';
   import RayThroughPixel from './figures/RayThroughPixel.svelte';
   import FocalFigure from './figures/FocalFigure.svelte';
+  import SphereHitFigure from './figures/SphereHitFigure.svelte';
   import RayPixel00 from './figures/RayPixel00.svelte';
+  import SphereHit from './figures/SphereHit.svelte';
   // Three.js chargé à la demande : la page s'affiche sans attendre la vue 3D.
   const backstage3d = import('./backstage/Backstage3D.svelte');
   import InspectorPanel from './backstage/InspectorPanel.svelte';
@@ -103,17 +105,17 @@
   </button>
 {/snippet}
 
+{#snippet figure(fig: Figure)}
+  {#if fig === 'pixelGrid'}<PixelGrid {locale} />{:else if fig === 'rayThroughPixel'}<RayThroughPixel {locale} />{:else if fig === 'focal'}<FocalFigure {locale} />{:else if fig === 'sphereHit'}<SphereHitFigure {locale} />{/if}
+{/snippet}
+
 {#snippet fold(key: string, label: string)}
-  <button class="fold" aria-expanded={isOpen(key)} onclick={() => toggle(key)}>{label}<span class="chev" aria-hidden="true">{isOpen(key) ? '▾' : '▸'}</span></button>
+  <button class="fold" aria-expanded={isOpen(key)} onclick={() => toggle(key)}><span class="ft">{label}</span><span class="chev" aria-hidden="true">{isOpen(key) ? '▾' : '▸'}</span></button>
 {/snippet}
 
 <article class="step">
   <div class="panels" data-tab={tab}>
     <section class="concept">
-      <p class="kicker">
-        <a href={bookUrl} target="_blank" rel="noopener">{t('book')}{t('colon')} {t('chapter')} {step.book.chapter}</a>
-        (v{step.book.version})
-      </p>
       {#if tx.ideas}
         <div class="idea" class:folded={!isOpen('idea')}>
           <h3>{@render fold('idea', t('idea'))}</h3>
@@ -129,6 +131,8 @@
                 {:else}
                   <Prose text={idea} />
                 {/if}
+                <!-- Le schéma sous la puce qu'il illustre (il se replie avec la section). -->
+                {#if step.ideaFigures?.[n]}<div class="idea-fig">{@render figure(step.ideaFigures[n])}</div>{/if}
               </li>
             {/each}
           </ul>
@@ -137,9 +141,6 @@
       {:else if tx.concept}
         <div class="prose lead"><Prose text={tx.concept} /></div>
       {/if}
-      {#each [step.figure ?? []].flat() as fig (fig)}
-        {#if fig === 'pixelGrid'}<PixelGrid {locale} />{:else if fig === 'rayThroughPixel'}<RayThroughPixel {locale} />{:else if fig === 'focal'}<FocalFigure {locale} />{/if}
-      {/each}
       {#if tx.formulaSection}
         {@const f = tx.formulaSection}
         <!-- La formule clé, en grand, puis ses termes et ses opérations. -->
@@ -192,7 +193,7 @@
             {#if isOpen(`case${n}`)}
             {#if c.text}<Prose text={c.text} />{/if}
             {#if c.formula}<pre class="case-formula">{c.formula}</pre>{/if}
-            {#if c.worked === 'rayPixel00'}<RayPixel00 {locale} {values} />{:else if c.worked === 'background'}<RayPixel00 {locale} {values} only="color" />{/if}
+            {#if c.worked === 'rayPixel00'}<RayPixel00 {locale} {values} />{:else if c.worked === 'background'}<RayPixel00 {locale} {values} only="color" />{:else if c.worked === 'sphereHit'}<SphereHit {locale} {values} />{/if}
             {#if step.cases?.[n]}
               {#if activeCase === n}
                 <p class="case-on">✓ {t('caseShown')}</p>
@@ -283,13 +284,16 @@
           {#if backstageOpened}<Section2D {scene} angle={options.sectionRayAngle ?? 0} {locale} />{/if}
         </div>
       {/if}
-      <div class="inspector">
-        {#if inspection}
-          <InspectorPanel {inspection} displayed={picked && picked.samples <= MAX_INSPECTED ? picked.displayed : null} {locale} />
-        {:else}
-          <p class="hint">{t('pickHint')}</p>
-        {/if}
-      </div>
+      <!-- L'inspecteur de chemins ; l'aide « voir ses rayons » n'a pas de sens à l'étape 1 (PPM, pas de rayon). -->
+      {#if inspection || step.backstage !== 'ppm'}
+        <div class="inspector">
+          {#if inspection}
+            <InspectorPanel {inspection} displayed={picked && picked.samples <= MAX_INSPECTED ? picked.displayed : null} {locale} />
+          {:else}
+            <p class="hint">{t('pickHint')}</p>
+          {/if}
+        </div>
+      {/if}
     {/if}
 
     {#if nextTab}
@@ -297,14 +301,19 @@
     {:else if onNextStep}
       <button class="next" onclick={onNextStep}>{t('nextLesson')} →</button>
     {/if}
+    <!-- La référence au livre, tout en bas de la page, sur tous les onglets. -->
+    <p class="kicker">
+      <a href={bookUrl} target="_blank" rel="noopener">{t('book')}{t('colon')} {t('chapter')} {step.book.chapter}</a>
+      (v{step.book.version})
+    </p>
   </div>
 
-  <SettingsDrawer {step} {locale} bind:values />
+  <SettingsDrawer {step} {locale} {tab} bind:values />
 </article>
 
 <style>
   .step { width: 100%; max-width: 1080px; margin: 0 auto; padding: 24px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
-  .kicker { margin: 0; color: var(--text-dim); font-size: 0.85rem; letter-spacing: 0.02em; }
+  .kicker { margin: 0; color: var(--text-dim); font-size: 0.85rem; letter-spacing: 0.02em; text-align: center; }
 
 
   /* Chaque onglet affiche ses éléments ; le rendu et les réglages servent à deux onglets. */
@@ -323,14 +332,16 @@
   [data-tab='backstage'] .stage.extra { display: block; grid-column: 1 / -1; grid-row: auto; height: min(50vh, 420px); }
   [data-tab='backstage'] .inspector { display: block; grid-column: 1 / -1; }
   .panels > .next { display: block; grid-column: 1 / -1; justify-self: end; }
+  .panels > .kicker { display: block; grid-column: 1 / -1; padding-top: 8px; }
 
   section { flex-direction: column; gap: 16px; }
   .prose { max-width: 68ch; color: var(--text); }
   .prose :global(p:last-child) { margin-bottom: 0; }
   .lead { font-size: 1.08rem; }
-  /* Titre de section cliquable : replie ou déplie la section. */
-  h3 > button.fold { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; background: none; border: none; border-radius: 0; cursor: pointer; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; text-align: left; }
-  .fold .chev { margin-left: auto; font-size: 0.75rem; color: var(--text-dim); }
+  /* Titre de section cliquable, centré, le chevron juste après : replie ou déplie la section. */
+  h3 > button.fold { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; width: 100%; padding: 0; background: none; border: none; border-radius: 0; cursor: pointer; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; text-align: center; }
+  .fold .ft { grid-column: 2; }
+  .fold .chev { grid-column: 3; justify-self: start; font-size: 0.75rem; color: var(--text-dim); }
   .folded h3 { margin-bottom: 0; }
   .idea, .practice { max-width: 72ch; border-left: 3px solid var(--or); padding: 2px 0 2px 14px; }
   .practice { border-left-color: var(--ciel); }
@@ -341,6 +352,7 @@
   .idea-body { margin-top: 3px; color: var(--sourd); }
   .idea-body :global(strong) { color: var(--text); }
   .idea li::marker { color: var(--or); }
+  .idea-fig { margin-top: 10px; }
   .idea :global(p), .practice :global(p) { margin: 0; }
   .practice { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
   .practice.on { background: color-mix(in srgb, var(--ciel) 6%, transparent); }
@@ -360,12 +372,15 @@
   .formula .example :global(p) { margin: 0; font-family: var(--font-mono); font-size: 0.9rem; }
   /* Sous-sections numérotées de la formule (même allure que les parties du pas à pas). */
   .sub { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
-  .sub-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; background: none; border: none; cursor: pointer; color: var(--text); text-align: left; font: inherit; min-height: 44px; }
+  .sub-head { display: grid; grid-template-columns: 1fr auto auto auto 1fr; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; background: none; border: none; cursor: pointer; color: var(--text); text-align: center; font: inherit; min-height: 44px; }
+  .sub-head .pn { grid-column: 2; }
+  .sub-head .pt { grid-column: 3; }
+  .sub-head .chev { grid-column: 4; }
   .sub-head:hover { background: var(--surface-2); }
   .sub .pn { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--surface-2); color: var(--text-dim); font-size: 0.85rem; flex: none; }
   /* Numéro discret : pas de pastille pleine, juste un cercle fin et un chiffre sourd. */
   .sub .pn { background: none; border: 1px solid var(--border); color: var(--text-dim); font-size: 0.8rem; }
-  .sub .pt { flex: 1; font: 600 1rem var(--font-display); }
+  .sub .pt { font: 600 1rem var(--font-display); }
   .sub .chev { color: var(--text-dim); font-size: 0.75rem; }
   .sub dl { padding: 0 12px 12px; }
   .case-formula { max-width: 100%; overflow-x: auto; box-sizing: border-box; margin: 0; padding: 8px 12px; background: var(--surface-2); border-radius: 8px; font-family: var(--font-mono); font-size: 0.88rem; color: var(--text); white-space: pre; }
@@ -418,6 +433,7 @@
     [data-tab='backstage'] .side { order: 4; }
     [data-tab='backstage'] .inspector { order: 5; }
     .panels > .next { order: 6; }
+    .panels > .kicker { order: 7; }
     .stage { height: 75vw; min-height: 300px; }
     .stage.ppm { height: 70vw; }
   }

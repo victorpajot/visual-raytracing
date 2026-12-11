@@ -1,11 +1,21 @@
+<script lang="ts" module>
+  import type { ParamDef, StepModule, Tab } from '../steps/types';
+  /** Les réglages proposés sur un onglet (`tabs` absent = partout), le principal en premier. */
+  export function visibleParams(step: StepModule, tab: Tab): ParamDef[] {
+    return step.params
+      .filter((p) => !p.tabs || p.tabs.includes(tab))
+      .sort((a, b) => Number(!!b.primary) - Number(!!a.primary));
+  }
+</script>
+
 <script lang="ts">
-  import { defaultValues, type Locale, type ParamValues, type StepModule } from '../steps/types';
+  import { defaultValues, type Locale, type ParamValues } from '../steps/types';
   import { uiText } from './i18n.svelte';
 
-  let { step, locale, values = $bindable() }: { step: StepModule; locale: Locale; values: ParamValues } = $props();
+  let { step, locale, tab, values = $bindable() }: { step: StepModule; locale: Locale; tab: Tab; values: ParamValues } = $props();
   const labels = $derived(step.texts[locale].params);
-  // Contrôle principal en premier.
-  const ordered = $derived([...step.params].sort((a, b) => Number(!!b.primary) - Number(!!a.primary)));
+  // Les réglages de cet onglet (un réglage des coulisses n'encombre pas le concept), le principal en premier.
+  const ordered = $derived(visibleParams(step, tab));
 
   /** Curseur log : position 0..1000 ↔ valeur. */
   const toPos = (v: number, min: number, max: number) => (1000 * Math.log(v / min)) / Math.log(max / min);

@@ -30,7 +30,7 @@ export const step: StepModule = {
   }),
   backstage: 'ppm',
   requires: [],
-  figure: 'pixelGrid',
+  ideaFigures: { 0: 'pixelGrid' },
   // Petites grilles pour bien voir les pixels ; 6 × 4 est celle du schéma du concept.
   // On commence petit pour voir chaque pixel ; le livre utilise 256 × 256.
   bookValues: { width: 256, height: 256 },
@@ -71,9 +71,9 @@ export const step: StepModule = {
       render:
         "L'image produite par ce code. Change la largeur et la hauteur : la grille grossit ou rétrécit, la règle reste la même. Clique sur un pixel pour lire ses coordonnées et ses trois nombres.",
       backstage:
-        "La même image écrite comme à la fin du code : un fichier texte PPM, un en-tête, puis un pixel par ligne. Le pixel cliqué y est surligné.",
+        "La même image écrite comme à la fin du code, dans le format le plus simple qui existe : le [PPM](https://fr.wikipedia.org/wiki/Portable_pixmap), un fichier texte avec une ligne d'en-tête (largeur, hauteur), puis les trois valeurs de chaque pixel, un pixel par ligne. Le pixel cliqué y est surligné.\n\nUn EXR range les mêmes informations, mais en binaire, en nombres flottants et avec autant de canaux qu'on veut (alpha, Z, motion, AOV).",
       bridge:
-        "Cette grille, c'est la résolution que tu règles dans tes render settings (largeur × hauteur), et chaque case une valeur de pixel, comme celles qu'on lit dans Nuke.\n\nPour l'enregistrer, le livre utilise le format d'image le plus simple qui existe : le [PPM](https://fr.wikipedia.org/wiki/Portable_pixmap). C'est un fichier texte : une ligne d'en-tête (largeur, hauteur), puis les trois valeurs de chaque pixel, un pixel par ligne. On peut l'ouvrir dans un éditeur de texte et lire l'image chiffre par chiffre (c'est ce que montre l'onglet Coulisses). Un EXR range les mêmes informations, mais en binaire, en nombres flottants et avec autant de canaux qu'on veut (alpha, Z, motion, AOV).",
+        "Cette grille, c'est la résolution de tes render settings (largeur × hauteur), et chaque case une valeur de pixel, comme celles qu'on lit dans Nuke.",
       params: { width: 'Largeur (pixels)', height: 'Hauteur (pixels)', random: 'Cas pratique 2 : couleur au hasard' },
     },
     en: {
@@ -99,9 +99,9 @@ export const step: StepModule = {
       render:
         "The image produced by this code. Change the width and height: the grid grows or shrinks, the rule stays the same. Click a pixel to read its coordinates and its three numbers.",
       backstage:
-        "The same image written as at the end of the code: a PPM text file, a header, then one pixel per line. The clicked pixel is highlighted.",
+        "The same image written as at the end of the code, in the simplest format there is: [PPM](https://en.wikipedia.org/wiki/Netpbm), a text file with a header line (width, height), then the three values of each pixel, one pixel per line. The clicked pixel is highlighted.\n\nAn EXR stores the same information, but in binary, as floating-point numbers and with as many channels as you like (alpha, Z, motion, AOVs).",
       bridge:
-        "This grid is the resolution you set in your render settings (width × height), and each cell is a pixel value, like the ones you read in Nuke.\n\nTo save it, the book uses the simplest image format there is: [PPM](https://en.wikipedia.org/wiki/Netpbm). It is a text file: a header line (width, height), then the three values of each pixel, one pixel per line. You can open it in a text editor and read the image number by number (that is what the Backstage tab shows). An EXR stores the same information, but in binary, as floating-point numbers and with as many channels as you like (alpha, Z, motion, AOVs).",
+        "This grid is the resolution of your render settings (width × height), and each cell is a pixel value, like the ones you read in Nuke.",
       params: { width: 'Width (pixels)', height: 'Height (pixels)', random: 'Case 2: random colour' },
     },
   },

@@ -12,7 +12,7 @@ export const step: StepModule = {
     { id: 'sensorWidth', kind: 'range', min: 2, max: 32, step: 1, default: SENSOR_WIDTH },
     { id: 'sensorHeight', kind: 'range', min: 2, max: 32, step: 1, default: SENSOR_HEIGHT },
     { id: 'width', kind: 'range', min: 1, max: 400, step: 1, default: 8 },
-    { id: 'rays', kind: 'range', min: 0, max: 24, step: 1, default: 8 },
+    { id: 'rays', kind: 'range', min: 0, max: 24, step: 1, default: 8, tabs: ['backstage'] },
   ],
   resolution: 'scene',
   scene: (v) => {
@@ -39,7 +39,7 @@ export const step: StepModule = {
   backstage: '3d',
   backstageOptions: (v) => ({ primaryRays: Number(v.rays) }),
   requires: [],
-  figure: ['rayThroughPixel', 'focal'],
+  ideaFigures: { 1: 'focal', 2: 'rayThroughPixel' },
   // Petites images (format 16/9) pour bien voir chaque pixel et son rayon.
   // 8 × 4 par défaut : capteur 16 × 8 (1 unité de scène = 1 mm, pour simplifier) à une focale de 4,
   // un pixel mesure 2 et tous les nombres du cas pratique sont entiers. Même champ de vision que le
@@ -72,7 +72,7 @@ export const step: StepModule = {
         },
         {
           title: 'La couleur du fond',
-          text: "La scène est encore vide : les rayons ne touchent rien. Pour leur donner quand même une couleur, le livre choisit un fond en dégradé : plus le rayon pointe vers le haut, plus il est bleu ; plus il pointe vers le bas, plus il est blanc. C'est un choix arbitraire, l'équivalent d'un dôme d'environnement minimal, qui sert de test : si le dégradé était à l'envers, la caméra le serait aussi.",
+          text: "Rien n'est touché : le livre colorie le fond en dégradé selon la hauteur du {{rouge:rayon}}, bleu en haut, blanc en bas.",
           worked: 'background',
         },
       ],
@@ -92,7 +92,7 @@ export const step: StepModule = {
         example: "Réglages par défaut, pixel (0, 0) : œil = [0, 0, 0], direction = [−7, 3, −4].\n\nP(2) = [0, 0, 0] + 2 · [−7, 3, −4] = [−14, 6, −8]",
       },
       code:
-        "La caméra devient quelques triplets : la position de l'œil, les deux bords du viewport et le pas d'un pixel au suivant. La boucle est celle de l'étape 1 ; seule change la façon de trouver les trois nombres : on construit la direction du rayon, puis `ray_color` en donne la couleur.",
+        "La caméra devient quelques triplets : la position de l'œil, les deux bords du capteur et le pas d'un pixel au suivant. La boucle est celle de l'étape 1 ; seule change la façon de trouver les trois nombres : on construit la direction du rayon, puis `ray_color` en donne la couleur.",
       render:
         "Le ciel vu par la caméra. Change la focale : le capteur s'éloigne, les rayons se resserrent et l'image zoome, alors que rien n'a bougé dans la scène.",
       backstage:
@@ -114,7 +114,7 @@ export const step: StepModule = {
         },
         {
           title: 'The background colour',
-          text: 'The scene is still empty: the rays hit nothing. To give them a colour anyway, the book picks a gradient background: the more the ray points up, the bluer; the more it points down, the whiter. It is an arbitrary choice, the equivalent of a minimal environment dome, and it works as a test: if the gradient were upside down, so would the camera.',
+          text: 'Nothing is hit: the book colours the background with a gradient based on the height of the {{rouge:ray}}, blue at the top, white at the bottom.',
           worked: 'background',
         },
       ],
@@ -134,7 +134,7 @@ export const step: StepModule = {
         example: 'Default settings, pixel (0, 0): eye = [0, 0, 0], direction = [−7, 3, −4].\n\nP(2) = [0, 0, 0] + 2 · [−7, 3, −4] = [−14, 6, −8]',
       },
       code:
-        "The camera becomes a few triplets: the position of the eye, the two edges of the viewport and the step from one pixel to the next. The loop is the one from step 1; only the way of finding the three numbers changes: we build the ray direction, then `ray_color` gives its colour.",
+        "The camera becomes a few triplets: the position of the eye, the two edges of the sensor and the step from one pixel to the next. The loop is the one from step 1; only the way of finding the three numbers changes: we build the ray direction, then `ray_color` gives its colour.",
       render:
         "The sky as seen by the camera. Change the focal length: the sensor moves away, the rays get closer together and the image zooms in, yet nothing moved in the scene.",
       backstage:

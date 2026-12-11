@@ -114,13 +114,6 @@
       {#key step.id}
         <StepView {step} locale={route.locale} onNextStep={index < steps.length - 1 ? () => goStep(steps[index + 1].id) : undefined} onTab={goTab} />
       {/key}
-      <footer class="pager">
-        <button onclick={() => goStep(index <= 0 ? HOME : steps[index - 1].id)}>
-          ← {index <= 0 ? t('home') : t('prev')}
-        </button>
-        <span>{index + 1} / {steps.length}</span>
-        <button disabled={index >= steps.length - 1} onclick={() => goStep(steps[index + 1].id)}>{t('next')} →</button>
-      </footer>
     {:else}
       <Home locale={route.locale} />
     {/if}
@@ -157,9 +150,6 @@
   .lang-one { font-weight: 600; }
 
   main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow-y: auto; }
-  .pager { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; border-top: 1px solid var(--border); }
-  .pager button { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 14px; cursor: pointer; }
-  .pager button:disabled { opacity: 0.4; cursor: default; }
 
   @media (max-width: 800px) {
     header { padding: 0 8px; }

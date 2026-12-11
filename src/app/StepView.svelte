@@ -95,6 +95,14 @@
   const nextTab = $derived(tabs[tabs.indexOf(tab) + 1]);
 </script>
 
+{#snippet subHead(key: string, num: number, label: string)}
+  <button class="sub-head" aria-expanded={isOpen(key)} onclick={() => toggle(key)}>
+    <span class="pn">{num}</span>
+    <span class="pt">{label}</span>
+    <span class="chev" aria-hidden="true">{isOpen(key) ? '▾' : '▸'}</span>
+  </button>
+{/snippet}
+
 {#snippet fold(key: string, label: string)}
   <button class="fold" aria-expanded={isOpen(key)} onclick={() => toggle(key)}>{label}<span class="chev" aria-hidden="true">{isOpen(key) ? '▾' : '▸'}</span></button>
 {/snippet}
@@ -140,21 +148,35 @@
           {#if isOpen('formula')}
           <div class="expr"><Prose text={f.expr} /></div>
           {#if f.read}<div class="read"><Prose text={f.read} /></div>{/if}
-          <h4>{t('formulaTerms')}</h4>
-          <dl>
-            {#each f.terms as term, n (n)}
-              <div class="term"><dt><span class="sym"><Prose text={term.sym} /></span><span class="name">{term.name}</span></dt><dd><Prose text={term.text} /></dd></div>
-            {/each}
-          </dl>
+          <!-- Trois sous-sections numérotées, chacune dans son cadre et repliable. -->
+          <section class="sub" class:open={isOpen('f.terms')}>
+            {@render subHead('f.terms', 1, t('formulaTerms'))}
+            {#if isOpen('f.terms')}
+              <dl>
+                {#each f.terms as term, n (n)}
+                  <div class="term"><dt><span class="sym"><Prose text={term.sym} /></span><span class="name">{term.name}</span></dt><dd><Prose text={term.text} /></dd></div>
+                {/each}
+              </dl>
+            {/if}
+          </section>
           {#if f.ops}
-            <h4>{t('formulaOps')}</h4>
-            <dl>
-              {#each f.ops as op, n (n)}
-                <div class="term"><dt><span class="sym"><Prose text={op.sym} /></span><span class="name">{op.name}</span></dt><dd><Prose text={op.text} /></dd></div>
-              {/each}
-            </dl>
+            <section class="sub" class:open={isOpen('f.ops')}>
+              {@render subHead('f.ops', 2, t('formulaOps'))}
+              {#if isOpen('f.ops')}
+                <dl>
+                  {#each f.ops as op, n (n)}
+                    <div class="term"><dt><span class="sym"><Prose text={op.sym} /></span><span class="name">{op.name}</span></dt><dd><Prose text={op.text} /></dd></div>
+                  {/each}
+                </dl>
+              {/if}
+            </section>
           {/if}
-          {#if f.example}<div class="example"><h4>{t('formulaExample')}</h4><Prose text={f.example} /></div>{/if}
+          {#if f.example}
+            <section class="sub" class:open={isOpen('f.example')}>
+              {@render subHead('f.example', f.ops ? 3 : 2, t('formulaExample'))}
+              {#if isOpen('f.example')}<div class="example"><Prose text={f.example} /></div>{/if}
+            </section>
+          {/if}
           {/if}
         </section>
       {/if}
@@ -324,7 +346,6 @@
   .practice.on { background: color-mix(in srgb, var(--ciel) 6%, transparent); }
   .formula { max-width: 72ch; border-left: 3px solid var(--texte); padding: 2px 0 2px 14px; display: flex; flex-direction: column; gap: 8px; }
   .formula h3 { margin: 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--texte); }
-  .formula h4 { margin: 8px 0 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); }
   .formula .expr { padding: 12px 16px; background: var(--surface-2); border-radius: 8px; overflow-x: auto; }
   .formula .expr :global(p) { margin: 0; font: 600 1.35rem/1.4 var(--font-mono); white-space: nowrap; }
   .formula .read :global(p) { margin: 0; color: var(--sourd); }
@@ -335,9 +356,17 @@
   .formula .name { font-size: 0.8rem; color: var(--text-dim); }
   .formula dd { margin: 0; }
   .formula dd :global(p) { margin: 0; }
-  .formula .example { padding: 8px 12px; background: var(--surface-2); border-radius: 8px; }
-  .formula .example h4 { margin: 0 0 4px; }
+  .formula .example { padding: 0 12px 12px; }
   .formula .example :global(p) { margin: 0; font-family: var(--font-mono); font-size: 0.9rem; }
+  /* Sous-sections numérotées de la formule (même allure que les parties du pas à pas). */
+  .sub { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .sub-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; background: none; border: none; cursor: pointer; color: var(--text); text-align: left; font: inherit; min-height: 44px; }
+  .sub-head:hover { background: var(--surface-2); }
+  .sub .pn { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--surface-2); color: var(--text-dim); font-size: 0.85rem; flex: none; }
+  .sub.open .pn { background: var(--texte); color: var(--encre); }
+  .sub .pt { flex: 1; font: 600 1rem var(--font-display); }
+  .sub .chev { color: var(--text-dim); font-size: 0.75rem; }
+  .sub dl { padding: 0 12px 12px; }
   .case-formula { max-width: 100%; overflow-x: auto; box-sizing: border-box; margin: 0; padding: 8px 12px; background: var(--surface-2); border-radius: 8px; font-family: var(--font-mono); font-size: 0.88rem; color: var(--text); white-space: pre; }
   .practice button { background: var(--surface-2); border: 1px solid var(--ciel); color: var(--ciel); border-radius: var(--radius); padding: 6px 12px; cursor: pointer; font-size: 0.85rem; }
   .case-on { margin: 0; color: var(--ciel); font-size: 0.85rem; }

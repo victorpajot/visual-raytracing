@@ -91,6 +91,7 @@
             {step}
             {index}
             locale={route.locale}
+            onPrevStep={index > 0 ? () => navigate({ stepId: steps[index - 1].id }) : undefined}
             onNextStep={index < steps.length - 1 ? () => navigate({ stepId: steps[index + 1].id }) : undefined}
           />
         {/key}

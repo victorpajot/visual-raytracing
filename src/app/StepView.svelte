@@ -7,6 +7,7 @@
    */
   import { defaultValues, pythonFor, type Locale, type ParamValues, type StepModule } from '../steps/types';
   import { uiText } from './i18n.svelte';
+  import { swipe, entry } from './swipe';
   import RenderView from './RenderView.svelte';
   import Controls from './Controls.svelte';
   import CodeView from './CodeView.svelte';
@@ -26,8 +27,9 @@
     step,
     locale,
     index,
+    onPrevStep,
     onNextStep,
-  }: { step: StepModule; locale: Locale; index: number; onNextStep?: () => void } = $props();
+  }: { step: StepModule; locale: Locale; index: number; onPrevStep?: () => void; onNextStep?: () => void } = $props();
   const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
   const tx = $derived(step.texts[locale]);
   const bookUrl = $derived(
@@ -67,7 +69,20 @@
       (k) => (k !== 'code' || !!step.python) && (k !== 'backstage' || step.backstage !== 'none'),
     ),
   );
-  let tab = $state<Tab>('concept');
+  // Arrivée par un balayage vers la droite : on ouvre la leçon sur son dernier onglet.
+  // svelte-ignore state_referenced_locally
+  let tab = $state<Tab>(entry.atEnd ? tabs[tabs.length - 1] : 'concept');
+  entry.atEnd = false;
+  // Balayage sur la barre d'onglets : onglet suivant / précédent, puis leçon suivante / précédente en bout de course.
+  function swipeBy(d: 1 | -1) {
+    const k = tabs.indexOf(tab) + d;
+    if (k >= 0 && k < tabs.length) go(tabs[k]);
+    else if (d > 0) onNextStep?.();
+    else if (onPrevStep) {
+      entry.atEnd = true;
+      onPrevStep();
+    }
+  }
   // Familles de rayons affichées dans la vue 3D. Rebonds et ciel n'existent qu'en path tracing.
   let layers = $state({ camera: true, bounces: false, sky: false });
   const hasPaths = $derived((scene.render.integrator ?? 'path') === 'path');
@@ -108,7 +123,7 @@
     <h1>{tx.title}</h1>
   </header>
 
-  <div class="tabs" role="tablist" bind:this={tabsEl}>
+  <div class="tabs" role="tablist" bind:this={tabsEl} use:swipe={{ left: () => swipeBy(1), right: () => swipeBy(-1) }}>
     {#each tabs as k, n (k)}
       <button role="tab" aria-selected={tab === k} class:active={tab === k} onclick={() => go(k)}>
         <span class="n">{n + 1}</span><span class="label">{t(tabLabel[k])}</span>

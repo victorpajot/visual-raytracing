@@ -135,7 +135,6 @@
   class="step-fig"
   class:dragging={!!drag}
   data-step={k}
-  data-no-swipe
   onpointerdown={down}
   onpointermove={move}
   onpointerup={up}

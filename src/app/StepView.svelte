@@ -307,7 +307,7 @@
   .prose :global(p:last-child) { margin-bottom: 0; }
   .lead { font-size: 1.08rem; }
   /* Titre de section cliquable : replie ou déplie la section. */
-  .fold { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; background: none; border: none; cursor: pointer; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; text-align: left; }
+  h3 > button.fold { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; background: none; border: none; border-radius: 0; cursor: pointer; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; text-align: left; }
   .fold .chev { margin-left: auto; font-size: 0.75rem; color: var(--text-dim); }
   .folded h3 { margin-bottom: 0; }
   .idea, .practice { max-width: 72ch; border-left: 3px solid var(--or); padding: 2px 0 2px 14px; }

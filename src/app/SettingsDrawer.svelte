@@ -35,13 +35,13 @@
 </aside>
 
 <style>
-  .drawer { position: sticky; bottom: 0; z-index: 3; margin: 6px -8px 0; background: var(--surface); border: 1px solid var(--border); border-bottom: none; border-radius: var(--radius) var(--radius) 0 0; box-shadow: 0 -8px 24px rgb(0 0 0 / 0.35); }
+  .drawer { position: sticky; bottom: 0; z-index: 3; margin: 6px -8px 0; background: var(--cadre); border: 1px solid var(--cadre-trait); border-bottom: none; border-radius: var(--radius) var(--radius) 0 0; box-shadow: 0 -8px 24px rgb(0 0 0 / 0.35); }
   .bar { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; background: none; border: none; cursor: pointer; color: var(--text); text-align: left; font: inherit; min-height: 44px; }
   .title { color: var(--accent); font: 600 0.95rem var(--font-display); white-space: nowrap; }
   .summary { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-dim); font-size: 0.85rem; }
   .open .summary { visibility: hidden; }
   .chev { color: var(--text-dim); font-size: 0.75rem; }
-  .body { padding: 2px 14px 14px; max-height: 48vh; overflow-y: auto; border-top: 1px solid var(--border); }
+  .body { padding: 2px 14px 14px; max-height: 48vh; overflow-y: auto; border-top: 1px solid var(--cadre-trait); }
   /* Sur grand écran, les curseurs se rangent sur deux colonnes ; les presets prennent toute la largeur. */
   .body :global(.controls) { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 8px 28px; padding-top: 10px; }
   .body :global(.controls .presets) { grid-column: 1 / -1; padding-top: 4px; }

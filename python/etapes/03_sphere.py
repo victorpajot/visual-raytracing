@@ -6,7 +6,7 @@ import numpy as np
 #fr L'image : 32 pixels de large (le livre en utilise 400), hauteur déduite du format 16/9.
 #en The image: 32 pixels wide (the book uses 400), height from the 16:9 aspect ratio.
 width = 32
-height = int(width / (16 / 9))
+height = max(1, int(width / (16 / 9)))
 
 #fr La caméra : un œil à l'origine, et devant lui un rectangle, le viewport,
 #fr à une distance focal_length. L'image est posée sur ce rectangle.

@@ -72,6 +72,9 @@ export interface BackstageOptions {
 /** Fonctionnalités moteur requises (verrouille les réglages des étapes suivantes). */
 export type EngineFeature = 'diffuse' | 'metal' | 'dielectric' | 'defocus' | 'positionableCamera';
 
+/** Schémas disponibles (composants de src/app/figures). */
+export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal';
+
 export interface FormulaSection {
   /** La formule telle qu'affichée, en police mono. */
   expr: string;
@@ -164,7 +167,7 @@ export interface StepModule {
   /** Réglages prédéfinis affichés à côté de « Valeurs du livre » (libellé neutre, ex. « 8 × 8 »). */
   presets?: { label: string; values: ParamValues }[];
   /** Schéma illustrant le concept (composant de src/app/figures). */
-  figure?: 'pixelGrid' | 'rayThroughPixel';
+  figure?: Figure | Figure[];
   /** Étape provisoire, absente du parcours final. */
   draft?: boolean;
 }

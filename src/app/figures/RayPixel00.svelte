@@ -16,6 +16,8 @@
   const n = (x: number) => (Math.abs(x) < 1e-9 ? '0' : String(Number(x.toPrecision(4))));
   const v3 = (a: V) => `[${a.map(n).join(', ')}]`;
 
+  // Le pixel choisi (clic sur le schéma ou champs i, j), ramené dans l'image si elle rétrécit.
+  let pick = $state({ i: 0, j: 0 });
   const c = $derived.by(() => {
     const width = Number(values.width);
     const height = Math.max(1, Math.trunc(width / (16 / 9)));
@@ -29,18 +31,21 @@
     const dv = mul(v, 1 / height);
     const ul = sub(sub(sub(eye, [0, 0, focal]), mul(u, 0.5)), mul(v, 0.5));
     const p00 = add(ul, mul(add(du, dv), 0.5));
-    const dir = sub(p00, eye);
+    const i = Math.min(Math.max(0, Math.round(pick.i) || 0), width - 1);
+    const j = Math.min(Math.max(0, Math.round(pick.j) || 0), height - 1);
+    const center = add(add(p00, mul(du, i)), mul(dv, j));
+    const dir = sub(center, eye);
     const len = Math.hypot(...dir);
     const unit = mul(dir, 1 / len);
     const a = 0.5 * (unit[1] + 1);
     const color = add(mul([1, 1, 1], 1 - a), mul([0.5, 0.7, 1], a));
-    return { width, height, focal, vh, vw, eye, u, v, du, dv, ul, p00, dir, len, unit, a, color };
+    return { width, height, focal, vh, vw, eye, u, v, du, dv, ul, p00, i, j, center, dir, len, unit, a, color };
   });
 
   const T = {
     fr: {
       intro: (w: number, h: number) =>
-        `Avec les réglages actuels : une image de ${w} × ${h} pixels. On cherche le rayon du pixel (0, 0), la case en haut à gauche. Chaque ligne ci-dessous est une ligne du code Python.`,
+        `Avec les réglages actuels : une image de ${w} × ${h} pixels. Choisis un pixel en cliquant sur sa case du schéma, ou avec i et j : le calcul suit. Chaque ligne ci-dessous est une ligne du code Python.`,
       steps: [
         ["L'œil", "La position de la caméra : l'origine de tous les rayons. On la met au centre du monde."],
         ['La taille du viewport', "Sa hauteur est un réglage. Sa largeur s'en déduit pour garder les proportions de l'image."],
@@ -48,16 +53,17 @@
         ["Le pas d'un pixel", "Chaque bord divisé par le nombre de pixels : le déplacement pour passer d'une case à la voisine."],
         ['Le coin en haut à gauche', "On part de l'œil, on avance de la focale (la caméra regarde vers −z), puis on recule d'un demi-viewport vers la gauche et on monte d'un demi-viewport."],
         ['Le centre du pixel (0, 0)', "Depuis le coin, un demi-pas vers la droite et un demi-pas vers le bas : on tombe au milieu de la première case."],
+        ['Le centre du pixel choisi', "Depuis le centre du pixel (0, 0), on avance de i pas vers la droite et de j pas vers le bas. C'est la seule ligne qui change d'un pixel à l'autre dans la double boucle."],
         ['La direction du rayon', "La flèche qui va de l'œil au centre de la case. Le rayon est la demi-droite œil + t · direction."],
         ['Sa couleur', "Le rayon ne touche rien : on lit le fond. On ramène la direction à une longueur de 1, on regarde sa hauteur y (entre −1 et 1), qu'on convertit en a entre 0 et 1, puis on mélange blanc et bleu."],
       ],
-      general: (i: string) => `Pour n'importe quel pixel (i, j), on part du même centre et on avance de i pas vers la droite et j pas vers le bas : ${i}. C'est la seule ligne qui change dans la double boucle.`,
+      chosen: 'pixel choisi', col: 'i (colonne)', row: 'j (ligne)',
       corner: 'coin', eyeMark: "l'œil est derrière ce point", p00: 'pixel (0, 0)',
-      caption: "Le viewport vu de face, depuis l'œil. Le centre du pixel (0, 0) est à un demi-pas du coin, dans chaque direction.",
+      caption: "Le viewport vu de face, depuis l'œil. Le centre du pixel (0, 0) est à un demi-pas du coin, dans chaque direction. Clique sur une case pour choisir le pixel.",
     },
     en: {
       intro: (w: number, h: number) =>
-        `With the current settings: an image of ${w} × ${h} pixels. We look for the ray of pixel (0, 0), the top-left cell. Each line below is a line of the Python code.`,
+        `With the current settings: an image of ${w} × ${h} pixels. Pick a pixel by clicking its cell (or with i and j): the computation follows. Each line below is a line of the Python code.`,
       steps: [
         ['The eye', 'The position of the camera: the origin of every ray. We put it at the centre of the world.'],
         ['The size of the viewport', 'Its height is a setting. Its width follows, to keep the proportions of the image.'],
@@ -65,12 +71,13 @@
         ['The step of one pixel', 'Each edge divided by the number of pixels: the move from one cell to the next.'],
         ['The top-left corner', 'Start from the eye, move forward by the focal length (the camera looks down −z), then go back half a viewport to the left and up half a viewport.'],
         ['The centre of pixel (0, 0)', 'From the corner, half a step right and half a step down: we land in the middle of the first cell.'],
+        ['The centre of the chosen pixel', 'From the centre of pixel (0, 0), move i steps right and j steps down. It is the only line that changes from one pixel to the next in the double loop.'],
         ['The ray direction', 'The arrow from the eye to the centre of the cell. The ray is the half-line eye + t · direction.'],
         ['Its colour', 'The ray hits nothing: we read the background. We bring the direction to a length of 1, look at its height y (between −1 and 1), turn it into a between 0 and 1, then mix white and blue.'],
       ],
-      general: (i: string) => `For any pixel (i, j), start from the same centre and move i steps right and j steps down: ${i}. It is the only line that changes in the double loop.`,
+      chosen: 'chosen pixel', col: 'i (column)', row: 'j (row)',
       corner: 'corner', eyeMark: 'the eye is behind this point', p00: 'pixel (0, 0)',
-      caption: 'The viewport seen from the front, from the eye. The centre of pixel (0, 0) is half a step from the corner, in each direction.',
+      caption: 'The viewport seen from the front, from the eye. The centre of pixel (0, 0) is half a step from the corner, in each direction. Click a cell to pick the pixel.',
     },
   };
   const tx = $derived(T[locale]);
@@ -91,7 +98,8 @@
     ],
     [['upper_left = eye − [0, 0, focal_length] − viewport_u / 2 − viewport_v / 2', v3(c.ul)]],
     [['pixel00 = upper_left + 0.5 × (pixel_delta_u + pixel_delta_v)', v3(c.p00)]],
-    [['direction = pixel00 − eye', v3(c.dir)]],
+    [[`pixel_center = pixel00 + ${c.i} × pixel_delta_u + ${c.j} × pixel_delta_v`, v3(c.center)]],
+    [['direction = pixel_center − eye', v3(c.dir)]],
     [
       [`length = √(${c.dir.map((x) => (x < 0 ? `(${n(x)})²` : `${n(x)}²`)).join(' + ')})`, n(c.len)],
       ['unit = direction / length', v3(c.unit)],
@@ -100,17 +108,29 @@
     ],
   ] as [string, string][][]);
 
-  // Schéma : viewport de 8 × 4 cases (illustratif), coin en haut à gauche.
-  const X0 = 120, Y0 = 50, CW = 56, CH = 56, NC = 8, NR = 4;
-  const W = NC * CW, H = NR * CH;
+  // Schéma : la vraie grille de l'image tant qu'elle reste lisible (≤ 32 colonnes), sinon une grille
+  // illustrative de 8 × 4 et le choix du pixel passe par les champs i, j.
+  const X0 = 120, Y0 = 50, W = 448;
+  const real = $derived(c.width <= 32);
+  const NC = $derived(real ? c.width : 8);
+  const NR = $derived(real ? c.height : 4);
+  const CW = $derived(W / NC);
+  const H = $derived(NR * CW);
   const sky = $derived(`rgb(${c.color.map((x) => Math.round(255 * x)).join(',')})`);
+  const sel = $derived({ x: X0 + (c.i + 0.5) * CW, y: Y0 + (c.j + 0.5) * CW });
 </script>
 
 <div class="worked">
   <p class="intro">{tx.intro(c.width, c.height)}</p>
 
+  <div class="pick">
+    <label>{tx.col} <input type="number" min="0" max={c.width - 1} bind:value={pick.i} /></label>
+    <label>{tx.row} <input type="number" min="0" max={c.height - 1} bind:value={pick.j} /></label>
+    <span class="swatch" style:background={sky} aria-hidden="true"></span>
+  </div>
+
   <figure>
-    <svg viewBox="0 0 640 330" role="img" aria-label={tx.caption}>
+    <svg viewBox="0 0 640 {Y0 + H + 40}" role="img" aria-label={tx.caption}>
       <defs>
         <marker id="rp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0,0 L10,5 L0,10 z" fill="var(--or)" />
@@ -121,7 +141,9 @@
       </defs>
       {#each Array(NR) as _, r (r)}
         {#each Array(NC) as _, k (k)}
-          <rect class="cell" class:first={r === 0 && k === 0} x={X0 + k * CW} y={Y0 + r * CH} width={CW} height={CH} style:fill={r === 0 && k === 0 ? sky : undefined} />
+          {@const on = real && r === c.j && k === c.i}
+          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+          <rect class="cell" class:pickable={real} class:on x={X0 + k * CW} y={Y0 + r * CW} width={CW} height={CW} style:fill={on ? sky : undefined} onclick={() => real && (pick = { i: k, j: r })} />
         {/each}
       {/each}
       <!-- Bords du viewport -->
@@ -129,19 +151,22 @@
       <text class="code" x={X0 + W / 2} y={Y0 - 30} text-anchor="middle">viewport_u</text>
       <line class="edge" x1={X0 - 22} y1={Y0} x2={X0 - 22} y2={Y0 + H} marker-end="url(#rp-arrow)" />
       <text class="code" x={X0 - 30} y={Y0 + H / 2} text-anchor="middle" transform="rotate(-90 {X0 - 30} {Y0 + H / 2})">viewport_v</text>
-      <!-- Pas d'un pixel -->
-      <line class="step" x1={X0 + 1.5 * CW} y1={Y0 + 1.5 * CH} x2={X0 + 2.5 * CW} y2={Y0 + 1.5 * CH} marker-end="url(#rp-arrow-c)" />
-      <text class="code c" x={X0 + 2 * CW} y={Y0 + 1.5 * CH - 10} text-anchor="middle">pixel_delta_u</text>
-      <line class="step" x1={X0 + 6.5 * CW} y1={Y0 + 0.5 * CH} x2={X0 + 6.5 * CW} y2={Y0 + 1.5 * CH} marker-end="url(#rp-arrow-c)" />
-      <text class="code c" x={X0 + 6.5 * CW + 8} y={Y0 + 1.5 * CH + 16}>pixel_delta_v</text>
       <!-- Coin et centre du pixel (0, 0) -->
       <circle class="corner" cx={X0} cy={Y0} r="6" />
       <text class="label" x={X0 - 10} y={Y0 - 8} text-anchor="end">{tx.corner}</text>
       <text class="code" x={X0 - 10} y={Y0 + 10} text-anchor="end">upper_left</text>
-      <line class="half" x1={X0} y1={Y0} x2={X0 + CW / 2} y2={Y0 + CH / 2} />
-      <circle class="p00" cx={X0 + CW / 2} cy={Y0 + CH / 2} r="6" />
-      <text class="code o" x={X0 + CW / 2 + 4} y={Y0 + H + 26}>pixel00 = {tx.p00}</text>
-      <line class="lead" x1={X0 + CW / 2} y1={Y0 + CH / 2 + 8} x2={X0 + CW / 2} y2={Y0 + H + 12} />
+      <line class="half" x1={X0} y1={Y0} x2={X0 + CW / 2} y2={Y0 + CW / 2} />
+      <!-- Du pixel (0, 0) au pixel choisi : i pas vers la droite, puis j pas vers le bas -->
+      {#if real && (c.i > 0 || c.j > 0)}
+        {#if c.i > 0}<line class="step" x1={X0 + CW / 2} y1={Y0 + CW / 2} x2={sel.x} y2={Y0 + CW / 2} marker-end={c.j > 0 ? undefined : 'url(#rp-arrow-c)'} />{/if}
+        {#if c.j > 0}<line class="step" x1={sel.x} y1={Y0 + CW / 2} x2={sel.x} y2={sel.y} marker-end="url(#rp-arrow-c)" />{/if}
+        {#if c.i > 0}<text class="code c" x={(X0 + CW / 2 + sel.x) / 2} y={Y0 + CW / 2 - 8} text-anchor="middle">{c.i} × pixel_delta_u</text>{/if}
+        {#if c.j > 0}<text class="code c" x={sel.x + 8} y={(Y0 + CW / 2 + sel.y) / 2 + 4}>{c.j} × pixel_delta_v</text>{/if}
+      {/if}
+      <circle class="p00" cx={X0 + CW / 2} cy={Y0 + CW / 2} r="5" />
+      {#if real}<circle class="sel" cx={sel.x} cy={sel.y} r="6" />{/if}
+      <text class="code o" x={X0} y={Y0 + H + 26}>pixel00 = {tx.p00}</text>
+      {#if real}<text class="code" x={X0 + W} y={Y0 + H + 26} text-anchor="end">{tx.chosen} ({c.i}, {c.j})</text>{/if}
       <!-- Centre du viewport : l'œil est derrière -->
       <g class="eye">
         <line x1={X0 + W / 2 - 8} y1={Y0 + H / 2} x2={X0 + W / 2 + 8} y2={Y0 + H / 2} />
@@ -163,27 +188,31 @@
             {/each}
           </tbody>
         </table>
-        {#if k === 7}<span class="swatch" style:background={sky} aria-hidden="true"></span>{/if}
+        {#if k === 8}<span class="swatch" style:background={sky} aria-hidden="true"></span>{/if}
       </li>
     {/each}
   </ol>
-  <p class="general">{tx.general('pixel00 + i × pixel_delta_u + j × pixel_delta_v')}</p>
 </div>
 
 <style>
   .worked { display: flex; flex-direction: column; gap: 10px; max-width: 72ch; }
-  .intro, .general { margin: 0; }
+  .intro { margin: 0; }
   figure { margin: 0; max-width: 640px; }
   svg { width: 100%; height: auto; display: block; }
   figcaption { margin-top: 4px; color: var(--text-dim); font-size: 0.85rem; }
   .cell { fill: var(--surface-2); stroke: var(--sourd); stroke-width: 1; }
-  .cell.first { stroke: var(--texte); stroke-width: 2; }
   .edge { stroke: var(--or); stroke-width: 2.5; }
   .step { stroke: var(--ciel); stroke-width: 2; }
   .half { stroke: var(--texte); stroke-dasharray: 3 4; }
-  .lead { stroke: var(--sourd); stroke-dasharray: 2 4; }
   .corner { fill: var(--or); }
   .p00 { fill: var(--encre); stroke: var(--texte); stroke-width: 2; }
+  .sel { fill: var(--or); stroke: var(--encre); stroke-width: 2; }
+  .cell.pickable { cursor: pointer; }
+  .cell.pickable:hover { stroke: var(--or); }
+  .cell.on { stroke: var(--texte); stroke-width: 2; }
+  .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .pick label { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-dim); }
+  .pick input { width: 4.5em; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font: inherit; }
   .eye line { stroke: var(--sourd); stroke-width: 2; }
   .label { fill: var(--texte); font: 600 14px var(--font-display); }
   .code { fill: var(--or); font: 500 13px var(--font-mono); }

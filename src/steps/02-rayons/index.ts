@@ -59,7 +59,7 @@ export const step: StepModule = {
       ],
       cases: [
         {
-          title: 'Le rayon du pixel en haut à gauche',
+          title: "Le rayon d'un pixel, pas à pas",
           text: "Le calcul complet d'un rayon, ligne par ligne, avec les valeurs réelles. Elles suivent les réglages de l'onglet Rendu : change la focale ou passe aux valeurs du livre (400 × 225), et reviens ici.",
           worked: 'rayPixel00',
         },
@@ -87,7 +87,7 @@ export const step: StepModule = {
       ],
       cases: [
         {
-          title: 'The ray of the top-left pixel',
+          title: 'The ray of one pixel, step by step',
           text: 'The full computation of one ray, line by line, with the actual values. They follow the settings of the Render tab: change the focal length or switch to the book values (400 × 225), and come back here.',
           worked: 'rayPixel00',
         },

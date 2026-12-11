@@ -15,9 +15,9 @@ height = int(width / (16 / 9))
 #fr à une distance focal_length. L'image est posée sur ce rectangle.
 #en The camera: an eye at the origin, and in front of it a rectangle, the viewport,
 #en at a distance focal_length. The image is laid on that rectangle.
-#fr Focale 4 et viewport de hauteur 8 (fixe) : un pixel mesure 2 et les calculs tombent juste.
+#fr Focale 4 et viewport de hauteur 8 : un pixel mesure 2 et les calculs tombent juste.
 #fr Le livre utilise 1 et 2 : même rapport, donc même champ de vision et même image.
-#en Focal length 4 and a viewport 8 high (fixed): a pixel measures 2 and the numbers stay whole.
+#en Focal length 4 and a viewport 8 high: a pixel measures 2 and the numbers stay whole.
 #en The book uses 1 and 2: same ratio, so same field of view and same image.
 focal_length = 4.0
 viewport_height = 8.0

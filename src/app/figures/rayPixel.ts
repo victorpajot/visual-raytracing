@@ -36,7 +36,7 @@ export interface RayPixelCalc {
   color: V;
 }
 
-/** Hauteur du viewport, fixe : 8 (le livre : 2, à la focale 1 ; même champ de vision avec la focale 4). */
+/** Hauteur du viewport par défaut : 8 (le livre : 2, à la focale 1 ; même champ de vision avec la focale 4). */
 export const VIEWPORT_HEIGHT = 8;
 
 /** Le calcul complet pour le pixel (i, j) demandé, ramené dans l'image. */
@@ -44,7 +44,7 @@ export function rayPixel(values: ParamValues, pick: { i: number; j: number }): R
   const width = Number(values.width);
   const height = Math.max(1, Math.trunc(width / (16 / 9)));
   const focal = Number(values.focal);
-  const vh = VIEWPORT_HEIGHT;
+  const vh = Number(values.viewportHeight ?? VIEWPORT_HEIGHT);
   const vw = (vh * width) / height;
   const eye: V = [0, 0, 0];
   const u: V = [vw, 0, 0];

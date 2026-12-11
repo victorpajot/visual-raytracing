@@ -9,13 +9,14 @@ export const step: StepModule = {
   book: { volume: 1, chapter: 4, version: '4.0.2', anchor: 'rays,asimplecamera,andbackground' },
   params: [
     { id: 'focal', kind: 'range', min: 1, max: 12, step: 0.5, default: 4, primary: true },
+    { id: 'viewportHeight', kind: 'range', min: 2, max: 16, step: 1, default: VIEWPORT_HEIGHT },
     { id: 'width', kind: 'range', min: 8, max: 400, step: 1, default: 8 },
     { id: 'rays', kind: 'range', min: 0, max: 24, step: 1, default: 8 },
   ],
   resolution: 'scene',
   scene: (v) => {
     const focal = Number(v.focal);
-    const vh = VIEWPORT_HEIGHT;
+    const vh = Number(v.viewportHeight);
     return {
       camera: {
         aspectRatio: 16 / 9,
@@ -38,10 +39,11 @@ export const step: StepModule = {
   requires: [],
   figure: 'rayThroughPixel',
   // Petites images (format 16/9) pour bien voir chaque pixel et son rayon.
-  // 8 × 4 par défaut, viewport 16 × 8 (hauteur fixe, pas de réglage) à une focale de 4 : un pixel
-  // mesure 2, et tous les nombres du cas pratique (coin, pas, centre du pixel, direction) sont
-  // entiers. Même champ de vision que le livre (focale 1, viewport de hauteur 2), image identique.
-  bookValues: { width: 400 },
+  // 8 × 4 par défaut, viewport 16 × 8 à une focale de 4 : un pixel mesure 2, et tous les nombres
+  // du cas pratique (coin, pas, centre du pixel, direction) sont entiers. Même champ de vision que
+  // le livre (focale 1, viewport de hauteur 2), image identique. Les trois réglages de la caméra
+  // (focale, hauteur du viewport, largeur en pixels) restent accessibles : ce sont les trois rôles.
+  bookValues: { width: 400, focal: 1, viewportHeight: 2 },
   presets: [
     { label: '8 × 4', values: { width: 8 } },
     { label: '16 × 9', values: { width: 16 } },
@@ -53,7 +55,7 @@ export const step: StepModule = {
     fr: {
       title: 'Rayons et caméra',
       ideas: [
-        "**Une caméra et son viewport.** Devant l'œil, on pose un rectangle, comme un film back : il se mesure en unités de la scène (ici 16 × 8), pas en pixels. Les pixels disent seulement en combien de cases on le découpe.",
+        "**Une caméra et son viewport.** Devant l'œil, on pose un rectangle : le viewport. Il joue le rôle du capteur, mais posé dans la scène, devant l'œil : il se mesure en unités de scène (16 × 8 par défaut), pas en millimètres ni en pixels. Les pixels disent seulement en combien de cases on le découpe.",
         "**Un rayon par pixel.** Une demi-droite qui part de l'œil et passe par le centre de la case. Elle se décrit par un point de départ et une direction : deux triplets de nombres, comme un pixel.",
         "**La couleur du pixel, c'est ce que voit son rayon.**",
       ],
@@ -75,13 +77,13 @@ export const step: StepModule = {
         "Le ciel vu par la caméra. Change la focale : le viewport s'éloigne, les rayons se resserrent et l'image zoome, alors que rien n'a bougé dans la scène.",
       backstage:
         "La caméra, le viewport et une partie des rayons, en 3D. Clique sur un pixel du rendu pour afficher son rayon.",
-      bridge: 'Focale, film back (le viewport, de hauteur fixe ici), ratio d’image.',
-      params: { focal: 'Focale', width: 'Largeur (pixels)', rays: 'Rayons affichés par ligne' },
+      bridge: 'Focale et film back : seul leur rapport compte (8 / 4 = 24 mm / 12 mm) ; ratio d’image.',
+      params: { focal: 'Focale', viewportHeight: 'Hauteur du viewport (unités de scène)', width: 'Largeur (pixels)', rays: 'Rayons affichés par ligne' },
     },
     en: {
       title: 'Rays and camera',
       ideas: [
-        "**A camera and its viewport.** In front of the eye, we place a rectangle, like a film back: it is measured in scene units (here 16 × 8), not in pixels. The pixels only say how many cells we cut it into.",
+        "**A camera and its viewport.** In front of the eye, we place a rectangle: the viewport. It plays the role of the sensor, but placed in the scene, in front of the eye: it is measured in scene units (16 × 8 by default), not in millimetres nor in pixels. The pixels only say how many cells we cut it into.",
         "**One ray per pixel.** A half-line that leaves the eye and goes through the centre of the cell. It is described by a starting point and a direction: two triplets of numbers, like a pixel.",
         "**The colour of the pixel is what its ray sees.**",
       ],
@@ -103,8 +105,8 @@ export const step: StepModule = {
         "The sky as seen by the camera. Change the focal length: the viewport moves away, the rays get closer together and the image zooms in, yet nothing moved in the scene.",
       backstage:
         "The camera, the viewport and some of the rays, in 3D. Click a pixel in the render to show its ray.",
-      bridge: 'Focal length, film back (the viewport, of fixed height here), aspect ratio.',
-      params: { focal: 'Focal length', width: 'Width (pixels)', rays: 'Rays shown per row' },
+      bridge: 'Focal length and film back: only their ratio matters (8 / 4 = 24 mm / 12 mm); aspect ratio.',
+      params: { focal: 'Focal length', viewportHeight: 'Viewport height (scene units)', width: 'Width (pixels)', rays: 'Rays shown per row' },
     },
   },
 };

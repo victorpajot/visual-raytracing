@@ -20,7 +20,7 @@
         `Avec les réglages actuels : une image de ${w} × ${h} pixels. Choisis un pixel en cliquant sur sa case du schéma, ou avec i et j : le calcul suit. Chaque ligne ci-dessous est une ligne du code Python ; clique sur une variable soulignée pour retrouver la ligne qui la calcule.`,
       steps: [
         ["L'œil", "La position de la caméra : l'origine de tous les rayons. On la met au centre du monde."],
-        ['La taille du viewport', "En unités de la scène, pas en pixels : c'est le film back. On fixe sa hauteur à 8 (le livre prend 2, c'est pareil à l'échelle près) ; sa largeur garde les proportions de l'image, 8 × largeur / hauteur en pixels. Le nombre de pixels ne change pas ce rectangle, il dit seulement en combien de cases on le découpe."],
+        ['La taille du viewport', "Le viewport joue le rôle du capteur, posé dans la scène : sa hauteur se mesure en unités de scène (réglage, 8 par défaut ; le livre prend 2). Seul compte son rapport avec la focale : 8 de haut à 4 de focale, c'est l'angle d'un capteur de 24 mm derrière un 12 mm. Sa largeur garde les proportions de l'image : hauteur × largeur / hauteur en pixels. Le nombre de pixels ne change pas ce rectangle, il dit seulement en combien de cases on le découpe."],
         ['Ses deux bords', "Deux flèches : le bord du haut, vers la droite, et le bord de gauche, vers le bas. Vers le bas veut dire y négatif, car en 3D y monte, alors que dans l'image la ligne j descend."],
         ["Le pas d'un pixel", "Chaque bord divisé par le nombre de pixels : le déplacement pour passer d'une case à la voisine."],
         ['Le coin en haut à gauche', "On part de l'œil, on avance de la focale (la caméra regarde vers −z), puis on recule d'un demi-viewport vers la gauche et on monte d'un demi-viewport."],
@@ -38,7 +38,7 @@
         `With the current settings: an image of ${w} × ${h} pixels. Pick a pixel by clicking its cell (or with i and j): the computation follows. Each line below is a line of the Python code; click an underlined variable to find the line that computes it.`,
       steps: [
         ['The eye', 'The position of the camera: the origin of every ray. We put it at the centre of the world.'],
-        ['The size of the viewport', 'In scene units, not in pixels: it is the film back. We fix its height at 8 (the book takes 2, the same up to scale); its width keeps the proportions of the image, 8 × width / height in pixels. The number of pixels does not change this rectangle, it only says how many cells we cut it into.'],
+        ['The size of the viewport', 'The viewport plays the role of the sensor, placed in the scene: its height is measured in scene units (a setting, 8 by default; the book takes 2). Only its ratio to the focal length matters: 8 high at a focal length of 4 is the angle of a 24 mm sensor behind a 12 mm lens. Its width keeps the proportions of the image: height × width / height in pixels. The number of pixels does not change this rectangle, it only says how many cells we cut it into.'],
         ['Its two edges', 'Two arrows: the top edge, rightwards, and the left edge, downwards. Downwards means negative y, because in 3D y goes up, whereas in the image the row j goes down.'],
         ['The step of one pixel', 'Each edge divided by the number of pixels: the move from one cell to the next.'],
         ['The top-left corner', 'Start from the eye, move forward by the focal length (the camera looks down −z), then go back half a viewport to the left and up half a viewport.'],

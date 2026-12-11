@@ -14,6 +14,7 @@
   import PixelGrid from './figures/PixelGrid.svelte';
   import RayThroughPixel from './figures/RayThroughPixel.svelte';
   import RayPixel00 from './figures/RayPixel00.svelte';
+  import { swipe, entry } from './swipe';
   // Three.js chargé à la demande : la page s'affiche sans attendre la vue 3D.
   const backstage3d = import('./backstage/Backstage3D.svelte');
   import InspectorPanel from './backstage/InspectorPanel.svelte';
@@ -22,7 +23,13 @@
   import { inspectPixel, MAX_INSPECTED, type Inspection } from './inspector';
   import type { Pick } from './RenderView.svelte';
 
-  let { step, locale, index }: { step: StepModule; locale: Locale; index: number } = $props();
+  let {
+    step,
+    locale,
+    index,
+    onPrevStep,
+    onNextStep,
+  }: { step: StepModule; locale: Locale; index: number; onPrevStep?: () => void; onNextStep?: () => void } = $props();
   const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
   const tx = $derived(step.texts[locale]);
   const bookUrl = $derived(
@@ -62,7 +69,20 @@
       (k) => (k !== 'code' || !!step.python) && (k !== 'backstage' || step.backstage !== 'none'),
     ),
   );
-  let tab = $state<Tab>('concept');
+  // Arrivée par un balayage vers la droite : on ouvre la leçon sur son dernier onglet.
+  // svelte-ignore state_referenced_locally
+  let tab = $state<Tab>(entry.atEnd ? tabs[tabs.length - 1] : 'concept');
+  entry.atEnd = false;
+  // Balayage : onglet suivant / précédent, puis leçon suivante / précédente en bout de course.
+  function swipeBy(d: 1 | -1) {
+    const k = tabs.indexOf(tab) + d;
+    if (k >= 0 && k < tabs.length) go(tabs[k]);
+    else if (d > 0) onNextStep?.();
+    else if (onPrevStep) {
+      entry.atEnd = true;
+      onPrevStep();
+    }
+  }
   // Familles de rayons affichées dans la vue 3D. Rebonds et ciel n'existent qu'en path tracing.
   let layers = $state({ camera: true, bounces: false, sky: false });
   const hasPaths = $derived((scene.render.integrator ?? 'path') === 'path');
@@ -93,7 +113,7 @@
     if (hidden > 0) tabsEl.closest('main')?.scrollBy({ top: -hidden - 8 });
   }
 </script>
-<article class="step">
+<article class="step" use:swipe={{ left: () => swipeBy(1), right: () => swipeBy(-1) }}>
   <header class="head">
     <p class="kicker">
       {t('step')} {index + 1} ·

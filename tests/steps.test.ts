@@ -13,7 +13,7 @@ describe('modules d’étape', () => {
         for (const l of LOCALES) {
           const tx = step.texts[l];
           expect(tx.title, l).toBeTruthy();
-          expect(tx.concept, l).toBeTruthy();
+          expect(tx.concept || tx.ideas?.length, l).toBeTruthy();
           for (const p of step.params) expect(tx.params[p.id], `${l}.${p.id}`).toBeTruthy();
         }
       });

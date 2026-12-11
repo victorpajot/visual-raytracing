@@ -77,8 +77,15 @@ export interface StepTexts {
   /**
    * 1. Le concept, en mots simples, avant tout code. Paragraphes séparés par une ligne vide ;
    * `code` entre accents graves.
+   * Remplacé par `ideas` + `practice` quand l'étape suit le gabarit « L'idée / Cas pratique ».
    */
-  concept: string;
+  concept?: string;
+  /** L'idée : une info par puce, à survoler (**gras** pour le titre de la puce). */
+  ideas?: string[];
+  /** Cas pratique : ce qu'on range concrètement dans les pixels à cette étape. */
+  practice?: string;
+  /** Variation proposée dans le cas pratique (bouton qui applique `StepModule.variation`). */
+  variation?: string;
   /** 2. Comment le code Python traduit le concept (affiché au-dessus de l'extrait). */
   code?: string;
   /** 3. Ce que montre le rendu et quoi manipuler. */
@@ -117,13 +124,25 @@ export interface StepModule {
    * 2. L'extrait Python affiché (python/etapes/*.py, exécuté en CI et comparé au moteur).
    * `source` vient d'un import `?raw` du fichier.
    */
-  python?: { file: string; source: string };
+  python?: PythonSource | ((values: ParamValues) => PythonSource);
+  /** Réglages appliqués par le bouton « Essayer la variation » du cas pratique. */
+  variation?: ParamValues;
   /** Réglages prédéfinis affichés à côté de « Valeurs du livre » (libellé neutre, ex. « 8 × 8 »). */
   presets?: { label: string; values: ParamValues }[];
   /** Schéma illustrant le concept (composant de src/app/figures). */
   figure?: 'pixelGrid' | 'rayThroughPixel';
   /** Étape provisoire, absente du parcours final. */
   draft?: boolean;
+}
+
+export interface PythonSource {
+  file: string;
+  source: string;
+}
+
+/** L'extrait Python qui correspond aux réglages courants (une variation peut changer de fichier). */
+export function pythonFor(step: StepModule, values: ParamValues): PythonSource | undefined {
+  return typeof step.python === 'function' ? step.python(values) : step.python;
 }
 
 export function defaultValues(step: StepModule): ParamValues {

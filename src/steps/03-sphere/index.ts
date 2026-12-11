@@ -55,8 +55,13 @@ export const step: StepModule = {
   texts: {
     fr: {
       title: 'Une sphère',
-      concept:
-        "Ajoutons un objet : une sphère, définie par un centre et une taille, son rayon (au sens du cercle, rien à voir avec les rayons lancés depuis la caméra).\n\nÀ chaque rayon, le raytracer pose une seule question : est-ce que tu la touches ? Un point avance le long du rayon à mesure qu'un nombre t augmente. Il est sur la sphère quand sa distance au centre vaut exactement ce rayon.\n\nÉcrite en maths, cette condition devient une équation du second degré en t, celle du lycée. Son discriminant suffit pour répondre : négatif, pas de solution, le rayon rate ; positif ou nul, il touche. Si oui, le pixel est rouge ; sinon, on garde le ciel.",
+      ideas: [
+        "**Un objet : la sphère.** Un centre et une taille, son rayon (au sens du cercle, rien à voir avec les rayons lancés depuis la caméra).",
+        "**Une seule question par rayon : est-ce qu'il la touche ?** Un point avance le long du rayon quand un nombre t augmente ; il est sur la sphère quand sa distance au centre vaut exactement ce rayon.",
+        "**Le discriminant répond.** Écrite en maths, la condition devient une équation du second degré en t. Discriminant négatif : le rayon rate. Positif ou nul : il touche.",
+      ],
+      practice:
+        "Ici, un rayon qui touche la sphère donne un pixel rouge ; les autres gardent le fond en dégradé de l'étape 2. Rien d'autre : ni ombre, ni lumière, juste « touché ou pas ».",
       code:
         "`hit_sphere` traduit la question mot pour mot : trois produits scalaires pour a, b et c, puis le signe du discriminant. La boucle de l'étape 2 gagne un seul `if`. Les lignes reprises des étapes précédentes sont repliées.",
       render:
@@ -76,8 +81,13 @@ export const step: StepModule = {
     },
     en: {
       title: 'A sphere',
-      concept:
-        "Let's add an object: a sphere, defined by a centre and a size, its radius.\n\nFor each ray, the ray tracer asks a single question: do you hit it? A point moves along the ray as a number t grows. It is on the sphere when its distance to the centre equals the sphere's radius.\n\nWritten as maths, this condition becomes a quadratic equation in t, the one from high school. Its discriminant is enough to answer: negative, no solution, the ray misses; positive or zero, it hits. If it hits, the pixel is red; otherwise, we keep the sky.",
+      ideas: [
+        "**An object: the sphere.** A centre and a size, its radius.",
+        "**One question per ray: does it hit it?** A point moves along the ray as a number t grows; it is on the sphere when its distance to the centre equals that radius.",
+        "**The discriminant answers.** Written as maths, the condition becomes a quadratic equation in t. Negative discriminant: the ray misses. Positive or zero: it hits.",
+      ],
+      practice:
+        "Here, a ray that hits the sphere gives a red pixel; the others keep the gradient background from step 2. Nothing else: no shadow, no light, just “hit or miss”.",
       code:
         "`hit_sphere` translates the question word for word: three dot products for a, b and c, then the sign of the discriminant. The loop from step 2 gains a single `if`. Lines reused from previous steps are folded.",
       render:

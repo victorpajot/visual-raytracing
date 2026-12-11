@@ -5,7 +5,7 @@
    * Les mêmes onglets sur téléphone et sur desktop. Le rendu reste visible en vignette dans les
    * coulisses (on y clique un pixel pour l'inspecter), et les réglages restent sous la main.
    */
-  import { defaultValues, type Locale, type ParamValues, type StepModule } from '../steps/types';
+  import { defaultValues, pythonFor, type Locale, type ParamValues, type StepModule } from '../steps/types';
   import { uiText } from './i18n.svelte';
   import RenderView from './RenderView.svelte';
   import Controls from './Controls.svelte';
@@ -33,6 +33,8 @@
   let values = $state<ParamValues>(defaultValues(step));
   const scene = $derived(step.scene(values));
   const options = $derived(step.backstageOptions?.(values) ?? {});
+  const python = $derived(pythonFor(step, values));
+  const variationOn = $derived(!!step.variation && Object.entries(step.variation).every(([k, v]) => values[k] === v));
   const aspect = $derived(scene.camera.aspectRatio);
 
   let renderWidth = $state(0);
@@ -50,7 +52,7 @@
   type Tab = 'concept' | 'code' | 'render' | 'backstage';
   const tabs = $derived<Tab[]>(
     (['concept', 'code', 'render', 'backstage'] as Tab[]).filter(
-      (k) => (k !== 'code' || step.python) && (k !== 'backstage' || step.backstage !== 'none'),
+      (k) => (k !== 'code' || !!step.python) && (k !== 'backstage' || step.backstage !== 'none'),
     ),
   );
   let tab = $state<Tab>('concept');
@@ -104,8 +106,33 @@
 
   <div class="panels" data-tab={tab} bind:this={panelsEl}>
     <section class="concept">
-      <div class="prose lead"><Prose text={tx.concept} /></div>
+      {#if tx.ideas}
+        <div class="idea">
+          <h3>{t('idea')}</h3>
+          <ul>
+            {#each tx.ideas as idea, n (n)}<li><Prose text={idea} /></li>{/each}
+          </ul>
+        </div>
+      {:else if tx.concept}
+        <div class="prose lead"><Prose text={tx.concept} /></div>
+      {/if}
       {#if step.figure === 'pixelGrid'}<PixelGrid {locale} />{:else if step.figure === 'rayThroughPixel'}<RayThroughPixel {locale} />{/if}
+      {#if tx.practice}
+        <div class="practice">
+          <h3>{t('practice')}</h3>
+          <Prose text={tx.practice} />
+          {#if tx.variation && step.variation}
+            <div class="variation">
+              <Prose text={tx.variation} />
+              {#if variationOn}
+                <button onclick={() => { values = { ...values, ...Object.fromEntries(Object.keys(step.variation!).map((k) => [k, defaultValues(step)[k]])) }; }}>{t('variationOff')}</button>
+              {:else}
+                <button onclick={() => { values = { ...values, ...step.variation }; go('render'); }}>{t('variationTry')} →</button>
+              {/if}
+            </div>
+          {/if}
+        </div>
+      {/if}
       {#if tx.formula || tx.bridge}
         <div class="extras">
           {#if tx.formula}
@@ -118,10 +145,11 @@
       {/if}
     </section>
 
-    {#if step.python}
+    {#if python}
       <section class="code">
         {#if tx.code}<div class="prose"><Prose text={tx.code} /></div>{/if}
-        <CodeView source={step.python.source} file={step.python.file} {locale} />
+        {#if variationOn && tx.variation}<p class="variation-note">{t('variationCode')}</p>{/if}
+        {#key python.file}<CodeView source={python.source} file={python.file} {locale} />{/key}
       </section>
     {/if}
 
@@ -232,6 +260,17 @@
   .prose { max-width: 68ch; color: var(--text); }
   .prose :global(p:last-child) { margin-bottom: 0; }
   .lead { font-size: 1.08rem; }
+  .idea, .practice { max-width: 72ch; border-left: 3px solid var(--or); padding: 2px 0 2px 14px; }
+  .practice { border-left-color: var(--ciel); }
+  .idea h3, .practice h3 { margin: 0 0 6px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--or); }
+  .practice h3 { color: var(--ciel); }
+  .idea ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; font-size: 1.02rem; }
+  .idea li::marker { color: var(--or); }
+  .idea :global(p), .practice :global(p) { margin: 0; }
+  .practice { display: flex; flex-direction: column; gap: 8px; }
+  .variation { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding-top: 8px; border-top: 1px dashed var(--border); color: var(--text-dim); }
+  .variation button { background: var(--surface-2); border: 1px solid var(--ciel); color: var(--ciel); border-radius: var(--radius); padding: 6px 12px; cursor: pointer; font-size: 0.85rem; }
+  .variation-note { margin: 0; color: var(--ciel); font-size: 0.88rem; }
   .extras { display: flex; flex-direction: column; gap: 8px; max-width: 68ch; }
   .bridge { color: var(--text-dim); font-size: 0.92rem; border-left: 3px solid var(--or); padding: 2px 0 2px 12px; }
   .bridge h3 { margin: 0 0 4px; font-size: 0.85rem; color: var(--or); text-transform: uppercase; letter-spacing: 0.08em; }

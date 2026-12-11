@@ -61,7 +61,7 @@ export const step: StepModule = {
       title: 'Rayons et caméra',
       ideas: [
         "**Une caméra et son {{ciel:capteur}}.** Devant l'{{or:œil}}, on pose un rectangle : le {{ciel:capteur}} (le livre l'appelle viewport), posé dans la scène et mesuré en unités de scène. Pour simplifier, ici 1 unité = 1 mm : capteur de 16 × 8 mm, focale de 4 mm. Les pixels disent seulement en combien de cases on le découpe.",
-        "**La focale, comme sur un vrai appareil.** La distance entre l'{{or:œil}} et le {{ciel:capteur}}. Dans un appareil, le capteur est derrière le trou et l'image s'y forme à l'envers ; le livre le pose devant, à la même distance : mêmes rayons, même angle de vue, image à l'endroit.",
+        "**La focale, comme sur un vrai appareil.** La distance entre l'{{or:œil}} et le {{ciel:capteur}}. Dans un appareil, le capteur est derrière le trou et l'image s'y forme à l'envers ; un moteur de rendu 3D le pose devant, à la même distance : mêmes rayons, même angle de vue, image à l'endroit.",
         "**Un {{rouge:rayon}} par pixel.** Une demi-droite qui part de l'{{or:œil}} et passe par le centre de la case. Elle se décrit par un point de départ et une direction : deux triplets de nombres, comme un pixel.",
         "**La couleur du pixel, c'est ce que voit son {{rouge:rayon}}.**",
       ],
@@ -82,7 +82,7 @@ export const step: StepModule = {
         terms: [
           { sym: '{{rouge:P(t)}}', name: 'un point du rayon', text: 'Le point où l’on arrive pour une valeur de t. Un triplet [x, y, z], comme toutes les positions.' },
           { sym: '{{or:œil}}', name: 'le point de départ', text: 'La position de la caméra, [0, 0, 0] ici. Un triplet.' },
-          { sym: 't', name: 'le nombre de pas', text: 'Un simple nombre. t = 0 : on est sur l’œil. t = 1 : sur le centre du pixel. t = 2 : deux fois plus loin. t négatif : derrière l’œil, on l’ignore.' },
+          { sym: 't', name: 'le nombre de pas', text: 'Un simple nombre. t = 0 : on est sur l’œil. t = 1 : sur le centre du pixel, quelle que soit la focale, car la direction n’est pas ramenée à 1 : elle va exactement de l’œil au pixel. t = 2 : deux fois plus loin. t négatif : derrière l’œil, on l’ignore.' },
           { sym: '{{rouge:direction}}', name: 'la flèche', text: 'Le vecteur qui va de l’œil au centre du pixel : pixel_center − œil. Un triplet aussi, mais qui décrit un déplacement, pas une position.' },
         ],
         ops: [
@@ -105,7 +105,7 @@ export const step: StepModule = {
       title: 'Rays and camera',
       ideas: [
         "**A camera and its {{ciel:sensor}}.** In front of the {{or:eye}}, we place a rectangle: the {{ciel:sensor}} (the book calls it the viewport), placed in the scene and measured in scene units. To keep it simple, here 1 unit = 1 mm: a 16 × 8 mm sensor, a 4 mm focal length. The pixels only say how many cells we cut it into.",
-        "**The focal length, as on a real camera.** The distance between the {{or:eye}} and the {{ciel:sensor}}. In a camera the sensor sits behind the pinhole and the image forms upside down; the book places it in front, at the same distance: same rays, same angle of view, upright image.",
+        "**The focal length, as on a real camera.** The distance between the {{or:eye}} and the {{ciel:sensor}}. In a camera the sensor sits behind the pinhole and the image forms upside down; a 3D render engine places it in front, at the same distance: same rays, same angle of view, upright image.",
         "**One {{rouge:ray}} per pixel.** A half-line that leaves the {{or:eye}} and goes through the centre of the cell. It is described by a starting point and a direction: two triplets of numbers, like a pixel.",
         "**The colour of the pixel is what its {{rouge:ray}} sees.**",
       ],
@@ -126,7 +126,7 @@ export const step: StepModule = {
         terms: [
           { sym: '{{rouge:P(t)}}', name: 'a point of the ray', text: 'The point we reach for a value of t. A triplet [x, y, z], like every position.' },
           { sym: '{{or:eye}}', name: 'the starting point', text: 'The position of the camera, [0, 0, 0] here. A triplet.' },
-          { sym: 't', name: 'the number of steps', text: 'A plain number. t = 0: we are on the eye. t = 1: on the centre of the pixel. t = 2: twice as far. Negative t: behind the eye, we ignore it.' },
+          { sym: 't', name: 'the number of steps', text: 'A plain number. t = 0: we are on the eye. t = 1: on the centre of the pixel, whatever the focal length, because the direction is not scaled to 1: it goes exactly from the eye to the pixel. t = 2: twice as far. Negative t: behind the eye, we ignore it.' },
           { sym: '{{rouge:direction}}', name: 'the arrow', text: 'The vector from the eye to the centre of the pixel: pixel_center − eye. A triplet too, but one that describes a move, not a position.' },
         ],
         ops: [

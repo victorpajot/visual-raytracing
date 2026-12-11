@@ -87,7 +87,13 @@
     <main bind:this={mainEl}>
       {#if step}
         {#key step.id}
-          <StepView {step} {index} locale={route.locale} />
+          <StepView
+            {step}
+            {index}
+            locale={route.locale}
+            onPrevStep={index > 0 ? () => navigate({ stepId: steps[index - 1].id }) : undefined}
+            onNextStep={index < steps.length - 1 ? () => navigate({ stepId: steps[index + 1].id }) : undefined}
+          />
         {/key}
         <footer class="pager">
           <button onclick={() => navigate({ stepId: index <= 0 ? HOME : steps[index - 1].id })}>

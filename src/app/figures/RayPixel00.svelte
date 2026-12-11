@@ -10,10 +10,15 @@
   import { tick } from 'svelte';
   import Prose from '../Prose.svelte';
 
-  let { locale, values }: { locale: Locale; values: ParamValues } = $props();
+  import { pick } from './pick.svelte';
 
-  // Le pixel choisi (clic sur le schéma ou champs i, j), ramené dans l'image si elle rétrécit.
-  let pick = $state({ i: 0, j: 0 });
+  /**
+   * `only` : 'ray' = cas 1 « Lancer un rayon » (schéma, choix du pixel, lignes 1-8 jusqu'à la direction) ;
+   * 'color' = cas 2 « La couleur du fond » (la ligne 9 seule, pour le pixel choisi au cas 1).
+   */
+  let { locale, values, only = 'ray' }: { locale: Locale; values: ParamValues; only?: 'ray' | 'color' } = $props();
+
+  // Le pixel choisi (clic sur le schéma ou champs i, j), partagé entre les deux cas.
   const c = $derived(rayPixel(values, pick));
 
   const T = {
@@ -32,7 +37,8 @@
         ['Sa couleur', "Rien n'est touché : on lit le fond. Direction ramenée à 1, sa hauteur y devient a entre 0 et 1, mélange blanc → bleu."],
       ],
       chosen: 'pixel choisi', col: 'i (colonne)', row: 'j (ligne)', goto: 'Voir le calcul, ligne',
-      parts: ['Le capteur et ses pixels', 'Le pixel choisi', 'Le rayon et sa couleur'], lines: (k: number) => `${k} lignes`,
+      parts: ['Le capteur et ses pixels', 'Le pixel choisi et son rayon'], lines: (k: number) => `${k} lignes`,
+      from: (i: number, j: number) => `Pour le pixel (${i}, ${j}) choisi au cas 1 :`,
       key: 'Code couleur', keys: ['œil', 'capteur', 'résultat de la ligne', 'pas intermédiaires'],
       corner: 'coin', eyeMark: "l'œil est derrière ce point", p00: 'pixel (0, 0)',
       caption: "Le capteur vu de face, depuis l'œil.",
@@ -52,7 +58,8 @@
         ['Its colour', 'Nothing is hit: we read the background. Direction scaled to 1, its height y becomes a between 0 and 1, white → blue mix.'],
       ],
       chosen: 'chosen pixel', col: 'i (column)', row: 'j (row)', goto: 'See the computation, line',
-      parts: ['The sensor and its pixels', 'The chosen pixel', 'The ray and its colour'], lines: (k: number) => `${k} lines`,
+      parts: ['The sensor and its pixels', 'The chosen pixel and its ray'], lines: (k: number) => `${k} lines`,
+      from: (i: number, j: number) => `For pixel (${i}, ${j}), chosen in case 1:`,
       key: 'Colour code', keys: ['eye', 'sensor', 'result of the line', 'intermediate steps'],
       corner: 'corner', eyeMark: 'the eye is behind this point', p00: 'pixel (0, 0)',
       caption: 'The sensor seen from the front, from the eye.',
@@ -98,7 +105,8 @@
     let last = 0;
     for (const m of code.matchAll(/[A-Za-z_][A-Za-z0-9_]*/g)) {
       const to = DEFINED_AT[m[0]];
-      if (to === undefined || to === here) continue;
+      // Pas de lien vers une ligne qui n'est pas affichée (le cas 2 ne montre que la ligne 9).
+      if (to === undefined || to === here || to < FIRST || to >= LAST) continue;
       if (m.index! > last) out.push({ text: code.slice(last, m.index) });
       out.push({ text: m[0], to });
       last = m.index! + m[0].length;
@@ -106,13 +114,11 @@
     if (last < code.length) out.push({ text: code.slice(last) });
     return out;
   }
-  // Le pas à pas en trois parties repliables : la première ouverte, les autres se dépliant au clic.
-  const PARTS: [number, number][] = [
-    [0, 4],
-    [4, 7],
-    [7, 9],
-  ];
-  let openParts = $state([true, false, false]);
+  // Le pas à pas en parties repliables : la première ouverte, les autres se dépliant au clic.
+  // Cas 1 : lignes 1-8 en deux parties ; cas 2 : la ligne 9 seule (sans en-tête de partie).
+  const PARTS = $derived<[number, number][]>(only === 'ray' ? [[0, 4], [4, 8]] : [[8, 9]]);
+  const FIRST = $derived(PARTS[0][0]), LAST = $derived(PARTS[PARTS.length - 1][1]);
+  let openParts = $state([true, false]);
   let flash = $state(-1);
   let flashTimer: ReturnType<typeof setTimeout> | undefined;
   async function jump(to: number) {
@@ -137,6 +143,9 @@
 </script>
 
 <div class="worked">
+  {#if only === 'color'}
+  <p class="intro from">{tx.from(c.i, c.j)} <code>direction = {v3(c.dir)}</code></p>
+  {:else}
   <p class="intro">{tx.intro(c.width, c.height)}</p>
 
   <p class="key"><span class="kt">{tx.key}{locale === 'fr' ? ' : ' : ': '}</span><i class="or"></i>{tx.keys[0]} · <i class="ciel"></i>{tx.keys[1]} · <i class="rouge"></i>{tx.keys[2]} · <i class="pale"></i>{tx.keys[3]}</p>
@@ -161,7 +170,7 @@
         {#each Array(NC) as _, k (k)}
           {@const on = real && r === c.j && k === c.i}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <rect class="cell" class:pickable={real} class:on x={X0 + k * CW} y={Y0 + r * CW} width={CW} height={CW} style:fill={on ? sky : undefined} onclick={() => real && (pick = { i: k, j: r })} />
+          <rect class="cell" class:pickable={real} class:on x={X0 + k * CW} y={Y0 + r * CW} width={CW} height={CW} style:fill={on ? sky : undefined} onclick={() => { if (real) { pick.i = k; pick.j = r; } }} />
         {/each}
       {/each}
       <!-- Bords du viewport -->
@@ -194,17 +203,20 @@
     </svg>
     <figcaption>{tx.caption}</figcaption>
   </figure>
+  {/if}
 
   {#each PARTS as [from, to], p (p)}
-    <section class="part" class:open={openParts[p]}>
+    <section class="part" class:open={openParts[p]} class:bare={only === 'color'}>
+      {#if only === 'ray'}
       <button class="part-head" aria-expanded={openParts[p]} onclick={() => (openParts[p] = !openParts[p])}>
         <span class="pn">{p + 1}</span>
         <span class="pt">{tx.parts[p]}</span>
         <span class="pl">{tx.lines(to - from)}</span>
         <span class="chev" aria-hidden="true">{openParts[p] ? '▾' : '▸'}</span>
       </button>
+      {/if}
       {#if openParts[p]}
-        <ol start={from + 1}>
+        <ol start={only === 'ray' ? from + 1 : 1}>
           {#each tx.steps.slice(from, to) as [title, text], d (d)}
             {@const k = from + d}
             <li id="rp-step-{k}" class:flash={flash === k}>
@@ -232,6 +244,9 @@
 <style>
   .worked { display: flex; flex-direction: column; gap: 10px; max-width: 72ch; }
   .intro { margin: 0; }
+  .from code { font-family: var(--font-mono); font-size: 0.9em; color: var(--rouge-texte); }
+  .part.bare { border: none; background: none; }
+  .part.bare ol { padding-top: 0; }
   .key { margin: 0; color: var(--text-dim); font-size: 0.85rem; }
   .key .kt { color: var(--text); }
   .key i { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 50%; margin: 0 4px 0 2px; vertical-align: -1px; }

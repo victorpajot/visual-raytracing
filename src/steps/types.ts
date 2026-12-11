@@ -96,7 +96,7 @@ export interface PracticeCase {
   /** La formule, affichée telle quelle sous le texte. */
   formula?: string;
   /** Calcul détaillé, pas à pas, avec les réglages courants (composant de src/app/figures). */
-  worked?: 'rayPixel00';
+  worked?: 'rayPixel00' | 'background';
 }
 
 export interface StepTexts {

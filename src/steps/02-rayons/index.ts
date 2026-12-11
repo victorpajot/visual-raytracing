@@ -67,13 +67,13 @@ export const step: StepModule = {
       ],
       cases: [
         {
-          title: "Le rayon d'un pixel, pas à pas",
+          title: 'Lancer un rayon',
           worked: 'rayPixel00',
         },
         {
           title: 'La couleur du fond',
           text: "La scène est encore vide : les rayons ne touchent rien. Pour leur donner quand même une couleur, le livre choisit un fond en dégradé : plus le rayon pointe vers le haut, plus il est bleu ; plus il pointe vers le bas, plus il est blanc. C'est un choix arbitraire, l'équivalent d'un dôme d'environnement minimal, qui sert de test : si le dégradé était à l'envers, la caméra le serait aussi.",
-          formula: 'a = 0,5 × (y + 1)\ny : hauteur de la direction, entre −1 et 1\ncouleur = (1 − a) × blanc + a × bleu\n\na = 0 : blanc (rayon vers le bas), a = 1 : bleu (rayon vers le haut)',
+          worked: 'background',
         },
       ],
       formulaSection: {
@@ -97,7 +97,6 @@ export const step: StepModule = {
         "Le ciel vu par la caméra. Change la focale : le capteur s'éloigne, les rayons se resserrent et l'image zoome, alors que rien n'a bougé dans la scène.",
       backstage:
         "La caméra, le capteur et une partie des rayons, en 3D. Clique sur un pixel du rendu pour afficher son rayon.",
-      bridge: 'Focale et film back en mm ; le ratio d’image vient du capteur.',
       params: { focal: 'Focale (mm)', sensorWidth: 'Largeur du capteur (mm)', sensorHeight: 'Hauteur du capteur (mm)', width: 'Largeur de l’image (pixels)', rays: 'Rayons affichés par ligne' },
     },
     en: {
@@ -110,13 +109,13 @@ export const step: StepModule = {
       ],
       cases: [
         {
-          title: 'The ray of one pixel, step by step',
+          title: 'Casting a ray',
           worked: 'rayPixel00',
         },
         {
           title: 'The background colour',
           text: 'The scene is still empty: the rays hit nothing. To give them a colour anyway, the book picks a gradient background: the more the ray points up, the bluer; the more it points down, the whiter. It is an arbitrary choice, the equivalent of a minimal environment dome, and it works as a test: if the gradient were upside down, so would the camera.',
-          formula: 'a = 0.5 × (y + 1)\ny: height of the direction, between −1 and 1\ncolor = (1 − a) × white + a × blue\n\na = 0: white (ray pointing down), a = 1: blue (ray pointing up)',
+          worked: 'background',
         },
       ],
       formulaSection: {
@@ -140,7 +139,6 @@ export const step: StepModule = {
         "The sky as seen by the camera. Change the focal length: the sensor moves away, the rays get closer together and the image zooms in, yet nothing moved in the scene.",
       backstage:
         "The camera, the sensor and some of the rays, in 3D. Click a pixel in the render to show its ray.",
-      bridge: 'Focal length and film back in mm; the aspect ratio comes from the sensor.',
       params: { focal: 'Focal length (mm)', sensorWidth: 'Sensor width (mm)', sensorHeight: 'Sensor height (mm)', width: 'Image width (pixels)', rays: 'Rays shown per row' },
     },
   },

@@ -22,10 +22,15 @@ export interface BookRef {
   anchor?: string;
 }
 
+/** Les quatre onglets d'une leçon. */
+export type Tab = 'concept' | 'code' | 'render' | 'backstage';
+
 interface ParamBase {
   id: string;
   /** Contrôle principal mis en avant (un seul par étape). */
   primary?: boolean;
+  /** Onglets où le réglage est proposé (par défaut, tous). Ex. ['backstage'] pour un réglage des coulisses. */
+  tabs?: Tab[];
 }
 
 export interface RangeParam extends ParamBase {
@@ -73,7 +78,7 @@ export interface BackstageOptions {
 export type EngineFeature = 'diffuse' | 'metal' | 'dielectric' | 'defocus' | 'positionableCamera';
 
 /** Schémas disponibles (composants de src/app/figures). */
-export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal';
+export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal' | 'sphereHit';
 
 export interface FormulaSection {
   /** La formule telle qu'affichée, en police mono. */
@@ -96,7 +101,7 @@ export interface PracticeCase {
   /** La formule, affichée telle quelle sous le texte. */
   formula?: string;
   /** Calcul détaillé, pas à pas, avec les réglages courants (composant de src/app/figures). */
-  worked?: 'rayPixel00' | 'background';
+  worked?: 'rayPixel00' | 'background' | 'sphereHit';
 }
 
 export interface StepTexts {
@@ -166,8 +171,8 @@ export interface StepModule {
   bookValues?: ParamValues;
   /** Réglages prédéfinis affichés à côté de « Valeurs du livre » (libellé neutre, ex. « 8 × 8 »). */
   presets?: { label: string; values: ParamValues }[];
-  /** Schéma illustrant le concept (composant de src/app/figures). */
-  figure?: Figure | Figure[];
+  /** Schémas de « L'idée », par index de puce : chacun s'affiche sous la puce qu'il illustre. */
+  ideaFigures?: Record<number, Figure>;
   /** Étape provisoire, absente du parcours final. */
   draft?: boolean;
 }

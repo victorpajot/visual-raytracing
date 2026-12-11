@@ -1,0 +1,224 @@
+<script lang="ts">
+  /**
+   * Étape 3, cas pratique « Touché ou raté » : pour le pixel choisi, le test d'intersection
+   * pas à pas, avec les mêmes noms que hit_sphere dans python/etapes/03_sphere.py et un petit
+   * schéma par ligne. Le pixel est partagé avec l'étape 2 (pick.svelte.ts).
+   */
+  import type { Locale, ParamValues } from '../../steps/types';
+  import { n, v3, cssColor, dot } from './rayPixel';
+  import { sphereHit } from './sphereHit';
+  import SphereStepFigure from './SphereStepFigure.svelte';
+  import { tick, untrack } from 'svelte';
+  import Prose from '../Prose.svelte';
+  import { pick } from './pick.svelte';
+
+  let { locale, values }: { locale: Locale; values: ParamValues } = $props();
+
+  const s = $derived(sphereHit(values, pick));
+  const c = $derived(s.ray);
+  // Au premier affichage, si le pixel partagé est encore (0, 0), on prend le centre de l'image : un pixel qui touche.
+  $effect.pre(() => {
+    untrack(() => {
+      if (pick.i === 0 && pick.j === 0) {
+        pick.i = Math.floor(c.width / 2);
+        pick.j = Math.floor(c.height / 2);
+      }
+    });
+  });
+
+  const T = {
+    fr: {
+      intro: (w: number, h: number) => `Image de ${w} × ${h} pixels. Clique une case pour choisir le pixel.`,
+      steps: [
+        ["De l'{{or:œil}} au centre", 'La flèche oc : où est la sphère par rapport au départ du {{rouge:rayon}}.'],
+        ['a : la longueur² de la direction', "La {{rouge:direction}} de l'étape 2, produit scalaire avec elle-même."],
+        ['b : la direction contre oc', "Le produit scalaire des deux flèches dit si la sphère est devant le {{rouge:rayon}} (positif) ou derrière (négatif) ; le livre le multiplie par −2."],
+        ['c : la distance² au centre, moins r²', "Positif : l'{{or:œil}} est hors de la sphère. Négatif : dedans."],
+        ['Le discriminant', 'Négatif : le {{rouge:rayon}} rate, le pixel garde le fond. Nul ou positif : il touche, le pixel est rouge.'],
+      ],
+      col: 'i (colonne)', row: 'j (ligne)', goto: 'Voir le calcul, ligne', chosen: 'pixel choisi',
+      key: 'Code couleur', keys: ['œil', 'capteur', 'résultat de la ligne', 'pas intermédiaires'],
+      caption: "Le capteur vu de face, depuis l'œil : en rouge, les pixels dont le rayon touche la sphère.",
+      yes: 'oui → pixel rouge', no: 'non → le fond', test: 'discriminant ≥ 0 ?',
+    },
+    en: {
+      intro: (w: number, h: number) => `Image of ${w} × ${h} pixels. Click a cell to pick the pixel.`,
+      steps: [
+        ['From the {{or:eye}} to the centre', 'The arrow oc: where the sphere is, relative to the start of the {{rouge:ray}}.'],
+        ['a: the squared length of the direction', 'The {{rouge:direction}} from step 2, dot product with itself.'],
+        ['b: the direction against oc', 'The dot product of the two arrows says whether the sphere is ahead of the {{rouge:ray}} (positive) or behind (negative); the book multiplies it by −2.'],
+        ['c: the squared distance to the centre, minus r²', 'Positive: the {{or:eye}} is outside the sphere. Negative: inside.'],
+        ['The discriminant', 'Negative: the {{rouge:ray}} misses, the pixel keeps the background. Zero or positive: it hits, the pixel is red.'],
+      ],
+      col: 'i (column)', row: 'j (row)', goto: 'See the computation, line', chosen: 'chosen pixel',
+      key: 'Colour code', keys: ['eye', 'sensor', 'result of the line', 'intermediate steps'],
+      caption: 'The sensor seen from the front, from the eye: in red, the pixels whose ray hits the sphere.',
+      yes: 'yes → red pixel', no: 'no → the background', test: 'discriminant ≥ 0?',
+    },
+  };
+  const tx = $derived(T[locale]);
+
+  const rows = $derived([
+    [
+      ['center', v3(s.center)],
+      ['radius', n(s.radius)],
+      ['oc = center − eye', v3(s.oc)],
+    ],
+    [
+      ['direction = pixel_center − eye', v3(c.dir)],
+      ['a = direction · direction', n(s.a)],
+    ],
+    [
+      ['direction · oc', n(s.dOc)],
+      ['b = −2 × (direction · oc)', n(s.b)],
+    ],
+    [
+      ['oc · oc', n(dot(s.oc, s.oc))],
+      ['radius²', n(s.radius * s.radius)],
+      ['c = oc · oc − radius²', n(s.c)],
+    ],
+    [
+      ['b²', n(s.b * s.b)],
+      ['4 × a × c', n(4 * s.a * s.c)],
+      ['discriminant = b² − 4 × a × c', n(s.disc)],
+      [tx.test, s.hit ? tx.yes : tx.no],
+    ],
+  ] as [string, string][][]);
+
+  // Chaque variable d'une formule renvoie à la ligne qui la calcule (clic → défilement + surbrillance).
+  const DEFINED_AT: Record<string, number> = { center: 0, radius: 0, oc: 0, direction: 1, a: 1, b: 2, c: 3, discriminant: 4 };
+  type Part = { text: string; to?: number };
+  function parts(code: string, here: number): Part[] {
+    const out: Part[] = [];
+    let last = 0;
+    for (const m of code.matchAll(/[A-Za-z_][A-Za-z0-9_]*/g)) {
+      const to = DEFINED_AT[m[0]];
+      if (to === undefined || to === here) continue;
+      if (m.index! > last) out.push({ text: code.slice(last, m.index) });
+      out.push({ text: m[0], to });
+      last = m.index! + m[0].length;
+    }
+    if (last < code.length) out.push({ text: code.slice(last) });
+    return out;
+  }
+  let flash = $state(-1);
+  let flashTimer: ReturnType<typeof setTimeout> | undefined;
+  async function jump(to: number) {
+    await tick();
+    document.getElementById(`sh-step-${to}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    flash = to;
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => (flash = -1), 1600);
+  }
+
+  // Schéma : la vraie grille de l'image tant qu'elle reste lisible (≤ 32 colonnes), chaque case
+  // dans la couleur que lui donne le code (rouge si son rayon touche, sinon le fond).
+  const X0 = 120, Y0 = 50, W = 448;
+  const real = $derived(c.width <= 32);
+  const NC = $derived(real ? c.width : 8);
+  const NR = $derived(real ? c.height : 4);
+  const CW = $derived(W / NC);
+  const H = $derived(NR * CW);
+  const cells = $derived.by(() => {
+    const out: string[][] = [];
+    for (let r = 0; r < NR; r++) {
+      const row: string[] = [];
+      for (let k = 0; k < NC; k++) {
+        const h = real ? sphereHit(values, { i: k, j: r }) : null;
+        row.push(h ? (h.hit ? 'var(--rouge)' : cssColor(h.ray.color)) : 'var(--surface-2)');
+      }
+      out.push(row);
+    }
+    return out;
+  });
+  const sel = $derived({ x: X0 + (c.i + 0.5) * CW, y: Y0 + (c.j + 0.5) * CW });
+</script>
+
+<div class="worked">
+  <p class="intro">{tx.intro(c.width, c.height)}</p>
+  <p class="key"><span class="kt">{tx.key}{locale === 'fr' ? ' : ' : ': '}</span><i class="or"></i>{tx.keys[0]} · <i class="ciel"></i>{tx.keys[1]} · <i class="rouge"></i>{tx.keys[2]} · <i class="pale"></i>{tx.keys[3]}</p>
+
+  <div class="pick">
+    <label>{tx.col} <input type="number" min="0" max={c.width - 1} bind:value={pick.i} /></label>
+    <label>{tx.row} <input type="number" min="0" max={c.height - 1} bind:value={pick.j} /></label>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 640 {Y0 + H + 40}" role="img" aria-label={tx.caption}>
+      {#each cells as row, r (r)}
+        {#each row as fill, k (k)}
+          {@const on = real && r === c.j && k === c.i}
+          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+          <rect class="cell" class:pickable={real} class:on x={X0 + k * CW} y={Y0 + r * CW} width={CW} height={CW} style:fill={fill} onclick={() => { if (real) { pick.i = k; pick.j = r; } }} />
+        {/each}
+      {/each}
+      <rect class="frame" x={X0} y={Y0} width={W} height={H} />
+      {#if real}<circle class="sel" cx={sel.x} cy={sel.y} r={Math.min(6, CW * 0.4)} />{/if}
+      {#if real}<text class="code r" x={X0 + W} y={Y0 + H + 26} text-anchor="end">{tx.chosen} ({c.i}, {c.j})</text>{/if}
+    </svg>
+    <figcaption>{tx.caption}</figcaption>
+  </figure>
+
+  <section class="part">
+    <ol>
+      {#each tx.steps as [title, text], k (k)}
+        <li id="sh-step-{k}" class:flash={flash === k}>
+          <div class="txt"><Prose text={`**${title}.** ${text}`} /></div>
+          <SphereStepFigure {k} {s} {locale} />
+          <table>
+            <tbody>
+              {#each rows[k] as [code, value] (code)}
+                <tr>
+                  <td class="f">{#each parts(code, k) as part, p (p)}{#if part.to !== undefined}<button class="var" title={`${tx.goto} ${part.to + 1}`} onclick={() => jump(part.to!)}>{part.text}</button>{:else}{part.text}{/if}{/each}</td>
+                  <td class="v" class:hit={code === tx.test && s.hit}>{value}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </li>
+      {/each}
+    </ol>
+  </section>
+</div>
+
+<style>
+  .worked { display: flex; flex-direction: column; gap: 10px; max-width: 72ch; }
+  .intro { margin: 0; }
+  .key { margin: 0; color: var(--text-dim); font-size: 0.85rem; }
+  .key .kt { color: var(--text); }
+  .key i { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 50%; margin: 0 4px 0 2px; vertical-align: -1px; }
+  .key i.or { background: var(--or); }
+  .key i.ciel { background: var(--ciel); }
+  .key i.rouge { background: var(--rouge); }
+  .key i.pale { background: var(--pale); }
+  .txt :global(p) { margin: 0 0 4px; }
+  figure { margin: 0; max-width: 640px; }
+  svg { width: 100%; height: auto; display: block; }
+  figcaption { margin-top: 4px; color: var(--text-dim); font-size: 0.85rem; }
+  .cell { stroke: var(--encre); stroke-width: 0.5; }
+  .cell.pickable { cursor: pointer; }
+  .cell.pickable:hover { stroke: var(--texte); stroke-width: 1.5; }
+  .cell.on { stroke: var(--texte); stroke-width: 2; }
+  .frame { fill: none; stroke: var(--ciel); stroke-width: 2.5; }
+  .sel { fill: none; stroke: var(--encre); stroke-width: 2; }
+  .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .pick label { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-dim); }
+  .pick input { width: 4.5em; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font: inherit; }
+  .code { font: 500 13px var(--font-mono); }
+  .code.r { fill: var(--rouge); }
+  .part { border: none; background: none; }
+  ol { margin: 0; padding: 0 0 0 1.6em; display: flex; flex-direction: column; gap: 14px; }
+  li { border-radius: 8px; transition: background 0.4s, box-shadow 0.4s; }
+  li.flash { background: color-mix(in srgb, var(--or) 10%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--or) 10%, transparent); }
+  .var { all: unset; cursor: pointer; color: var(--ciel); text-decoration: underline dotted; text-underline-offset: 3px; border-radius: 3px; }
+  .var:hover, .var:focus-visible { background: color-mix(in srgb, var(--ciel) 18%, transparent); outline: none; }
+  table { border-collapse: collapse; font-family: var(--font-mono); font-size: 0.82rem; width: 100%; }
+  td { padding: 3px 8px; background: var(--surface-2); border-bottom: 1px solid var(--bg); vertical-align: top; }
+  td.f { color: var(--text); word-break: break-word; }
+  td.v { color: var(--ciel); white-space: nowrap; text-align: right; width: 1%; }
+  td.v.hit { color: var(--rouge-texte); font-weight: 600; }
+  @media (max-width: 640px) {
+    table, tbody, tr, td { display: block; width: auto; }
+    td.v { text-align: left; border-bottom: 6px solid var(--bg); }
+  }
+</style>

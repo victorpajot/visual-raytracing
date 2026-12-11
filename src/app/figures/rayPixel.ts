@@ -7,6 +7,7 @@ import type { ParamValues } from '../../steps/types';
 
 export type V = [number, number, number];
 export const add = (a: V, b: V): V => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+export const dot = (a: V, b: V): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const sub = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export const mul = (a: V, k: number): V => [a[0] * k, a[1] * k, a[2] * k];
 // 4 chiffres significatifs : assez pour voir un pas de pixel (0.008889) sans noyer la lecture.
@@ -39,6 +40,8 @@ export interface RayPixelCalc {
 /** Capteur par défaut, en unités de scène (1 unité = 1 mm ici) : 16 × 8. Le livre : viewport 2 de haut au format 16/9, à la focale 1 ; même champ de vision avec la focale 4. */
 export const SENSOR_WIDTH = 16;
 export const SENSOR_HEIGHT = 8;
+/** Focale par défaut (même unité) : avec le capteur 16 × 8, un pixel de l'image 8 × 4 mesure 2 et le champ de vision est celui du livre (90°). */
+export const FOCAL_LENGTH = 4;
 
 /** Le calcul complet pour le pixel (i, j) demandé, ramené dans l'image. */
 export function rayPixel(values: ParamValues, pick: { i: number; j: number }): RayPixelCalc {
@@ -47,7 +50,7 @@ export function rayPixel(values: ParamValues, pick: { i: number; j: number }): R
   const vh = Number(values.sensorHeight ?? SENSOR_HEIGHT);
   // Le format de l'image vient du capteur (même calcul que le moteur : aspect = largeur / hauteur du capteur).
   const height = Math.max(1, Math.trunc(width / (vw / vh)));
-  const focal = Number(values.focal);
+  const focal = Number(values.focal ?? FOCAL_LENGTH);
   const eye: V = [0, 0, 0];
   const u: V = [vw, 0, 0];
   const v: V = [0, -vh, 0];

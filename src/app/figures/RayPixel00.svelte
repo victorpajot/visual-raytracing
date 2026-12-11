@@ -2,7 +2,7 @@
   /**
    * Étape 2, cas pratique : le rayon du pixel en haut à gauche, calculé pas à pas
    * avec les réglages courants (mêmes noms que dans python/etapes/02_rayons.py).
-   * Schéma vu de face : le viewport, son coin, ses bords et le centre du pixel (0, 0).
+   * Schéma vu de face : le capteur, son coin, ses bords et le centre du pixel (0, 0).
    */
   import type { Locale, ParamValues } from '../../steps/types';
   import { rayPixel, n, v3, cssColor } from './rayPixel';
@@ -75,14 +75,14 @@
       [`height = trunc(${c.width} × sensor_height / sensor_width)`, String(c.height)],
     ],
     [
-      ['viewport_u = [sensor_width, 0, 0]', v3(c.u)],
-      ['viewport_v = [0, −sensor_height, 0]', v3(c.v)],
+      ['sensor_u = [sensor_width, 0, 0]', v3(c.u)],
+      ['sensor_v = [0, −sensor_height, 0]', v3(c.v)],
     ],
     [
-      [`pixel_delta_u = viewport_u / ${c.width}`, v3(c.du)],
-      [`pixel_delta_v = viewport_v / ${c.height}`, v3(c.dv)],
+      [`pixel_delta_u = sensor_u / ${c.width}`, v3(c.du)],
+      [`pixel_delta_v = sensor_v / ${c.height}`, v3(c.dv)],
     ],
-    [['upper_left = eye − [0, 0, focal_length] − viewport_u / 2 − viewport_v / 2', v3(c.ul)]],
+    [['upper_left = eye − [0, 0, focal_length] − sensor_u / 2 − sensor_v / 2', v3(c.ul)]],
     [['pixel00 = upper_left + 0.5 × (pixel_delta_u + pixel_delta_v)', v3(c.p00)]],
     [[`pixel_center = pixel00 + ${c.i} × pixel_delta_u + ${c.j} × pixel_delta_v`, v3(c.center)]],
     [['direction = pixel_center − eye', v3(c.dir)]],
@@ -96,7 +96,7 @@
 
   // Chaque variable d'une formule renvoie à la ligne qui la calcule (clic → défilement + surbrillance).
   const DEFINED_AT: Record<string, number> = {
-    eye: 0, sensor_width: 1, sensor_height: 1, height: 1, viewport_u: 2, viewport_v: 2, pixel_delta_u: 3, pixel_delta_v: 3,
+    eye: 0, sensor_width: 1, sensor_height: 1, height: 1, sensor_u: 2, sensor_v: 2, pixel_delta_u: 3, pixel_delta_v: 3,
     upper_left: 4, pixel00: 5, pixel_center: 6, direction: 7, length: 8, unit: 8,
   };
   type Part = { text: string; to?: number };
@@ -173,11 +173,11 @@
           <rect class="cell" class:pickable={real} class:on x={X0 + k * CW} y={Y0 + r * CW} width={CW} height={CW} style:fill={on ? sky : undefined} onclick={() => { if (real) { pick.i = k; pick.j = r; } }} />
         {/each}
       {/each}
-      <!-- Bords du viewport -->
+      <!-- Bords du capteur -->
       <line class="edge" x1={X0} y1={Y0 - 22} x2={X0 + W} y2={Y0 - 22} marker-end="url(#rp-arrow)" />
-      <text class="code" x={X0 + W / 2} y={Y0 - 30} text-anchor="middle">viewport_u</text>
+      <text class="code" x={X0 + W / 2} y={Y0 - 30} text-anchor="middle">sensor_u</text>
       <line class="edge" x1={X0 - 22} y1={Y0} x2={X0 - 22} y2={Y0 + H} marker-end="url(#rp-arrow)" />
-      <text class="code" x={X0 - 30} y={Y0 + H / 2} text-anchor="middle" transform="rotate(-90 {X0 - 30} {Y0 + H / 2})">viewport_v</text>
+      <text class="code" x={X0 - 30} y={Y0 + H / 2} text-anchor="middle" transform="rotate(-90 {X0 - 30} {Y0 + H / 2})">sensor_v</text>
       <!-- Coin et centre du pixel (0, 0) -->
       <circle class="corner" cx={X0} cy={Y0} r="6" />
       <text class="label" x={X0 - 10} y={Y0 - 8} text-anchor="end">{tx.corner}</text>
@@ -194,7 +194,7 @@
       {#if real}<circle class="sel" cx={sel.x} cy={sel.y} r="6" />{/if}
       <text class="code o" x={X0} y={Y0 + H + 26}>pixel00 = {tx.p00}</text>
       {#if real}<text class="code r" x={X0 + W} y={Y0 + H + 26} text-anchor="end">{tx.chosen} ({c.i}, {c.j})</text>{/if}
-      <!-- Centre du viewport : l'œil est derrière -->
+      <!-- Centre du capteur : l'œil est derrière -->
       <g class="eye">
         <line x1={X0 + W / 2 - 8} y1={Y0 + H / 2} x2={X0 + W / 2 + 8} y2={Y0 + H / 2} />
         <line x1={X0 + W / 2} y1={Y0 + H / 2 - 8} x2={X0 + W / 2} y2={Y0 + H / 2 + 8} />
@@ -278,11 +278,16 @@
   .code.r { fill: var(--rouge); }
   .dim { fill: var(--sourd); font: 12px var(--font); }
   .part { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
-  .part-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; background: none; border: none; cursor: pointer; color: var(--text); text-align: left; font: inherit; min-height: 44px; }
+  /* Titre de partie centré (numéro, titre, nombre de lignes), le chevron juste après. */
+  .part-head { display: grid; grid-template-columns: 1fr auto auto auto auto 1fr; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; background: none; border: none; cursor: pointer; color: var(--text); text-align: center; font: inherit; min-height: 44px; }
+  .part-head .pn { grid-column: 2; }
+  .part-head .pt { grid-column: 3; }
+  .part-head .pl { grid-column: 4; }
+  .part-head .chev { grid-column: 5; }
   .part-head:hover { background: var(--surface-2); }
   .pn { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--surface-2); color: var(--text-dim); font-size: 0.85rem; flex: none; }
   .open .pn { background: var(--or); color: var(--encre); }
-  .pt { flex: 1; font: 600 1rem var(--font-display); }
+  .pt { font: 600 1rem var(--font-display); }
   .pl { color: var(--text-dim); font-size: 0.8rem; }
   .chev { color: var(--text-dim); }
   ol { margin: 0; padding: 4px 12px 12px 2.4em; display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--border); }

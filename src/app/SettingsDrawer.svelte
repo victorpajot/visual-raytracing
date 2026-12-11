@@ -4,21 +4,20 @@
    * les valeurs (largeur, focale…) ; ouvert : les curseurs et les presets. Un seul geste pour passer
    * de l'un à l'autre, et l'état est gardé d'une leçon à l'autre.
    */
-  import type { Locale, ParamValues, StepModule } from '../steps/types';
-  import Controls from './Controls.svelte';
+  import type { Locale, ParamValues, StepModule, Tab } from '../steps/types';
+  import Controls, { visibleParams } from './Controls.svelte';
   import { uiText } from './i18n.svelte';
   import { settingsDrawer } from './ui.svelte';
 
-  let { step, locale, values = $bindable() }: { step: StepModule; locale: Locale; values: ParamValues } = $props();
+  let { step, locale, tab, values = $bindable() }: { step: StepModule; locale: Locale; tab: Tab; values: ParamValues } = $props();
   const labels = $derived(step.texts[locale].params);
-  // Résumé des réglages, le principal en premier : « Largeur 8 · Focale 4 ».
-  const summary = $derived(
-    [...step.params]
-      .sort((a, b) => Number(!!b.primary) - Number(!!a.primary))
-      .filter((p) => p.kind !== 'toggle' || values[p.id])
-      .map((p) => `${labels[p.id] ?? p.id} ${p.kind === 'toggle' ? '✓' : values[p.id]}`)
-      .join(' · '),
-  );
+  // Résumé court des réglages de cet onglet, le principal en premier, sans les unités entre
+  // parenthèses (« (mm) », pas « (z) »), trois au plus : « Focale 4 · Largeur du capteur 16 · … ».
+  const summary = $derived.by(() => {
+    const shown = visibleParams(step, tab).filter((p) => p.kind !== 'toggle' || values[p.id]);
+    const items = shown.map((p) => `${(labels[p.id] ?? p.id).replace(/\s*\([^)]{2,}\)/, '')} ${p.kind === 'toggle' ? '✓' : values[p.id]}`);
+    return items.length > 3 ? [...items.slice(0, 3), '…'].join(' · ') : items.join(' · ');
+  });
 </script>
 
 <aside class="drawer" class:open={settingsDrawer.open} aria-label={uiText(locale, 'controls')}>
@@ -29,7 +28,7 @@
   </button>
   {#if settingsDrawer.open}
     <div class="body">
-      <Controls {step} {locale} bind:values />
+      <Controls {step} {locale} {tab} bind:values />
     </div>
   {/if}
 </aside>

@@ -1,12 +1,13 @@
 <script lang="ts">
   /**
    * Un petit repère 3D par ligne du calcul du rayon (étape 2) : les axes x, y, z gradués
-   * en unités de scène, la caméra (œil, viewport) en or, et en rouge ce que la ligne calcule.
+   * en unités de scène, la caméra (œil, capteur) en or, et en rouge ce que la ligne calcule.
    * Projection orthographique qu'on fait tourner à la souris ou au doigt (glisser) ;
-   * double-clic pour revenir à la vue de départ. Pas de WebGL : du SVG, léger sur téléphone.
+   * double-clic pour revenir à la vue de départ (repère partagé : frame3d.ts).
    */
   import type { Locale } from '../../steps/types';
   import { add, mul, sub, n, v3, cssColor, type RayPixelCalc, type V } from './rayPixel';
+  import { HOME, axesFor, fitProjection, mid, pointsOf, projector, rotator, tickEnd, tickFor } from './frame3d';
 
   let { k, c, locale, real }: { k: number; c: RayPixelCalc; locale: Locale; real: boolean } = $props();
 
@@ -24,8 +25,6 @@
   };
   const t = $derived(L[locale]);
 
-  // Vue de départ : depuis la gauche de la caméra, un peu au-dessus ; −z (devant) part vers la droite.
-  const HOME = { yaw: -0.95, pitch: 0.3 };
   let rot = $state({ ...HOME });
   let drag = $state<{ x: number; y: number; yaw: number; pitch: number } | null>(null);
   function down(e: PointerEvent) {
@@ -40,16 +39,7 @@
     };
   }
   const up = () => (drag = null);
-
-  // Rotation : lacet autour de y, puis tangage autour de x. Retourne (X à droite, Y en haut, profondeur).
-  const R = $derived.by(() => {
-    const cy = Math.cos(rot.yaw), sy = Math.sin(rot.yaw), cp = Math.cos(rot.pitch), sp = Math.sin(rot.pitch);
-    return (p: V): V => {
-      const x = p[0] * cy + p[2] * sy;
-      const z = -p[0] * sy + p[2] * cy;
-      return [x, p[1] * cp - z * sp, p[1] * sp + z * cp];
-    };
-  });
+  const R = $derived(rotator(rot));
 
   const corners = $derived([c.ul, add(c.ul, c.u), add(add(c.ul, c.u), c.v), add(c.ul, c.v)] as V[]);
   const cellUL = $derived([c.ul, add(c.ul, c.du), add(add(c.ul, c.du), c.dv), add(c.ul, c.dv)] as V[]);
@@ -64,9 +54,9 @@
     switch (k) {
       case 0: return [['red', `eye = ${v3(c.eye)}`], ['dim', `${t.front} · ${t.units}`]];
       case 1: return [['red', `sensor_width = ${n(c.vw)}   sensor_height = ${n(c.vh)}`], ['tx', `${t.image} ${c.width} × ${c.height} px`]];
-      case 2: return [['red', `viewport_u = ${v3(c.u)}`], ['red', `viewport_v = ${v3(c.v)} · ${t.down}`]];
+      case 2: return [['red', `sensor_u = ${v3(c.u)}`], ['red', `sensor_v = ${v3(c.v)} · ${t.down}`]];
       case 3: return [['red', `pixel_delta_u = ${v3(c.du)}`], ['red', `pixel_delta_v = ${v3(c.dv)}`], ...(real ? [] : [['dim', t.simple] as [string, string]])];
-      case 4: return [['or', '① − [0, 0, focal_length]    ② − viewport_u / 2'], ['or', '③ − viewport_v / 2'], ['red', `upper_left = ${v3(c.ul)}`]];
+      case 4: return [['or', '① − [0, 0, focal_length]    ② − sensor_u / 2'], ['or', '③ − sensor_v / 2'], ['red', `upper_left = ${v3(c.ul)}`]];
       case 5: return [['pale', `0.5 × pixel_delta_u = ${v3(mul(c.du, 0.5))}`], ['pale', `0.5 × pixel_delta_v = ${v3(mul(c.dv, 0.5))}`], ['red', `pixel00 = ${v3(c.p00)}`]];
       case 6: return [['pale', `${c.i} × pixel_delta_u, ${c.j} × pixel_delta_v${real ? '' : ` · ${t.simple}`}`], ['red', `pixel_center = ${v3(c.center)}`]];
       case 7: return [['red', `direction = pixel_center − eye = ${v3(c.dir)}`]];
@@ -78,45 +68,11 @@
   const W = 400, HT = 236;
   const legendH = $derived(legend.length * 15 + 8);
   const area = $derived({ x0: 36, x1: k === 8 ? 290 : 364, y0: 30, y1: HT - legendH - 10 });
-  const proj = $derived.by(() => {
-    const ps = fit.map(R);
-    const xs = ps.map((p) => p[0]), ys = ps.map((p) => p[1]);
-    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-    const s = Math.min((area.x1 - area.x0) / Math.max(maxX - minX, 1e-6), (area.y1 - area.y0) / Math.max(maxY - minY, 1e-6));
-    const cx = (area.x0 + area.x1) / 2 - ((minX + maxX) / 2) * s;
-    const cy = (area.y0 + area.y1) / 2 + ((minY + maxY) / 2) * s;
-    return { s, cx, cy };
-  });
-  const P = $derived((p: V) => {
-    const q = R(p);
-    return { x: proj.cx + q[0] * proj.s, y: proj.cy - q[1] * proj.s };
-  });
-  const pts = (ps: V[]) => ps.map((p) => { const q = P(p); return `${q.x.toFixed(1)},${q.y.toFixed(1)}`; }).join(' ');
-  const mid = (a: { x: number; y: number }, b: { x: number; y: number }) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-
-  // Axes gradués : un tick tous les `tick` (1 unité dès que ça reste lisible), étiquette tous les 2 ticks.
-  const tick = $derived.by(() => {
-    for (const s of [0.1, 0.2, 0.5, 1, 2, 5, 10, 20]) if (s * proj.s >= 16) return s;
-    return 50;
-  });
-  const axes = $derived.by(() => {
-    const lo: V = [Infinity, Infinity, Infinity], hi: V = [-Infinity, -Infinity, -Infinity];
-    for (const p of [...fit, [0, 0, 0] as V]) for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], p[a]); hi[a] = Math.max(hi[a], p[a]); }
-    return [0, 1, 2].map((a) => {
-      const from = Math.floor(lo[a] / tick) * tick - tick, to = Math.ceil(hi[a] / tick) * tick + tick;
-      const ticks: number[] = [];
-      for (let v = from; v <= to + 1e-9; v += tick) ticks.push(Number(v.toFixed(6)));
-      const at = (v: number): V => [a === 0 ? v : 0, a === 1 ? v : 0, a === 2 ? v : 0];
-      // Les nombres sont décalés de 10 px perpendiculairement à l'axe, à l'écran.
-      const a0 = P(at(from)), a1 = P(at(to));
-      const len = Math.hypot(a1.x - a0.x, a1.y - a0.y) || 1;
-      const perp = { x: ((a1.y - a0.y) / len) * 10, y: (-(a1.x - a0.x) / len) * 10 };
-      if (perp.y > 0) { perp.x = -perp.x; perp.y = -perp.y; }
-      return { a, from, to, ticks, at, name: 'xyz'[a], perp, every: tick * proj.s >= 28 ? 1 : 2 };
-    });
-  });
-  // Petit trait perpendiculaire pour chaque graduation.
-  const tickDir = (a: number): V => (a === 2 ? [1, 0, 0] : [0, 0, 1]);
+  const proj = $derived(fitProjection(fit, R, area));
+  const P = $derived(projector(R, proj));
+  const pts = $derived(pointsOf(P));
+  const tick = $derived(tickFor(proj.s));
+  const axes = $derived(axesFor(fit, tick, proj.s, P));
 
   const NC = $derived(real ? c.width : 8);
   const NR = $derived(real ? c.height : 4);
@@ -161,7 +117,7 @@
       <line class="ax" x1={a0.x} y1={a0.y} x2={a1.x} y2={a1.y} marker-end="url(#{uid}-ax)" />
       {#each ax.ticks as v, i (v)}
         {@const q = P(ax.at(v))}
-        {@const d = P(add(ax.at(v), mul(tickDir(ax.a), tick * 0.18)))}
+        {@const d = P(tickEnd(ax, v, tick))}
         <line class="tick" x1={q.x} y1={q.y} x2={d.x} y2={d.y} />
         {#if v !== 0 && i % ax.every === 0}<text class="num" x={q.x + ax.perp.x} y={q.y + ax.perp.y + 3} text-anchor="middle">{n(v)}</text>{/if}
       {/each}
@@ -193,9 +149,9 @@
       {@const au = P(add(c.ul, c.u))}
       {@const av = P(add(c.ul, c.v))}
       <line class="vec red" x1={a0.x} y1={a0.y} x2={au.x} y2={au.y} marker-end="url(#{uid}-red)" />
-      <text class="code red" x={mid(a0, au).x} y={mid(a0, au).y - 8} text-anchor="middle">viewport_u</text>
+      <text class="code red" x={mid(a0, au).x} y={mid(a0, au).y - 8} text-anchor="middle">sensor_u</text>
       <line class="vec red" x1={a0.x} y1={a0.y} x2={av.x} y2={av.y} marker-end="url(#{uid}-red)" />
-      <text class="code red" x={mid(a0, av).x - 8} y={mid(a0, av).y + 4} text-anchor="end">viewport_v</text>
+      <text class="code red" x={mid(a0, av).x - 8} y={mid(a0, av).y + 4} text-anchor="end">sensor_v</text>
       <circle class="dot ciel" cx={a0.x} cy={a0.y} r="4" />
     {:else if k === 3 || k === 6}
       <!-- La grille des pixels -->

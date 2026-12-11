@@ -29,16 +29,18 @@ height = max(1, int(width * sensor_height / sensor_width))
 
 eye = np.array([0.0, 0.0, 0.0])
 
-#fr Les deux bords du capteur (vers la droite, vers le bas) et le pas d'un pixel au suivant.
-#en The two edges of the sensor (rightwards, downwards) and the step from one pixel to the next.
-viewport_u = np.array([sensor_width, 0.0, 0.0])
-viewport_v = np.array([0.0, -sensor_height, 0.0])
-pixel_delta_u = viewport_u / width
-pixel_delta_v = viewport_v / height
+#fr Les deux bords du capteur (vers la droite, vers le bas ; le livre les appelle viewport_u
+#fr et viewport_v) et le pas d'un pixel au suivant.
+#en The two edges of the sensor (rightwards, downwards; the book calls them viewport_u
+#en and viewport_v) and the step from one pixel to the next.
+sensor_u = np.array([sensor_width, 0.0, 0.0])
+sensor_v = np.array([0.0, -sensor_height, 0.0])
+pixel_delta_u = sensor_u / width
+pixel_delta_v = sensor_v / height
 
 #fr Le centre du pixel en haut à gauche, d'où partent les deux boucles.
 #en The centre of the top-left pixel, where both loops start.
-upper_left = eye - np.array([0.0, 0.0, focal_length]) - viewport_u / 2 - viewport_v / 2
+upper_left = eye - np.array([0.0, 0.0, focal_length]) - sensor_u / 2 - sensor_v / 2
 pixel00 = upper_left + 0.5 * (pixel_delta_u + pixel_delta_v)
 
 

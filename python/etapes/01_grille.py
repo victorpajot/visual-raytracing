@@ -1,8 +1,10 @@
 #fr Étape 1 : l'image est une grille. Python pur, aucune bibliothèque.
 #en Step 1: an image is a grid. Plain Python, no library.
 
-width = 256
-height = 256
+#fr Une petite image, pour voir chaque pixel (le livre utilise 256 × 256).
+#en A small image, to see every pixel (the book uses 256 × 256).
+width = 8
+height = 8
 
 #fr Ici, chaque pixel est décrit par sa couleur : [rouge, vert, bleu], de 0 à 1.
 #fr L'image est vue comme une grille : une liste de lignes (l'axe vertical, j),

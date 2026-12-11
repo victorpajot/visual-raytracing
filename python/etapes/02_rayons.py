@@ -6,9 +6,9 @@
 #en numpy is used to add these triplets in one go.
 import numpy as np
 
-#fr L'image : 400 pixels de large, hauteur déduite du format 16/9.
-#en The image: 400 pixels wide, height from the 16:9 aspect ratio.
-width = 400
+#fr L'image : 8 pixels de large (le livre en utilise 400), hauteur déduite du format 16/9.
+#en The image: 8 pixels wide (the book uses 400), height from the 16:9 aspect ratio.
+width = 8
 height = int(width / (16 / 9))
 
 #fr La caméra : un œil à l'origine, et devant lui un rectangle, le viewport,

@@ -2,8 +2,10 @@
 #en Step 1, case 2: the same grid, but each pixel gets three random numbers.
 import random
 
-width = 256
-height = 256
+#fr Une petite image, pour voir chaque pixel (le livre utilise 256 × 256).
+#en A small image, to see every pixel (the book uses 256 × 256).
+width = 8
+height = 8
 
 #fr La grille ne change pas : une liste de lignes, chaque ligne une liste de pixels [r, g, b].
 #en The grid does not change: a list of rows, each row a list of [r, g, b] pixels.

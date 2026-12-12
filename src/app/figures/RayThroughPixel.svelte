@@ -12,13 +12,17 @@
       eye: 'œil', eyeSub: 'origine du rayon', viewport: 'capteur', pixels: 'une case = un pixel',
       center: 'centre du pixel', dir: 'direction = centre − œil', beyond: 'le rayon continue vers la scène',
       behind: 'rien derrière l’œil', focal: 'focale', axis: 'axe de visée',
-      caption: "Vue de profil : le rayon part de l'œil, passe par le centre d'une case du capteur et continue tout droit.",
+      at: { eye: "sur l'œil", before: "entre l'œil et le capteur", pixel: 'au centre du pixel', beyond: 'au-delà du capteur, dans la scène' },
+      btnEye: 'œil (t = 0)', btnPixel: 'pixel (t = 1)', btnFar: '2 × plus loin (t = 2)',
+      caption: "Vue de profil : le rayon part de l'œil, passe par le centre d'une case du capteur et continue tout droit. Fais glisser t pour avancer le long du rayon.",
     },
     en: {
       eye: 'eye', eyeSub: 'ray origin', viewport: 'sensor', pixels: 'one cell = one pixel',
       center: 'pixel centre', dir: 'direction = centre − eye', beyond: 'the ray goes on into the scene',
       behind: 'nothing behind the eye', focal: 'focal length', axis: 'viewing axis',
-      caption: "Side view: the ray leaves the eye, goes through the centre of a sensor cell and keeps going straight.",
+      at: { eye: 'on the eye', before: 'between the eye and the sensor', pixel: 'at the pixel centre', beyond: 'past the sensor, into the scene' },
+      btnEye: 'eye (t = 0)', btnPixel: 'pixel (t = 1)', btnFar: '2 × farther (t = 2)',
+      caption: "Side view: the ray leaves the eye, goes through the centre of a sensor cell and keeps going straight. Drag t to move along the ray.",
     },
   };
   const tx = $derived(L[locale]);
@@ -31,6 +35,12 @@
   const end = P(2.55);
   const back = P(-0.45);
   const M = P(0.4);
+
+  // Le point mobile : t au curseur. Dans la scène, ce pixel est à mi-hauteur du capteur : direction = [0, 2, −4].
+  let t = $state(1);
+  const pt = $derived(P(t));
+  const where = $derived(t === 0 ? 'eye' : t < 1 ? 'before' : t === 1 ? 'pixel' : 'beyond');
+  const f = (x: number) => String(Math.round(x * 100) / 100).replace('-', '−');
 </script>
 
 <figure>
@@ -68,12 +78,15 @@
     <text class="label dir" x={M.x} y={M.y - 12} text-anchor="middle" transform="rotate({(Math.atan2(d.y, d.x) * 180) / Math.PI} {M.x} {M.y})">{tx.dir}</text>
     <text class="dim" x={end.x - 6} y={end.y + 62} text-anchor="end">{tx.beyond}</text>
 
-    <!-- Points P(t) -->
-    {#each [0, 1, 2] as t (t)}
-      {@const p = P(t)}
-      <circle class="pt" class:eye={t === 0} cx={p.x} cy={p.y} r={t === 0 ? 7 : 5} />
-      <text class="t" x={p.x + (t === 1 ? -54 : 10)} y={p.y + (t === 0 ? 24 : -12)}>t = {t}</text>
+    <!-- Repères t = 0, 1, 2 -->
+    {#each [0, 1, 2] as k (k)}
+      {@const p = P(k)}
+      <circle class="pt" class:eye={k === 0} cx={p.x} cy={p.y} r={k === 0 ? 7 : 4} />
+      <text class="t" x={p.x + (k === 1 ? -54 : 10)} y={p.y + (k === 0 ? 24 : -12)}>t = {k}</text>
     {/each}
+    <!-- Le point mobile P(t) -->
+    <circle class="moving" cx={pt.x} cy={pt.y} r="8" />
+    <text class="label ptl" x={pt.x - 12} y={pt.y + 26} text-anchor="end">P(t)</text>
 
     <!-- Légendes -->
     <text class="label" x={E.x - 12} y={E.y - 14} text-anchor="end">{tx.eye}</text>
@@ -81,6 +94,16 @@
     <text class="label" x={C.x + 22} y={C.y + 20}>{tx.center}</text>
     <text class="formula" x="440" y="280">P(t) = {tx.eye} + t · direction</text>
   </svg>
+  <div class="controls">
+    <label><span class="mono">t = {t.toFixed(2)}</span><input type="range" min="0" max="2.5" step="0.05" bind:value={t} /></label>
+    <button type="button" onclick={() => (t = 0)}>{tx.btnEye}</button>
+    <button type="button" onclick={() => (t = 1)}>{tx.btnPixel}</button>
+    <button type="button" onclick={() => (t = 2)}>{tx.btnFar}</button>
+  </div>
+  <p class="readout mono">
+    <span>P(t) = {tx.eye} + {f(t)} · direction = [0, {f(2 * t)}, {f(-4 * t)}]</span>
+    <strong>{tx.at[where]}</strong>
+  </p>
   <figcaption>{tx.caption}</figcaption>
 </figure>
 
@@ -96,6 +119,19 @@
   .ray.beyond { stroke-dasharray: 10 6; }
   .pt { fill: var(--texte); }
   .pt.eye { fill: var(--or); }
+  .moving { fill: var(--rouge); stroke: var(--encre); stroke-width: 1.5; }
+  .ptl { fill: var(--rouge-texte); font: 600 14px var(--font-mono); paint-order: stroke; stroke: var(--encre); stroke-width: 3px; stroke-linejoin: round; }
+  .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+  .controls label { display: flex; align-items: center; gap: 10px; flex: 1 1 220px; }
+  .controls input[type='range'] { flex: 1; accent-color: var(--rouge); min-height: 32px; }
+  .controls button { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 4px 10px; cursor: pointer; font: inherit; font-size: 0.85rem; }
+  .mono { font-family: var(--font-mono); font-size: 0.9rem; white-space: nowrap; }
+  .readout { margin: 6px 0 0; display: flex; gap: 16px; flex-wrap: wrap; color: var(--text-dim); }
+  .readout strong { color: var(--rouge-texte); font-weight: 600; }
+  @media (max-width: 800px) {
+    .controls input[type='range'] { min-height: 44px; }
+    .controls label { flex-basis: 100%; }
+  }
   .label { fill: var(--texte); font: 600 15px var(--font-display); }
   .label.vp { fill: var(--ciel); }
   .dir { fill: var(--rouge); font: 500 13px var(--font-mono); }

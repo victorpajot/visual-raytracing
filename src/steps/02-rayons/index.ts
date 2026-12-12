@@ -60,8 +60,8 @@ export const step: StepModule = {
     fr: {
       title: 'Rayons et caméra',
       ideas: [
-        "**Une caméra et son {{ciel:capteur}}.** Devant l'{{or:œil}}, on pose un rectangle : le {{ciel:capteur}} (le livre l'appelle viewport), posé dans la scène et mesuré en unités de scène. Pour simplifier, ici 1 unité = 1 mm : capteur de 16 × 8 mm, focale de 4 mm. Les pixels disent seulement en combien de cases on le découpe.",
-        "**La focale, comme sur un vrai appareil.** La distance entre l'{{or:œil}} et le {{ciel:capteur}}. Dans un vrai appareil, l'{{or:œil}} est le centre optique de l'objectif (le trou d'un sténopé) : le point par lequel passent tous les rayons qui forment l'image. Le capteur est derrière, l'image s'y forme à l'envers ; un moteur de rendu 3D le pose devant, à la même distance : mêmes rayons, même angle de vue, image à l'endroit.",
+        "**Une caméra et son {{ciel:capteur}}.** Devant l'{{or:œil}}, on pose un rectangle : le {{ciel:capteur}} (le livre l'appelle viewport), posé dans la scène et mesuré en unités de scène. Pour simplifier, ici 1 unité = 1 mm : capteur de 16 × 8 mm. Les pixels disent seulement en combien de cases on le découpe.",
+        "**La focale, comme sur un vrai appareil.** La distance entre l'{{or:œil}} et le {{ciel:capteur}} : 4 mm ici. Dans un vrai appareil, l'{{or:œil}} est le centre optique de l'objectif (le trou d'un sténopé) : le point par lequel passent tous les rayons qui forment l'image. Le capteur est derrière, l'image s'y forme à l'envers ; un moteur de rendu 3D le pose devant, à la même distance : mêmes rayons, même angle de vue, image à l'endroit.",
         "**Un {{rouge:rayon}} par pixel.** Une demi-droite qui part de l'{{or:œil}} et passe par le centre de la case. Elle se décrit par un point de départ et une direction : deux triplets de nombres, comme un pixel.",
         "**La couleur du pixel, c'est ce que voit son {{rouge:rayon}}.**",
       ],
@@ -102,8 +102,8 @@ export const step: StepModule = {
     en: {
       title: 'Rays and camera',
       ideas: [
-        "**A camera and its {{ciel:sensor}}.** In front of the {{or:eye}}, we place a rectangle: the {{ciel:sensor}} (the book calls it the viewport), placed in the scene and measured in scene units. To keep it simple, here 1 unit = 1 mm: a 16 × 8 mm sensor, a 4 mm focal length. The pixels only say how many cells we cut it into.",
-        "**The focal length, as on a real camera.** The distance between the {{or:eye}} and the {{ciel:sensor}}. In a real camera the {{or:eye}} is the optical centre of the lens (the hole of a pinhole camera): the point every image-forming ray passes through. The sensor sits behind it and the image forms upside down; a 3D render engine places it in front, at the same distance: same rays, same angle of view, upright image.",
+        "**A camera and its {{ciel:sensor}}.** In front of the {{or:eye}}, we place a rectangle: the {{ciel:sensor}} (the book calls it the viewport), placed in the scene and measured in scene units. To keep it simple, here 1 unit = 1 mm: a 16 × 8 mm sensor. The pixels only say how many cells we cut it into.",
+        "**The focal length, as on a real camera.** The distance between the {{or:eye}} and the {{ciel:sensor}}: 4 mm here. In a real camera the {{or:eye}} is the optical centre of the lens (the hole of a pinhole camera): the point every image-forming ray passes through. The sensor sits behind it and the image forms upside down; a 3D render engine places it in front, at the same distance: same rays, same angle of view, upright image.",
         "**One {{rouge:ray}} per pixel.** A half-line that leaves the {{or:eye}} and goes through the centre of the cell. It is described by a starting point and a direction: two triplets of numbers, like a pixel.",
         "**The colour of the pixel is what its {{rouge:ray}} sees.**",
       ],

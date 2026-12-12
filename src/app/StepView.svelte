@@ -154,22 +154,11 @@
           <!-- Les morceaux séparés par trois espaces passent à la ligne un par un quand la place manque. -->
           <div class="expr">{#each f.expr.split(/ {3,}/) as part, i (i)}<span class="part"><Prose text={part} /></span>{/each}</div>
           {#if f.read}<div class="read"><Prose text={f.read} /></div>{/if}
-          <!-- Sous-sections numérotées, chacune dans son cadre et repliable : (d'où vient l'équation), les termes, les opérations, l'exemple. -->
-          {@const nTerms = f.derivation ? 2 : 1}
-          {#if f.derivation}
-            <section class="sub" class:open={isOpen('f.why')}>
-              {@render subHead('f.why', 1, t('formulaWhy'))}
-              {#if isOpen('f.why')}
-                <ol class="why">
-                  {#each f.derivation as line, n (n)}
-                    <li><Prose text={line.text} />{#if line.math}<div class="why-math"><Prose text={line.math} /></div>{/if}</li>
-                  {/each}
-                </ol>
-              {/if}
-            </section>
-          {/if}
+          <!-- Sous-sections numérotées, chacune dans son cadre et repliable : les termes, les opérations, (d'où vient l'équation), l'exemple.
+               La dérivation vient après les termes et les opérations : on sait lire les symboles et le produit scalaire avant de la suivre (Victor, PR 54). -->
+          {@const nOps = f.ops ? 2 : 1}
           <section class="sub" class:open={isOpen('f.terms')}>
-            {@render subHead('f.terms', nTerms, t('formulaTerms'))}
+            {@render subHead('f.terms', 1, t('formulaTerms'))}
             {#if isOpen('f.terms')}
               <dl>
                 {#each f.terms as term, n (n)}
@@ -180,7 +169,7 @@
           </section>
           {#if f.ops}
             <section class="sub" class:open={isOpen('f.ops')}>
-              {@render subHead('f.ops', nTerms + 1, t('formulaOps'))}
+              {@render subHead('f.ops', 2, t('formulaOps'))}
               {#if isOpen('f.ops')}
                 <dl>
                   {#each f.ops as op, n (n)}
@@ -190,9 +179,21 @@
               {/if}
             </section>
           {/if}
+          {#if f.derivation}
+            <section class="sub" class:open={isOpen('f.why')}>
+              {@render subHead('f.why', nOps + 1, t('formulaWhy'))}
+              {#if isOpen('f.why')}
+                <ol class="why">
+                  {#each f.derivation as line, n (n)}
+                    <li><Prose text={line.text} />{#if line.math}<div class="why-math"><Prose text={line.math} /></div>{/if}</li>
+                  {/each}
+                </ol>
+              {/if}
+            </section>
+          {/if}
           {#if f.example}
             <section class="sub" class:open={isOpen('f.example')}>
-              {@render subHead('f.example', nTerms + (f.ops ? 2 : 1), t('formulaExample'))}
+              {@render subHead('f.example', nOps + (f.derivation ? 2 : 1), t('formulaExample'))}
               {#if isOpen('f.example')}<div class="example"><Prose text={f.example} /></div>{/if}
             </section>
           {/if}

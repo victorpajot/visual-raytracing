@@ -2,7 +2,7 @@
   /**
    * Texte d'étape : paragraphes séparés par une ligne vide, `code` entre accents graves,
    * liens au format [texte](https://…), **gras**, et les jetons de couleur {{or:œil}}, {{ciel:capteur}},
-   * {{rouge:rayon}} (le code couleur des concepts, le même que dans les schémas), aussi dans le gras.
+   * {{rouge:rayon}}, {{violet:centre}}, {{vert:rayon}} (le code couleur des concepts, le même que dans les schémas), aussi dans le gras.
    */
   let { text }: { text: string } = $props();
   type Part =
@@ -10,7 +10,7 @@
     | { kind: 'strong'; parts: Part[] }
     | { kind: 'color'; color: string; text: string }
     | { kind: 'link'; text: string; href: string };
-  const INLINE = /`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|\*\*([^*]+)\*\*|\{\{(or|ciel|rouge):([^}]+)\}\}/g;
+  const INLINE = /`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|\*\*([^*]+)\*\*|\{\{(or|ciel|rouge|violet|vert):([^}]+)\}\}/g;
 
   function parse(p: string): Part[] {
     const out: Part[] = [];
@@ -49,5 +49,7 @@
   .k.or { color: var(--or); }
   .k.ciel { color: var(--ciel); }
   .k.rouge { color: var(--rouge-texte); }
+  .k.violet { color: var(--violet); }
+  .k.vert { color: var(--vert); }
   code { font-family: var(--font-mono); font-size: 0.88em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; color: var(--or); }
 </style>

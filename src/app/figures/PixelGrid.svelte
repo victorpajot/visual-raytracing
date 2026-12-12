@@ -58,4 +58,11 @@
   .val .g { fill: #6bd96b; }
   .val .b { fill: var(--ciel); }
   figcaption { margin-top: 6px; color: var(--text-dim); font-size: 0.85rem; }
+  /* Téléphone : le schéma est réduit de moitié, les étiquettes grossissent pour rester lisibles (Victor, PR 55). */
+  @media (max-width: 800px) {
+    .axis { font-size: 18px; }
+    .num { font-size: 16px; }
+    .addr { font-size: 15px; }
+    .code { font-size: 17px; }
+  }
 </style>

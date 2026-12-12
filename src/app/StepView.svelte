@@ -81,6 +81,8 @@
   // Familles de rayons affichées dans la vue 3D. Rebonds et ciel n'existent qu'en path tracing.
   let layers = $state({ camera: true, bounces: false, sky: false });
   const hasPaths = $derived((scene.render.integrator ?? 'path') === 'path');
+  // Avant l'antialiasing (un sample, pas de rebond), l'inspecteur parle avec les mots de la leçon (Victor, PR 55).
+  const simpleInspector = $derived(!hasPaths && scene.render.samplesPerPixel === 1);
   const layerDefs = $derived(
     [
       { k: 'camera' as const, color: '#f2ecd8', label: t('layerCamera') },
@@ -307,7 +309,7 @@
       {#if inspection || step.backstage !== 'ppm'}
         <div class="inspector">
           {#if inspection}
-            <InspectorPanel {inspection} displayed={picked && picked.samples <= MAX_INSPECTED ? picked.displayed : null} {locale} />
+            <InspectorPanel {inspection} displayed={picked && picked.samples <= MAX_INSPECTED ? picked.displayed : null} {locale} simple={simpleInspector} oneSphere={scene.prims.length === 1} />
           {:else}
             <p class="hint">{t('pickHint')}</p>
           {/if}
@@ -325,7 +327,7 @@
         {/if}
       </div>
       <p class="kicker">
-        <a href={bookUrl} target="_blank" rel="noopener">{t('book')}{t('colon')} {t('chapter')} {step.book.chapter}</a>
+        <a href={bookUrl} target="_blank" rel="noopener">{t('book')}{t('colon')} {#if step.book.chapterTo}{t('chapters')} {step.book.chapter} {t('and')} {step.book.chapterTo}{:else}{t('chapter')} {step.book.chapter}{/if}</a>
         (v{step.book.version})
       </p>
       <div class="nav-r">

@@ -16,9 +16,12 @@
     const prim = scene.prims[0];
     const [, cy, cz] = prim['xformOp:translate'];
     const r = prim.radius;
-    // Rayon dans le plan (y, z) : origine à l'œil, direction (0, tan(angle), -1).
-    const dy = Math.tan((angle * Math.PI) / 180);
-    const dz = -1;
+    // Rayon dans le plan (y, z) : origine à l'œil, direction (0, focale · tan(angle), −focale).
+    // Même convention que la leçon : la direction va de l'œil au capteur, donc t = 1 sur le capteur
+    // (et non une direction de longueur 1, qui donnerait t en unités de scène) (Victor, PR 55).
+    const focus = scene.camera.focusDist;
+    const dy = Math.tan((angle * Math.PI) / 180) * focus;
+    const dz = -focus;
     const ocY = cy - 0,
       ocZ = cz - 0;
     // Les a, b, c du chapitre 5 (b = −2 · d·oc), comme dans le cas pratique de l'étape 3.
@@ -27,15 +30,15 @@
     const c = ocY * ocY + ocZ * ocZ - r * r;
     const disc = b * b - 4 * a * c;
     const roots = disc >= 0 ? [(-b - Math.sqrt(disc)) / (2 * a), (-b + Math.sqrt(disc)) / (2 * a)] : [];
-    return { focus: scene.camera.focusDist, vh: cam.viewportHeight, cy, cz, r, dy, dz, disc, roots, tMin: scene.render.tMin };
+    return { focus, vh: cam.viewportHeight, cy, cz, r, dy, dz, disc, roots, tMin: scene.render.tMin };
   });
 
   // Repère SVG : z vers la gauche (la caméra regarde vers −z, dessinée vers la droite), y vers le haut.
   // Échelle : 60 px par unité avec la caméra du livre ; réduite pour que le capteur et la sphère
   // restent dans le cadre en largeur (le capteur peut dépasser en hauteur).
   const S = $derived(Math.min(60, 190 / Math.max(geo.focus, Math.abs(geo.cz) + geo.r, 1)));
-  // Longueur du rayon dessiné : au-delà de la sphère.
-  const far = $derived(Math.max(8, Math.abs(geo.cz) + geo.r + 2));
+  // Longueur du rayon dessiné (en t) : au-delà de la sphère.
+  const far = $derived(Math.max(8, Math.abs(geo.cz) + geo.r + 2) / geo.focus);
   const X = (z: number) => -z * S;
   const Y = (y: number) => -y * S;
 </script>

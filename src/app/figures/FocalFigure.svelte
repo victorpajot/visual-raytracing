@@ -54,14 +54,15 @@
     <!-- Capteur réel, derrière le trou : l'image y est à l'envers -->
     <line class="sensor" x1={RX} y1={O.y - H} x2={RX} y2={O.y + H} />
     {@render person(RX - 16, realBase, realTip - realBase, 'img')}
-    <text class="label ciel" x={RX} y={O.y - H - 22} text-anchor="middle">{tx.real}</text>
-    <text class="dim" x={RX} y={O.y - H - 8} text-anchor="middle">{tx.realSub}</text>
+    <!-- Étiquettes de part et d'autre du trou (pas centrées) : elles ne se chevauchent pas sur téléphone, où le texte est agrandi. -->
+    <text class="label ciel" x={RX - 8} y={O.y - H - 22} text-anchor="end">{tx.real}</text>
+    <text class="dim" x={RX - 8} y={O.y - H - 8} text-anchor="end">{tx.realSub}</text>
 
     <!-- Capteur d'un moteur de rendu 3D, devant le trou : l'image y est à l'endroit -->
     <line class="sensor" x1={BX} y1={O.y - H} x2={BX} y2={O.y + H} />
     {@render person(BX + 16, bookBase, bookTip - bookBase, 'img')}
-    <text class="label ciel" x={BX} y={O.y - H - 22} text-anchor="middle">{tx.book}</text>
-    <text class="dim" x={BX} y={O.y - H - 8} text-anchor="middle">{tx.bookSub}</text>
+    <text class="label ciel" x={BX + 8} y={O.y - H - 22}>{tx.book}</text>
+    <text class="dim" x={BX + 8} y={O.y - H - 8}>{tx.bookSub}</text>
 
     <!-- Le trou / l'œil -->
     <circle class="eye" cx={O.x} cy={O.y} r="6" />
@@ -95,4 +96,10 @@
   .or { fill: var(--or); }
   .dim { fill: var(--text-dim); font-size: 11px; }
   figcaption { margin-top: 6px; color: var(--text-dim); font-size: 0.85rem; }
+  /* Téléphone : le schéma est réduit de moitié, les étiquettes grossissent pour rester lisibles (Victor, PR 55). */
+  @media (max-width: 800px) {
+    text { font-size: 17px; }
+    .label { font-size: 18px; }
+    .dim { font-size: 15px; }
+  }
 </style>

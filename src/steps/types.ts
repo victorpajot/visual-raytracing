@@ -14,6 +14,8 @@ export interface BookRef {
   /** 1 = In One Weekend, 2 = The Next Week, 3 = The Rest of Your Life. */
   volume: 1 | 2 | 3;
   chapter: number;
+  /** Dernier chapitre couvert quand l'étape en réunit plusieurs (« chapitres 2 et 3 »). */
+  chapterTo?: number;
   /** Sections couvertes, ex. ["9.3", "9.4"]. */
   sections?: string[];
   /** Version du livre de référence. */

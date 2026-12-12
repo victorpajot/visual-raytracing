@@ -6,7 +6,7 @@ import pythonRandom from '../../../python/etapes/01_grille_aleatoire.py?raw';
 export const step: StepModule = {
   id: 'grille',
   order: 101,
-  book: { volume: 1, chapter: 2, sections: ['2.1', '2.2', '3'], version: '4.0.2', anchor: 'outputanimage' },
+  book: { volume: 1, chapter: 2, chapterTo: 3, sections: ['2.1', '2.2', '3'], version: '4.0.2', anchor: 'outputanimage' },
   params: [
     { id: 'width', kind: 'range', min: 1, max: 256, step: 1, default: 8, primary: true },
     { id: 'height', kind: 'range', min: 1, max: 256, step: 1, default: 8 },
@@ -58,7 +58,7 @@ export const step: StepModule = {
         {
           title: 'Un dégradé (le livre)',
           text: "Le rouge augmente vers la droite, le vert vers le bas, le bleu reste à 0. En haut à gauche le pixel est noir, en bas à droite il est jaune.",
-          formula: 'r = i / (largeur − 1)\ng = j / (hauteur − 1)\nb = 0',
+          formula: 'r = i / (width − 1)\ng = j / (height − 1)\nb = 0',
         },
         {
           title: 'Une couleur au hasard',

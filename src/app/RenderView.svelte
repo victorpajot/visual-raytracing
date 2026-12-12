@@ -140,9 +140,10 @@
   {/if}
   {#if progress}
     <div class="hud">
+      <!-- Les samples n'apparaissent qu'à partir de l'antialiasing (plusieurs par pixel) : avant, le mot n'est pas encore introduit. -->
       {progress.engine === 'gpu' ? uiText(locale, 'engineGpu') : uiText(locale, 'engineCpu')}
-      · {progress.width}×{progress.height} · {progress.samples}/{progress.target} {uiText(locale, 'samples')}
-      · {(progress.ms / 1000).toFixed(1)} s
+      · {progress.width}×{progress.height}{#if progress.target > 1} · {progress.samples}/{progress.target} {uiText(locale, 'samples')}{/if}
+      · {(progress.ms / 1000).toFixed(1).replace('.', locale === 'fr' ? ',' : '.')} s
     </div>
   {/if}
 </div>

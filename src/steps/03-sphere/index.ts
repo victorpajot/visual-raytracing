@@ -66,9 +66,9 @@ export const step: StepModule = {
     fr: {
       title: 'Une sphère',
       ideas: [
-        "**Un objet : la sphère.** Un {{violet:centre}} et une taille, son {{vert:rayon}} (au sens du cercle, rien à voir avec les {{rouge:rayons}} lancés depuis la caméra). Ici, centre à 10 devant l'{{or:œil}} et rayon 5.{{livre:Le livre prend 1 et 0,5 : mêmes proportions, donc même image.}}",
-        "**Une seule question par {{rouge:rayon}} : est-ce qu'il la touche ?** Un point avance le long du rayon quand t augmente ; il est sur la sphère si sa distance au {{violet:centre}} vaut exactement ce {{vert:rayon}}.",
-        "**Le discriminant répond.** Écrite en maths, la condition devient une équation du second degré en t. Discriminant négatif : le rayon rate. Nul : il frôle. Positif : il touche.",
+        "**Un objet : la sphère.** Un {{violet:centre C}} et un {{vert:rayon r}}, au sens du cercle (les {{rouge:rayons}} lancés depuis la caméra, eux, restent rouges).{{livre:Ici, centre à 10 devant l'œil et rayon 5 ; le livre prend 1 et 0,5 : mêmes proportions, donc même image.}}",
+        "**Une seule question par {{rouge:rayon}} : touche-t-il la sphère ?** Un point avance le long du rayon avec t ; il est sur la sphère si sa distance à {{violet:C}} vaut {{vert:r}}.",
+        "**Le signe d'un seul nombre répond.** La condition s'écrit comme une équation du second degré en t ; son discriminant compte les solutions : aucune, le rayon rate ; une, il frôle ; deux, il entre et ressort.",
       ],
       cases: [{ title: 'Touché ou raté', worked: 'sphereHit' }],
       code:
@@ -79,7 +79,7 @@ export const step: StepModule = {
         "En 3D, la caméra, la sphère et une partie des rayons : ceux qui touchent la sphère s'arrêtent sur sa surface et deviennent rouges, les autres filent vers le ciel. Clique sur un pixel du rendu pour voir son rayon.\n\nEn dessous, une coupe de la scène dans le plan vertical de la caméra. Change l'angle du rayon étudié (réglage « Angle du rayon en coupe », dans Réglages en bas) et regarde le discriminant changer de signe quand le rayon quitte la sphère.",
       formulaSection: {
         expr: 'a·t² + b·t + c = 0   avec   a = {{rouge:d}}·{{rouge:d}}   b = −2 · {{rouge:d}}·({{violet:C}} − {{or:œil}})   c = ({{violet:C}} − {{or:œil}})·({{violet:C}} − {{or:œil}}) − {{vert:r}}²',
-        read: "« Pour quelle valeur de t le point P(t) du {{rouge:rayon}} est-il exactement à {{vert:r}} du centre {{violet:C}} ? » Une équation du second degré en t ; son discriminant b² − 4ac dit s'il y a une réponse.",
+        read: "« Pour quelle valeur de t le point P(t) du {{rouge:rayon}} est-il exactement à {{vert:r}} du centre {{violet:C}} ? » Une équation du second degré en t.",
         derivation: [
           { text: "Un point du {{rouge:rayon}} : on part de l'{{or:œil}} et on avance de t fois la direction d, comme à l'étape 2. La seule inconnue est t, et elle est à la puissance 1 : l'équation du rayon est du premier degré. C'est le carré de la distance, juste après, qui fera apparaître t².", math: 'P(t) = {{or:œil}} + t·{{rouge:d}}' },
           { text: "Il est sur la sphère si sa distance au centre {{violet:C}} vaut {{vert:r}}. Attention : P − {{violet:C}} est un vecteur et {{vert:r}} un nombre, on ne peut pas les égaler. Ce qui vaut {{vert:r}}, c'est la longueur de ce vecteur, √(x² + y² + z²) : une racine carrée. On élève les deux côtés au carré pour l'enlever, sans rien perdre (deux longueurs positives sont égales si et seulement si leurs carrés le sont). Et la longueur au carré, c'est le vecteur multiplié par lui-même (produit scalaire).", math: '(P(t) − {{violet:C}})·(P(t) − {{violet:C}}) = {{vert:r}}²' },
@@ -114,9 +114,9 @@ export const step: StepModule = {
     en: {
       title: 'A sphere',
       ideas: [
-        "**An object: the sphere.** A {{violet:centre}} and a size, its {{vert:radius}} (nothing to do with the {{rouge:rays}} cast from the camera). Here, centre 10 in front of the {{or:eye}} and radius 5.{{livre:The book takes 1 and 0.5: same proportions, so the same image.}}",
-        "**One question per {{rouge:ray}}: does it hit it?** A point moves along the ray as t grows; it is on the sphere if its distance to the {{violet:centre}} equals that {{vert:radius}}.",
-        "**The discriminant answers.** Written as maths, the condition becomes a quadratic equation in t. Negative discriminant: the ray misses. Zero: it grazes. Positive: it hits.",
+        "**An object: the sphere.** A {{violet:centre C}} and a {{vert:radius r}} (nothing to do with the {{rouge:rays}} cast from the camera, which stay red).{{livre:Here, centre 10 in front of the eye and radius 5; the book takes 1 and 0.5: same proportions, so the same image.}}",
+        "**One question per {{rouge:ray}}: does it hit the sphere?** A point moves along the ray with t; it is on the sphere if its distance to {{violet:C}} equals {{vert:r}}.",
+        "**The sign of a single number answers.** The condition is written as a quadratic equation in t; its discriminant counts the solutions: none, the ray misses; one, it grazes; two, it goes in and comes out.",
       ],
       cases: [{ title: 'Hit or miss', worked: 'sphereHit' }],
       code:
@@ -127,7 +127,7 @@ export const step: StepModule = {
         "In 3D, the camera, the sphere and some of the rays: those that hit the sphere stop on its surface and turn red, the others fly off to the sky. Click a pixel in the render to see its ray.\n\nBelow, a section of the scene in the camera's vertical plane. Change the angle of the studied ray (setting “Section ray angle”, in Controls at the bottom) and watch the discriminant change sign when the ray leaves the sphere.",
       formulaSection: {
         expr: 'a·t² + b·t + c = 0   with   a = {{rouge:d}}·{{rouge:d}}   b = −2 · {{rouge:d}}·({{violet:C}} − {{or:eye}})   c = ({{violet:C}} − {{or:eye}})·({{violet:C}} − {{or:eye}}) − {{vert:r}}²',
-        read: '“For which value of t is the point P(t) of the {{rouge:ray}} exactly {{vert:r}} away from the centre {{violet:C}}?” A quadratic equation in t; its discriminant b² − 4ac says whether there is an answer.',
+        read: '“For which value of t is the point P(t) of the {{rouge:ray}} exactly {{vert:r}} away from the centre {{violet:C}}?” A quadratic equation in t.',
         derivation: [
           { text: 'A point of the {{rouge:ray}}: start from the {{or:eye}} and move t times the direction d, as in step 2. The only unknown is t, and it is to the power 1: the ray equation is of first degree. It is the squared distance, right after, that will bring in t².', math: 'P(t) = {{or:eye}} + t·{{rouge:d}}' },
           { text: 'It is on the sphere if its distance to the centre {{violet:C}} equals {{vert:r}}. Careful: P − {{violet:C}} is a vector and {{vert:r}} a number, they cannot be set equal. What equals {{vert:r}} is the length of that vector, √(x² + y² + z²): a square root. We square both sides to remove it, losing nothing (two positive lengths are equal if and only if their squares are). And the squared length is the vector multiplied by itself (dot product).', math: '(P(t) − {{violet:C}})·(P(t) − {{violet:C}}) = {{vert:r}}²' },

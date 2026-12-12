@@ -46,7 +46,7 @@
 </script>
 
 {#snippet inline(parts: Part[])}
-  {#each parts as part, k (k)}{#if part.kind === 'code'}<code>{part.text}</code>{:else if part.kind === 'strong'}<strong>{@render inline(part.parts)}</strong>{:else if part.kind === 'color'}<span class="k {part.color}">{part.text}</span>{:else if part.kind === 'note'}<span class="note"><button type="button" class="note-mark" aria-label="Note" aria-expanded={!!openNotes[part.id]} onclick={() => (openNotes[part.id] = !openNotes[part.id])}>*</button>{#if openNotes[part.id]}<span class="note-text">{part.text}</span>{/if}</span>{:else if part.kind === 'link'}<a href={part.href} target="_blank" rel="noopener">{part.text}</a>{:else}{part.text}{/if}{/each}
+  {#each parts as part, k (k)}{#if part.kind === 'code'}<code>{part.text}</code>{:else if part.kind === 'strong'}<strong>{@render inline(part.parts)}</strong>{:else if part.kind === 'color'}<span class="k {part.color}">{part.text}</span>{:else if part.kind === 'note'}<span class="note"><span class="note-mark" role="button" tabindex="0" aria-label="Note" aria-expanded={!!openNotes[part.id]} onclick={() => (openNotes[part.id] = !openNotes[part.id])} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNotes[part.id] = !openNotes[part.id]; } }}>*</span>{#if openNotes[part.id]}<span class="note-text">{part.text}</span>{/if}</span>{:else if part.kind === 'link'}<a href={part.href} target="_blank" rel="noopener">{part.text}</a>{:else}{part.text}{/if}{/each}
 {/snippet}
 
 {#each paragraphs as parts, n (n)}
@@ -63,8 +63,9 @@
   .k.violet { color: var(--violet); }
   .k.vert { color: var(--vert); }
   code { font-family: var(--font-mono); font-size: 0.88em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; color: var(--or); }
-  /* Note sur le livre : un astérisque or, cliquable ; la note se déplie à la suite, en sourdine. */
-  .note-mark { display: inline-block; background: none; border: none; padding: 0 3px; margin: 0; cursor: pointer; color: var(--or); font: 700 1.05em/1 var(--font-display); vertical-align: super; }
+  /* Note sur le livre : un astérisque or, cliquable ; la note se déplie à la suite, en sourdine.
+     Un span en ligne (pas un bouton inline-block) : l'astérisque reste collé au mot qui le précède, jamais seul en début de ligne. */
+  .note-mark { display: inline; padding: 0 2px 0 1px; cursor: pointer; user-select: none; color: var(--or); font: 700 1.05em/1 var(--font-display); vertical-align: super; }
   .note-mark:hover, .note-mark[aria-expanded='true'] { color: var(--text); }
   .note-text { color: var(--text-dim); font-size: 0.92em; font-style: italic; margin-left: 2px; }
   .note-text::before { content: '(' ; }

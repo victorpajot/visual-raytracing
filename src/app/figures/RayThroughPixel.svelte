@@ -14,7 +14,7 @@
       behind: 'rien derrière l’œil', focal: 'focale', axis: 'axe de visée',
       at: { eye: "sur l'œil", before: "entre l'œil et le capteur", pixel: 'au centre du pixel', beyond: 'au-delà du capteur, dans la scène' },
       btnEye: 'œil (t = 0)', btnPixel: 'pixel (t = 1)', btnFar: '2 × plus loin (t = 2)',
-      caption: "Vue de profil : le rayon part de l'œil, passe par le centre d'une case du capteur et continue tout droit. Fais glisser t pour avancer le long du rayon.",
+      caption: 'Vue de profil. Fais glisser t pour avancer le long du rayon.',
     },
     en: {
       eye: 'eye', eyeSub: 'ray origin', viewport: 'sensor', pixels: 'one cell = one pixel',
@@ -22,7 +22,7 @@
       behind: 'nothing behind the eye', focal: 'focal length', axis: 'viewing axis',
       at: { eye: 'on the eye', before: 'between the eye and the sensor', pixel: 'at the pixel centre', beyond: 'past the sensor, into the scene' },
       btnEye: 'eye (t = 0)', btnPixel: 'pixel (t = 1)', btnFar: '2 × farther (t = 2)',
-      caption: "Side view: the ray leaves the eye, goes through the centre of a sensor cell and keeps going straight. Drag t to move along the ray.",
+      caption: 'Side view. Drag t to move along the ray.',
     },
   };
   const tx = $derived(L[locale]);

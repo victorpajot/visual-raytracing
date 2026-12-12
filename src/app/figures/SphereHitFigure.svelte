@@ -11,12 +11,12 @@
     fr: {
       eye: 'œil', sensor: 'capteur', sphere: 'sphère', miss: 'rate', graze: 'frôle', hit: 'touche',
       disc: ['discriminant < 0', 'discriminant = 0', 'discriminant > 0'],
-      caption: "Trois rayons partis de l'œil, vus de profil. Pour chacun, l'équation dit s'il y a un point du rayon à la distance r du centre : aucun, un seul (il frôle), ou deux (il entre, il ressort).",
+      caption: 'Trois rayons vus de profil.',
     },
     en: {
       eye: 'eye', sensor: 'sensor', sphere: 'sphere', miss: 'misses', graze: 'grazes', hit: 'hits',
       disc: ['discriminant < 0', 'discriminant = 0', 'discriminant > 0'],
-      caption: 'Three rays leaving the eye, seen from the side. For each one, the equation says whether a point of the ray lies at distance r from the centre: none, one (it grazes), or two (it goes in, it comes out).',
+      caption: 'Three rays seen from the side.',
     },
   };
   const tx = $derived(L[locale]);

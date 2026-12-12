@@ -335,6 +335,8 @@
   .panels > .kicker { display: block; grid-column: 1 / -1; padding-top: 8px; }
 
   section { flex-direction: column; gap: 16px; }
+  /* Les sections du concept respirent : quelques lignes d'air entre chacune (Victor). */
+  .concept { gap: 44px; }
   .prose { max-width: 68ch; color: var(--text); }
   .prose :global(p:last-child) { margin-bottom: 0; }
   .lead { font-size: 1.08rem; }
@@ -343,9 +345,11 @@
   .fold .ft { grid-column: 2; }
   .fold .chev { grid-column: 3; justify-self: start; font-size: 0.75rem; color: var(--text-dim); }
   .folded h3 { margin-bottom: 0; }
+  /* Chaque titre de section dans un cadre sur toute la largeur de la section, de la couleur de la section. */
+  .idea h3, .practice h3, .formula h3, .bridge h3 { padding: 9px 14px; border: 1px solid color-mix(in srgb, currentColor 60%, transparent); border-radius: 8px; background: color-mix(in srgb, currentColor 7%, var(--surface)); }
   .idea, .practice { max-width: 72ch; border-left: 3px solid var(--or); padding: 2px 0 2px 14px; }
   .practice { border-left-color: var(--ciel); }
-  .idea h3, .practice h3 { margin: 0 0 6px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--or); }
+  .idea h3, .practice h3 { margin: 0 0 10px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--or); }
   .practice h3 { color: var(--ciel); }
   .idea ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 12px; font-size: 1.02rem; }
   .idea-title :global(p) { font: 700 1.15rem/1.3 var(--font-display); }
@@ -355,6 +359,7 @@
   .idea-fig { margin-top: 10px; }
   .idea :global(p), .practice :global(p) { margin: 0; }
   .practice { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .practice h3 { align-self: stretch; }
   .practice.on { background: color-mix(in srgb, var(--ciel) 6%, transparent); }
   .formula { max-width: 72ch; border-left: 3px solid var(--texte); padding: 2px 0 2px 14px; display: flex; flex-direction: column; gap: 8px; }
   .formula h3 { margin: 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--texte); }
@@ -387,9 +392,9 @@
   .practice button { background: var(--surface-2); border: 1px solid var(--ciel); color: var(--ciel); border-radius: var(--radius); padding: 6px 12px; cursor: pointer; font-size: 0.85rem; }
   .case-on { margin: 0; color: var(--ciel); font-size: 0.85rem; }
   .case-note { margin: 0 0 6px; color: var(--ciel); font-size: 0.88rem; font-weight: 600; }
-  .extras { display: flex; flex-direction: column; gap: 8px; max-width: 68ch; }
+  .extras { display: flex; flex-direction: column; gap: 8px; max-width: 72ch; }
   .bridge { color: var(--text-dim); font-size: 0.92rem; border-left: 3px solid var(--or); padding: 2px 0 2px 12px; }
-  .bridge h3 { margin: 0 0 4px; font-size: 0.85rem; color: var(--or); text-transform: uppercase; letter-spacing: 0.08em; }
+  .bridge h3 { margin: 0 0 8px; font-size: 0.85rem; color: var(--or); text-transform: uppercase; letter-spacing: 0.08em; }
   .bridge :global(p:last-child) { margin-bottom: 0; }
   details summary { cursor: pointer; color: var(--text-dim); font-size: 0.9rem; }
   details pre { font-family: var(--font-mono); background: var(--surface); border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; overflow: auto; }
@@ -422,6 +427,7 @@
 
   @media (max-width: 800px) {
     .step { padding: 14px 10px 28px; gap: 12px; }
+    .concept { gap: 32px; }
     .lead { font-size: 1rem; }
     .formula .term { grid-template-columns: 1fr; gap: 2px; }
     .formula .expr :global(p) { font-size: 1.1rem; }

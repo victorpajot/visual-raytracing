@@ -1,2 +1,9 @@
-/** Le pixel choisi dans le cas pratique de l'étape 2, partagé entre « Lancer un rayon » et « La couleur du fond ». */
-export const pick = $state({ i: 0, j: 0 });
+/**
+ * Le pixel choisi dans les cas pratiques, partagé entre « Lancer un rayon », « La couleur du fond » (étape 2)
+ * et « Touché ou raté » (étape 3). Par défaut (2, 1), et non (0, 0) : la ligne « le centre du pixel choisi »
+ * fait alors vraiment i pas à droite et j pas en bas (Victor, PR 58).
+ */
+export const pick = $state({ i: 2, j: 1 });
+
+/** L'étape 3 recentre le pixel à sa première visite (un pixel qui touche la sphère), une seule fois. */
+export const sphereVisit = { done: false };

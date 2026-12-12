@@ -60,11 +60,16 @@
 
   let renderWidth = $state(0);
   let picked = $state<Pick | null>(null);
-  // Sections de l'onglet Concept repliées (clé = étape:section) ; tout est ouvert au départ.
+  // Sections de l'onglet Concept repliées (clé = étape:section). Tout est ouvert au départ, sauf la
+  // dérivation « D'où vient l'équation », un détour pour le lecteur pressé (Victor, PR 58).
   let folded = $state<Record<string, boolean>>({});
+  const CLOSED_BY_DEFAULT = new Set(['f.why']);
   const fkey = (k: string) => `${step.id}:${k}`;
-  const isOpen = (k: string) => !folded[fkey(k)];
-  const toggle = (k: string) => (folded[fkey(k)] = !folded[fkey(k)]);
+  const isOpen = (k: string) => {
+    const f = folded[fkey(k)];
+    return f === undefined ? !CLOSED_BY_DEFAULT.has(k) : !f;
+  };
+  const toggle = (k: string) => (folded[fkey(k)] = isOpen(k));
   // Une nouvelle scène invalide la sélection : les chemins ne correspondraient plus.
   $effect(() => {
     void scene;

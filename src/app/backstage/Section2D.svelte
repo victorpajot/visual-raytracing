@@ -31,19 +31,21 @@
   });
 
   // Repère SVG : z vers la gauche (la caméra regarde vers −z, dessinée vers la droite), y vers le haut.
-  // Échelle : 60 px par unité avec la caméra du livre (focale 1) ; réduite pour que le capteur
-  // (à la focale 4) reste dans le cadre en largeur (il peut dépasser en hauteur).
-  const S = $derived(Math.min(60, 190 / Math.max(geo.focus, 1)));
+  // Échelle : 60 px par unité avec la caméra du livre ; réduite pour que le capteur et la sphère
+  // restent dans le cadre en largeur (le capteur peut dépasser en hauteur).
+  const S = $derived(Math.min(60, 190 / Math.max(geo.focus, Math.abs(geo.cz) + geo.r, 1)));
+  // Longueur du rayon dessiné : au-delà de la sphère.
+  const far = $derived(Math.max(8, Math.abs(geo.cz) + geo.r + 2));
   const X = (z: number) => -z * S;
   const Y = (y: number) => -y * S;
 </script>
 
 <div class="section">
-  <svg viewBox="-200 -150 420 300" role="img" aria-label={t('sectionTitle')}>
-    <line x1="-200" y1="0" x2="220" y2="0" class="axis" />
+  <svg viewBox="-200 -150 460 300" role="img" aria-label={t('sectionTitle')}>
+    <line x1="-200" y1="0" x2="260" y2="0" class="axis" />
     <!-- rayon prolongé vers l'arrière (t < 0) -->
-    <line x1={X(0)} y1={Y(0)} x2={X(-geo.dz * 8)} y2={Y(-geo.dy * 8)} class="ray back" />
-    <line x1={X(0)} y1={Y(0)} x2={X(geo.dz * 8)} y2={Y(geo.dy * 8)} class="ray" />
+    <line x1={X(0)} y1={Y(0)} x2={X(-geo.dz * far)} y2={Y(-geo.dy * far)} class="ray back" />
+    <line x1={X(0)} y1={Y(0)} x2={X(geo.dz * far)} y2={Y(geo.dy * far)} class="ray" />
     <!-- le capteur -->
     <line x1={X(-geo.focus)} y1={Y(-geo.vh / 2)} x2={X(-geo.focus)} y2={Y(geo.vh / 2)} class="viewport" />
     <!-- sphère -->
@@ -52,8 +54,8 @@
     <circle cx="0" cy="0" r="4" class="eye" />
     {#each geo.roots as tr, k (k)}
       <circle cx={X(geo.dz * tr)} cy={Y(geo.dy * tr)} r="5" class:behind={tr <= geo.tMin || tr < 0} class="hit" />
-      <!-- L'entrée étiquetée au-dessus à gauche, la sortie en dessous à droite : jamais l'une sur l'autre. -->
-      <text x={X(geo.dz * tr) + (k ? 8 : -8)} y={Y(geo.dy * tr) + (k ? 18 : -10)} text-anchor={k ? 'start' : 'end'} class="label">t = {tr.toFixed(2)}</text>
+      <!-- Étiquettes côté sphère (entrée au-dessus à droite, sortie en dessous à gauche) : jamais l'une sur l'autre, ni sur le capteur. -->
+      <text x={X(geo.dz * tr) + (k ? -9 : 9)} y={Y(geo.dy * tr) + (k ? 19 : -11)} text-anchor={k ? 'end' : 'start'} class="label">t = {tr.toFixed(2)}</text>
     {/each}
   </svg>
   <div class="readout">
@@ -77,7 +79,8 @@
   .eye { fill: var(--or); }
   .hit { fill: #fff; stroke: #000; }
   .hit.behind { fill: var(--danger); }
-  .label { fill: var(--text); font-size: 11px; font-family: var(--font-mono); }
+  /* Halo couleur du fond : l’étiquette reste lisible sur le capteur ou le contour de la sphère. */
+  .label { fill: var(--text); font-size: 11px; font-family: var(--font-mono); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
   .readout { display: flex; justify-content: space-between; gap: 8px; padding: 6px 12px; font-size: 0.85rem; }
   em { color: var(--danger); font-style: normal; }
 </style>

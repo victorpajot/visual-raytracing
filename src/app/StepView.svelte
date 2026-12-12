@@ -32,8 +32,9 @@
     step,
     locale,
     onNextStep,
+    onPrevStep,
     onTab,
-  }: { step: StepModule; locale: Locale; onNextStep?: () => void; onTab: (tab: Tab) => void } = $props();
+  }: { step: StepModule; locale: Locale; onNextStep?: () => void; onPrevStep?: () => void; onTab: (tab: Tab) => void } = $props();
   const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
   const tx = $derived(step.texts[locale]);
   const bookUrl = $derived(
@@ -95,6 +96,7 @@
     if (tab === 'backstage') backstageOpened = true;
   });
   const nextTab = $derived(tabs[tabs.indexOf(tab) + 1]);
+  const prevTab = $derived(tabs[tabs.indexOf(tab) - 1]);
 </script>
 
 {#snippet subHead(key: string, num: number, label: string)}
@@ -147,11 +149,25 @@
         <section class="formula" class:folded={!isOpen('formula')}>
           <h3>{@render fold('formula', t('formulaTitle'))}</h3>
           {#if isOpen('formula')}
-          <div class="expr"><Prose text={f.expr} /></div>
+          <!-- Les morceaux séparés par trois espaces passent à la ligne un par un quand la place manque. -->
+          <div class="expr">{#each f.expr.split(/ {3,}/) as part, i (i)}<span class="part"><Prose text={part} /></span>{/each}</div>
           {#if f.read}<div class="read"><Prose text={f.read} /></div>{/if}
-          <!-- Trois sous-sections numérotées, chacune dans son cadre et repliable. -->
+          <!-- Sous-sections numérotées, chacune dans son cadre et repliable : (d'où vient l'équation), les termes, les opérations, l'exemple. -->
+          {@const nTerms = f.derivation ? 2 : 1}
+          {#if f.derivation}
+            <section class="sub" class:open={isOpen('f.why')}>
+              {@render subHead('f.why', 1, t('formulaWhy'))}
+              {#if isOpen('f.why')}
+                <ol class="why">
+                  {#each f.derivation as line, n (n)}
+                    <li><Prose text={line.text} />{#if line.math}<div class="why-math">{line.math}</div>{/if}</li>
+                  {/each}
+                </ol>
+              {/if}
+            </section>
+          {/if}
           <section class="sub" class:open={isOpen('f.terms')}>
-            {@render subHead('f.terms', 1, t('formulaTerms'))}
+            {@render subHead('f.terms', nTerms, t('formulaTerms'))}
             {#if isOpen('f.terms')}
               <dl>
                 {#each f.terms as term, n (n)}
@@ -162,7 +178,7 @@
           </section>
           {#if f.ops}
             <section class="sub" class:open={isOpen('f.ops')}>
-              {@render subHead('f.ops', 2, t('formulaOps'))}
+              {@render subHead('f.ops', nTerms + 1, t('formulaOps'))}
               {#if isOpen('f.ops')}
                 <dl>
                   {#each f.ops as op, n (n)}
@@ -174,7 +190,7 @@
           {/if}
           {#if f.example}
             <section class="sub" class:open={isOpen('f.example')}>
-              {@render subHead('f.example', f.ops ? 3 : 2, t('formulaExample'))}
+              {@render subHead('f.example', nTerms + (f.ops ? 2 : 1), t('formulaExample'))}
               {#if isOpen('f.example')}<div class="example"><Prose text={f.example} /></div>{/if}
             </section>
           {/if}
@@ -296,16 +312,27 @@
       {/if}
     {/if}
 
-    {#if nextTab}
-      <button class="next" onclick={() => onTab(nextTab)}>{t('next')}{t('colon')} {t(TAB_KEYS[nextTab])} →</button>
-    {:else if onNextStep}
-      <button class="next" onclick={onNextStep}>{t('nextLesson')} →</button>
-    {/if}
-    <!-- La référence au livre, tout en bas de la page, sur tous les onglets. -->
-    <p class="kicker">
-      <a href={bookUrl} target="_blank" rel="noopener">{t('book')}{t('colon')} {t('chapter')} {step.book.chapter}</a>
-      (v{step.book.version})
-    </p>
+    <!-- Tout en bas de chaque onglet, sur une ligne : Précédent · lien vers le livre · Suivant (Victor, PR 46). -->
+    <div class="nav">
+      <div class="nav-l">
+        {#if prevTab}
+          <button class="nav-btn prev" onclick={() => onTab(prevTab)}>← {t('prev')}{t('colon')} {t(TAB_KEYS[prevTab])}</button>
+        {:else if onPrevStep}
+          <button class="nav-btn prev" onclick={onPrevStep}>← {t('prevLesson')}</button>
+        {/if}
+      </div>
+      <p class="kicker">
+        <a href={bookUrl} target="_blank" rel="noopener">{t('book')}{t('colon')} {t('chapter')} {step.book.chapter}</a>
+        (v{step.book.version})
+      </p>
+      <div class="nav-r">
+        {#if nextTab}
+          <button class="nav-btn next" onclick={() => onTab(nextTab)}>{t('next')}{t('colon')} {t(TAB_KEYS[nextTab])} →</button>
+        {:else if onNextStep}
+          <button class="nav-btn next" onclick={onNextStep}>{t('nextLesson')} →</button>
+        {/if}
+      </div>
+    </div>
   </div>
 
   <SettingsDrawer {step} {locale} {tab} bind:values />
@@ -331,8 +358,9 @@
   [data-tab='backstage'] .side { display: flex; grid-column: 2; grid-row: 3; }
   [data-tab='backstage'] .stage.extra { display: block; grid-column: 1 / -1; grid-row: auto; height: min(50vh, 420px); }
   [data-tab='backstage'] .inspector { display: block; grid-column: 1 / -1; }
-  .panels > .next { display: block; grid-column: 1 / -1; justify-self: end; }
-  .panels > .kicker { display: block; grid-column: 1 / -1; padding-top: 8px; }
+  .panels > .nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; grid-column: 1 / -1; padding-top: 8px; }
+  .nav-l { justify-self: start; }
+  .nav-r { justify-self: end; }
 
   section { flex-direction: column; gap: 16px; }
   /* Les sections du concept respirent : quelques lignes d'air entre chacune (Victor). */
@@ -363,7 +391,7 @@
   .practice.on { background: color-mix(in srgb, var(--ciel) 6%, transparent); }
   .formula { max-width: 72ch; border-left: 3px solid var(--texte); padding: 2px 0 2px 14px; display: flex; flex-direction: column; gap: 8px; }
   .formula h3 { margin: 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--texte); }
-  .formula .expr { padding: 12px 16px; background: var(--surface-2); border-radius: 8px; overflow-x: auto; }
+  .formula .expr { padding: 12px 16px; background: var(--surface-2); border-radius: 8px; overflow-x: auto; display: flex; flex-wrap: wrap; column-gap: 28px; row-gap: 4px; }
   .formula .expr :global(p) { margin: 0; font: 600 1.35rem/1.4 var(--font-mono); white-space: nowrap; }
   .formula .read :global(p) { margin: 0; color: var(--sourd); }
   .formula dl { margin: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -388,6 +416,10 @@
   .sub .pt { font: 600 1rem var(--font-display); }
   .sub .chev { color: var(--text-dim); font-size: 0.75rem; }
   .sub dl { padding: 0 12px 12px; }
+  /* « D'où vient l'équation » : une phrase par étape, la ligne de calcul dessous en mono. */
+  .why { margin: 0; padding: 0 12px 12px 2.2em; display: flex; flex-direction: column; gap: 10px; }
+  .why :global(p) { margin: 0; }
+  .why-math { margin-top: 4px; padding: 6px 10px; background: var(--surface-2); border-radius: 6px; font: 600 0.95rem var(--font-mono); white-space: nowrap; overflow-x: auto; }
   .case-formula { max-width: 100%; overflow-x: auto; box-sizing: border-box; margin: 0; padding: 8px 12px; background: var(--surface-2); border-radius: 8px; font-family: var(--font-mono); font-size: 0.88rem; color: var(--text); white-space: pre; }
   .practice button { background: var(--surface-2); border: 1px solid var(--ciel); color: var(--ciel); border-radius: var(--radius); padding: 6px 12px; cursor: pointer; font-size: 0.85rem; }
   .case-on { margin: 0; color: var(--ciel); font-size: 0.85rem; }
@@ -423,7 +455,7 @@
   .stage.ppm { height: min(56vh, 480px); }
   .inspector { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; }
   .hint { margin: 0; color: var(--text-dim); font-size: 0.85rem; }
-  .next { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 14px; cursor: pointer; color: var(--accent); font-weight: 600; }
+  .nav-btn { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 14px; cursor: pointer; color: var(--accent); font-weight: 600; }
 
   @media (max-width: 800px) {
     .step { padding: 14px 10px 28px; gap: 12px; }
@@ -431,6 +463,7 @@
     .lead { font-size: 1rem; }
     .formula .term { grid-template-columns: 1fr; gap: 2px; }
     .formula .expr :global(p) { font-size: 1.1rem; }
+    .why-math { font-size: 0.85rem; }
     .panels { grid-template-columns: 1fr; }
     .panels > * { grid-column: 1 !important; grid-row: auto !important; }
     [data-tab='backstage'] .render-box { width: 55%; order: 3; }
@@ -438,8 +471,10 @@
     [data-tab='backstage'] .stage.extra { order: 2; height: 75vw; }
     [data-tab='backstage'] .side { order: 4; }
     [data-tab='backstage'] .inspector { order: 5; }
-    .panels > .next { order: 6; }
-    .panels > .kicker { order: 7; }
+    .panels > .nav { order: 6; grid-template-columns: 1fr 1fr; }
+    .panels > .nav .kicker { grid-column: 1 / -1; grid-row: 2; }
+    .nav-l { grid-row: 1; }
+    .nav-r { grid-row: 1; }
     .stage { height: 75vw; min-height: 300px; }
     .stage.ppm { height: 70vw; }
   }

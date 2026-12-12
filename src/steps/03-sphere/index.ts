@@ -81,7 +81,7 @@ export const step: StepModule = {
         expr: 'a·t² + b·t + c = 0   avec   a = {{rouge:d}}·{{rouge:d}}   b = −2 · {{rouge:d}}·(C − {{or:œil}})   c = (C − {{or:œil}})·(C − {{or:œil}}) − r²',
         read: "« À quelle distance t le point P(t) du {{rouge:rayon}} est-il exactement à r du centre C ? » Une équation du second degré en t ; son discriminant b² − 4ac dit s'il y a une réponse.",
         derivation: [
-          { text: "Un point du {{rouge:rayon}} : on part de l'{{or:œil}} et on avance de t fois la direction d, comme à l'étape 2. Le seul inconnu est t, et il n'apparaît qu'une fois, sans carré.", math: 'P(t) = œil + t·d' },
+          { text: "Un point du {{rouge:rayon}} : on part de l'{{or:œil}} et on avance de t fois la direction d, comme à l'étape 2. Le seul inconnu est t, et il est à la puissance 1 : l'équation du rayon est du premier degré. C'est le carré de la distance, juste après, qui fera apparaître t².", math: 'P(t) = œil + t·d' },
           { text: "Il est sur la sphère si sa distance au centre C vaut r. Pour éviter la racine carrée, on compare les carrés : la distance au carré, c'est la flèche (P − C) multipliée par elle-même (produit scalaire).", math: '(P(t) − C)·(P(t) − C) = r²' },
           { text: "On remplace P(t) par œil + t·d. La flèche œil − C est l'opposée de oc = C − œil.", math: '(t·d − oc)·(t·d − oc) = r²' },
           { text: "On développe comme un carré ordinaire, (u − v)² = u² − 2·u·v + v². Chaque facteur contient t : leur produit contient t × t = t². C'est de là que vient le second degré : une distance est un carré, et le rayon est linéaire en t.", math: 't²·(d·d) − 2·t·(d·oc) + oc·oc = r²' },
@@ -129,7 +129,7 @@ export const step: StepModule = {
         expr: 'a·t² + b·t + c = 0   with   a = {{rouge:d}}·{{rouge:d}}   b = −2 · {{rouge:d}}·(C − {{or:eye}})   c = (C − {{or:eye}})·(C − {{or:eye}}) − r²',
         read: '“At which distance t is the point P(t) of the {{rouge:ray}} exactly r away from the centre C?” A quadratic equation in t; its discriminant b² − 4ac says whether there is an answer.',
         derivation: [
-          { text: 'A point of the {{rouge:ray}}: start from the {{or:eye}} and move t times the direction d, as in step 2. The only unknown is t, and it appears once, with no square.', math: 'P(t) = eye + t·d' },
+          { text: 'A point of the {{rouge:ray}}: start from the {{or:eye}} and move t times the direction d, as in step 2. The only unknown is t, and it is to the power 1: the ray equation is of first degree. It is the squared distance, right after, that will bring in t².', math: 'P(t) = eye + t·d' },
           { text: 'It is on the sphere if its distance to the centre C equals r. To avoid the square root, we compare the squares: the squared distance is the arrow (P − C) multiplied by itself (dot product).', math: '(P(t) − C)·(P(t) − C) = r²' },
           { text: 'Replace P(t) with eye + t·d. The arrow eye − C is the opposite of oc = C − eye.', math: '(t·d − oc)·(t·d − oc) = r²' },
           { text: 'Expand like an ordinary square, (u − v)² = u² − 2·u·v + v². Each factor contains t: their product contains t × t = t². That is where the second degree comes from: a distance is a square, and the ray is linear in t.', math: 't²·(d·d) − 2·t·(d·oc) + oc·oc = r²' },

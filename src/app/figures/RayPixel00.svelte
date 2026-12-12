@@ -33,7 +33,7 @@
         ['Le coin en haut à gauche du {{ciel:capteur}}', "Depuis l'{{or:œil}} : la focale vers l'avant (−z), puis un demi-capteur vers la gauche et vers le haut."],
         ['Le centre du pixel (0, 0)', "Depuis le coin, un demi-pas à droite et un demi-pas en bas : le milieu de la première case."],
         ['Le centre du pixel choisi', "i pas vers la droite, j pas vers le bas. La seule ligne qui change d'un pixel à l'autre."],
-        ['La direction du {{rouge:rayon}}', "La flèche de l'{{or:œil}} au centre de la case. Le {{rouge:rayon}} : œil + t · direction."],
+        ['La direction du {{rouge:rayon}}', "Le vecteur de l'{{or:œil}} au centre de la case. Le {{rouge:rayon}} : œil + t · direction."],
         ['Sa couleur', "Rien n'est touché : on lit le fond. Direction ramenée à 1, sa hauteur y devient a entre 0 et 1, mélange blanc → bleu."],
       ],
       chosen: 'pixel choisi', col: 'i (colonne)', row: 'j (ligne)', goto: 'Voir le calcul, ligne',
@@ -54,7 +54,7 @@
         ['The top-left corner of the {{ciel:sensor}}', 'From the {{or:eye}}: the focal length forward (−z), then half a sensor to the left and up.'],
         ['The centre of pixel (0, 0)', 'From the corner, half a step right and half a step down: the middle of the first cell.'],
         ['The centre of the chosen pixel', 'i steps right, j steps down. The only line that changes from one pixel to the next.'],
-        ['The {{rouge:ray}} direction', 'The arrow from the {{or:eye}} to the centre of the cell. The {{rouge:ray}}: eye + t · direction.'],
+        ['The {{rouge:ray}} direction', 'The vector from the {{or:eye}} to the centre of the cell. The {{rouge:ray}}: eye + t · direction.'],
         ['Its colour', 'Nothing is hit: we read the background. Direction scaled to 1, its height y becomes a between 0 and 1, white → blue mix.'],
       ],
       chosen: 'chosen pixel', col: 'i (column)', row: 'j (row)', goto: 'See the computation, line',
@@ -118,7 +118,8 @@
   // Cas 1 : lignes 1-8 en deux parties ; cas 2 : la ligne 9 seule (sans en-tête de partie).
   const PARTS = $derived<[number, number][]>(only === 'ray' ? [[0, 4], [4, 8]] : [[8, 9]]);
   const FIRST = $derived(PARTS[0][0]), LAST = $derived(PARTS[PARTS.length - 1][1]);
-  let openParts = $state([true, false]);
+  // Les deux parties ouvertes : la seconde (du coin au rayon) est le cœur du cas (Victor, PR 55).
+  let openParts = $state([true, true]);
   let flash = $state(-1);
   let flashTimer: ReturnType<typeof setTimeout> | undefined;
   async function jump(to: number) {

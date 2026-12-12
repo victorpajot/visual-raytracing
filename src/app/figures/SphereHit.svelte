@@ -30,9 +30,9 @@
     fr: {
       intro: (w: number, h: number) => `Image de ${w} × ${h} pixels. Clique une case pour choisir le pixel.`,
       steps: [
-        ["De l'{{or:œil}} au {{violet:centre}}", 'La flèche oc : où est la sphère par rapport au départ du {{rouge:rayon}}.'],
+        ["De l'{{or:œil}} au {{violet:centre}}", 'Le vecteur oc : où est la sphère par rapport au départ du {{rouge:rayon}}.'],
         ['a : la longueur² de la direction', "La {{rouge:direction}} de l'étape 2, produit scalaire avec elle-même."],
-        ['b : la direction contre oc', "Le produit scalaire des deux flèches dit si la sphère est devant le {{rouge:rayon}} (positif) ou derrière (négatif) ; le livre le multiplie par −2."],
+        ['b : direction · oc, le produit scalaire des deux vecteurs', "Il dit si la sphère est devant le {{rouge:rayon}} (positif) ou derrière (négatif) ; le livre le multiplie par −2."],
         ['c : la distance² au {{violet:centre}}, moins {{vert:r}}²', "Positif : l'{{or:œil}} est hors de la sphère. Négatif : dedans."],
         ['Le discriminant', 'Négatif : le {{rouge:rayon}} rate, le pixel garde le fond. Nul ou positif : il touche, le pixel est rouge.'],
       ],
@@ -44,9 +44,9 @@
     en: {
       intro: (w: number, h: number) => `Image of ${w} × ${h} pixels. Click a cell to pick the pixel.`,
       steps: [
-        ['From the {{or:eye}} to the {{violet:centre}}', 'The arrow oc: where the sphere is, relative to the start of the {{rouge:ray}}.'],
+        ['From the {{or:eye}} to the {{violet:centre}}', 'The vector oc: where the sphere is, relative to the start of the {{rouge:ray}}.'],
         ['a: the squared length of the direction', 'The {{rouge:direction}} from step 2, dot product with itself.'],
-        ['b: the direction against oc', 'The dot product of the two arrows says whether the sphere is ahead of the {{rouge:ray}} (positive) or behind (negative); the book multiplies it by −2.'],
+        ['b: direction · oc, the dot product of the two vectors', 'It says whether the sphere is ahead of the {{rouge:ray}} (positive) or behind (negative); the book multiplies it by −2.'],
         ['c: the squared distance to the {{violet:centre}}, minus {{vert:r}}²', 'Positive: the {{or:eye}} is outside the sphere. Negative: inside.'],
         ['The discriminant', 'Negative: the {{rouge:ray}} misses, the pixel keeps the background. Zero or positive: it hits, the pixel is red.'],
       ],

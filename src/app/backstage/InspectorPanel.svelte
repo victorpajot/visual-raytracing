@@ -4,8 +4,21 @@
   import { toByte } from '../../engine/output';
   import { uiText } from '../i18n.svelte';
 
-  let { inspection, displayed, locale }: { inspection: Inspection; displayed: [number, number, number] | null; locale: Locale } =
-    $props();
+  let {
+    inspection,
+    displayed,
+    locale,
+    simple = false,
+    oneSphere = false,
+  }: {
+    inspection: Inspection;
+    displayed: [number, number, number] | null;
+    locale: Locale;
+    /** Avant l'antialiasing (un sample, pas de rebond) : un rayon, un verdict, une couleur, sans le vocabulaire du path tracing. */
+    simple?: boolean;
+    /** La scène n'a qu'une sphère : « touche la sphère » plutôt que « touche un objet ». */
+    oneSphere?: boolean;
+  } = $props();
   const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
   const b8 = (x: number) => toByte(x, inspection.gamma);
   const css = (c: readonly number[]) => `rgb(${b8(c[0])} ${b8(c[1])} ${b8(c[2])})`;
@@ -14,8 +27,20 @@
     !!displayed && inspection.mean.some((c, n) => Math.abs(b8(c) - displayed![n]) > 1),
   );
   const eventLabel = (e: string) => t(`event_${e}` as Parameters<typeof uiText>[1]);
+  // Mode simple : le dernier événement du seul rayon, dit avec les mots de la leçon.
+  const simpleLabel = (e: string) => (e === 'background' ? t('rayBackground') : oneSphere ? t('rayHitsSphere') : t('rayHitsObject'));
+  const first = $derived(inspection.samples[0]);
 </script>
 
+{#if simple && first}
+  <div class="panel simple">
+    <strong>{t('pixel')} ({inspection.pixel.i}, {inspection.pixel.j})</strong>
+    <span class="verdict">
+      <i style:background={css(first.color)}></i>
+      {first.path.length ? simpleLabel(first.path[first.path.length - 1].event) : t('noRay')} → <code>{bytes(first.color)}</code>
+    </span>
+  </div>
+{:else}
 <div class="panel">
   <header>
     <strong>{t('pixel')} ({inspection.pixel.i}, {inspection.pixel.j})</strong>
@@ -42,8 +67,11 @@
     {/each}
   </ol>
 </div>
+{/if}
 
 <style>
+  .simple { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-size: 0.85rem; }
+  .verdict code { font-family: var(--font-mono); color: var(--text-dim); }
   .panel { font-size: 0.78rem; display: flex; flex-direction: column; gap: 6px; max-height: 100%; }
   header { display: flex; justify-content: space-between; }
   .means { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--text-dim); }

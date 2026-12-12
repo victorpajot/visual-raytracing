@@ -10,7 +10,7 @@
   const L = {
     fr: {
       eye: 'œil', eyeSub: 'origine du rayon', viewport: 'capteur', pixels: 'une case = un pixel',
-      center: 'centre du pixel', dir: 'direction = centre − œil', beyond: 'le rayon continue vers la scène',
+      center: 'centre du pixel', dir: ['direction', '= centre − œil'], beyond: 'le rayon continue vers la scène',
       behind: 'rien derrière l’œil', focal: 'focale', axis: 'axe de visée',
       at: { eye: "sur l'œil", before: "entre l'œil et le capteur", pixel: 'au centre du pixel', beyond: 'au-delà du capteur, dans la scène' },
       btnEye: 'œil (t = 0)', btnPixel: 'pixel (t = 1)', btnFar: '2 × plus loin (t = 2)',
@@ -18,7 +18,7 @@
     },
     en: {
       eye: 'eye', eyeSub: 'ray origin', viewport: 'sensor', pixels: 'one cell = one pixel',
-      center: 'pixel centre', dir: 'direction = centre − eye', beyond: 'the ray goes on into the scene',
+      center: 'pixel centre', dir: ['direction', '= centre − eye'], beyond: 'the ray goes on into the scene',
       behind: 'nothing behind the eye', focal: 'focal length', axis: 'viewing axis',
       at: { eye: 'on the eye', before: 'between the eye and the sensor', pixel: 'at the pixel centre', beyond: 'past the sensor, into the scene' },
       btnEye: 'eye (t = 0)', btnPixel: 'pixel (t = 1)', btnFar: '2 × farther (t = 2)',
@@ -28,7 +28,8 @@
   const tx = $derived(L[locale]);
 
   // Géométrie : œil E, viewport vertical en x = VX, 6 cases de CELL px, case n° J traversée.
-  const E = { x: 110, y: 190 }, VX = 330, TOP = 70, CELL = 40, N = 6, J = 1;
+  // L'œil à 150 : la place à sa gauche suffit aux étiquettes « œil / origine du rayon », même agrandies sur téléphone.
+  const E = { x: 150, y: 190 }, VX = 330, TOP = 70, CELL = 40, N = 6, J = 1;
   const C = { x: VX, y: TOP + J * CELL + CELL / 2 };
   const d = { x: C.x - E.x, y: C.y - E.y };
   const P = (t: number) => ({ x: E.x + t * d.x, y: E.y + t * d.y });
@@ -75,7 +76,8 @@
     <!-- Le rayon : de l'œil au centre (t de 0 à 1), puis au-delà -->
     <line class="ray" x1={E.x} y1={E.y} x2={C.x} y2={C.y} />
     <line class="ray beyond" x1={C.x} y1={C.y} x2={end.x} y2={end.y} marker-end="url(#rtp-arrow)" />
-    <text class="label dir" x={M.x} y={M.y - 12} text-anchor="middle" transform="rotate({(Math.atan2(d.y, d.x) * 180) / Math.PI} {M.x} {M.y})">{tx.dir}</text>
+    <!-- Le nom du vecteur le long du rayon, sur deux lignes : court, il ne recouvre ni l'œil ni « t = 1 ». -->
+    <text class="label dir" x={M.x} y={M.y - 26} text-anchor="middle" transform="rotate({(Math.atan2(d.y, d.x) * 180) / Math.PI} {M.x} {M.y})"><tspan x={M.x}>{tx.dir[0]}</tspan><tspan x={M.x} dy="1.15em">{tx.dir[1]}</tspan></text>
     <text class="dim" x={end.x - 6} y={end.y + 62} text-anchor="end">{tx.beyond}</text>
 
     <!-- Repères t = 0, 1, 2 -->
@@ -92,7 +94,7 @@
     <text class="label" x={E.x - 12} y={E.y - 14} text-anchor="end">{tx.eye}</text>
     <text class="dim small" x={E.x - 12} y={E.y + 2} text-anchor="end">{tx.eyeSub}</text>
     <text class="label" x={C.x + 22} y={C.y + 20}>{tx.center}</text>
-    <text class="formula" x="440" y="280">P(t) = {tx.eye} + t · direction</text>
+    <text class="formula" x="700" y="352" text-anchor="end">P(t) = {tx.eye} + t · direction</text>
   </svg>
   <div class="controls">
     <label><span class="mono">t = {t.toFixed(2)}</span><input type="range" min="0" max="2.5" step="0.05" bind:value={t} /></label>
@@ -140,4 +142,14 @@
   .t { fill: var(--texte); font: 13px var(--font-mono); }
   .formula { fill: var(--rouge-texte); font: 600 16px var(--font-mono); }
   figcaption { margin-top: 6px; color: var(--text-dim); font-size: 0.85rem; }
+  /* Téléphone : le schéma est réduit de moitié, les étiquettes grossissent pour rester lisibles (Victor, PR 55). */
+  @media (max-width: 800px) {
+    .label { font-size: 20px; }
+    .ptl { font-size: 19px; }
+    .dir { font-size: 17px; }
+    .dim { font-size: 17px; }
+    .small { font-size: 16px; }
+    .t { font-size: 17px; }
+    .formula { font-size: 20px; }
+  }
 </style>

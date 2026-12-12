@@ -82,8 +82,8 @@ export const step: StepModule = {
         terms: [
           { sym: '{{rouge:P(t)}}', name: 'un point du rayon', text: 'Le point où l’on arrive pour une valeur de t. Un triplet [x, y, z], comme toutes les positions.' },
           { sym: '{{or:œil}}', name: 'le point de départ', text: 'La position de la caméra, [0, 0, 0] ici. Un triplet. Sur un vrai appareil : le centre optique de l’objectif.' },
-          { sym: 't', name: 'le nombre de pas', text: 'Un simple nombre. t = 0 : on est sur l’œil. t = 1 : sur le centre du pixel, quelle que soit la focale, car la direction n’est pas ramenée à 1 : elle va exactement de l’œil au pixel. t = 2 : deux fois plus loin. t négatif : derrière l’œil, on l’ignore.' },
-          { sym: '{{rouge:direction}}', name: 'la flèche', text: 'Le vecteur qui va de l’œil au centre du pixel : pixel_center − œil, composante par composante. Un triplet aussi, mais qui décrit un déplacement, pas une position.' },
+          { sym: 't', name: 'le nombre de pas', text: 'Un simple nombre. t = 0 : on est sur l’œil. t = 1 : sur le centre du pixel, quelle que soit la focale, car la direction n’est pas ramenée à 1 : elle va exactement de l’œil au pixel. t = 2 : deux fois plus loin. t négatif : derrière l’œil (le livre l’écarte au chapitre 6).' },
+          { sym: '{{rouge:direction}}', name: 'le vecteur', text: 'Le vecteur (une flèche) qui va de l’œil au centre du pixel : pixel_center − œil, composante par composante. Un triplet aussi, mais qui décrit un déplacement, pas une position.' },
         ],
         ops: [
           { sym: 't · {{rouge:direction}}', name: 'multiplier un vecteur par un nombre', text: 'Chaque composante est multipliée par t : t · [x, y, z] = [t·x, t·y, t·z]. Le vecteur garde sa direction, sa longueur est multipliée par t. Ici t est un nombre et direction un vecteur : ce n’est pas le produit scalaire, qui prend deux vecteurs et rend un nombre (étape 3).' },
@@ -124,8 +124,8 @@ export const step: StepModule = {
         terms: [
           { sym: '{{rouge:P(t)}}', name: 'a point of the ray', text: 'The point we reach for a value of t. A triplet [x, y, z], like every position.' },
           { sym: '{{or:eye}}', name: 'the starting point', text: 'The position of the camera, [0, 0, 0] here. A triplet. On a real camera: the optical centre of the lens.' },
-          { sym: 't', name: 'the number of steps', text: 'A plain number. t = 0: we are on the eye. t = 1: on the centre of the pixel, whatever the focal length, because the direction is not scaled to 1: it goes exactly from the eye to the pixel. t = 2: twice as far. Negative t: behind the eye, we ignore it.' },
-          { sym: '{{rouge:direction}}', name: 'the arrow', text: 'The vector from the eye to the centre of the pixel: pixel_center − eye, component by component. A triplet too, but one that describes a move, not a position.' },
+          { sym: 't', name: 'the number of steps', text: 'A plain number. t = 0: we are on the eye. t = 1: on the centre of the pixel, whatever the focal length, because the direction is not scaled to 1: it goes exactly from the eye to the pixel. t = 2: twice as far. Negative t: behind the eye (the book rules it out in chapter 6).' },
+          { sym: '{{rouge:direction}}', name: 'the vector', text: 'The vector (an arrow) from the eye to the centre of the pixel: pixel_center − eye, component by component. A triplet too, but one that describes a move, not a position.' },
         ],
         ops: [
           { sym: 't · {{rouge:direction}}', name: 'multiply a vector by a number', text: 'Each component is multiplied by t: t · [x, y, z] = [t·x, t·y, t·z]. The vector keeps its direction, its length is multiplied by t. Here t is a number and direction a vector: this is not the dot product, which takes two vectors and returns a number (step 3).' },

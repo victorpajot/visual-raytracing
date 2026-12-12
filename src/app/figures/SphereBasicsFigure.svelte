@@ -41,8 +41,9 @@
 </figure>
 
 <style>
-  figure { margin: 0; max-width: 420px; }
-  svg { width: 100%; height: auto; display: block; }
+  /* Le dessin reste petit, la légende prend la largeur du texte (Victor, PR 55). */
+  figure { margin: 0; max-width: 72ch; }
+  svg { width: 100%; max-width: 420px; height: auto; display: block; }
   .sphere { fill: url(#sphere-shade); stroke: var(--texte); stroke-width: 2; }
   .radius { stroke: var(--vert); stroke-width: 3; stroke-linecap: round; }
   .on-surface { fill: var(--vert); }
@@ -53,4 +54,10 @@
   .vert { fill: var(--vert); }
   .dim { fill: var(--text-dim); font-size: 11px; }
   figcaption { margin-top: 6px; color: var(--text-dim); font-size: 0.85rem; }
+  /* Téléphone : le schéma est réduit de moitié, les étiquettes grossissent pour rester lisibles (Victor, PR 55). */
+  @media (max-width: 800px) {
+    text { font-size: 16px; }
+    .label { font-size: 17px; }
+    .dim { font-size: 14px; }
+  }
 </style>

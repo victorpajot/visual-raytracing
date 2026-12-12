@@ -97,4 +97,11 @@
   .or { fill: var(--or); }
   .dim { fill: var(--text-dim); font-size: 11px; }
   figcaption { margin-top: 6px; color: var(--text-dim); font-size: 0.85rem; }
+  /* Téléphone : le schéma est réduit de moitié, les étiquettes grossissent pour rester lisibles (Victor, PR 55). */
+  @media (max-width: 800px) {
+    text { font-size: 17px; }
+    .label { font-size: 18px; }
+    .verdict { font-size: 19px; }
+    .dim { font-size: 15px; }
+  }
 </style>

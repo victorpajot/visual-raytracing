@@ -78,7 +78,7 @@ export interface BackstageOptions {
 export type EngineFeature = 'diffuse' | 'metal' | 'dielectric' | 'defocus' | 'positionableCamera';
 
 /** Schémas disponibles (composants de src/app/figures). */
-export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal' | 'sphereHit';
+export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal' | 'sphereBasics' | 'rayT' | 'sphereHit';
 
 export interface FormulaSection {
   /** La formule telle qu'affichée, en police mono. */

@@ -28,6 +28,9 @@
   /* Code couleur des concepts, le même dans les textes et les schémas : œil = or, capteur = ciel, rayon et résultat = rouge, pas intermédiaires = pâle. */
   --rouge: #ff3b3b;
   --rouge-texte: #ff6b6b;
+  /* Sphère (étape 3) : centre = violet, rayon de la sphère = vert. */
+  --violet: #c084fc;
+  --vert: #5ad38a;
 
   /* Le cadre de l'app (en-tête, panneau de réglages, menus) : une teinte pétrole à part, pour qu'on
      le distingue de la page au premier coup d'œil. */

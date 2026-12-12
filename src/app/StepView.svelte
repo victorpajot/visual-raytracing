@@ -17,6 +17,8 @@
   import RayThroughPixel from './figures/RayThroughPixel.svelte';
   import FocalFigure from './figures/FocalFigure.svelte';
   import SphereHitFigure from './figures/SphereHitFigure.svelte';
+  import SphereBasicsFigure from './figures/SphereBasicsFigure.svelte';
+  import RayTFigure from './figures/RayTFigure.svelte';
   import RayPixel00 from './figures/RayPixel00.svelte';
   import SphereHit from './figures/SphereHit.svelte';
   // Three.js chargé à la demande : la page s'affiche sans attendre la vue 3D.
@@ -108,7 +110,7 @@
 {/snippet}
 
 {#snippet figure(fig: Figure)}
-  {#if fig === 'pixelGrid'}<PixelGrid {locale} />{:else if fig === 'rayThroughPixel'}<RayThroughPixel {locale} />{:else if fig === 'focal'}<FocalFigure {locale} />{:else if fig === 'sphereHit'}<SphereHitFigure {locale} />{/if}
+  {#if fig === 'pixelGrid'}<PixelGrid {locale} />{:else if fig === 'rayThroughPixel'}<RayThroughPixel {locale} />{:else if fig === 'focal'}<FocalFigure {locale} />{:else if fig === 'sphereBasics'}<SphereBasicsFigure {locale} />{:else if fig === 'rayT'}<RayTFigure {locale} />{:else if fig === 'sphereHit'}<SphereHitFigure {locale} />{/if}
 {/snippet}
 
 {#snippet fold(key: string, label: string)}

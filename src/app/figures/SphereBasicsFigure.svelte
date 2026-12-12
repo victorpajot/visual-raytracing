@@ -7,8 +7,8 @@
 
   let { locale }: { locale: Locale } = $props();
   const L = {
-    fr: { center: 'centre', radius: 'rayon', surface: 'surface', caption: 'Tous les points de la surface sont à la distance r du centre C. Ici C = [0, 0, −10] et r = 5.' },
-    en: { center: 'centre', radius: 'radius', surface: 'surface', caption: 'Every point of the surface is at distance r from the centre C. Here C = [0, 0, −10] and r = 5.' },
+    fr: { center: 'centre', radius: 'rayon', surface: 'surface', caption: 'Tous les points de la surface sont à la distance r de C.' },
+    en: { center: 'centre', radius: 'radius', surface: 'surface', caption: 'Every point of the surface is at distance r from C.' },
   };
   const tx = $derived(L[locale]);
 

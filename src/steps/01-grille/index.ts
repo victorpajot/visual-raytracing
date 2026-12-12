@@ -51,8 +51,8 @@ export const step: StepModule = {
     fr: {
       title: "L'image est une grille",
       ideas: [
-        "**Une grille de pixels.** Une image peut être vue comme une grille : des lignes empilées de haut en bas, des pixels alignés de gauche à droite. Chaque pixel a une adresse : sa colonne i et sa ligne j, comptées depuis 0 en haut à gauche.",
-        "**Des données dans chaque pixel.** Le plus souvent une couleur (rouge, vert, bleu), mais aussi un alpha, une profondeur Z, un vecteur de mouvement… autant de canaux, comme les AOV d'un EXR. Le travail d'un raytracer : trouver ces données pour chaque case.",
+        "**Une grille de pixels.** Une image peut être vue comme une grille : chaque pixel a une adresse, sa colonne i et sa ligne j, comptées depuis 0 en haut à gauche.",
+        "**Un raytracer remplit chaque case.** Dans un pixel, des données : ici une couleur [r, g, b] ; en production aussi un alpha, un Z, un vecteur de mouvement, les AOV d'un EXR. Tout le travail d'un raytracer : trouver ces nombres, case par case.",
       ],
       cases: [
         {
@@ -72,15 +72,13 @@ export const step: StepModule = {
         "L'image produite par ce code. Change la largeur et la hauteur : la grille grossit ou rétrécit, la règle reste la même. Clique sur un pixel pour lire ses coordonnées et ses trois nombres.",
       backstage:
         "La même image écrite comme à la fin du code, dans le format le plus simple qui existe : le [PPM](https://fr.wikipedia.org/wiki/Portable_pixmap), un fichier texte avec une ligne d'en-tête (largeur, hauteur), puis les trois valeurs de chaque pixel, un pixel par ligne. Le pixel cliqué y est surligné.\n\nUn EXR range les mêmes informations, mais en binaire, en nombres flottants et avec autant de canaux qu'on veut (alpha, Z, motion, AOV).",
-      bridge:
-        "Cette grille, c'est la résolution de tes render settings (largeur × hauteur), et chaque case une valeur de pixel, comme celles qu'on lit dans Nuke.",
       params: { width: 'Largeur (pixels)', height: 'Hauteur (pixels)', random: 'Cas pratique 2 : couleur au hasard' },
     },
     en: {
       title: 'An image is a grid',
       ideas: [
-        "**A grid of pixels.** An image can be seen as a grid: rows stacked from top to bottom, pixels lined up from left to right. Each pixel has an address: its column i and its row j, counted from 0 at the top left.",
-        "**Data in every pixel.** Most often a colour (red, green, blue), but also an alpha, a depth Z, a motion vector… as many channels, like the AOVs of an EXR. The job of a ray tracer: finding that data for every cell.",
+        "**A grid of pixels.** An image can be seen as a grid: each pixel has an address, its column i and its row j, counted from 0 at the top left.",
+        "**A ray tracer fills every cell.** In a pixel, data: here a colour [r, g, b]; in production also an alpha, a Z, a motion vector, the AOVs of an EXR. The whole job of a ray tracer: finding those numbers, cell by cell.",
       ],
       cases: [
         {
@@ -100,8 +98,6 @@ export const step: StepModule = {
         "The image produced by this code. Change the width and height: the grid grows or shrinks, the rule stays the same. Click a pixel to read its coordinates and its three numbers.",
       backstage:
         "The same image written as at the end of the code, in the simplest format there is: [PPM](https://en.wikipedia.org/wiki/Netpbm), a text file with a header line (width, height), then the three values of each pixel, one pixel per line. The clicked pixel is highlighted.\n\nAn EXR stores the same information, but in binary, as floating-point numbers and with as many channels as you like (alpha, Z, motion, AOVs).",
-      bridge:
-        "This grid is the resolution of your render settings (width × height), and each cell is a pixel value, like the ones you read in Nuke.",
       params: { width: 'Width (pixels)', height: 'Height (pixels)', random: 'Case 2: random colour' },
     },
   },

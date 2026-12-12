@@ -11,12 +11,12 @@
     fr: {
       eye: 'œil (le trou)', real: 'capteur réel', realSub: 'derrière, image à l’envers', book: 'capteur d’un moteur de rendu 3D', bookSub: 'devant, image à l’endroit',
       focal: 'focale', focal2: 'la même focale', scene: 'la scène',
-      caption: "Même focale des deux côtés du trou : le capteur d'un moteur de rendu 3D est le capteur réel, prolongé devant l'œil. Même angle de vue, image à l'endroit.",
+      caption: 'Même focale des deux côtés du trou, même angle de vue.',
     },
     en: {
       eye: 'eye (the pinhole)', real: 'real sensor', realSub: 'behind, image upside down', book: 'sensor of a 3D render engine', bookSub: 'in front, image upright',
       focal: 'focal length', focal2: 'the same focal length', scene: 'the scene',
-      caption: 'The same focal length on both sides of the pinhole: the sensor of a 3D render engine is the real sensor, carried in front of the eye. Same angle of view, upright image.',
+      caption: 'The same focal length on both sides of the pinhole, the same angle of view.',
     },
   };
   const tx = $derived(L[locale]);

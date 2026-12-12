@@ -12,12 +12,12 @@
     fr: {
       eye: 'œil', sensor: 'capteur', dist: 'distance à C', outside: '> r : dehors', on: '= r : sur la sphère, le rayon la touche', inside: '< r : dedans',
       entry: 'entrée', exit: 'sortie',
-      caption: "Fais glisser t : le point P(t) = œil + t·d avance le long du rayon (ici d = [0, 2, −4], le pixel à mi-hauteur du capteur). Il touche la sphère si sa distance au centre vaut r.",
+      caption: 'Fais glisser t : entrée à t = 1,5, sortie à t = 2,5.',
     },
     en: {
       eye: 'eye', sensor: 'sensor', dist: 'distance to C', outside: '> r: outside', on: '= r: on the sphere, the ray hits it', inside: '< r: inside',
       entry: 'entry', exit: 'exit',
-      caption: 'Drag t: the point P(t) = eye + t·d moves along the ray (here d = [0, 2, −4], the pixel halfway up the sensor). It touches the sphere if its distance to the centre equals r.',
+      caption: 'Drag t: in at t = 1.5, out at t = 2.5.',
     },
   };
   const tx = $derived(L[locale]);

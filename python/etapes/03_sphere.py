@@ -57,9 +57,13 @@ def ray_color(direction):
 
 
 #fr La sphère : un centre (un triplet de plus) et un rayon, au sens du cercle (radius).
+#fr Ici à 10 devant l'œil, rayon 5 : plus loin que le capteur. Le livre prend 1 et 0,5 :
+#fr mêmes proportions, donc même image.
 #en The sphere: a centre (one more triplet) and a radius.
-center = np.array([0.0, 0.0, -1.0])
-radius = 0.5
+#en Here 10 in front of the eye, radius 5: farther than the sensor. The book takes 1 and 0.5:
+#en same proportions, so same image.
+center = np.array([0.0, 0.0, -10.0])
+radius = 5.0
 
 
 #fr Un point du rayon : P(t) = œil + t · direction. Il est sur la sphère si sa distance

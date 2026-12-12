@@ -91,6 +91,8 @@ export interface FormulaSection {
   ops?: { sym: string; name: string; text: string }[];
   /** Un exemple chiffré. */
   example?: string;
+  /** « D'où vient l'équation » : une ligne par étape du raisonnement (phrase, puis ligne de calcul en mono), affichée en première sous-section. */
+  derivation?: { text: string; math?: string }[];
 }
 
 export interface PracticeCase {

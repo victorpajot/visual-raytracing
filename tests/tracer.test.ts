@@ -73,14 +73,14 @@ describe('scène finale', () => {
 });
 
 describe('chapitre 5 : sphère derrière la caméra', () => {
-  it('reste visible tant que t négatif est accepté, disparaît avec t > 0', async () => {
+  it('reste visible : le test du chapitre 5 ignore le signe de t', async () => {
     const { step } = await import('../src/steps/03-sphere/index');
-    const center = (negativeT: boolean) => {
-      const cs = compileScene(step.scene({ sphereZ: 1, sphereY: 0, negativeT, rayAngle: 0, width: 400, rays: 0 }));
+    const center = (sphereZ: number) => {
+      const cs = compileScene(step.scene({ sphereZ, sphereY: 0, rayAngle: 0, width: 400, rays: 0 }));
       const { imageWidth: w, imageHeight: h } = cs.camera;
       return traceSample(cs, w / 2, Math.floor(h / 2), 0).color;
     };
-    expect(center(true).toArray()).toEqual([1, 0, 0]);
-    expect(center(false).x).toBeLessThan(1);
+    expect(center(-10).toArray()).toEqual([1, 0, 0]);
+    expect(center(10).toArray()).toEqual([1, 0, 0]);
   });
 });

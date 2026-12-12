@@ -25,11 +25,13 @@ export interface SphereHitCalc {
   foot: V;
 }
 
-export const SPHERE_RADIUS = 0.5;
+/** Le livre : rayon 0,5 à 1 devant l'œil ; ici 5 à 10 (plus loin que le capteur, à 4), mêmes proportions. */
+export const SPHERE_RADIUS = 5;
+export const SPHERE_Z = -10;
 
 export function sphereHit(values: ParamValues, pick: { i: number; j: number }): SphereHitCalc {
   const ray = rayPixel(values, pick);
-  const center: V = [0, Number(values.sphereY ?? 0), Number(values.sphereZ ?? -1)];
+  const center: V = [0, Number(values.sphereY ?? 0), Number(values.sphereZ ?? SPHERE_Z)];
   const radius = SPHERE_RADIUS;
   const oc = sub(center, ray.eye);
   const a = dot(ray.dir, ray.dir);

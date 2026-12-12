@@ -112,7 +112,7 @@
   <main bind:this={mainEl}>
     {#if step}
       {#key step.id}
-        <StepView {step} locale={route.locale} onNextStep={index < steps.length - 1 ? () => goStep(steps[index + 1].id) : undefined} onTab={goTab} />
+        <StepView {step} locale={route.locale} onNextStep={index < steps.length - 1 ? () => goStep(steps[index + 1].id) : undefined} onPrevStep={index > 0 ? () => goStep(steps[index - 1].id) : undefined} onTab={goTab} />
       {/key}
     {:else}
       <Home locale={route.locale} />

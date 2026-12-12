@@ -71,7 +71,6 @@ export const step: StepModule = {
         },
         {
           title: 'La couleur du fond',
-          text: "Rien n'est touché : on colorie le fond en dégradé selon la hauteur du {{rouge:rayon}}, bleu en haut, blanc en bas.{{livre:Choix du livre, chapitre 4 : n'importe quelle règle ferait l'affaire.}}",
           worked: 'background',
         },
       ],
@@ -80,15 +79,15 @@ export const step: StepModule = {
         read: "Un point du {{rouge:rayon}} : on part de l'{{or:œil}} et on avance de t fois la {{rouge:direction}}.",
         terms: [
           { sym: '{{rouge:P(t)}}', name: 'un point du rayon', text: 'Le point où l’on arrive pour une valeur de t. Un triplet [x, y, z], comme toutes les positions.' },
-          { sym: '{{or:œil}}', name: 'le point de départ', text: 'La position de la caméra, [0, 0, 0] ici. Un triplet. Sur un vrai appareil : le centre optique de l’objectif.' },
-          { sym: 't', name: 'le nombre de pas', text: 'Un simple nombre. t = 0 : on est sur l’œil. t = 1 : sur le centre du pixel, quelle que soit la focale, car la direction n’est pas ramenée à 1 : elle va exactement de l’œil au pixel. t = 2 : deux fois plus loin. t négatif : derrière l’œil.{{livre:Le livre l’écarte au chapitre 6.}}' },
+          { sym: '{{or:œil}}', name: 'le point de départ', text: 'La position de la caméra, [0, 0, 0] ici. Un triplet.' },
+          { sym: 't', name: 'le nombre de pas', text: 'Un simple nombre. t = 0 : l’œil. t = 1 : le centre du pixel, quelle que soit la focale, puisque la direction va exactement de l’œil au pixel. t = 2 : deux fois plus loin. t négatif : derrière l’œil.{{livre:Le livre l’écarte au chapitre 6.}}' },
           { sym: '{{rouge:direction}}', name: 'le vecteur', text: 'Le vecteur (une flèche) qui va de l’œil au centre du pixel : pixel_center − œil, composante par composante. Un triplet aussi, mais qui décrit un déplacement, pas une position.' },
         ],
         ops: [
           { sym: 't · {{rouge:direction}}', name: 'multiplier un vecteur par un nombre', text: 'Chaque composante est multipliée par t : t · [x, y, z] = [t·x, t·y, t·z]. Le vecteur garde sa direction, sa longueur est multipliée par t. Ici t est un nombre et direction un vecteur : ce n’est pas le produit scalaire, qui prend deux vecteurs et rend un nombre (étape 3).' },
-          { sym: '{{or:œil}} + …', name: 'ajouter deux triplets', text: 'Composante par composante : [a, b, c] + [x, y, z] = [a + x, b + y, c + z]. Un point plus un déplacement : on se déplace.' },
+          { sym: '{{or:œil}} + …', name: 'ajouter deux triplets', text: 'Composante par composante : [x, y, z] + [x′, y′, z′] = [x + x′, y + y′, z + z′]. Un point plus un déplacement : on se déplace.' },
         ],
-        example: "Réglages par défaut, pixel (0, 0) : œil = [0, 0, 0], direction = [−7, 3, −4].\n\nP(2) = [0, 0, 0] + 2 · [−7, 3, −4] = [−14, 6, −8]",
+        example: "Réglages par défaut, pixel (2, 1) : œil = [0, 0, 0], direction = [−3, 1, −4].\n\nP(2) = [0, 0, 0] + 2 · [−3, 1, −4] = [−6, 2, −8]",
       },
       code:
         "La caméra devient quelques triplets : la position de l'œil, les deux bords du capteur et le pas d'un pixel au suivant. La boucle est celle de l'étape 1 ; seule change la façon de trouver les trois nombres : on construit la direction du rayon, puis `ray_color` en donne la couleur.",
@@ -112,7 +111,6 @@ export const step: StepModule = {
         },
         {
           title: 'The background colour',
-          text: 'Nothing is hit: we colour the background with a gradient based on the height of the {{rouge:ray}}, blue at the top, white at the bottom.{{livre:The book’s choice, chapter 4: any rule would do.}}',
           worked: 'background',
         },
       ],
@@ -121,15 +119,15 @@ export const step: StepModule = {
         read: 'A point of the {{rouge:ray}}: start from the {{or:eye}} and move t times the {{rouge:direction}}.',
         terms: [
           { sym: '{{rouge:P(t)}}', name: 'a point of the ray', text: 'The point we reach for a value of t. A triplet [x, y, z], like every position.' },
-          { sym: '{{or:eye}}', name: 'the starting point', text: 'The position of the camera, [0, 0, 0] here. A triplet. On a real camera: the optical centre of the lens.' },
-          { sym: 't', name: 'the number of steps', text: 'A plain number. t = 0: we are on the eye. t = 1: on the centre of the pixel, whatever the focal length, because the direction is not scaled to 1: it goes exactly from the eye to the pixel. t = 2: twice as far. Negative t: behind the eye.{{livre:The book rules it out in chapter 6.}}' },
+          { sym: '{{or:eye}}', name: 'the starting point', text: 'The position of the camera, [0, 0, 0] here. A triplet.' },
+          { sym: 't', name: 'the number of steps', text: 'A plain number. t = 0: the eye. t = 1: the centre of the pixel, whatever the focal length, since the direction goes exactly from the eye to the pixel. t = 2: twice as far. Negative t: behind the eye.{{livre:The book rules it out in chapter 6.}}' },
           { sym: '{{rouge:direction}}', name: 'the vector', text: 'The vector (an arrow) from the eye to the centre of the pixel: pixel_center − eye, component by component. A triplet too, but one that describes a move, not a position.' },
         ],
         ops: [
           { sym: 't · {{rouge:direction}}', name: 'multiply a vector by a number', text: 'Each component is multiplied by t: t · [x, y, z] = [t·x, t·y, t·z]. The vector keeps its direction, its length is multiplied by t. Here t is a number and direction a vector: this is not the dot product, which takes two vectors and returns a number (step 3).' },
-          { sym: '{{or:eye}} + …', name: 'add two triplets', text: 'Component by component: [a, b, c] + [x, y, z] = [a + x, b + y, c + z]. A point plus a move: we move.' },
+          { sym: '{{or:eye}} + …', name: 'add two triplets', text: 'Component by component: [x, y, z] + [x′, y′, z′] = [x + x′, y + y′, z + z′]. A point plus a move: we move.' },
         ],
-        example: 'Default settings, pixel (0, 0): eye = [0, 0, 0], direction = [−7, 3, −4].\n\nP(2) = [0, 0, 0] + 2 · [−7, 3, −4] = [−14, 6, −8]',
+        example: 'Default settings, pixel (2, 1): eye = [0, 0, 0], direction = [−3, 1, −4].\n\nP(2) = [0, 0, 0] + 2 · [−3, 1, −4] = [−6, 2, −8]',
       },
       code:
         "The camera becomes a few triplets: the position of the eye, the two edges of the sensor and the step from one pixel to the next. The loop is the one from step 1; only the way of finding the three numbers changes: we build the ray direction, then `ray_color` gives its colour.",

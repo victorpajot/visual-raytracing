@@ -11,7 +11,7 @@
     fr: {
       eye: 'œil', eyeSub: 'origine du rayon', viewport: 'capteur', pixels: 'une case = un pixel',
       center: 'centre du pixel', dir: ['direction', '= centre − œil'], beyond: 'le rayon continue vers la scène',
-      behind: 'rien derrière l’œil', focal: 'focale', axis: 'axe de visée',
+      behind: 't < 0 : derrière l’œil', focal: 'focale', axis: 'axe de visée',
       at: { eye: "sur l'œil", before: "entre l'œil et le capteur", pixel: 'au centre du pixel', beyond: 'au-delà du capteur, dans la scène' },
       btnEye: 'œil (t = 0)', btnPixel: 'pixel (t = 1)', btnFar: '2 × plus loin (t = 2)',
       caption: 'Vue de profil. Fais glisser t pour avancer le long du rayon.',
@@ -19,7 +19,7 @@
     en: {
       eye: 'eye', eyeSub: 'ray origin', viewport: 'sensor', pixels: 'one cell = one pixel',
       center: 'pixel centre', dir: ['direction', '= centre − eye'], beyond: 'the ray goes on into the scene',
-      behind: 'nothing behind the eye', focal: 'focal length', axis: 'viewing axis',
+      behind: 't < 0: behind the eye', focal: 'focal length', axis: 'viewing axis',
       at: { eye: 'on the eye', before: 'between the eye and the sensor', pixel: 'at the pixel centre', beyond: 'past the sensor, into the scene' },
       btnEye: 'eye (t = 0)', btnPixel: 'pixel (t = 1)', btnFar: '2 × farther (t = 2)',
       caption: 'Side view. Drag t to move along the ray.',

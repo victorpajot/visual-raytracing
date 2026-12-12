@@ -10,16 +10,17 @@
   import SphereStepFigure from './SphereStepFigure.svelte';
   import { tick, untrack } from 'svelte';
   import Prose from '../Prose.svelte';
-  import { pick } from './pick.svelte';
+  import { pick, sphereVisit } from './pick.svelte';
 
   let { locale, values }: { locale: Locale; values: ParamValues } = $props();
 
   const s = $derived(sphereHit(values, pick));
   const c = $derived(s.ray);
-  // Au premier affichage, si le pixel partagé est encore (0, 0), on prend le centre de l'image : un pixel qui touche.
+  // À la première visite de l'étape, on prend le centre de l'image : un pixel qui touche.
   $effect.pre(() => {
     untrack(() => {
-      if (pick.i === 0 && pick.j === 0) {
+      if (!sphereVisit.done) {
+        sphereVisit.done = true;
         pick.i = Math.floor(c.width / 2);
         pick.j = Math.floor(c.height / 2);
       }

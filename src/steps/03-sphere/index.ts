@@ -97,7 +97,7 @@ export const step: StepModule = {
           { sym: 'a, b, c', name: 'trois nombres', text: 'Les coefficients de l’équation, calculés une fois par rayon avec trois produits scalaires. Ce sont les a, b, c du code.' },
         ],
         ops: [
-          { sym: 'u·v', name: 'le produit scalaire', text: 'Deux flèches → un seul nombre : [a, b, c]·[x, y, z] = a·x + b·y + c·z. Il mesure à quel point les deux flèches vont dans le même sens : positif si elles se suivent, nul si elles sont perpendiculaires, négatif si elles s’opposent.' },
+          { sym: 'u·v', name: 'le produit scalaire', text: 'Même point « · » qu’à l’étape 2, mais cette fois il y a un vecteur de chaque côté : deux vecteurs → un seul nombre, [a, b, c]·[x, y, z] = a·x + b·y + c·z. Il mesure à quel point les deux vecteurs vont dans le même sens : positif s’ils se suivent, nul s’ils sont perpendiculaires, négatif s’ils s’opposent.' },
           { sym: 'v·v', name: 'une longueur au carré', text: 'Le produit scalaire d’une flèche avec elle-même, c’est sa longueur au carré : x² + y² + z². C’est ainsi que « distance au centre = r » devient « (P − C)·(P − C) = r² », sans racine carrée.' },
           { sym: 'C − {{or:œil}}', name: 'soustraire deux points', text: 'La flèche de l’œil au centre de la sphère (oc dans le code).' },
           { sym: 'b² − 4ac', name: 'le discriminant', text: 'Négatif : aucune solution, le rayon rate la sphère. Nul : il la frôle. Positif : deux solutions, il entre et il ressort. (Au chapitre 6, le livre allège l’écriture avec h = −b/2 : même signe, mêmes solutions.)' },
@@ -145,7 +145,7 @@ export const step: StepModule = {
           { sym: 'a, b, c', name: 'three numbers', text: 'The coefficients of the equation, computed once per ray with three dot products. They are the a, b, c of the code.' },
         ],
         ops: [
-          { sym: 'u·v', name: 'the dot product', text: 'Two arrows → a single number: [a, b, c]·[x, y, z] = a·x + b·y + c·z. It measures how much the two arrows point the same way: positive if they agree, zero if perpendicular, negative if they oppose.' },
+          { sym: 'u·v', name: 'the dot product', text: 'Same dot “·” as in step 2, but this time there is a vector on each side: two vectors → a single number, [a, b, c]·[x, y, z] = a·x + b·y + c·z. It measures how much the two vectors point the same way: positive if they agree, zero if perpendicular, negative if they oppose.' },
           { sym: 'v·v', name: 'a squared length', text: 'The dot product of an arrow with itself is its squared length: x² + y² + z². That is how “distance to the centre = r” becomes “(P − C)·(P − C) = r²”, with no square root.' },
           { sym: 'C − {{or:eye}}', name: 'subtract two points', text: 'The arrow from the eye to the centre of the sphere (oc in the code).' },
           { sym: 'b² − 4ac', name: 'the discriminant', text: 'Negative: no solution, the ray misses the sphere. Zero: it grazes it. Positive: two solutions, it goes in and comes out. (In chapter 6 the book lightens the notation with h = −b/2: same sign, same solutions.)' },

@@ -86,7 +86,7 @@ export const step: StepModule = {
           { sym: '{{rouge:direction}}', name: 'la flèche', text: 'Le vecteur qui va de l’œil au centre du pixel : pixel_center − œil, composante par composante. Un triplet aussi, mais qui décrit un déplacement, pas une position.' },
         ],
         ops: [
-          { sym: 't · {{rouge:direction}}', name: 'multiplier une flèche par un nombre', text: 'Chaque composante est multipliée par t : t · [x, y, z] = [t·x, t·y, t·z]. La flèche garde sa direction, sa longueur est multipliée par t. Ce n’est pas le produit scalaire (deux flèches → un nombre), qui arrive à l’étape 3.' },
+          { sym: 't · {{rouge:direction}}', name: 'multiplier un vecteur par un nombre', text: 'Chaque composante est multipliée par t : t · [x, y, z] = [t·x, t·y, t·z]. Le vecteur garde sa direction, sa longueur est multipliée par t. Ici t est un nombre et direction un vecteur : ce n’est pas le produit scalaire, qui prend deux vecteurs et rend un nombre (étape 3).' },
           { sym: '{{or:œil}} + …', name: 'ajouter deux triplets', text: 'Composante par composante : [a, b, c] + [x, y, z] = [a + x, b + y, c + z]. Un point plus un déplacement : on se déplace.' },
         ],
         example: "Réglages par défaut, pixel (0, 0) : œil = [0, 0, 0], direction = [−7, 3, −4].\n\nP(2) = [0, 0, 0] + 2 · [−7, 3, −4] = [−14, 6, −8]",
@@ -128,7 +128,7 @@ export const step: StepModule = {
           { sym: '{{rouge:direction}}', name: 'the arrow', text: 'The vector from the eye to the centre of the pixel: pixel_center − eye, component by component. A triplet too, but one that describes a move, not a position.' },
         ],
         ops: [
-          { sym: 't · {{rouge:direction}}', name: 'multiply an arrow by a number', text: 'Each component is multiplied by t: t · [x, y, z] = [t·x, t·y, t·z]. The arrow keeps its direction, its length is multiplied by t. This is not the dot product (two arrows → one number), which comes in step 3.' },
+          { sym: 't · {{rouge:direction}}', name: 'multiply a vector by a number', text: 'Each component is multiplied by t: t · [x, y, z] = [t·x, t·y, t·z]. The vector keeps its direction, its length is multiplied by t. Here t is a number and direction a vector: this is not the dot product, which takes two vectors and returns a number (step 3).' },
           { sym: '{{or:eye}} + …', name: 'add two triplets', text: 'Component by component: [a, b, c] + [x, y, z] = [a + x, b + y, c + z]. A point plus a move: we move.' },
         ],
         example: 'Default settings, pixel (0, 0): eye = [0, 0, 0], direction = [−7, 3, −4].\n\nP(2) = [0, 0, 0] + 2 · [−7, 3, −4] = [−14, 6, −8]',

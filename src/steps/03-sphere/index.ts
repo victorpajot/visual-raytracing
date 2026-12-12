@@ -66,7 +66,7 @@ export const step: StepModule = {
     fr: {
       title: 'Une sphère',
       ideas: [
-        "**Un objet : la sphère.** Un {{violet:centre}} et une taille, son {{vert:rayon}} (au sens du cercle, rien à voir avec les {{rouge:rayons}} lancés depuis la caméra). Ici, centre à 10 devant l'{{or:œil}} et rayon 5. Le livre prend 1 et 0,5 : mêmes proportions, même image.",
+        "**Un objet : la sphère.** Un {{violet:centre}} et une taille, son {{vert:rayon}} (au sens du cercle, rien à voir avec les {{rouge:rayons}} lancés depuis la caméra). Ici, centre à 10 devant l'{{or:œil}} et rayon 5.{{livre:Le livre prend 1 et 0,5 : mêmes proportions, donc même image.}}",
         "**Une seule question par {{rouge:rayon}} : est-ce qu'il la touche ?** Un point avance le long du rayon quand t augmente ; il est sur la sphère si sa distance au {{violet:centre}} vaut exactement ce {{vert:rayon}}.",
         "**Le discriminant répond.** Écrite en maths, la condition devient une équation du second degré en t. Discriminant négatif : le rayon rate. Nul : il frôle. Positif : il touche.",
       ],
@@ -74,7 +74,7 @@ export const step: StepModule = {
       code:
         "`hit_sphere` traduit la question mot pour mot : trois produits scalaires pour a, b et c, puis le signe du discriminant. La boucle de l'étape 2 gagne un seul `if`. Les lignes reprises de l'étape 2 (la caméra, le fond) sont repliées.",
       render:
-        "Le disque rouge, c'est l'ensemble des rayons qui touchent. Déplace la sphère, puis pousse-la derrière l'œil : elle apparaît quand même, car ce test ne regarde pas de quel côté de l'œil se trouve la sphère. Le correctif (ne garder que t > 0) arrive au chapitre suivant.",
+        "Le disque rouge, c'est l'ensemble des rayons qui touchent. Déplace la sphère, puis pousse-la derrière l'œil : elle apparaît quand même, car ce test ne regarde pas de quel côté de l'œil se trouve la sphère.{{livre:Le correctif, ne garder que t > 0, arrive au chapitre 6.}}",
       backstage:
         "En 3D, la caméra, la sphère et une partie des rayons : ceux qui touchent la sphère s'arrêtent sur sa surface et deviennent rouges, les autres filent vers le ciel. Clique sur un pixel du rendu pour voir son rayon.\n\nEn dessous, une coupe de la scène dans le plan vertical de la caméra. Change l'angle du rayon étudié (réglage « Angle du rayon en coupe », dans Réglages en bas) et regarde le discriminant changer de signe quand le rayon quitte la sphère.",
       formulaSection: {
@@ -89,7 +89,7 @@ export const step: StepModule = {
           { text: "Cohérent avec le dessin : une droite traverse une sphère en deux points au plus, et une équation du second degré a deux solutions au plus." },
         ],
         terms: [
-          { sym: '{{or:œil}}', name: 'le point de départ du rayon', text: "La position de la caméra, [0, 0, 0] ici, comme à l'étape 2. (Le livre l'appelle Q.)" },
+          { sym: '{{or:œil}}', name: 'le point de départ du rayon', text: "La position de la caméra, [0, 0, 0] ici, comme à l'étape 2.{{livre:Le livre l'appelle Q.}}" },
           { sym: '{{rouge:d}}', name: 'la direction du rayon', text: "Le vecteur de l'étape 2 : pixel_center − œil." },
           { sym: '{{violet:C}}', name: 'le centre de la sphère', text: 'Un point, réglable ici en y et en z.' },
           { sym: '{{vert:r}}', name: 'le rayon de la sphère', text: 'Sa taille, un nombre : 5 ici. Rien à voir avec les {{rouge:rayons}} lancés depuis la caméra.' },
@@ -100,7 +100,7 @@ export const step: StepModule = {
           { sym: 'u·v', name: 'le produit scalaire', text: 'Même point « · » qu’à l’étape 2, mais cette fois il y a un vecteur de chaque côté : deux vecteurs → un seul nombre, [a, b, c]·[x, y, z] = a·x + b·y + c·z. Il mesure à quel point les deux vecteurs vont dans le même sens : positif s’ils se suivent, nul s’ils sont perpendiculaires, négatif s’ils s’opposent.' },
           { sym: 'v·v', name: 'une longueur au carré', text: 'Le produit scalaire d’un vecteur avec lui-même, c’est sa longueur au carré : x² + y² + z². C’est ainsi que « distance au {{violet:centre}} = {{vert:r}} » devient « (P − {{violet:C}})·(P − {{violet:C}}) = {{vert:r}}² », sans racine carrée.' },
           { sym: '{{violet:C}} − {{or:œil}}', name: 'soustraire deux points', text: 'Le vecteur de l’œil au centre de la sphère (oc dans le code).' },
-          { sym: 'b² − 4ac', name: 'le discriminant', text: 'Négatif : aucune solution, le rayon rate la sphère. Nul : il la frôle. Positif : deux solutions, il entre et il ressort. (Au chapitre 6, le livre allège l’écriture avec h = −b/2 : même signe, mêmes solutions.)' },
+          { sym: 'b² − 4ac', name: 'le discriminant', text: 'Négatif : aucune solution, le rayon rate la sphère. Nul : il la frôle. Positif : deux solutions, il entre et il ressort.{{livre:Au chapitre 6, le livre allège l’écriture avec h = −b/2 : même signe, mêmes solutions.}}' },
         ],
       },
       params: {
@@ -114,7 +114,7 @@ export const step: StepModule = {
     en: {
       title: 'A sphere',
       ideas: [
-        "**An object: the sphere.** A {{violet:centre}} and a size, its {{vert:radius}} (nothing to do with the {{rouge:rays}} cast from the camera). Here, centre 10 in front of the {{or:eye}} and radius 5. The book takes 1 and 0.5: same proportions, same image.",
+        "**An object: the sphere.** A {{violet:centre}} and a size, its {{vert:radius}} (nothing to do with the {{rouge:rays}} cast from the camera). Here, centre 10 in front of the {{or:eye}} and radius 5.{{livre:The book takes 1 and 0.5: same proportions, so the same image.}}",
         "**One question per {{rouge:ray}}: does it hit it?** A point moves along the ray as t grows; it is on the sphere if its distance to the {{violet:centre}} equals that {{vert:radius}}.",
         "**The discriminant answers.** Written as maths, the condition becomes a quadratic equation in t. Negative discriminant: the ray misses. Zero: it grazes. Positive: it hits.",
       ],
@@ -122,7 +122,7 @@ export const step: StepModule = {
       code:
         "`hit_sphere` translates the question word for word: three dot products for a, b and c, then the sign of the discriminant. The loop from step 2 gains a single `if`. Lines reused from step 2 (the camera, the background) are folded.",
       render:
-        "The red disc is the set of rays that hit. Move the sphere, then push it behind the eye: it still shows up, because this test does not check on which side of the eye the sphere is. The fix (keep only t > 0) comes in the next chapter.",
+        "The red disc is the set of rays that hit. Move the sphere, then push it behind the eye: it still shows up, because this test does not check on which side of the eye the sphere is.{{livre:The fix, keeping only t > 0, comes in chapter 6.}}",
       backstage:
         "In 3D, the camera, the sphere and some of the rays: those that hit the sphere stop on its surface and turn red, the others fly off to the sky. Click a pixel in the render to see its ray.\n\nBelow, a section of the scene in the camera's vertical plane. Change the angle of the studied ray (setting “Section ray angle”, in Controls at the bottom) and watch the discriminant change sign when the ray leaves the sphere.",
       formulaSection: {
@@ -137,7 +137,7 @@ export const step: StepModule = {
           { text: 'Consistent with the drawing: a line crosses a sphere in at most two points, and a quadratic equation has at most two solutions.' },
         ],
         terms: [
-          { sym: '{{or:eye}}', name: 'the starting point of the ray', text: 'The camera position, [0, 0, 0] here, as in step 2. (The book calls it Q.)' },
+          { sym: '{{or:eye}}', name: 'the starting point of the ray', text: 'The camera position, [0, 0, 0] here, as in step 2.{{livre:The book calls it Q.}}' },
           { sym: '{{rouge:d}}', name: 'the ray direction', text: 'The vector from step 2: pixel_center − eye.' },
           { sym: '{{violet:C}}', name: 'the centre of the sphere', text: 'A point, adjustable here in y and z.' },
           { sym: '{{vert:r}}', name: 'the radius of the sphere', text: 'Its size, a number: 5 here. Nothing to do with the {{rouge:rays}} cast from the camera.' },
@@ -148,7 +148,7 @@ export const step: StepModule = {
           { sym: 'u·v', name: 'the dot product', text: 'Same dot “·” as in step 2, but this time there is a vector on each side: two vectors → a single number, [a, b, c]·[x, y, z] = a·x + b·y + c·z. It measures how much the two vectors point the same way: positive if they agree, zero if perpendicular, negative if they oppose.' },
           { sym: 'v·v', name: 'a squared length', text: 'The dot product of a vector with itself is its squared length: x² + y² + z². That is how “distance to the {{violet:centre}} = {{vert:r}}” becomes “(P − {{violet:C}})·(P − {{violet:C}}) = {{vert:r}}²”, with no square root.' },
           { sym: '{{violet:C}} − {{or:eye}}', name: 'subtract two points', text: 'The vector from the eye to the centre of the sphere (oc in the code).' },
-          { sym: 'b² − 4ac', name: 'the discriminant', text: 'Negative: no solution, the ray misses the sphere. Zero: it grazes it. Positive: two solutions, it goes in and comes out. (In chapter 6 the book lightens the notation with h = −b/2: same sign, same solutions.)' },
+          { sym: 'b² − 4ac', name: 'the discriminant', text: 'Negative: no solution, the ray misses the sphere. Zero: it grazes it. Positive: two solutions, it goes in and comes out.{{livre:In chapter 6 the book lightens the notation with h = −b/2: same sign, same solutions.}}' },
         ],
       },
       params: {

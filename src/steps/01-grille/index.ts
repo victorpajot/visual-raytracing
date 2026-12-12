@@ -56,8 +56,8 @@ export const step: StepModule = {
       ],
       cases: [
         {
-          title: 'Un dégradé (le livre)',
-          text: "Le rouge augmente vers la droite, le vert vers le bas, le bleu reste à 0. En haut à gauche le pixel est noir, en bas à droite il est jaune.",
+          title: 'Un dégradé',
+          text: "Le rouge augmente vers la droite, le vert vers le bas, le bleu reste à 0. En haut à gauche le pixel est noir, en bas à droite il est jaune.{{livre:C'est la première image du livre, chapitre 2, en 256 × 256.}}",
           formula: 'r = i / (width − 1)\ng = j / (height − 1)\nb = 0',
         },
         {
@@ -84,8 +84,8 @@ export const step: StepModule = {
       ],
       cases: [
         {
-          title: 'A gradient (the book)',
-          text: "Red increases to the right, green downwards, blue stays at 0. The top-left pixel is black, the bottom-right one is yellow.",
+          title: 'A gradient',
+          text: "Red increases to the right, green downwards, blue stays at 0. The top-left pixel is black, the bottom-right one is yellow.{{livre:The book's first image, chapter 2, at 256 × 256.}}",
           formula: 'r = i / (width − 1)\ng = j / (height − 1)\nb = 0',
         },
         {

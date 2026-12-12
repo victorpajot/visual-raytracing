@@ -3,14 +3,20 @@
    * Texte d'étape : paragraphes séparés par une ligne vide, `code` entre accents graves,
    * liens au format [texte](https://…), **gras**, et les jetons de couleur {{or:œil}}, {{ciel:capteur}},
    * {{rouge:rayon}}, {{violet:centre}}, {{vert:rayon}} (le code couleur des concepts, le même que dans les schémas), aussi dans le gras.
+   * {{livre:…}} : une note sur le livre, cachée derrière un astérisque cliquable pour alléger la lecture (Victor, PR 56).
    */
   let { text }: { text: string } = $props();
   type Part =
     | { kind: 'text' | 'code'; text: string }
     | { kind: 'strong'; parts: Part[] }
     | { kind: 'color'; color: string; text: string }
+    | { kind: 'note'; id: number; text: string }
     | { kind: 'link'; text: string; href: string };
-  const INLINE = /`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|\*\*([^*]+)\*\*|\{\{(or|ciel|rouge|violet|vert):([^}]+)\}\}/g;
+  const INLINE = /`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|\*\*([^*]+)\*\*|\{\{(or|ciel|rouge|violet|vert):([^}]+)\}\}|\{\{livre:([^}]+)\}\}/g;
+
+  // Notes dépliées (par numéro d'apparition dans le texte) ; tout est replié au départ.
+  let openNotes = $state<Record<number, boolean>>({});
+  let noteCount = 0;
 
   function parse(p: string): Part[] {
     const out: Part[] = [];
@@ -24,18 +30,23 @@
             ? { kind: 'strong', parts: parse(m[4]) }
             : m[5] !== undefined
               ? { kind: 'color', color: m[5], text: m[6] }
-              : { kind: 'link', text: m[2], href: m[3] },
+              : m[7] !== undefined
+                ? { kind: 'note', id: noteCount++, text: m[7] }
+                : { kind: 'link', text: m[2], href: m[3] },
       );
       last = m.index + m[0].length;
     }
     if (last < p.length) out.push({ kind: 'text', text: p.slice(last) });
     return out;
   }
-  const paragraphs = $derived(text.split(/\n\s*\n/).map(parse));
+  const paragraphs = $derived.by(() => {
+    noteCount = 0;
+    return text.split(/\n\s*\n/).map(parse);
+  });
 </script>
 
 {#snippet inline(parts: Part[])}
-  {#each parts as part, k (k)}{#if part.kind === 'code'}<code>{part.text}</code>{:else if part.kind === 'strong'}<strong>{@render inline(part.parts)}</strong>{:else if part.kind === 'color'}<span class="k {part.color}">{part.text}</span>{:else if part.kind === 'link'}<a href={part.href} target="_blank" rel="noopener">{part.text}</a>{:else}{part.text}{/if}{/each}
+  {#each parts as part, k (k)}{#if part.kind === 'code'}<code>{part.text}</code>{:else if part.kind === 'strong'}<strong>{@render inline(part.parts)}</strong>{:else if part.kind === 'color'}<span class="k {part.color}">{part.text}</span>{:else if part.kind === 'note'}<span class="note"><button type="button" class="note-mark" aria-label="Note" aria-expanded={!!openNotes[part.id]} onclick={() => (openNotes[part.id] = !openNotes[part.id])}>*</button>{#if openNotes[part.id]}<span class="note-text">{part.text}</span>{/if}</span>{:else if part.kind === 'link'}<a href={part.href} target="_blank" rel="noopener">{part.text}</a>{:else}{part.text}{/if}{/each}
 {/snippet}
 
 {#each paragraphs as parts, n (n)}
@@ -52,4 +63,10 @@
   .k.violet { color: var(--violet); }
   .k.vert { color: var(--vert); }
   code { font-family: var(--font-mono); font-size: 0.88em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; color: var(--or); }
+  /* Note sur le livre : un astérisque or, cliquable ; la note se déplie à la suite, en sourdine. */
+  .note-mark { display: inline-block; background: none; border: none; padding: 0 3px; margin: 0; cursor: pointer; color: var(--or); font: 700 1.05em/1 var(--font-display); vertical-align: super; }
+  .note-mark:hover, .note-mark[aria-expanded='true'] { color: var(--text); }
+  .note-text { color: var(--text-dim); font-size: 0.92em; font-style: italic; margin-left: 2px; }
+  .note-text::before { content: '(' ; }
+  .note-text::after { content: ')' ; }
 </style>

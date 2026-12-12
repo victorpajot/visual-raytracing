@@ -67,7 +67,7 @@ export const step: StepModule = {
       title: 'Une sphère',
       ideas: [
         "**Un objet : la sphère.** Un centre et une taille, son rayon (au sens du cercle, rien à voir avec les {{rouge:rayons}} lancés depuis la caméra). Ici, centre à 10 devant l'{{or:œil}} et rayon 5. Le livre prend 1 et 0,5 : mêmes proportions, même image.",
-        "**Une seule question par {{rouge:rayon}} : est-ce qu'il la touche ?** Un point avance le long du rayon quand t augmente ; il est sur la sphère quand sa distance au centre vaut exactement ce rayon.",
+        "**Une seule question par {{rouge:rayon}} : est-ce qu'il la touche ?** Un point avance le long du rayon quand t augmente ; il est sur la sphère si sa distance au centre vaut exactement ce rayon.",
         "**Le discriminant répond.** Écrite en maths, la condition devient une équation du second degré en t. Discriminant négatif : le rayon rate. Nul : il frôle. Positif : il touche.",
       ],
       cases: [{ title: 'Touché ou raté', worked: 'sphereHit' }],
@@ -115,7 +115,7 @@ export const step: StepModule = {
       title: 'A sphere',
       ideas: [
         "**An object: the sphere.** A centre and a size, its radius (nothing to do with the {{rouge:rays}} cast from the camera). Here, centre 10 in front of the {{or:eye}} and radius 5. The book takes 1 and 0.5: same proportions, same image.",
-        "**One question per {{rouge:ray}}: does it hit it?** A point moves along the ray as t grows; it is on the sphere when its distance to the centre equals that radius.",
+        "**One question per {{rouge:ray}}: does it hit it?** A point moves along the ray as t grows; it is on the sphere if its distance to the centre equals that radius.",
         "**The discriminant answers.** Written as maths, the condition becomes a quadratic equation in t. Negative discriminant: the ray misses. Zero: it grazes. Positive: it hits.",
       ],
       cases: [{ title: 'Hit or miss', worked: 'sphereHit' }],

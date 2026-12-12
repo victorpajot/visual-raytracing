@@ -50,6 +50,7 @@
     <line x1={X(-geo.focus)} y1={Y(-geo.vh / 2)} x2={X(-geo.focus)} y2={Y(geo.vh / 2)} class="viewport" />
     <!-- sphère -->
     <circle cx={X(geo.cz)} cy={Y(geo.cy)} r={geo.r * S} class="sphere" />
+    <circle cx={X(geo.cz)} cy={Y(geo.cy)} r="3" class="center" />
     <!-- œil -->
     <circle cx="0" cy="0" r="4" class="eye" />
     {#each geo.roots as tr, k (k)}
@@ -80,6 +81,7 @@
   .hit { fill: #fff; stroke: #000; }
   .hit.behind { fill: var(--danger); }
   /* Halo couleur du fond : l’étiquette reste lisible sur le capteur ou le contour de la sphère. */
+  .center { fill: var(--violet); }
   .label { fill: var(--text); font-size: 11px; font-family: var(--font-mono); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
   .readout { display: flex; justify-content: space-between; gap: 8px; padding: 6px 12px; font-size: 0.85rem; }
   em { color: var(--danger); font-style: normal; }

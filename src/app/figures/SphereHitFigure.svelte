@@ -54,7 +54,8 @@
     <!-- La sphère -->
     <circle class="sphere" cx={C.x} cy={C.y} r={R} />
     <line class="radius" x1={C.x} y1={C.y} x2={C.x + R * Math.cos(0.9)} y2={C.y + R * Math.sin(0.9)} />
-    <text class="dim" x={C.x + R * 0.5 * Math.cos(0.9) + 9} y={C.y + R * 0.5 * Math.sin(0.9) + 2}>r</text>
+    <text class="label vert" x={C.x + R * 0.5 * Math.cos(0.9) + 9} y={C.y + R * 0.5 * Math.sin(0.9) + 2}>r</text>
+    <circle class="center" cx={C.x} cy={C.y} r="4" />
     <text class="label" x={C.x} y={C.y + R + 18} text-anchor="middle">{tx.sphere}</text>
 
     <!-- Les points de contact -->
@@ -84,7 +85,9 @@
   .ray { stroke: var(--rouge); stroke-width: 1.8; }
   .sensor { stroke: var(--ciel); stroke-width: 5; stroke-linecap: round; }
   .sphere { fill: color-mix(in srgb, var(--texte) 10%, transparent); stroke: var(--texte); stroke-width: 2; }
-  .radius { stroke: var(--text-dim); stroke-dasharray: 3 3; }
+  .radius { stroke: var(--vert); stroke-width: 2; }
+  .center { fill: var(--violet); stroke: var(--encre); stroke-width: 1.5; }
+  .vert { fill: var(--vert); }
   .pt { fill: var(--rouge); stroke: var(--encre); stroke-width: 1.5; }
   .eye { fill: var(--or); }
   text { font-family: var(--font); font-size: 12px; fill: var(--text); }

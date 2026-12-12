@@ -162,7 +162,7 @@
               {#if isOpen('f.why')}
                 <ol class="why">
                   {#each f.derivation as line, n (n)}
-                    <li><Prose text={line.text} />{#if line.math}<div class="why-math">{line.math}</div>{/if}</li>
+                    <li><Prose text={line.text} />{#if line.math}<div class="why-math"><Prose text={line.math} /></div>{/if}</li>
                   {/each}
                 </ol>
               {/if}
@@ -422,6 +422,7 @@
   .why { margin: 0; padding: 0 12px 12px 2.2em; display: flex; flex-direction: column; gap: 10px; }
   .why :global(p) { margin: 0; }
   .why-math { margin-top: 4px; padding: 6px 10px; background: var(--surface-2); border-radius: 6px; font: 600 0.95rem var(--font-mono); white-space: nowrap; overflow-x: auto; }
+  .why-math :global(p) { margin: 0; line-height: 1.5; }
   .case-formula { max-width: 100%; overflow-x: auto; box-sizing: border-box; margin: 0; padding: 8px 12px; background: var(--surface-2); border-radius: 8px; font-family: var(--font-mono); font-size: 0.88rem; color: var(--text); white-space: pre; }
   .practice button { background: var(--surface-2); border: 1px solid var(--ciel); color: var(--ciel); border-radius: var(--radius); padding: 6px 12px; cursor: pointer; font-size: 0.85rem; }
   .case-on { margin: 0; color: var(--ciel); font-size: 0.85rem; }

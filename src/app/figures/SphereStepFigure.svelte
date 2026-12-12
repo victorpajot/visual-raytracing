@@ -50,10 +50,10 @@
   const verdict = $derived(s.disc < 0 ? t.miss : s.disc === 0 ? t.graze : t.hit);
   const legend = $derived.by((): [string, string][] => {
     switch (k) {
-      case 0: return [['pale', `center = ${v3(s.center)}   radius = ${n(s.radius)}`], ['red', `oc = center − eye = ${v3(s.oc)}`]];
+      case 0: return [['violet', `center = ${v3(s.center)}`], ['vert', `radius = ${n(s.radius)}`], ['red', `oc = center − eye = ${v3(s.oc)}`]];
       case 1: return [['pale', `direction = ${v3(ray.dir)}`], ['red', `a = direction · direction = ${n(s.a)}   (${t.len})`]];
       case 2: return [['pale', `direction · oc = ${n(s.dOc)}`], ['red', `b = −2 × ${n(s.dOc)} = ${n(s.b)}`]];
-      case 3: return [['pale', `oc · oc = ${n(dot(s.oc, s.oc))}   radius² = ${n(s.radius * s.radius)}`], ['red', `c = ${n(s.c)}`]];
+      case 3: return [['pale', `oc · oc = ${n(dot(s.oc, s.oc))}`], ['vert', `radius² = ${n(s.radius * s.radius)}`], ['red', `c = ${n(s.c)}`]];
       default:
         return [
           ['pale', `b² = ${n(s.b * s.b)}   4 × a × c = ${n(4 * s.a * s.c)}`],
@@ -127,8 +127,8 @@
       <!-- oc : la flèche de l'œil au centre -->
       <line class="vec red thick" x1={eye.x} y1={eye.y} x2={C.x} y2={C.y} marker-end="url(#{uid}-red)" />
       <text class="code red" x={mid(eye, C).x} y={mid(eye, C).y - 10} text-anchor="middle">oc</text>
-      <circle class="dot tx" cx={C.x} cy={C.y} r="4" />
-      <text class="code" x={C.x + 8} y={C.y + 16}>center</text>
+      <circle class="dot violet" cx={C.x} cy={C.y} r="4" />
+      <text class="code violet" x={C.x + 8} y={C.y + 16}>center</text>
     {:else if k === 1}
       <!-- a : la direction entière, de l'œil au centre du pixel -->
       {@const q = P(ray.center)}
@@ -146,15 +146,15 @@
       <line class="vec red thick" x1={eye.x} y1={eye.y} x2={foot.x} y2={foot.y} />
       <circle class="dot red" cx={foot.x} cy={foot.y} r="5" />
       <text class="code red" x={foot.x + 8} y={foot.y + 16}>direction · oc</text>
-      <circle class="dot tx" cx={C.x} cy={C.y} r="4" />
+      <circle class="dot violet" cx={C.x} cy={C.y} r="4" />
     {:else if k === 3}
       <!-- c : la distance² au centre, comparée à r² -->
       {@const top = P(add(s.center, [0, s.radius, 0]))}
       <line class="vec red thick" x1={eye.x} y1={eye.y} x2={C.x} y2={C.y} marker-end="url(#{uid}-red)" />
       <text class="code red" x={mid(eye, C).x} y={mid(eye, C).y - 10} text-anchor="middle">oc</text>
-      <line class="vec pale" x1={C.x} y1={C.y} x2={top.x} y2={top.y} />
-      <text class="code pale" x={top.x + 6} y={mid(C, top).y + 4}>radius</text>
-      <circle class="dot tx" cx={C.x} cy={C.y} r="4" />
+      <line class="vec vert" x1={C.x} y1={C.y} x2={top.x} y2={top.y} />
+      <text class="code vert" x={top.x + 6} y={mid(C, top).y + 4}>radius</text>
+      <circle class="dot violet" cx={C.x} cy={C.y} r="4" />
     {:else}
       <!-- Le discriminant : le rayon entier et ses points sur la sphère -->
       <line class="ray back" x1={eye.x} y1={eye.y} x2={back.x} y2={back.y} />
@@ -207,6 +207,10 @@
   .code.or { fill: var(--or); }
   .code.pale { fill: var(--pale); }
   .code.red { fill: var(--rouge); }
+  .code.violet { fill: var(--violet); }
+  .code.vert { fill: var(--vert); }
+  .vec.vert { stroke: var(--vert); }
+  .dot.violet { fill: var(--violet); stroke: var(--encre); stroke-width: 1.5; }
   .dim { fill: var(--sourd); font: 11px var(--font); }
   .hint { font-size: 10px; }
   .legend-bg { fill: var(--encre); }

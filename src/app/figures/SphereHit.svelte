@@ -30,28 +30,28 @@
     fr: {
       intro: (w: number, h: number) => `Image de ${w} × ${h} pixels. Clique une case pour choisir le pixel.`,
       steps: [
-        ["De l'{{or:œil}} au centre", 'La flèche oc : où est la sphère par rapport au départ du {{rouge:rayon}}.'],
+        ["De l'{{or:œil}} au {{violet:centre}}", 'La flèche oc : où est la sphère par rapport au départ du {{rouge:rayon}}.'],
         ['a : la longueur² de la direction', "La {{rouge:direction}} de l'étape 2, produit scalaire avec elle-même."],
         ['b : la direction contre oc', "Le produit scalaire des deux flèches dit si la sphère est devant le {{rouge:rayon}} (positif) ou derrière (négatif) ; le livre le multiplie par −2."],
-        ['c : la distance² au centre, moins r²', "Positif : l'{{or:œil}} est hors de la sphère. Négatif : dedans."],
+        ['c : la distance² au {{violet:centre}}, moins {{vert:r}}²', "Positif : l'{{or:œil}} est hors de la sphère. Négatif : dedans."],
         ['Le discriminant', 'Négatif : le {{rouge:rayon}} rate, le pixel garde le fond. Nul ou positif : il touche, le pixel est rouge.'],
       ],
       col: 'i (colonne)', row: 'j (ligne)', goto: 'Voir le calcul, ligne', chosen: 'pixel choisi',
-      key: 'Code couleur', keys: ['œil', 'capteur', 'résultat de la ligne', 'pas intermédiaires'],
+      key: 'Code couleur', keys: ['œil', 'capteur', 'résultat de la ligne', 'pas intermédiaires', 'centre', 'rayon de la sphère'],
       caption: "Le capteur vu de face, depuis l'œil : en rouge, les pixels dont le rayon touche la sphère.",
       yes: 'oui → pixel rouge', no: 'non → le fond', test: 'discriminant ≥ 0 ?',
     },
     en: {
       intro: (w: number, h: number) => `Image of ${w} × ${h} pixels. Click a cell to pick the pixel.`,
       steps: [
-        ['From the {{or:eye}} to the centre', 'The arrow oc: where the sphere is, relative to the start of the {{rouge:ray}}.'],
+        ['From the {{or:eye}} to the {{violet:centre}}', 'The arrow oc: where the sphere is, relative to the start of the {{rouge:ray}}.'],
         ['a: the squared length of the direction', 'The {{rouge:direction}} from step 2, dot product with itself.'],
         ['b: the direction against oc', 'The dot product of the two arrows says whether the sphere is ahead of the {{rouge:ray}} (positive) or behind (negative); the book multiplies it by −2.'],
-        ['c: the squared distance to the centre, minus r²', 'Positive: the {{or:eye}} is outside the sphere. Negative: inside.'],
+        ['c: the squared distance to the {{violet:centre}}, minus {{vert:r}}²', 'Positive: the {{or:eye}} is outside the sphere. Negative: inside.'],
         ['The discriminant', 'Negative: the {{rouge:ray}} misses, the pixel keeps the background. Zero or positive: it hits, the pixel is red.'],
       ],
       col: 'i (column)', row: 'j (row)', goto: 'See the computation, line', chosen: 'chosen pixel',
-      key: 'Colour code', keys: ['eye', 'sensor', 'result of the line', 'intermediate steps'],
+      key: 'Colour code', keys: ['eye', 'sensor', 'result of the line', 'intermediate steps', 'centre', 'sphere radius'],
       caption: 'The sensor seen from the front, from the eye: in red, the pixels whose ray hits the sphere.',
       yes: 'yes → red pixel', no: 'no → the background', test: 'discriminant ≥ 0?',
     },
@@ -87,15 +87,16 @@
 
   // Chaque variable d'une formule renvoie à la ligne qui la calcule (clic → défilement + surbrillance).
   const DEFINED_AT: Record<string, number> = { center: 0, radius: 0, oc: 0, direction: 1, a: 1, b: 2, c: 3, discriminant: 4 };
-  type Part = { text: string; to?: number };
+  type Part = { text: string; to?: number; name?: string };
   function parts(code: string, here: number): Part[] {
     const out: Part[] = [];
     let last = 0;
     for (const m of code.matchAll(/[A-Za-z_][A-Za-z0-9_]*/g)) {
       const to = DEFINED_AT[m[0]];
-      if (to === undefined || to === here) continue;
+      if (to === undefined) continue;
       if (m.index! > last) out.push({ text: code.slice(last, m.index) });
-      out.push({ text: m[0], to });
+      // Définie sur cette ligne : pas de lien, mais la couleur du centre / du rayon.
+      out.push(to === here ? { text: m[0], name: m[0] } : { text: m[0], to, name: m[0] });
       last = m.index! + m[0].length;
     }
     if (last < code.length) out.push({ text: code.slice(last) });
@@ -136,7 +137,7 @@
 
 <div class="worked">
   <p class="intro">{tx.intro(c.width, c.height)}</p>
-  <p class="key"><span class="kt">{tx.key}{locale === 'fr' ? ' : ' : ': '}</span><i class="or"></i>{tx.keys[0]} · <i class="ciel"></i>{tx.keys[1]} · <i class="rouge"></i>{tx.keys[2]} · <i class="pale"></i>{tx.keys[3]}</p>
+  <p class="key"><span class="kt">{tx.key}{locale === 'fr' ? ' : ' : ': '}</span><i class="or"></i>{tx.keys[0]} · <i class="ciel"></i>{tx.keys[1]} · <i class="rouge"></i>{tx.keys[2]} · <i class="pale"></i>{tx.keys[3]} · <i class="violet"></i>{tx.keys[4]} · <i class="vert"></i>{tx.keys[5]}</p>
 
   <div class="pick">
     <label>{tx.col} <input type="number" min="0" max={c.width - 1} bind:value={pick.i} /></label>
@@ -169,7 +170,7 @@
             <tbody>
               {#each rows[k] as [code, value] (code)}
                 <tr>
-                  <td class="f">{#each parts(code, k) as part, p (p)}{#if part.to !== undefined}<button class="var" title={`${tx.goto} ${part.to + 1}`} onclick={() => jump(part.to!)}>{part.text}</button>{:else}{part.text}{/if}{/each}</td>
+                  <td class="f">{#each parts(code, k) as part, p (p)}{#if part.to !== undefined}<button class="var {part.name}" title={`${tx.goto} ${part.to + 1}`} onclick={() => jump(part.to!)}>{part.text}</button>{:else if part.name}<span class="self {part.name}">{part.text}</span>{:else}{part.text}{/if}{/each}</td>
                   <td class="v" class:hit={code === tx.test && s.hit}>{value}</td>
                 </tr>
               {/each}
@@ -191,6 +192,8 @@
   .key i.ciel { background: var(--ciel); }
   .key i.rouge { background: var(--rouge); }
   .key i.pale { background: var(--pale); }
+  .key i.violet { background: var(--violet); }
+  .key i.vert { background: var(--vert); }
   .txt :global(p) { margin: 0 0 4px; }
   figure { margin: 0; max-width: 640px; }
   svg { width: 100%; height: auto; display: block; }
@@ -211,6 +214,8 @@
   li { border-radius: 8px; transition: background 0.4s, box-shadow 0.4s; }
   li.flash { background: color-mix(in srgb, var(--or) 10%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--or) 10%, transparent); }
   .var { all: unset; cursor: pointer; color: var(--ciel); text-decoration: underline dotted; text-underline-offset: 3px; border-radius: 3px; }
+  .var.center, .self.center { color: var(--violet); }
+  .var.radius, .self.radius { color: var(--vert); }
   .var:hover, .var:focus-visible { background: color-mix(in srgb, var(--ciel) 18%, transparent); outline: none; }
   table { border-collapse: collapse; font-family: var(--font-mono); font-size: 0.82rem; width: 100%; }
   td { padding: 3px 8px; background: var(--surface-2); border-bottom: 1px solid var(--bg); vertical-align: top; }

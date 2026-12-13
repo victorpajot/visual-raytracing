@@ -60,7 +60,7 @@
       case 5: return [['pale', `0.5 × pixel_delta_u = ${v3(mul(c.du, 0.5))}`], ['pale', `0.5 × pixel_delta_v = ${v3(mul(c.dv, 0.5))}`], ['red', `pixel00 = ${v3(c.p00)}`]];
       case 6: return [['pale', `${c.i} × pixel_delta_u, ${c.j} × pixel_delta_v${real ? '' : ` · ${t.simple}`}`], ['red', `pixel_center = ${v3(c.center)}`]];
       case 7: return [['red', `direction = pixel_center − eye = ${v3(c.dir)}`]];
-      default: return [['red', `unit = ${v3(c.unit)} · ${t.unit}`], ['pale', `unit[1] = ${n(c.unit[1])}  →  a = ${n(c.a)}`], ['tx', `${t.result} = ${v3(c.color)}`]];
+      default: return [['red', `unit = ${v3(c.unit)} · ${t.unit}`], ['pale', `y = unit[1] = ${n(c.unit[1])}   a = (y + 1) / 2 = ${n(c.a)}`], ['tx', `${t.result} = ${v3(c.color)}`]];
     }
   });
 

@@ -46,16 +46,17 @@ pixel00 = upper_left + 0.5 * (pixel_delta_u + pixel_delta_v)
 
 
 #fr Le fond : le rayon ne touche rien, on lui donne quand même une couleur.
-#fr Choix arbitraire du livre : un dégradé selon la hauteur (y) de la direction,
-#fr ramenée entre -1 (vers le bas) et 1 (vers le haut), puis convertie en a entre 0 et 1.
-#fr a = 0 : blanc, a = 1 : bleu, entre les deux : un mélange des deux.
+#fr Choix arbitraire du livre : un dégradé selon la hauteur y de la direction ramenée
+#fr à la longueur 1 : y va de -1 (vers le bas) à 1 (vers le haut). a = (y + 1) / 2 la ramène
+#fr entre 0 et 1. a = 0 : blanc, a = 1 : bleu, entre les deux : un mélange des deux.
 #en The background: the ray hits nothing, but we still give it a colour.
-#en The book's arbitrary choice: a gradient based on the height (y) of the direction,
-#en brought between -1 (downwards) and 1 (upwards), then turned into a between 0 and 1.
-#en a = 0: white, a = 1: blue, in between: a mix of both.
+#en The book's arbitrary choice: a gradient based on the height y of the direction scaled
+#en to length 1: y goes from -1 (downwards) to 1 (upwards). a = (y + 1) / 2 brings it
+#en between 0 and 1. a = 0: white, a = 1: blue, in between: a mix of both.
 def ray_color(direction):
     unit = direction / np.linalg.norm(direction)
-    a = 0.5 * (unit[1] + 1.0)
+    y = unit[1]
+    a = (y + 1) / 2
     return (1.0 - a) * np.array([1.0, 1.0, 1.0]) + a * np.array([0.5, 0.7, 1.0])
 
 

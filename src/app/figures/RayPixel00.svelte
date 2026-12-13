@@ -34,7 +34,7 @@
         ['Le centre du pixel (0, 0)', "Depuis le coin, un demi-pas à droite et un demi-pas en bas : le milieu de la première case."],
         ['Le centre du pixel choisi', "i pas vers la droite, j pas vers le bas. La seule ligne qui change d'un pixel à l'autre."],
         ['La direction du {{rouge:rayon}}', "Le vecteur de l'{{or:œil}} au centre de la case. Le {{rouge:rayon}} : œil + t · direction."],
-        ['Sa couleur', "Direction ramenée à la longueur 1, sa hauteur y devient a entre 0 et 1 : a = 0 blanc, a = 1 bleu."],
+        ['Sa couleur', "La direction ramenée à la longueur 1 a une hauteur y entre −1 (vers le bas) et 1 (vers le haut). a = (y + 1) / 2 la ramène entre 0 et 1, comme un fit range : a = 0 blanc, a = 1 bleu, entre les deux un mélange."],
       ],
       chosen: 'pixel choisi', col: 'i (colonne)', row: 'j (ligne)', goto: 'Voir le calcul, ligne',
       parts: ['Le capteur et ses pixels', 'Le pixel choisi et son rayon'], lines: (k: number) => `${k} lignes`,
@@ -55,7 +55,7 @@
         ['The centre of pixel (0, 0)', 'From the corner, half a step right and half a step down: the middle of the first cell.'],
         ['The centre of the chosen pixel', 'i steps right, j steps down. The only line that changes from one pixel to the next.'],
         ['The {{rouge:ray}} direction', 'The vector from the {{or:eye}} to the centre of the cell. The {{rouge:ray}}: eye + t · direction.'],
-        ['Its colour', 'Direction scaled to length 1, its height y becomes a between 0 and 1: a = 0 white, a = 1 blue.'],
+        ['Its colour', 'The direction scaled to length 1 has a height y between −1 (downwards) and 1 (upwards). a = (y + 1) / 2 brings it between 0 and 1, like a fit range: a = 0 white, a = 1 blue, in between a mix.'],
       ],
       chosen: 'chosen pixel', col: 'i (column)', row: 'j (row)', goto: 'See the computation, line',
       parts: ['The sensor and its pixels', 'The chosen pixel and its ray'], lines: (k: number) => `${k} lines`,
@@ -91,7 +91,8 @@
     [
       [`length = √(${c.dir.map((x) => (x < 0 ? `(${n(x)})²` : `${n(x)}²`)).join(' + ')})`, n(c.len)],
       ['unit = direction / length', v3(c.unit)],
-      ['a = 0.5 × (unit[1] + 1)', n(c.a)],
+      ['y = unit[1]', n(c.unit[1])],
+      ['a = (y + 1) / 2', n(c.a)],
       ['color = (1 − a) × [1, 1, 1] + a × [0.5, 0.7, 1]', v3(c.color)],
     ],
   ] as [string, string][][]);

@@ -64,7 +64,7 @@ export function rayPixel(values: ParamValues, pick: { i: number; j: number }): R
   const dir = sub(center, eye);
   const len = Math.hypot(...dir);
   const unit = mul(dir, 1 / len);
-  const a = 0.5 * (unit[1] + 1);
+  const a = (unit[1] + 1) / 2;
   const color = add(mul([1, 1, 1], 1 - a), mul([0.5, 0.7, 1], a));
   return { width, height, focal, vh, vw, eye, u, v, du, dv, ul, p00, i, j, center, dir, len, unit, a, color };
 }

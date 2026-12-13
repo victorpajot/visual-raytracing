@@ -1,0 +1,274 @@
+<script lang="ts">
+  /**
+   * Étape 4, les trois cas pratiques, pour le pixel choisi (partagé avec les étapes 2 et 3) :
+   *  - normal : du test de l'étape 3 au point touché P et à sa normale n ;
+   *  - paint : les trois composantes de n, le fit −1..1 → 0..1, la couleur ;
+   *  - closest : t pour la sphère et pour le sol, le plus petit gagne.
+   * Mêmes noms que python/etapes/04_normales.py, un petit schéma par ligne.
+   */
+  import type { Locale, ParamValues } from '../../steps/types';
+  import { n, v3, cssColor } from './rayPixel';
+  import { normalHit, GROUND_CENTER, GROUND_RADIUS } from './normals';
+  import NormalStepFigure from './NormalStepFigure.svelte';
+  import PaintStepFigure from './PaintStepFigure.svelte';
+  import { tick, untrack } from 'svelte';
+  import Prose from '../Prose.svelte';
+  import { pick, normalsVisit } from './pick.svelte';
+
+  let { locale, values, part }: { locale: Locale; values: ParamValues; part: 'normal' | 'paint' | 'closest' } = $props();
+
+  const s = $derived(normalHit(values, pick));
+  const c = $derived(s.ray);
+  // À la première visite de l'étape : un pixel du bas de la sphère, dont le rayon touche aussi le sol.
+  $effect.pre(() => {
+    untrack(() => {
+      if (!normalsVisit.done) {
+        normalsVisit.done = true;
+        pick.i = Math.floor(c.width / 2);
+        pick.j = Math.min(c.height - 1, Math.round(c.height * 0.7));
+      }
+    });
+  });
+
+  const T = {
+    fr: {
+      intro: (w: number, h: number) => `Image de ${w} × ${h} pixels. Clique une case pour choisir le pixel.`,
+      steps: [
+        ["Repris de l'étape 3 : oc, a, h et c", 'Les mêmes nombres, avec h = direction · oc à la place de b (b = −2 × h).'],
+        ['t : le nombre de pas jusqu’au point touché', "La plus petite des deux solutions, l'entrée, si elle est devant l'{{or:œil}}."],
+        ['P : le point touché', "t pas le long du {{rouge:rayon}}, comme P(t) à l'étape 2."],
+        ['n : la normale', 'Le vecteur du {{violet:centre}} à P a pour longueur {{vert:r}} : divisé par {{vert:r}}, il a pour longueur 1.'],
+        ['Les trois composantes de n', 'Trois nombres entre −1 et 1 : vers la droite (x), vers le haut (y), vers toi (z).'],
+        ['Le fit, composante par composante', 'Chacune passe de −1..1 à 0..1 : x fait le rouge, y le vert, z le bleu.'],
+        ['t pour chaque objet', 'Le même calcul pour la sphère et pour le sol, chacun avec son centre et son rayon.'],
+        ['Le plus proche gagne', 'Le plus petit t positif : cet objet cache l’autre, sa normale fait la couleur.'],
+      ],
+      col: 'i (colonne)', row: 'j (ligne)', goto: 'Voir le calcul, ligne', chosen: 'pixel choisi',
+      key: 'Code couleur', keys: ['œil', 'capteur', 'résultat de la ligne', 'pas intermédiaires', 'centre', 'rayon de la sphère'],
+      caption: "Le capteur vu de face, depuis l'œil : chaque pixel peint avec la normale qu'il voit (ou le fond).",
+      miss: 'rate', sphere: 'la sphère', ground: 'le sol', none: 'rien : le fond', length: 'longueur de n',
+    },
+    en: {
+      intro: (w: number, h: number) => `Image of ${w} × ${h} pixels. Click a cell to pick the pixel.`,
+      steps: [
+        ['Reused from step 3: oc, a, h and c', 'The same numbers, with h = direction · oc instead of b (b = −2 × h).'],
+        ['t: the number of steps to the hit point', 'The smaller of the two solutions, the entry, if it is ahead of the {{or:eye}}.'],
+        ['P: the hit point', 't steps along the {{rouge:ray}}, like P(t) in step 2.'],
+        ['n: the normal', 'The vector from the {{violet:centre}} to P has length {{vert:r}}: divided by {{vert:r}}, it has length 1.'],
+        ['The three components of n', 'Three numbers between −1 and 1: to the right (x), up (y), towards you (z).'],
+        ['The fit, component by component', 'Each goes from −1..1 to 0..1: x makes red, y green, z blue.'],
+        ['t for each object', 'The same computation for the sphere and for the ground, each with its centre and radius.'],
+        ['The closest wins', 'The smallest positive t: that object hides the other, its normal makes the colour.'],
+      ],
+      col: 'i (column)', row: 'j (row)', goto: 'See the computation, line', chosen: 'chosen pixel',
+      key: 'Colour code', keys: ['eye', 'sensor', 'result of the line', 'intermediate steps', 'centre', 'sphere radius'],
+      caption: 'The sensor seen from the front, from the eye: each pixel painted with the normal it sees (or the background).',
+      miss: 'misses', sphere: 'the sphere', ground: 'the ground', none: 'nothing: the background', length: 'length of n',
+    },
+  };
+  const tx = $derived(T[locale]);
+  const PARTS: Record<typeof part, [number, number]> = { normal: [0, 4], paint: [4, 6], closest: [6, 8] };
+  const range = $derived(PARTS[part]);
+
+  // La sphère seule (cas 1 et 2) : son point touché, même si le sol passait devant (il ne peut pas, il est dessous).
+  const sp = $derived(s.sphere);
+  const tS = $derived(sp.t);
+  const pS = $derived(tS === null ? null : ([c.eye[0] + tS * c.dir[0], c.eye[1] + tS * c.dir[1], c.eye[2] + tS * c.dir[2]] as [number, number, number]));
+  const pcS = $derived(pS ? ([pS[0] - sp.center[0], pS[1] - sp.center[1], pS[2] - sp.center[2]] as [number, number, number]) : null);
+  const nS = $derived(pcS ? ([pcS[0] / sp.radius, pcS[1] / sp.radius, pcS[2] / sp.radius] as [number, number, number]) : null);
+  const colS = $derived(nS ? ([(nS[0] + 1) / 2, (nS[1] + 1) / 2, (nS[2] + 1) / 2] as [number, number, number]) : null);
+  const tt = (t: number | null) => (t === null ? tx.miss : n(t));
+
+  const rows = $derived([
+    [
+      ['oc = center − eye', v3(sp.oc)],
+      ['a = direction · direction', n(sp.a)],
+      ['h = direction · oc', n(sp.h)],
+      ['c = oc · oc − radius²', n(sp.c)],
+    ],
+    [
+      ['h² − a × c', n(sp.disc)],
+      ['√(h² − a × c)', sp.disc >= 0 ? n(sp.sqrtd) : '—'],
+      ['t = (h − √(h² − a × c)) / a', tt(tS)],
+    ],
+    [
+      ['t × direction', pS ? v3([tS! * c.dir[0], tS! * c.dir[1], tS! * c.dir[2]]) : '—'],
+      ['P = eye + t × direction', pS ? v3(pS) : '—'],
+    ],
+    [
+      ['P − center', pcS ? v3(pcS) : '—'],
+      ['n = (P − center) / radius', nS ? v3(nS) : '—'],
+      [tx.length, nS ? n(Math.hypot(...nS)) : '—'],
+    ],
+    [
+      ['x = n[0]', nS ? n(nS[0]) : '—'],
+      ['y = n[1]', nS ? n(nS[1]) : '—'],
+      ['z = n[2]', nS ? n(nS[2]) : '—'],
+    ],
+    [
+      ['red = (x + 1) / 2', colS ? n(colS[0]) : '—'],
+      ['green = (y + 1) / 2', colS ? n(colS[1]) : '—'],
+      ['blue = (z + 1) / 2', colS ? n(colS[2]) : '—'],
+      ['color = [red, green, blue]', colS ? v3(colS) : '—'],
+    ],
+    [
+      ['t_sphere', tt(s.sphere.t)],
+      ['center_ground', v3(GROUND_CENTER)],
+      ['radius_ground', n(GROUND_RADIUS)],
+      ['t_ground', tt(s.ground.t)],
+    ],
+    [
+      ['closest_t = min(t_sphere, t_ground)', s.t === null ? '—' : n(s.t)],
+      ['closest', s.winner === 0 ? tx.sphere : s.winner === 1 ? tx.ground : tx.none],
+      ['normal', s.normal ? v3(s.normal) : '—'],
+      ['color = (normal + 1) / 2', v3(s.color)],
+    ],
+  ] as [string, string][][]);
+
+  // Chaque variable d'une formule renvoie à la ligne qui la calcule (clic → défilement + surbrillance),
+  // seulement à l'intérieur du cas affiché.
+  const DEFINED_AT: Record<string, number> = { oc: 0, a: 0, h: 0, c: 0, t: 1, P: 2, n: 3, x: 4, y: 4, z: 4, red: 5, green: 5, blue: 5, color: 5, t_sphere: 6, t_ground: 6, center_ground: 6, radius_ground: 6, closest_t: 7, closest: 7, normal: 7 };
+  type Part = { text: string; to?: number; name?: string };
+  function parts(code: string, here: number): Part[] {
+    const out: Part[] = [];
+    let last = 0;
+    for (const m of code.matchAll(/[A-Za-z_][A-Za-z0-9_]*/g)) {
+      const to = DEFINED_AT[m[0]];
+      const name = m[0] === 'center' || m[0] === 'radius' ? m[0] : undefined;
+      if (to === undefined && !name) continue;
+      if (m.index! > last) out.push({ text: code.slice(last, m.index) });
+      if (to !== undefined && to !== here && to >= range[0] && to < range[1]) out.push({ text: m[0], to, name: m[0] });
+      else out.push({ text: m[0], name: name ?? m[0] });
+      last = m.index! + m[0].length;
+    }
+    if (last < code.length) out.push({ text: code.slice(last) });
+    return out;
+  }
+  let flash = $state(-1);
+  let flashTimer: ReturnType<typeof setTimeout> | undefined;
+  async function jump(to: number) {
+    await tick();
+    document.getElementById(`nc-step-${to}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    flash = to;
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => (flash = -1), 1600);
+  }
+
+  // Schéma : la vraie grille de l'image tant qu'elle reste lisible (≤ 32 colonnes), chaque case
+  // dans la couleur que lui donne le code (la normale peinte, ou le fond).
+  const X0 = 120, Y0 = 50, W = 448;
+  const real = $derived(c.width <= 32);
+  const NC = $derived(real ? c.width : 8);
+  const NR = $derived(real ? c.height : 4);
+  const CW = $derived(W / NC);
+  const H = $derived(NR * CW);
+  const cells = $derived.by(() => {
+    const out: string[][] = [];
+    for (let r = 0; r < NR; r++) {
+      const row: string[] = [];
+      for (let k = 0; k < NC; k++) row.push(real ? cssColor(normalHit(values, { i: k, j: r }).color) : 'var(--surface-2)');
+      out.push(row);
+    }
+    return out;
+  });
+  const sel = $derived({ x: X0 + (c.i + 0.5) * CW, y: Y0 + (c.j + 0.5) * CW });
+  const swatch = (k: number, code: string) => (k === 5 && code.startsWith('color')) || (k === 7 && code.startsWith('color'));
+</script>
+
+<div class="worked">
+  <p class="intro">{tx.intro(c.width, c.height)}</p>
+  <p class="key"><span class="kt">{tx.key}{locale === 'fr' ? ' : ' : ': '}</span><i class="or"></i>{tx.keys[0]} · <i class="ciel"></i>{tx.keys[1]} · <i class="rouge"></i>{tx.keys[2]} · <i class="pale"></i>{tx.keys[3]} · <i class="violet"></i>{tx.keys[4]} · <i class="vert"></i>{tx.keys[5]}</p>
+
+  <div class="pick">
+    <label>{tx.col} <input type="number" min="0" max={c.width - 1} bind:value={pick.i} /></label>
+    <label>{tx.row} <input type="number" min="0" max={c.height - 1} bind:value={pick.j} /></label>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 640 {Y0 + H + 40}" role="img" aria-label={tx.caption}>
+      {#each cells as row, r (r)}
+        {#each row as fill, k (k)}
+          {@const on = real && r === c.j && k === c.i}
+          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+          <rect class="cell" class:pickable={real} class:on x={X0 + k * CW} y={Y0 + r * CW} width={CW} height={CW} style:fill={fill} onclick={() => { if (real) { pick.i = k; pick.j = r; } }} />
+        {/each}
+      {/each}
+      <rect class="frame" x={X0} y={Y0} width={W} height={H} />
+      {#if real}<circle class="sel" cx={sel.x} cy={sel.y} r={Math.min(6, CW * 0.4)} />{/if}
+      {#if real}<text class="code r" x={X0 + W} y={Y0 + H + 26} text-anchor="end">{tx.chosen} ({c.i}, {c.j})</text>{/if}
+    </svg>
+    <figcaption>{tx.caption}</figcaption>
+  </figure>
+
+  <section class="part">
+    <ol start={range[0] + 1}>
+      {#each tx.steps.slice(range[0], range[1]) as [title, text], kk (kk)}
+        {@const k = range[0] + kk}
+        <li id="nc-step-{k}" class:flash={flash === k}>
+          <div class="txt"><Prose text={`**${title}.** ${text}`} /></div>
+          {#if k === 4 || k === 5}
+            <PaintStepFigure {k} normal={nS} color={colS} {locale} />
+          {:else}
+            <NormalStepFigure {k} {s} {locale} />
+          {/if}
+          <table>
+            <tbody>
+              {#each rows[k] as [code, value] (code)}
+                <tr>
+                  <td class="f">{#each parts(code, k) as part, p (p)}{#if part.to !== undefined}<button class="var {part.name}" title={`${tx.goto} ${part.to + 1}`} onclick={() => jump(part.to!)}>{part.text}</button>{:else if part.name}<span class="self {part.name}">{part.text}</span>{:else}{part.text}{/if}{/each}</td>
+                  <td class="v">{#if swatch(k, code)}<i class="sw" style:background={cssColor(k === 7 ? s.color : (colS ?? [0, 0, 0]))}></i>{/if}{value}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </li>
+      {/each}
+    </ol>
+  </section>
+</div>
+
+<style>
+  .worked { display: flex; flex-direction: column; gap: 10px; max-width: 72ch; }
+  .intro { margin: 0; }
+  .key { margin: 0; color: var(--text-dim); font-size: 0.85rem; }
+  .key .kt { color: var(--text); }
+  .key i { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 50%; margin: 0 4px 0 2px; vertical-align: -1px; }
+  .key i.or { background: var(--or); }
+  .key i.ciel { background: var(--ciel); }
+  .key i.rouge { background: var(--rouge); }
+  .key i.pale { background: var(--pale); }
+  .key i.violet { background: var(--violet); }
+  .key i.vert { background: var(--vert); }
+  .txt :global(p) { margin: 0 0 4px; }
+  figure { margin: 0; max-width: 640px; }
+  svg { width: 100%; height: auto; display: block; }
+  figcaption { margin-top: 4px; color: var(--text-dim); font-size: 0.85rem; }
+  .cell { stroke: var(--encre); stroke-width: 0.5; }
+  .cell.pickable { cursor: pointer; }
+  .cell.pickable:hover { stroke: var(--texte); stroke-width: 1.5; }
+  .cell.on { stroke: var(--texte); stroke-width: 2; }
+  .frame { fill: none; stroke: var(--ciel); stroke-width: 2.5; }
+  .sel { fill: none; stroke: var(--encre); stroke-width: 2; }
+  .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .pick label { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-dim); }
+  .pick input { width: 4.5em; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font: inherit; }
+  .code { font: 500 13px var(--font-mono); }
+  .code.r { fill: var(--rouge); }
+  .part { border: none; background: none; }
+  ol { margin: 0; padding: 0 0 0 1.6em; display: flex; flex-direction: column; gap: 14px; }
+  li { border-radius: 8px; transition: background 0.4s, box-shadow 0.4s; }
+  li.flash { background: color-mix(in srgb, var(--or) 10%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--or) 10%, transparent); }
+  .var { all: unset; cursor: pointer; color: var(--ciel); text-decoration: underline dotted; text-underline-offset: 3px; border-radius: 3px; }
+  .var.center, .self.center, .self.center_ground { color: var(--violet); }
+  .var.radius, .self.radius, .self.radius_ground { color: var(--vert); }
+  .var:hover, .var:focus-visible { background: color-mix(in srgb, var(--ciel) 18%, transparent); outline: none; }
+  table { border-collapse: collapse; font-family: var(--font-mono); font-size: 0.82rem; width: 100%; }
+  td { padding: 3px 8px; background: var(--surface-2); border-bottom: 1px solid var(--bg); vertical-align: top; }
+  td.f { color: var(--text); word-break: break-word; }
+  td.v { color: var(--ciel); white-space: nowrap; text-align: right; width: 1%; }
+  .sw { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; border: 1px solid var(--border); margin-right: 6px; vertical-align: -2px; }
+  @media (max-width: 640px) {
+    table, tbody, tr, td { display: block; width: auto; }
+    td.v { text-align: left; border-bottom: 6px solid var(--bg); }
+  }
+</style>

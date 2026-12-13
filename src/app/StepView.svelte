@@ -335,11 +335,13 @@
         <a href={bookUrl} target="_blank" rel="noopener">{t('book')}{t('colon')} {#if step.book.chapterTo}{t('chapters')} {step.book.chapter} {t('and')} {step.book.chapterTo}{:else}{t('chapter')} {step.book.chapter}{/if}</a>
         (v{step.book.version})
       </p>
+      <!-- À droite : l'onglet suivant, et toujours la leçon suivante (son Concept), sur tous les onglets (Victor, PR 69). -->
       <div class="nav-r">
         {#if nextTab}
           <button class="nav-btn next" onclick={() => onTab(nextTab)}>{t('next')}{t('colon')} {t(TAB_KEYS[nextTab])} →</button>
-        {:else if onNextStep}
-          <button class="nav-btn next" onclick={onNextStep}>{t('nextLesson')} →</button>
+        {/if}
+        {#if onNextStep}
+          <button class="nav-btn next lesson" onclick={onNextStep}>{t('nextLesson')} →</button>
         {/if}
       </div>
     </div>
@@ -370,7 +372,7 @@
   [data-tab='backstage'] .inspector { display: block; grid-column: 1 / -1; }
   .panels > .nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; grid-column: 1 / -1; padding-top: 8px; }
   .nav-l { justify-self: start; }
-  .nav-r { justify-self: end; }
+  .nav-r { justify-self: end; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 
   section { flex-direction: column; gap: 16px; }
   /* Les sections du concept respirent : quelques lignes d'air entre chacune (Victor). */

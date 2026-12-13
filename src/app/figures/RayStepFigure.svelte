@@ -14,12 +14,12 @@
   const L = {
     fr: {
       hint: 'glisser pour tourner', simple: 'grille simplifiée', down: 'vers le bas (y < 0)', image: 'image :',
-      white: 'blanc', blue: 'bleu', result: 'couleur du pixel', unit: 'longueur 1', front: '−z : devant la caméra',
+      up: 'vers le haut', downY: 'vers le bas', unit: 'longueur 1', front: '−z : devant la caméra',
       units: 'graduations : 1 unité de scène',
     },
     en: {
       hint: 'drag to rotate', simple: 'simplified grid', down: 'downwards (y < 0)', image: 'image:',
-      white: 'white', blue: 'blue', result: 'pixel colour', unit: 'length 1', front: '−z: in front of the camera',
+      up: 'upwards', downY: 'downwards', unit: 'length 1', front: '−z: in front of the camera',
       units: 'ticks: 1 scene unit',
     },
   };
@@ -60,7 +60,7 @@
       case 5: return [['pale', `0.5 × pixel_delta_u = ${v3(mul(c.du, 0.5))}`], ['pale', `0.5 × pixel_delta_v = ${v3(mul(c.dv, 0.5))}`], ['red', `pixel00 = ${v3(c.p00)}`]];
       case 6: return [['pale', `${c.i} × pixel_delta_u, ${c.j} × pixel_delta_v${real ? '' : ` · ${t.simple}`}`], ['red', `pixel_center = ${v3(c.center)}`]];
       case 7: return [['red', `direction = pixel_center − eye = ${v3(c.dir)}`]];
-      default: return [['red', `unit = ${v3(c.unit)} · ${t.unit}`], ['pale', `y = unit[1] = ${n(c.unit[1])}   a = (y + 1) / 2 = ${n(c.a)}`], ['tx', `${t.result} = ${v3(c.color)}`]];
+      default: return [['red', `unit = ${v3(c.unit)} · ${t.unit}`], ['red', `y = unit[1] = ${n(c.unit[1])}`]];
     }
   });
 
@@ -252,8 +252,8 @@
   {#if k === 8}
     <!-- Jauge : la hauteur y de unit, entre −1 (blanc) et 1 (bleu) -->
     <rect class="gauge" x="336" y={area.y0 - 6} width="16" height={area.y1 - area.y0 + 12} fill="url(#{uid}-sky)" />
-    <text class="dim" x="330" y={area.y0 - 2} text-anchor="end">y = 1 · {t.blue}</text>
-    <text class="dim" x="330" y={area.y1 + 8} text-anchor="end">y = −1 · {t.white}</text>
+    <text class="dim" x="330" y={area.y0 - 2} text-anchor="end">y = 1 · {t.up}</text>
+    <text class="dim" x="330" y={area.y1 + 8} text-anchor="end">y = −1 · {t.downY}</text>
     <line class="mark" x1="330" y1={gaugeY(c.unit[1])} x2="358" y2={gaugeY(c.unit[1])} />
     <text class="code pale" x="362" y={gaugeY(c.unit[1]) + 4}>y</text>
   {/if}
@@ -265,7 +265,6 @@
   {#each legend as [cls, txt], i (i)}
     <text class="code {cls}" x="10" y={HT - (legend.length - 1 - i) * 15 - 8}>{txt}</text>
   {/each}
-  {#if k === 8}<rect class="swatch" x="336" y={HT - 20} width="54" height="14" fill={sky} />{/if}
 </svg>
 
 <style>

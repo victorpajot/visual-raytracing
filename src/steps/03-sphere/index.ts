@@ -68,7 +68,7 @@ export const step: StepModule = {
       ideas: [
         "**Un objet : la sphère.** Un {{violet:centre C}} et un {{vert:rayon r}}, au sens du cercle (les {{rouge:rayons}} lancés depuis la caméra, eux, restent rouges).{{livre:Ici, centre à 10 devant l'œil et rayon 5 ; le livre prend 1 et 0,5 : mêmes proportions, donc même image.}}",
         "**Une seule question par {{rouge:rayon}} : touche-t-il la sphère ?** Un point avance le long du rayon avec t ; il est sur la sphère si sa distance à {{violet:C}} vaut {{vert:r}}.",
-        "**Le signe d'un seul nombre répond.** La condition s'écrit comme une équation du second degré en t ; son discriminant compte les solutions : aucune, le rayon rate ; une, il frôle ; deux, il entre et ressort.",
+        "**Touché ou raté : c'est le discriminant qui le dit.** La question devient une équation du second degré en t. Son discriminant compte les solutions : négatif, aucune, le rayon rate ; nul, une, il frôle ; positif, deux, il entre et ressort.",
       ],
       cases: [{ title: 'Touché ou raté', worked: 'sphereHit' }],
       code:
@@ -117,7 +117,7 @@ export const step: StepModule = {
       ideas: [
         "**An object: the sphere.** A {{violet:centre C}} and a {{vert:radius r}} (nothing to do with the {{rouge:rays}} cast from the camera, which stay red).{{livre:Here, centre 10 in front of the eye and radius 5; the book takes 1 and 0.5: same proportions, so the same image.}}",
         "**One question per {{rouge:ray}}: does it hit the sphere?** A point moves along the ray with t; it is on the sphere if its distance to {{violet:C}} equals {{vert:r}}.",
-        "**The sign of a single number answers.** The condition is written as a quadratic equation in t; its discriminant counts the solutions: none, the ray misses; one, it grazes; two, it goes in and comes out.",
+        "**Hit or miss: the discriminant tells.** The question becomes a quadratic equation in t. Its discriminant counts the solutions: negative, none, the ray misses; zero, one, it grazes; positive, two, it goes in and comes out.",
       ],
       cases: [{ title: 'Hit or miss', worked: 'sphereHit' }],
       code:

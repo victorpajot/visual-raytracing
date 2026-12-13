@@ -72,8 +72,9 @@
     [
       ['sensor_width', n(c.vw)],
       ['sensor_height', n(c.vh)],
+      ['ratio = sensor_height / sensor_width', n(c.vh / c.vw)],
       ['image_width', String(c.width)],
-      ['image_height = trunc(image_width × sensor_height / sensor_width)', String(c.height)],
+      ['image_height = trunc(image_width × ratio)', String(c.height)],
     ],
     [
       ['sensor_u = [sensor_width, 0, 0]', v3(c.u)],
@@ -97,7 +98,7 @@
 
   // Chaque variable d'une formule renvoie à la ligne qui la calcule (clic → défilement + surbrillance).
   const DEFINED_AT: Record<string, number> = {
-    eye: 0, sensor_width: 1, sensor_height: 1, image_width: 1, image_height: 1, sensor_u: 2, sensor_v: 2, pixel_delta_u: 3, pixel_delta_v: 3,
+    eye: 0, sensor_width: 1, sensor_height: 1, ratio: 1, image_width: 1, image_height: 1, sensor_u: 2, sensor_v: 2, pixel_delta_u: 3, pixel_delta_v: 3,
     upper_left: 4, pixel00: 5, pixel_center: 6, direction: 7, length: 8, unit: 8,
   };
   type Part = { text: string; to?: number };

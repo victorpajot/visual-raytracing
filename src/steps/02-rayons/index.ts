@@ -71,6 +71,7 @@ export const step: StepModule = {
         },
         {
           title: 'La couleur du fond',
+          text: "Le {{rouge:rayon}} ne touche rien, et il faut quand même une couleur pour le pixel : celle du fond. Règle choisie : un dégradé selon la hauteur du rayon, bleu en haut, blanc en bas.{{livre:Choix du livre, chapitre 4 : n'importe quelle règle ferait l'affaire.}}",
           worked: 'background',
         },
       ],
@@ -111,6 +112,7 @@ export const step: StepModule = {
         },
         {
           title: 'The background colour',
+          text: 'The {{rouge:ray}} hits nothing, and the pixel still needs a colour: the background. Chosen rule: a gradient based on the height of the ray, blue at the top, white at the bottom.{{livre:The book’s choice, chapter 4: any rule would do.}}',
           worked: 'background',
         },
       ],

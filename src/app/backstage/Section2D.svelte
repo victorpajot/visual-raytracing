@@ -1,7 +1,10 @@
 <script lang="ts">
   /**
-   * Coupe 2D dans le plan vertical de la caméra (x = 0) : œil, viewport, sphère, et un rayon
-   * dont on résout l'équation d'intersection. Le calcul est celui du livre (chapitre 5).
+   * Coupe 2D dans le plan vertical de la caméra (x = 0) : œil, capteur, les objets de la scène
+   * (chaque sphère coupée par ce plan est un cercle ; le sol du livre, une sphère énorme, passe
+   * comme une ligne d'horizon) et un rayon dont on résout l'équation d'intersection pour chacun.
+   * Le calcul est celui du livre (chapitre 5) ; avec plusieurs objets, le plus petit t devant
+   * la caméra gagne (chapitre 6), et sa normale est dessinée de la couleur qu'elle donne au pixel.
    */
   import type { Scene } from '../../engine/scene';
   import type { Locale } from '../../steps/types';
@@ -13,61 +16,132 @@
 
   const geo = $derived.by(() => {
     const cam = cameraGeometry(scene.camera);
-    const prim = scene.prims[0];
-    const [, cy, cz] = prim['xformOp:translate'];
-    const r = prim.radius;
     // Rayon dans le plan (y, z) : origine à l'œil, direction (0, focale · tan(angle), −focale).
     // Même convention que la leçon : la direction va de l'œil au capteur, donc t = 1 sur le capteur
     // (et non une direction de longueur 1, qui donnerait t en unités de scène) (Victor, PR 55).
     const focus = scene.camera.focusDist;
     const dy = Math.tan((angle * Math.PI) / 180) * focus;
     const dz = -focus;
-    const ocY = cy - 0,
-      ocZ = cz - 0;
-    // Les a, b, c du chapitre 5 (b = −2 · d·oc), comme dans le cas pratique de l'étape 3.
-    const a = dy * dy + dz * dz;
-    const b = -2 * (dy * ocY + dz * ocZ);
-    const c = ocY * ocY + ocZ * ocZ - r * r;
-    const disc = b * b - 4 * a * c;
-    const roots = disc >= 0 ? [(-b - Math.sqrt(disc)) / (2 * a), (-b + Math.sqrt(disc)) / (2 * a)] : [];
-    return { focus, vh: cam.viewportHeight, cy, cz, r, dy, dz, disc, roots, tMin: scene.render.tMin };
+    const tMin = scene.render.tMin;
+    // Chaque objet, coupé par le plan x = 0 : les a, b, c du chapitre 5 (b = −2 · d·oc), comme dans
+    // les cas pratiques des étapes 3 et 4, puis la première solution devant la caméra (t > tMin).
+    const objects = scene.prims.map((prim) => {
+      const [, cy, cz] = prim['xformOp:translate'];
+      const r = prim.radius;
+      const a = dy * dy + dz * dz;
+      const b = -2 * (dy * cy + dz * cz);
+      const c = cy * cy + cz * cz - r * r;
+      const disc = b * b - 4 * a * c;
+      const roots = disc >= 0 ? [(-b - Math.sqrt(disc)) / (2 * a), (-b + Math.sqrt(disc)) / (2 * a)] : [];
+      const hit = roots.find((x) => x > tMin) ?? null;
+      return { cy, cz, r, ground: r > 100, disc, roots, hit };
+    });
+    const spheres = objects.filter((o) => !o.ground).length;
+    // Le gagnant : le plus petit t parmi les objets touchés.
+    let winner = -1;
+    objects.forEach((o, k) => {
+      if (o.hit !== null && (winner < 0 || o.hit < objects[winner].hit!)) winner = k;
+    });
+    // Sa normale, dans le plan (x = 0, donc n.x = 0) : (P − C) / r, retournée si l'on voit la face arrière.
+    let normal: { py: number; pz: number; ny: number; nz: number } | null = null;
+    if (winner >= 0 && scene.render.integrator === 'normals') {
+      const o = objects[winner];
+      const py = dy * o.hit!, pz = dz * o.hit!;
+      let ny = (py - o.cy) / o.r, nz = (pz - o.cz) / o.r;
+      if (dy * ny + dz * nz > 0) { ny = -ny; nz = -nz; }
+      normal = { py, pz, ny, nz };
+    }
+    // Le premier objet garde l'affichage historique (discriminant, entrée / sortie) quand il est seul.
+    const first = objects[0];
+    return { focus, vh: cam.viewportHeight, dy, dz, tMin, objects, spheres, winner, normal, first };
   });
 
   // Repère SVG : z vers la gauche (la caméra regarde vers −z, dessinée vers la droite), y vers le haut.
-  // Échelle : 60 px par unité avec la caméra du livre ; réduite pour que le capteur et la sphère
-  // restent dans le cadre en largeur (le capteur peut dépasser en hauteur).
-  const S = $derived(Math.min(60, 190 / Math.max(geo.focus, Math.abs(geo.cz) + geo.r, 1)));
-  // Longueur du rayon dessiné (en t) : au-delà de la sphère.
-  const far = $derived(Math.max(8, Math.abs(geo.cz) + geo.r + 2) / geo.focus);
+  // Échelle : 60 px par unité avec la caméra du livre ; réduite pour que le capteur et les objets
+  // (hors sol) restent dans le cadre en largeur (le capteur peut dépasser en hauteur).
+  const S = $derived(Math.min(60, 190 / Math.max(geo.focus, ...geo.objects.filter((o) => !o.ground).map((o) => Math.abs(o.cz) + o.r), 1)));
+  // Longueur du rayon dessiné (en t) : au-delà des objets.
+  const far = $derived(Math.max(8, ...geo.objects.filter((o) => !o.ground).map((o) => Math.abs(o.cz) + o.r + 2)) / geo.focus);
   const X = (z: number) => -z * S;
   const Y = (y: number) => -y * S;
+  const name = (k: number) => {
+    const o = geo.objects[k];
+    if (o.ground) return t('sectionGround');
+    return geo.spheres > 1 ? `${t('sectionSphere')} ${geo.objects.slice(0, k + 1).filter((x) => !x.ground).length}` : t('sectionSphere');
+  };
+  const fmt = (x: number) => x.toFixed(2).replace('-', '−');
+  // La normale dessinée : 30 px dans sa direction, pointe en triangle, couleur (n + 1) / 2.
+  const NL = 30;
+  const arrow = $derived.by(() => {
+    const nm = geo.normal;
+    if (!nm) return null;
+    const x0 = X(nm.pz), y0 = Y(nm.py);
+    const ux = -nm.nz, uy = -nm.ny; // direction à l'écran
+    const x1 = x0 + ux * NL, y1 = y0 + uy * NL;
+    const bx = x0 + ux * (NL - 8), by = y0 + uy * (NL - 8);
+    const px = -uy * 4, py = ux * 4;
+    const color = `rgb(${Math.round(127.5)}, ${Math.round(255 * (nm.ny + 1) / 2)}, ${Math.round(255 * (nm.nz + 1) / 2)})`;
+    return { x0, y0, x1, y1, head: `${x1},${y1} ${bx + px},${by + py} ${bx - px},${by - py}`, color, ny: nm.ny, nz: nm.nz };
+  });
 </script>
 
 <div class="section">
   <svg viewBox="-200 -150 460 300" role="img" aria-label={t('sectionTitle')}>
     <line x1="-200" y1="0" x2="260" y2="0" class="axis" />
+    <!-- les objets : le sol d'abord, pour que les sphères passent devant -->
+    {#each geo.objects as o, k (k)}
+      {#if o.ground}<circle cx={X(o.cz)} cy={Y(o.cy)} r={o.r * S} class="ground" />{/if}
+    {/each}
     <!-- rayon prolongé vers l'arrière (t < 0) -->
     <line x1={X(0)} y1={Y(0)} x2={X(-geo.dz * far)} y2={Y(-geo.dy * far)} class="ray back" />
     <line x1={X(0)} y1={Y(0)} x2={X(geo.dz * far)} y2={Y(geo.dy * far)} class="ray" />
     <!-- le capteur -->
     <line x1={X(-geo.focus)} y1={Y(-geo.vh / 2)} x2={X(-geo.focus)} y2={Y(geo.vh / 2)} class="viewport" />
-    <!-- sphère -->
-    <circle cx={X(geo.cz)} cy={Y(geo.cy)} r={geo.r * S} class="sphere" />
-    <circle cx={X(geo.cz)} cy={Y(geo.cy)} r="3" class="center" />
+    {#each geo.objects as o, k (k)}
+      {#if !o.ground}
+        <circle cx={X(o.cz)} cy={Y(o.cy)} r={o.r * S} class="sphere" />
+        <circle cx={X(o.cz)} cy={Y(o.cy)} r="3" class="center" />
+      {/if}
+    {/each}
     <!-- œil -->
     <circle cx="0" cy="0" r="4" class="eye" />
-    {#each geo.roots as tr, k (k)}
-      <circle cx={X(geo.dz * tr)} cy={Y(geo.dy * tr)} r="5" class:behind={tr <= geo.tMin || tr < 0} class="hit" />
-      <!-- Étiquettes côté sphère (entrée au-dessus à droite, sortie en dessous à gauche) : jamais l'une sur l'autre, ni sur le capteur. -->
-      <text x={X(geo.dz * tr) + (k ? -9 : 9)} y={Y(geo.dy * tr) + (k ? 19 : -11)} text-anchor={k ? 'end' : 'start'} class="label">t = {tr.toFixed(2)}</text>
+    {#each geo.objects as o, k (k)}
+      {#each o.roots as tr, n (n)}
+        <!-- Le sol n'a qu'une sortie lointaine : on ne dessine que son entrée. -->
+        {#if !(o.ground && n === 1)}
+          <circle cx={X(geo.dz * tr)} cy={Y(geo.dy * tr)} r="5" class:behind={tr <= geo.tMin || tr < 0} class:win={geo.winner === k && o.hit === tr} class="hit" />
+          <!-- Étiquettes : entrée au-dessus à droite, sortie en dessous à gauche, entrée dans le sol en dessous à droite : jamais l'une sur l'autre, ni sur le capteur. -->
+          <text
+            x={X(geo.dz * tr) + (n ? -9 : 9)}
+            y={Y(geo.dy * tr) + (n || o.ground ? 19 : -11)}
+            text-anchor={n ? 'end' : 'start'}
+            class="label"
+            class:red={geo.winner === k && o.hit === tr && geo.objects.length > 1}>t = {fmt(tr)}</text>
+        {/if}
+      {/each}
     {/each}
+    {#if arrow}
+      <line x1={arrow.x0} y1={arrow.y0} x2={arrow.x1} y2={arrow.y1} class="normal" style:stroke={arrow.color} />
+      <polygon points={arrow.head} style:fill={arrow.color} />
+    {/if}
   </svg>
   <div class="readout">
-    <span>{t('discriminant')}{t('colon')} <strong>{geo.disc.toFixed(3)}</strong></span>
-    <span>
-      {geo.disc < 0 ? t('miss') : geo.disc === 0 ? t('graze') : t('twoHits')}
-      {#if geo.roots.some((x) => x < 0)} · <em>{t('behindCamera')}</em>{/if}
-    </span>
+    {#if geo.objects.length > 1}
+      <!-- Plusieurs objets : t pour chacun, le gagnant, et sa normale. -->
+      <span class="many">
+        {#each geo.objects as o, k (k)}
+          <span>{name(k)}{t('colon')} <strong class:red={geo.winner === k}>{o.hit === null ? t('misses') : `t = ${fmt(o.hit)}`}</strong></span>
+        {/each}
+        <span>→ <strong class="red">{geo.winner < 0 ? t('missAll') : `${name(geo.winner)} ${t('wins')}`}</strong></span>
+      </span>
+      {#if arrow}<span>{t('normal')}{t('colon')} <strong style:color={arrow.color}>[0, {fmt(arrow.ny)}, {fmt(arrow.nz)}]</strong></span>{/if}
+    {:else}
+      <span>{t('discriminant')}{t('colon')} <strong>{geo.first.disc.toFixed(3)}</strong></span>
+      <span>
+        {geo.first.disc < 0 ? t('miss') : geo.first.disc === 0 ? t('graze') : t('twoHits')}
+        {#if geo.first.roots.some((x) => x < 0)} · <em>{t('behindCamera')}</em>{/if}
+      </span>
+    {/if}
   </div>
 </div>
 
@@ -75,17 +149,23 @@
   .section { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
   svg { width: 100%; height: 100%; }
   .axis { stroke: var(--border); stroke-dasharray: 2 4; }
-  /* Code couleur des leçons : œil en or, capteur en ciel, rayon en rouge. */
+  /* Code couleur des leçons : œil en or, capteur en ciel, rayon en rouge, centre en violet, sol en vert. */
   .ray { stroke: var(--rouge); stroke-width: 1.5; }
   .ray.back { stroke-dasharray: 4 4; opacity: 0.5; }
   .viewport { stroke: var(--ciel); stroke-width: 3; }
   .sphere { fill: color-mix(in srgb, var(--texte) 12%, transparent); stroke: var(--texte); stroke-width: 1.5; }
+  .ground { fill: color-mix(in srgb, var(--vert) 10%, transparent); stroke: var(--vert); stroke-width: 1.5; }
   .eye { fill: var(--or); }
   .hit { fill: #fff; stroke: #000; }
+  .hit.win { fill: var(--rouge); }
   .hit.behind { fill: var(--danger); }
-  /* Halo couleur du fond : l’étiquette reste lisible sur le capteur ou le contour de la sphère. */
   .center { fill: var(--violet); }
+  .normal { stroke-width: 3; stroke-linecap: round; }
+  /* Halo couleur du fond : l’étiquette reste lisible sur le capteur ou le contour de la sphère. */
   .label { fill: var(--text); font-size: 11px; font-family: var(--font-mono); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
-  .readout { display: flex; justify-content: space-between; gap: 8px; padding: 6px 12px; font-size: 0.85rem; }
+  .label.red { fill: var(--rouge-texte); }
+  .readout { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; padding: 6px 12px; font-size: 0.85rem; }
+  .many { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .readout strong.red { color: var(--rouge-texte); }
   em { color: var(--danger); font-style: normal; }
 </style>

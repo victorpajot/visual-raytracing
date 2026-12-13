@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Locale } from '../../steps/types';
   import type { Inspection } from '../inspector';
+  import type { PathVertex } from '../../engine/cpu/tracer';
   import { toByte } from '../../engine/output';
   import { uiText } from '../i18n.svelte';
 
@@ -9,15 +10,15 @@
     displayed,
     locale,
     simple = false,
-    oneSphere = false,
+    kinds = [],
   }: {
     inspection: Inspection;
     displayed: [number, number, number] | null;
     locale: Locale;
     /** Avant l'antialiasing (un sample, pas de rebond) : un rayon, un verdict, une couleur, sans le vocabulaire du path tracing. */
     simple?: boolean;
-    /** La scène n'a qu'une sphère : « touche la sphère » plutôt que « touche un objet ». */
-    oneSphere?: boolean;
+    /** Nature de chaque objet de la scène : « touche la sphère », « touche le sol », sinon « touche un objet ». */
+    kinds?: ('sphere' | 'ground')[];
   } = $props();
   const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
   const b8 = (x: number) => toByte(x, inspection.gamma);
@@ -28,7 +29,9 @@
   );
   const eventLabel = (e: string) => t(`event_${e}` as Parameters<typeof uiText>[1]);
   // Mode simple : le dernier événement du seul rayon, dit avec les mots de la leçon.
-  const simpleLabel = (e: string) => (e === 'background' ? t('rayBackground') : oneSphere ? t('rayHitsSphere') : t('rayHitsObject'));
+  const spheres = $derived(kinds.filter((k) => k === 'sphere').length);
+  const simpleLabel = (v: PathVertex) =>
+    v.event === 'background' ? t('rayBackground') : kinds[v.hit?.primIndex ?? -1] === 'ground' ? t('rayHitsGround') : spheres === 1 ? t('rayHitsSphere') : t('rayHitsObject');
   const first = $derived(inspection.samples[0]);
 </script>
 
@@ -37,7 +40,7 @@
     <strong>{t('pixel')} ({inspection.pixel.i}, {inspection.pixel.j})</strong>
     <span class="verdict">
       <i style:background={css(first.color)}></i>
-      {first.path.length ? simpleLabel(first.path[first.path.length - 1].event) : t('noRay')} → <code>{bytes(first.color)}</code>
+      {first.path.length ? simpleLabel(first.path[first.path.length - 1]) : t('noRay')} → <code>{bytes(first.color)}</code>
     </span>
   </div>
 {:else}

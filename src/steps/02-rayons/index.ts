@@ -60,7 +60,7 @@ export const step: StepModule = {
     fr: {
       title: 'Rayons et caméra',
       ideas: [
-        "**Un {{rouge:rayon}} par pixel, et la couleur du pixel, c'est ce que voit son {{rouge:rayon}}.** Tout le ray tracing tient là. Reste à savoir d'où part chaque rayon.",
+        "**Un {{rouge:rayon}} par pixel, pour commencer, et la couleur du pixel, c'est ce que voit son {{rouge:rayon}}.** Tout le ray tracing tient là. Plus tard, on enverra plusieurs rayons par pixel et on fera la moyenne (les samples, à l'étape Antialiasing) ; d'abord, d'où part chaque rayon ?",
         "**L'{{or:œil}} et le {{ciel:capteur}}.** Les rayons partent d'un point, l'{{or:œil}}. Devant lui, un rectangle découpé en pixels : le {{ciel:capteur}}{{livre:Le livre l'appelle viewport.}}. Le {{rouge:rayon}} d'un pixel part de l'{{or:œil}} et passe par le centre de sa case : un point de départ et une direction, deux triplets, comme un pixel.",
         "**La focale.** La distance entre l'{{or:œil}} et le {{ciel:capteur}}. Sur un vrai appareil, l'{{or:œil}} est le centre optique de l'objectif et le capteur est derrière lui, image à l'envers ; un moteur de rendu 3D le pose devant, à la même distance : même image, à l'endroit.",
       ],
@@ -101,7 +101,7 @@ export const step: StepModule = {
     en: {
       title: 'Rays and camera',
       ideas: [
-        "**One {{rouge:ray}} per pixel, and the colour of the pixel is what its {{rouge:ray}} sees.** That is all of ray tracing. What is left is to know where each ray starts.",
+        "**One {{rouge:ray}} per pixel, to begin with, and the colour of the pixel is what its {{rouge:ray}} sees.** That is all of ray tracing. Later we will send several rays per pixel and average them (the samples, in the Antialiasing step); first, where does each ray start?",
         "**The {{or:eye}} and the {{ciel:sensor}}.** Rays start from one point, the {{or:eye}}. In front of it, a rectangle cut into pixels: the {{ciel:sensor}}{{livre:The book calls it the viewport.}}. The {{rouge:ray}} of a pixel leaves the {{or:eye}} and goes through the centre of its cell: a starting point and a direction, two triplets, like a pixel.",
         "**The focal length.** The distance between the {{or:eye}} and the {{ciel:sensor}}. On a real camera the {{or:eye}} is the optical centre of the lens and the sensor sits behind it, image upside down; a 3D render engine places it in front, at the same distance: same image, upright.",
       ],

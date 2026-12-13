@@ -27,7 +27,7 @@
         `Image de ${w} × ${h} pixels. Clique une case pour choisir le pixel.`,
       steps: [
         ["L'{{or:œil}}", "La caméra, au centre du monde : tous les {{rouge:rayons}} partent de là."],
-        ['Le {{ciel:capteur}}', "Un rectangle posé devant l'{{or:œil}} (1 unité = 1 mm). Sa largeur et sa hauteur donnent le format de l'image."],
+        ['Le {{ciel:capteur}}', "Un rectangle posé devant l'{{or:œil}} (1 unité = 1 mm). L'image garde son format : sa hauteur en pixels, c'est sa largeur en pixels multipliée par le ratio hauteur / largeur du capteur, pour que les pixels restent carrés."],
         ['Les deux bords du {{ciel:capteur}}', "Bord du haut vers la droite, bord de gauche vers le bas (y négatif : en 3D y monte, dans l'image j descend)."],
         ["Le pas d'un pixel", "Chaque bord divisé par le nombre de pixels : d'une case à la voisine."],
         ['Le coin en haut à gauche du {{ciel:capteur}}', "Depuis l'{{or:œil}} : la focale vers l'avant (−z), puis un demi-capteur vers la gauche et vers le haut."],
@@ -48,7 +48,7 @@
         `Image of ${w} × ${h} pixels. Click a cell to pick the pixel.`,
       steps: [
         ['The {{or:eye}}', 'The camera, at the centre of the world: every {{rouge:ray}} starts there.'],
-        ['The {{ciel:sensor}}', 'A rectangle placed in front of the {{or:eye}} (1 unit = 1 mm). Its width and height give the image format.'],
+        ['The {{ciel:sensor}}', 'A rectangle placed in front of the {{or:eye}} (1 unit = 1 mm). The image keeps its format: its height in pixels is its width in pixels times the sensor height / width ratio, so that pixels stay square.'],
         ['The two edges of the {{ciel:sensor}}', 'Top edge to the right, left edge downwards (negative y: in 3D y goes up, in the image j goes down).'],
         ['The step of one pixel', 'Each edge divided by the number of pixels: from one cell to the next.'],
         ['The top-left corner of the {{ciel:sensor}}', 'From the {{or:eye}}: the focal length forward (−z), then half a sensor to the left and up.'],

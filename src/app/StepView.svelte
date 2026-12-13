@@ -88,13 +88,16 @@
   // L'onglet courant vient de l'en-tête (menu « Étape ») ; repli sur le premier s'il n'existe pas ici.
   const tab = $derived<Tab>(tabs.includes(lesson.tab) ? lesson.tab : 'concept');
   // Familles de rayons affichées dans la vue 3D. Rebonds et ciel n'existent qu'en path tracing.
-  let layers = $state({ camera: true, bounces: false, sky: false });
+  let layers = $state({ camera: true, bounces: false, sky: false, normals: false });
   const hasPaths = $derived((scene.render.integrator ?? 'path') === 'path');
+  // Étape 4 : le rendu peint les normales ; la vue 3D peut dessiner celles des points touchés.
+  const paintsNormals = $derived(scene.render.integrator === 'normals');
   // Avant l'antialiasing (un sample, pas de rebond), l'inspecteur parle avec les mots de la leçon (Victor, PR 55).
   const simpleInspector = $derived(!hasPaths && scene.render.samplesPerPixel === 1);
   const layerDefs = $derived(
     [
       { k: 'camera' as const, color: '#f2ecd8', label: t('layerCamera') },
+      ...(paintsNormals ? [{ k: 'normals' as const, color: 'linear-gradient(90deg, #ff7a7a, #7aff7a, #7a7aff)', label: t('layerNormals') }] : []),
       ...(hasPaths
         ? [
             { k: 'bounces' as const, color: '#ffa94d', label: t('layerBounces') },
@@ -318,7 +321,7 @@
       {#if inspection || step.backstage !== 'ppm'}
         <div class="inspector">
           {#if inspection}
-            <InspectorPanel {inspection} displayed={picked && picked.samples <= MAX_INSPECTED ? picked.displayed : null} {locale} simple={simpleInspector} oneSphere={scene.prims.length === 1} />
+            <InspectorPanel {inspection} displayed={picked && picked.samples <= MAX_INSPECTED ? picked.displayed : null} {locale} simple={simpleInspector} kinds={scene.prims.map((p) => (p.radius > 100 ? 'ground' : 'sphere'))} />
           {:else}
             <p class="hint">{t('pickHint')}</p>
           {/if}

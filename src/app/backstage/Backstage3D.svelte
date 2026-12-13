@@ -17,15 +17,15 @@
     inspection,
     renderWidth,
     primaryRays = 0,
-    layers = { camera: true, bounces: false, sky: false },
+    layers = { camera: true, bounces: false, sky: false, normals: false },
   }: {
     scene: Scene;
     inspection: Inspection | null;
     renderWidth: number;
     /** Nombre de rayons échantillonnés par ligne de pixels (0 = aucun). */
     primaryRays?: number;
-    /** Familles de rayons affichées : caméra, rebonds (GI), segments qui atteignent le ciel. */
-    layers?: { camera: boolean; bounces: boolean; sky: boolean };
+    /** Familles de rayons affichées : caméra, rebonds (GI), segments qui atteignent le ciel, normales aux points touchés. */
+    layers?: { camera: boolean; bounces: boolean; sky: boolean; normals?: boolean };
   } = $props();
 
   let host: HTMLDivElement;
@@ -33,6 +33,30 @@
   const BOUNCE = [1, 0.66, 0.3];
   const SKY = [0.56, 0.83, 1];
   const v3 = (v: Vec3) => new THREE.Vector3(v.x, v.y, v.z);
+
+  /** La normale peinte, comme dans le rendu de l'étape 4 : (n + 1) / 2. */
+  const paintedNormal = (nrm: Vec3): [number, number, number] => [0.5 * (nrm.x + 1), 0.5 * (nrm.y + 1), 0.5 * (nrm.z + 1)];
+  /** Longueur dessinée d'une normale : un quart du plus petit objet (le sol, immense, ne compte pas). */
+  function normalLength(scene: Scene) {
+    const radii = scene.prims.filter((p) => p.radius <= 100).map((p) => p.radius);
+    return Math.max(0.3, 0.25 * (radii.length ? Math.min(...radii) : 1));
+  }
+  /** Une petite flèche (tube + cône) au point touché, dans la direction de la normale, de sa couleur peinte. */
+  function normalArrow(group: THREE.Group, p: Vec3, nrm: Vec3, len: number) {
+    const [r, g, b] = paintedNormal(nrm);
+    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b) });
+    const A = v3(p);
+    const dir = v3(nrm).normalize();
+    const shaft = len * 0.7;
+    const rad = len * 0.035;
+    const tube = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, shaft, 8, 1, true), mat);
+    tube.position.copy(A).addScaledVector(dir, shaft / 2);
+    tube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(rad * 3, len * 0.3, 10), mat);
+    cone.position.copy(A).addScaledVector(dir, shaft + len * 0.15);
+    cone.quaternion.copy(tube.quaternion);
+    group.add(tube, cone);
+  }
 
   let renderer: THREE.WebGLRenderer;
   let camera3: THREE.PerspectiveCamera;
@@ -78,11 +102,18 @@
     });
     sceneGroup.add(inst);
     // Sols « sphère géante » du livre : dessinés comme un disque pour rester lisibles.
+    // Étape 4 : de la couleur de sa normale peinte (vers le haut → vert clair), comme dans le rendu.
+    const paintNormals = scene.render.integrator === 'normals';
     for (const p of big) {
       const [x, y, z] = p['xformOp:translate'];
       const disk = new THREE.Mesh(
         new THREE.CircleGeometry(40, 64),
-        new THREE.MeshStandardMaterial({ color: materialColor(scene, p['material:binding']), roughness: 1, transparent: true, opacity: 0.6 }),
+        new THREE.MeshStandardMaterial({
+          color: paintNormals ? new THREE.Color(0.5, 1, 0.5) : materialColor(scene, p['material:binding']),
+          roughness: 1,
+          transparent: true,
+          opacity: paintNormals ? 0.35 : 0.6,
+        }),
       );
       disk.rotation.x = -Math.PI / 2;
       disk.position.set(x, y + p.radius, z);
@@ -125,8 +156,11 @@
     );
     // Rayons primaires : un échantillon régulier de pixels. Un rayon qui touche un objet s'arrête
     // sur sa surface et prend sa couleur ; les autres continuent, colorés par le fond qu'ils voient.
-    if (primaryRays > 0 && (layers.camera || layers.bounces || layers.sky)) {
+    if (primaryRays > 0 && (layers.camera || layers.bounces || layers.sky || layers.normals)) {
       const cs = compileScene({ ...scene, camera: { ...scene.camera, imageWidth: width } });
+      // Étape 4 : le rendu peint la normale, les rayons prennent la même couleur.
+      const paintNormals = scene.render.integrator === 'normals';
+      const nLen = normalLength(scene);
       const tMin = scene.render.tMin;
       const cols = Math.min(primaryRays, W);
       const rows = Math.max(1, Math.min(H, Math.round((cols * H) / W)));
@@ -149,8 +183,10 @@
           if (hit) {
             const m = cs.spheres[hit.primIndex].material;
             c = m.type === 'dielectric' ? [1, 1, 1] : [...m.albedo];
+            if (paintNormals) c = paintedNormal(hit.normal);
             // Impact devant l'œil : le rayon s'arrête sur la surface.
             if (hit.t > 0) end = v3(hit.p);
+            if (layers.normals && hit.t > 0) normalArrow(cameraGroup, hit.p, hit.normal, nLen);
           } else {
             const dir = target.clone().sub(eye).normalize();
             const k = 0.5 * (dir.y + 1);
@@ -210,6 +246,8 @@
     const tubeMat = new THREE.MeshBasicMaterial({ color: PICK_RED });
     const positions: number[] = [];
     const escape = 6; // longueur dessinée d'un rayon qui part dans le fond
+    const paintNormals = scene.render.integrator === 'normals';
+    const nLen = normalLength(scene) * 1.4;
     let tubes = 0;
     for (const s of insp.samples) {
       for (const seg of s.path) {
@@ -230,6 +268,8 @@
             const dot = new THREE.Mesh(new THREE.SphereGeometry(radius * 2.2, 12, 8), tubeMat);
             dot.position.copy(B);
             pathGroup.add(dot);
+            // Étape 4 : la normale au point touché, de la couleur qu'elle donne au pixel.
+            if (paintNormals) normalArrow(pathGroup, seg.hit.p, seg.hit.normal, nLen);
           }
         } else positions.push(A.x, A.y, A.z, B.x, B.y, B.z);
       }

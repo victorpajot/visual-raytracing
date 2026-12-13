@@ -25,7 +25,8 @@ focal_length = 4.0
 #fr L'image : 8 pixels de large (le livre en utilise 400) ; sa hauteur suit le format du capteur.
 #en The image: 8 pixels wide (the book uses 400); its height follows the sensor's format.
 image_width = 8
-image_height = max(1, int(image_width * sensor_height / sensor_width))
+ratio = sensor_height / sensor_width
+image_height = max(1, int(image_width * ratio))
 
 eye = np.array([0.0, 0.0, 0.0])
 

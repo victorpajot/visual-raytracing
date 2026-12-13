@@ -29,7 +29,7 @@
         ["L'{{or:œil}}", "La caméra, au centre du monde : tous les {{rouge:rayons}} partent de là."],
         ['Le {{ciel:capteur}}', "Un rectangle posé devant l'{{or:œil}} (1 unité = 1 mm). L'image garde son format : sa hauteur en pixels, c'est sa largeur en pixels multipliée par le ratio hauteur / largeur du capteur, pour que les pixels restent carrés."],
         ['Les deux bords du {{ciel:capteur}}', "Bord du haut vers la droite, bord de gauche vers le bas (y négatif : en 3D y monte, dans l'image j descend)."],
-        ["Le pas d'un pixel", "Chaque bord divisé par le nombre de pixels : d'une case à la voisine."],
+        ["Le pas d'un pixel", "Chaque bord divisé par le nombre de pixels de l'image : d'une case à la voisine."],
         ['Le coin en haut à gauche du {{ciel:capteur}}', "Depuis l'{{or:œil}} : la focale vers l'avant (−z), puis un demi-capteur vers la gauche et vers le haut."],
         ['Le centre du pixel (0, 0)', "Depuis le coin, un demi-pas à droite et un demi-pas en bas : le milieu de la première case."],
         ['Le centre du pixel choisi', "i pas vers la droite, j pas vers le bas. La seule ligne qui change d'un pixel à l'autre."],
@@ -50,7 +50,7 @@
         ['The {{or:eye}}', 'The camera, at the centre of the world: every {{rouge:ray}} starts there.'],
         ['The {{ciel:sensor}}', 'A rectangle placed in front of the {{or:eye}} (1 unit = 1 mm). The image keeps its format: its height in pixels is its width in pixels times the sensor height / width ratio, so that pixels stay square.'],
         ['The two edges of the {{ciel:sensor}}', 'Top edge to the right, left edge downwards (negative y: in 3D y goes up, in the image j goes down).'],
-        ['The step of one pixel', 'Each edge divided by the number of pixels: from one cell to the next.'],
+        ['The step of one pixel', 'Each edge divided by the number of pixels of the image: from one cell to the next.'],
         ['The top-left corner of the {{ciel:sensor}}', 'From the {{or:eye}}: the focal length forward (−z), then half a sensor to the left and up.'],
         ['The centre of pixel (0, 0)', 'From the corner, half a step right and half a step down: the middle of the first cell.'],
         ['The centre of the chosen pixel', 'i steps right, j steps down. The only line that changes from one pixel to the next.'],
@@ -72,15 +72,16 @@
     [
       ['sensor_width', n(c.vw)],
       ['sensor_height', n(c.vh)],
-      [`height = trunc(${c.width} × sensor_height / sensor_width)`, String(c.height)],
+      ['image_width', String(c.width)],
+      ['image_height = trunc(image_width × sensor_height / sensor_width)', String(c.height)],
     ],
     [
       ['sensor_u = [sensor_width, 0, 0]', v3(c.u)],
       ['sensor_v = [0, −sensor_height, 0]', v3(c.v)],
     ],
     [
-      [`pixel_delta_u = sensor_u / ${c.width}`, v3(c.du)],
-      [`pixel_delta_v = sensor_v / ${c.height}`, v3(c.dv)],
+      ['pixel_delta_u = sensor_u / image_width', v3(c.du)],
+      ['pixel_delta_v = sensor_v / image_height', v3(c.dv)],
     ],
     [['upper_left = eye − [0, 0, focal_length] − sensor_u / 2 − sensor_v / 2', v3(c.ul)]],
     [['pixel00 = upper_left + 0.5 × (pixel_delta_u + pixel_delta_v)', v3(c.p00)]],
@@ -96,7 +97,7 @@
 
   // Chaque variable d'une formule renvoie à la ligne qui la calcule (clic → défilement + surbrillance).
   const DEFINED_AT: Record<string, number> = {
-    eye: 0, sensor_width: 1, sensor_height: 1, height: 1, sensor_u: 2, sensor_v: 2, pixel_delta_u: 3, pixel_delta_v: 3,
+    eye: 0, sensor_width: 1, sensor_height: 1, image_width: 1, image_height: 1, sensor_u: 2, sensor_v: 2, pixel_delta_u: 3, pixel_delta_v: 3,
     upper_left: 4, pixel00: 5, pixel_center: 6, direction: 7, length: 8, unit: 8,
   };
   type Part = { text: string; to?: number };

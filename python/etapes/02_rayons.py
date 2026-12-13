@@ -24,8 +24,8 @@ focal_length = 4.0
 
 #fr L'image : 8 pixels de large (le livre en utilise 400) ; sa hauteur suit le format du capteur.
 #en The image: 8 pixels wide (the book uses 400); its height follows the sensor's format.
-width = 8
-height = max(1, int(width * sensor_height / sensor_width))
+image_width = 8
+image_height = max(1, int(image_width * sensor_height / sensor_width))
 
 eye = np.array([0.0, 0.0, 0.0])
 
@@ -35,8 +35,8 @@ eye = np.array([0.0, 0.0, 0.0])
 #en and viewport_v) and the step from one pixel to the next.
 sensor_u = np.array([sensor_width, 0.0, 0.0])
 sensor_v = np.array([0.0, -sensor_height, 0.0])
-pixel_delta_u = sensor_u / width
-pixel_delta_v = sensor_v / height
+pixel_delta_u = sensor_u / image_width
+pixel_delta_v = sensor_v / image_height
 
 #fr Le centre du pixel en haut à gauche, d'où partent les deux boucles.
 #en The centre of the top-left pixel, where both loops start.
@@ -62,16 +62,16 @@ def ray_color(direction):
 #fr il part de l'œil et passe par le centre du pixel.
 #en The same grid as in step 1. For each pixel, a ray:
 #en it leaves the eye and goes through the centre of the pixel.
-image = [[[0.0, 0.0, 0.0] for i in range(width)] for j in range(height)]
-for j in range(height):
-    for i in range(width):
+image = [[[0.0, 0.0, 0.0] for i in range(image_width)] for j in range(image_height)]
+for j in range(image_height):
+    for i in range(image_width):
         pixel_center = pixel00 + i * pixel_delta_u + j * pixel_delta_v
         direction = pixel_center - eye
         image[j][i] = ray_color(direction).tolist()
 
 # @reprise 1
 with open("image.ppm", "w") as f:
-    f.write(f"P3\n{width} {height}\n255\n")
+    f.write(f"P3\n{image_width} {image_height}\n255\n")
     for row in image:
         for pixel in row:
             f.write(" ".join(str(int(255.999 * c)) for c in pixel) + "\n")

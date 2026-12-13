@@ -53,7 +53,7 @@
   const legend = $derived.by((): [string, string][] => {
     switch (k) {
       case 0: return [['red', `eye = ${v3(c.eye)}`], ['dim', `${t.front} · ${t.units}`]];
-      case 1: return [['red', `sensor_width = ${n(c.vw)}   sensor_height = ${n(c.vh)}`], ['tx', `${t.image} ${c.width} × ${c.height} px`]];
+      case 1: return [['red', `sensor_width = ${n(c.vw)}   sensor_height = ${n(c.vh)}`], ['tx', `image_width = ${c.width}   image_height = ${c.height} px`]];
       case 2: return [['red', `sensor_u = ${v3(c.u)}`], ['red', `sensor_v = ${v3(c.v)} · ${t.down}`]];
       case 3: return [['red', `pixel_delta_u = ${v3(c.du)}`], ['red', `pixel_delta_v = ${v3(c.dv)}`], ...(real ? [] : [['dim', t.simple] as [string, string]])];
       case 4: return [['or', '① − [0, 0, focal_length]    ② − sensor_u / 2'], ['or', '③ − sensor_v / 2'], ['red', `upper_left = ${v3(c.ul)}`]];

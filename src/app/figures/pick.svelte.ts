@@ -7,3 +7,6 @@ export const pick = $state({ i: 2, j: 1 });
 
 /** L'étape 3 recentre le pixel à sa première visite (un pixel qui touche la sphère), une seule fois. */
 export const sphereVisit = { done: false };
+
+/** L'étape 4 choisit à sa première visite un pixel qui touche la sphère ET dont le rayon atteindrait le sol (bas de la sphère), une seule fois. */
+export const normalsVisit = { done: false };

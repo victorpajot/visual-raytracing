@@ -1,0 +1,172 @@
+/** Étape 4 — Normales et plusieurs objets (chapitres 6 et 7). */
+import { sphere, type Scene } from '../../engine/scene';
+import type { StepModule } from '../types';
+import python from '../../../python/etapes/04_normales.py?raw';
+import { FOCAL_LENGTH, SENSOR_HEIGHT, SENSOR_WIDTH } from '../../app/figures/rayPixel';
+import { SPHERE_RADIUS, SPHERE_Z } from '../../app/figures/sphereHit';
+import { GROUND_CENTER, GROUND_RADIUS } from '../../app/figures/normals';
+
+export const step: StepModule = {
+  id: 'normales',
+  order: 104,
+  book: { volume: 1, chapter: 6, chapterTo: 7, version: '4.0.2', anchor: 'surfacenormalsandmultipleobjects' },
+  params: [
+    { id: 'sphereZ', kind: 'range', min: -20, max: 15, step: 0.5, default: SPHERE_Z, primary: true },
+    { id: 'sphereY', kind: 'range', min: -6, max: 6, step: 0.5, default: 0 },
+    { id: 'width', kind: 'range', min: 1, max: 400, step: 1, default: 32 },
+    { id: 'rays', kind: 'range', min: 0, max: 24, step: 1, default: 12, tabs: ['backstage'] },
+    { id: 'rayAngle', kind: 'range', min: -45, max: 45, step: 0.5, default: -15, tabs: ['backstage'] },
+  ],
+  // La caméra et la sphère de l'étape 3, plus le sol du livre à la même échelle : une sphère de
+  // rayon 1000 posée juste sous la première (le livre : 100, sous une sphère de 0,5). Chapitre 6 :
+  // on ne garde que les intersections devant l'œil (t > 0), et chaque pixel est peint avec la normale.
+  scene: (v): Scene => ({
+    camera: {
+      aspectRatio: SENSOR_WIDTH / SENSOR_HEIGHT,
+      imageWidth: Number(v.width),
+      vfov: (2 * Math.atan(SENSOR_HEIGHT / 2 / FOCAL_LENGTH) * 180) / Math.PI,
+      lookfrom: [0, 0, 0],
+      lookat: [0, 0, -1],
+      vup: [0, 1, 0],
+      defocusAngle: 0,
+      focusDist: FOCAL_LENGTH,
+    },
+    render: { samplesPerPixel: 1, maxDepth: 1, seed: 0, tMin: 0, integrator: 'normals', jitter: false, gamma: false },
+    materials: { '/World/Looks/grey': { type: 'lambertian', albedo: [0.5, 0.5, 0.5] } },
+    prims: [
+      sphere('/World/sphere', [0, Number(v.sphereY), Number(v.sphereZ)], SPHERE_RADIUS, '/World/Looks/grey'),
+      sphere('/World/ground', GROUND_CENTER, GROUND_RADIUS, '/World/Looks/grey'),
+    ],
+  }),
+  resolution: 'scene',
+  bookValues: { width: 400 },
+  presets: [
+    { label: '1 px', values: { width: 1 } },
+    { label: '2 × 1', values: { width: 2 } },
+    { label: '4 × 2', values: { width: 4 } },
+    { label: '8 × 4', values: { width: 8 } },
+    { label: '16 × 8', values: { width: 16 } },
+    { label: '32 × 16', values: { width: 32 } },
+    { label: '64 × 32', values: { width: 64 } },
+  ],
+  backstage: '3d',
+  backstageExtra: 'section2d',
+  backstageOptions: (v) => ({ primaryRays: Number(v.rays), sectionRayAngle: Number(v.rayAngle) }),
+  requires: [],
+  python: { file: 'python/etapes/04_normales.py', source: python },
+  ideaFigures: { 0: 'normalBasics', 1: 'normalPaint', 2: 'closestHit' },
+  texts: {
+    fr: {
+      title: 'Normales et plusieurs objets',
+      ideas: [
+        "**La normale : le vecteur qui pointe vers l'extérieur au point touché.** Sur une sphère, c'est la direction du {{violet:centre}} vers le point, ramenée à la longueur un. Elle dit de quel côté regarde la surface : tout l'éclairage, plus tard, en dépendra.",
+        "**Pour voir une normale, on la peint.** Ses trois composantes peuvent être négatives, or une couleur ne l'est pas : le même fit qu'à l'étape Rayons et caméra les ramène dans la plage d'une couleur. C'est la passe de normales, l'AOV N que l'on sort en EXR.",
+        "**Plusieurs objets : le plus proche gagne.** Chaque {{rouge:rayon}} teste tous les objets et garde le plus petit t positif, devant l'{{or:œil}} : le premier objet rencontré cache les autres. Le sol du livre est une sphère énorme, la même formule sert pour tout.",
+      ],
+      cases: [
+        { title: 'La normale au point touché', worked: 'normalAt' },
+        { title: 'Peindre la normale', worked: 'normalPaint' },
+        { title: 'Deux sphères : la plus proche gagne', text: "Le sol est une deuxième sphère, énorme. Un {{rouge:rayon}} peut toucher les deux : il faut choisir laquelle on voit.", worked: 'closest' },
+      ],
+      code:
+        "`hit_sphere` rend maintenant t, le nombre de pas jusqu'au point touché, au lieu de oui ou non, avec l'écriture h = −b/2 ; `normal_at` calcule la normale, `normal_color` la peint. La boucle parcourt la liste `spheres` et garde le plus proche. Les lignes reprises de l'étape 2 (la caméra, le fond) sont repliées.{{livre:Au chapitre 7, le livre range la caméra dans une classe camera : même code, mieux rangé. Ici, les lignes de l'étape 2 restent telles quelles.}}",
+      render:
+        "Chaque pixel est peint avec la normale du point touché : rose quand elle regarde vers la droite, vert clair vers le haut, bleu clair vers toi. Le sol, vert clair, est le dessus d'une sphère énorme. Pousse la sphère derrière l'{{or:œil}} : cette fois elle disparaît, car on ne garde que t > 0.{{livre:Image 5 du chapitre 6.}}",
+      backstage:
+        "En 3D, la caméra, la sphère, le sol (qui dépasse du cadre) et des rayons qui s'arrêtent sur le premier objet rencontré. Clique sur un pixel du rendu pour voir son rayon.\n\nEn dessous, la coupe dans le plan vertical de la caméra : la sphère et le rayon étudié (réglage « Angle du rayon en coupe », dans Réglages en bas).",
+      formulaSection: {
+        expr: 't = (h − √(h² − a·c)) / a   avec   h = {{rouge:d}}·({{violet:C}} − {{or:œil}})   puis   P = {{or:œil}} + t·{{rouge:d}}   n = (P − {{violet:C}}) / {{vert:r}}   couleur = (n + 1) / 2',
+        read: "« À combien de pas le {{rouge:rayon}} touche-t-il, et de quel côté regarde la surface, là ? » Le plus petit t devant l'{{or:œil}}, le point P, puis la normale n, peinte en couleur.",
+        derivation: [
+          { text: "L'équation de l'étape 3, avec ses trois nombres a, b, c. On cherche t, le nombre de pas jusqu'à la sphère.", math: 'a·t² + b·t + c = 0' },
+          { text: "La formule des solutions d'une équation du second degré : deux solutions, d'où le ±.", math: 't = (−b ± √(b² − 4·a·c)) / (2·a)' },
+          { text: 'b = −2·{{rouge:d}}·oc contient un −2 qui va se simplifier. On pose h = {{rouge:d}}·oc, donc b = −2·h, et on remplace b.', math: 't = (2·h ± √(4·h² − 4·a·c)) / (2·a)' },
+          { text: 'Sous la racine, 4 est en facteur : √(4·(h² − a·c)) = 2·√(h² − a·c).', math: 't = (2·h ± 2·√(h² − a·c)) / (2·a)' },
+          { text: 'Tout le haut a 2 en facteur, comme le bas : on simplifie par 2.', math: 't = (h ± √(h² − a·c)) / a' },
+          { text: "Deux solutions : l'entrée (le −, le plus petit t) et la sortie (le +). On garde l'entrée si elle est devant l'{{or:œil}}, t > 0 ; sinon la sortie, si elle est devant (l'{{or:œil}} est dans la sphère) ; sinon le {{rouge:rayon}} rate.", math: 't = (h − √(h² − a·c)) / a' },
+          { text: "Le point touché, comme à l'étape 2 : t pas le long du {{rouge:rayon}}.", math: 'P = {{or:œil}} + t·{{rouge:d}}' },
+          { text: "La normale : le vecteur du {{violet:centre}} au point touché. P est sur la sphère, donc ce vecteur a pour longueur {{vert:r}} ; on le divise par {{vert:r}} pour qu'il ait la longueur 1.", math: 'n = (P − {{violet:C}}) / {{vert:r}}' },
+          { text: 'Chaque composante de n est entre −1 et 1 ; on ajoute 1 (entre 0 et 2) et on divise par 2 (entre 0 et 1) : une couleur.', math: 'couleur = (n + 1) / 2' },
+        ],
+        terms: [
+          { sym: 'h', name: 'la moitié de −b', text: "{{rouge:d}}·oc, avec oc = {{violet:C}} − {{or:œil}} comme à l'étape 3. Positif si la sphère est devant le {{rouge:rayon}}, négatif si elle est derrière." },
+          { sym: 'a, c', name: "les deux autres nombres de l'étape 3", text: 'a = {{rouge:d}}·{{rouge:d}} et c = oc·oc − {{vert:r}}². Rien de nouveau.' },
+          { sym: 't', name: "le nombre de pas jusqu'au point touché", text: "Le plus petit des deux, s'il est devant l'{{or:œil}} (t > 0) : l'entrée dans la sphère." },
+          { sym: 'P', name: 'le point touché', text: "Le point du {{rouge:rayon}} à t pas : {{or:œil}} + t·{{rouge:d}}, le P(t) de l'étape 2." },
+          { sym: 'n', name: 'la normale', text: 'Le vecteur de {{violet:C}} à P, divisé par {{vert:r}} : longueur 1, vers l’extérieur.' },
+          { sym: 'couleur', name: 'la normale peinte', text: 'Chaque composante de n ramenée de −1..1 à 0..1 : x fait le rouge, y le vert, z le bleu.' },
+        ],
+        ops: [
+          { sym: '√', name: 'la racine carrée', text: "Le contraire du carré : √(h² − a·c) est le nombre positif dont le carré vaut h² − a·c. Elle n'existe que si h² − a·c ≥ 0 : c'est le discriminant de l'étape 3 divisé par 4, même signe." },
+          { sym: '(P − C) / r', name: 'diviser un vecteur par un nombre', text: 'Chaque composante divisée par {{vert:r}}. Comme P est sur la sphère, P − {{violet:C}} a pour longueur {{vert:r}} : divisé par {{vert:r}}, il a pour longueur 1 (normalize, dans Houdini comme dans Nuke).' },
+          { sym: '(n + 1) / 2', name: 'ajouter un nombre à un vecteur', text: "On ajoute 1 à chaque composante, puis on divise chacune par 2 : le fit range de l'étape 2, trois fois (numpy le fait d'un coup, c'est le broadcasting)." },
+        ],
+        example:
+          "pixel (16, 11) : {{rouge:d}} = [0.25, −1.75, −4], oc = [0, 0, −10]. a = 19.13, h = 40, c = 75. h² − a·c = 165.6, √ = 12.87. t = (40 − 12.87) / 19.13 = 1.419 (la sortie serait à 2.764). P = [0.3546, −2.483, −5.674]. P − {{violet:C}} = [0.3546, −2.483, 4.326], n = [0.07093, −0.4965, 0.8651]. couleur = [0.5355, 0.2517, 0.9326] : un bleu violacé, la normale regarde surtout vers nous (z) et un peu vers le bas (y négatif).",
+      },
+      params: {
+        sphereZ: 'Position de la sphère (z)',
+        sphereY: 'Position de la sphère (y)',
+        width: 'Largeur de l’image (pixels)',
+        rays: 'Rayons affichés par ligne',
+        rayAngle: 'Angle du rayon en coupe (°)',
+      },
+    },
+    en: {
+      title: 'Normals and multiple objects',
+      ideas: [
+        '**The normal: the vector that points outwards at the hit point.** On a sphere, it is the direction from the {{violet:centre}} to the point, scaled to length one. It says which way the surface faces: all the lighting, later, will depend on it.',
+        '**To see a normal, we paint it.** Its three components can be negative, and a colour cannot: the same fit as in the Rays and camera step brings them into the range of a colour. That is the normal pass, the N AOV we write out in EXR.',
+        '**Several objects: the closest wins.** Each {{rouge:ray}} tests every object and keeps the smallest positive t, ahead of the {{or:eye}}: the first object met hides the others. The ground in the book is a huge sphere, the same formula serves for everything.',
+      ],
+      cases: [
+        { title: 'The normal at the hit point', worked: 'normalAt' },
+        { title: 'Painting the normal', worked: 'normalPaint' },
+        { title: 'Two spheres: the closest wins', text: 'The ground is a second sphere, a huge one. A {{rouge:ray}} can hit both: we have to choose which one we see.', worked: 'closest' },
+      ],
+      code:
+        '`hit_sphere` now returns t, the number of steps to the hit point, instead of yes or no, written with h = −b/2; `normal_at` computes the normal, `normal_color` paints it. The loop goes through the `spheres` list and keeps the closest. Lines reused from step 2 (the camera, the background) are folded.{{livre:In chapter 7 the book moves the camera into a camera class: same code, better organised. Here, the lines from step 2 stay as they are.}}',
+      render:
+        'Each pixel is painted with the normal of the hit point: pink when it faces right, light green when it faces up, light blue when it faces you. The ground, light green, is the top of a huge sphere. Push the sphere behind the {{or:eye}}: this time it disappears, because only t > 0 is kept.{{livre:Image 5 of chapter 6.}}',
+      backstage:
+        'In 3D, the camera, the sphere, the ground (which spills out of the frame) and rays that stop on the first object they meet. Click a pixel in the render to see its ray.\n\nBelow, the section in the camera’s vertical plane: the sphere and the studied ray (setting “Section ray angle”, in Controls at the bottom).',
+      formulaSection: {
+        expr: 't = (h − √(h² − a·c)) / a   with   h = {{rouge:d}}·({{violet:C}} − {{or:eye}})   then   P = {{or:eye}} + t·{{rouge:d}}   n = (P − {{violet:C}}) / {{vert:r}}   colour = (n + 1) / 2',
+        read: '“How many steps until the {{rouge:ray}} hits, and which way does the surface face there?” The smallest t ahead of the {{or:eye}}, the point P, then the normal n, painted as a colour.',
+        derivation: [
+          { text: 'The equation from step 3, with its three numbers a, b, c. We look for t, the number of steps to the sphere.', math: 'a·t² + b·t + c = 0' },
+          { text: 'The formula for the solutions of a quadratic equation: two solutions, hence the ±.', math: 't = (−b ± √(b² − 4·a·c)) / (2·a)' },
+          { text: 'b = −2·{{rouge:d}}·oc contains a −2 that is about to cancel. Let h = {{rouge:d}}·oc, so b = −2·h, and replace b.', math: 't = (2·h ± √(4·h² − 4·a·c)) / (2·a)' },
+          { text: 'Under the root, 4 is a common factor: √(4·(h² − a·c)) = 2·√(h² − a·c).', math: 't = (2·h ± 2·√(h² − a·c)) / (2·a)' },
+          { text: 'The whole top has 2 as a factor, like the bottom: simplify by 2.', math: 't = (h ± √(h² − a·c)) / a' },
+          { text: 'Two solutions: the entry (the −, the smallest t) and the exit (the +). Keep the entry if it is ahead of the {{or:eye}}, t > 0; else the exit, if it is ahead (the {{or:eye}} is inside the sphere); else the {{rouge:ray}} misses.', math: 't = (h − √(h² − a·c)) / a' },
+          { text: 'The hit point, as in step 2: t steps along the {{rouge:ray}}.', math: 'P = {{or:eye}} + t·{{rouge:d}}' },
+          { text: 'The normal: the vector from the {{violet:centre}} to the hit point. P is on the sphere, so this vector has length {{vert:r}}; divide it by {{vert:r}} so that it has length 1.', math: 'n = (P − {{violet:C}}) / {{vert:r}}' },
+          { text: 'Each component of n is between −1 and 1; add 1 (between 0 and 2) and divide by 2 (between 0 and 1): a colour.', math: 'colour = (n + 1) / 2' },
+        ],
+        terms: [
+          { sym: 'h', name: 'half of −b', text: '{{rouge:d}}·oc, with oc = {{violet:C}} − {{or:eye}} as in step 3. Positive if the sphere is ahead of the {{rouge:ray}}, negative if it is behind.' },
+          { sym: 'a, c', name: 'the two other numbers from step 3', text: 'a = {{rouge:d}}·{{rouge:d}} and c = oc·oc − {{vert:r}}². Nothing new.' },
+          { sym: 't', name: 'the number of steps to the hit point', text: 'The smaller of the two, if it is ahead of the {{or:eye}} (t > 0): the entry into the sphere.' },
+          { sym: 'P', name: 'the hit point', text: 'The point of the {{rouge:ray}} at t steps: {{or:eye}} + t·{{rouge:d}}, the P(t) of step 2.' },
+          { sym: 'n', name: 'the normal', text: 'The vector from {{violet:C}} to P, divided by {{vert:r}}: length 1, outwards.' },
+          { sym: 'colour', name: 'the painted normal', text: 'Each component of n brought from −1..1 to 0..1: x makes red, y green, z blue.' },
+        ],
+        ops: [
+          { sym: '√', name: 'the square root', text: 'The opposite of squaring: √(h² − a·c) is the positive number whose square is h² − a·c. It only exists if h² − a·c ≥ 0: that is the discriminant from step 3 divided by 4, same sign.' },
+          { sym: '(P − C) / r', name: 'dividing a vector by a number', text: 'Each component divided by {{vert:r}}. Since P is on the sphere, P − {{violet:C}} has length {{vert:r}}: divided by {{vert:r}}, it has length 1 (normalize, in Houdini as in Nuke).' },
+          { sym: '(n + 1) / 2', name: 'adding a number to a vector', text: 'Add 1 to each component, then divide each by 2: the fit range from step 2, three times (numpy does it at once, that is broadcasting).' },
+        ],
+        example:
+          'pixel (16, 11): {{rouge:d}} = [0.25, −1.75, −4], oc = [0, 0, −10]. a = 19.13, h = 40, c = 75. h² − a·c = 165.6, √ = 12.87. t = (40 − 12.87) / 19.13 = 1.419 (the exit would be at 2.764). P = [0.3546, −2.483, −5.674]. P − {{violet:C}} = [0.3546, −2.483, 4.326], n = [0.07093, −0.4965, 0.8651]. colour = [0.5355, 0.2517, 0.9326]: a purplish blue, the normal mostly faces us (z) and a little downwards (negative y).',
+      },
+      params: {
+        sphereZ: 'Sphere position (z)',
+        sphereY: 'Sphere position (y)',
+        width: 'Image width (pixels)',
+        rays: 'Rays shown per row',
+        rayAngle: 'Section ray angle (°)',
+      },
+    },
+  },
+};

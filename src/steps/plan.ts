@@ -41,8 +41,8 @@ export const plan: PlannedStep[] = [
     chapters: '5',
     title: { fr: 'Une sphère', en: 'A sphere' },
     teaser: {
-      fr: "Le premier objet : un rayon touche, frôle ou rate la sphère, selon le signe d'un seul nombre.",
-      en: 'The first object: a ray hits, grazes or misses the sphere, depending on the sign of a single number.',
+      fr: "Le premier objet : un rayon touche, frôle ou rate la sphère, et c'est le discriminant qui le dit.",
+      en: 'The first object: a ray hits, grazes or misses the sphere, and the discriminant tells which.',
     },
   },
   {

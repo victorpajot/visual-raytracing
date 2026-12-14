@@ -76,7 +76,7 @@ export const step: StepModule = {
         "En 3D, la caméra, la sphère, le sol (qui dépasse du cadre) et des rayons qui s'arrêtent sur le premier objet rencontré, chacun de la couleur de la normale qu'il voit. Coche « Normales (peintes) » pour dessiner la normale à chaque point touché. Clique sur un pixel du rendu pour voir son rayon et sa normale.\n\nEn dessous, la coupe dans le plan vertical de la caméra : la sphère, le sol et le rayon étudié (réglage « Angle du rayon en coupe », dans Réglages en bas), avec t pour chaque objet, le gagnant et sa normale.",
       formulaSection: {
         expr: 't = (h − √(h² − a·c)) / a   avec   h = {{rouge:d}}·({{violet:C}} − {{or:œil}})   puis   P = {{or:œil}} + t·{{rouge:d}}   n = (P − {{violet:C}}) / {{vert:r}}   couleur = (n + 1) / 2',
-        read: "« À combien de pas le {{rouge:rayon}} touche-t-il, et de quel côté regarde la surface, là ? » Le plus petit t devant l'{{or:œil}}, le point P, puis la normale n, peinte en couleur.",
+        read: "« À combien de pas le {{rouge:rayon}} touche-t-il, et de quel côté regarde la surface ? » Le plus petit t devant l'{{or:œil}}, le point P, puis la normale n, peinte en couleur.",
         derivation: [
           { text: "L'équation de l'étape 3, avec ses trois nombres a, b, c. On cherche t, le nombre de pas jusqu'à la sphère.", math: 'a·t² + b·t + c = 0' },
           { text: "La formule des solutions d'une équation du second degré : deux solutions, d'où le ±.", math: 't = (−b ± √(b² − 4·a·c)) / (2·a)' },
@@ -132,7 +132,7 @@ export const step: StepModule = {
         'In 3D, the camera, the sphere, the ground (which spills out of the frame) and rays that stop on the first object they meet, each in the colour of the normal it sees. Tick “Normals (painted)” to draw the normal at every hit point. Click a pixel in the render to see its ray and its normal.\n\nBelow, the section in the camera’s vertical plane: the sphere, the ground and the studied ray (setting “Section ray angle”, in Controls at the bottom), with t for each object, the winner and its normal.',
       formulaSection: {
         expr: 't = (h − √(h² − a·c)) / a   with   h = {{rouge:d}}·({{violet:C}} − {{or:eye}})   then   P = {{or:eye}} + t·{{rouge:d}}   n = (P − {{violet:C}}) / {{vert:r}}   colour = (n + 1) / 2',
-        read: '“How many steps until the {{rouge:ray}} hits, and which way does the surface face there?” The smallest t ahead of the {{or:eye}}, the point P, then the normal n, painted as a colour.',
+        read: '“How many steps until the {{rouge:ray}} hits, and which way does the surface face?” The smallest t ahead of the {{or:eye}}, the point P, then the normal n, painted as a colour.',
         derivation: [
           { text: 'The equation from step 3, with its three numbers a, b, c. We look for t, the number of steps to the sphere.', math: 'a·t² + b·t + c = 0' },
           { text: 'The formula for the solutions of a quadratic equation: two solutions, hence the ±.', math: 't = (−b ± √(b² − 4·a·c)) / (2·a)' },

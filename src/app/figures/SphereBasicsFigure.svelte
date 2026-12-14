@@ -3,12 +3,13 @@
    * Une sphère, c'est deux données : son centre (violet) et son rayon (vert), la distance du centre
    * à n'importe quel point de sa surface. Le même code couleur que dans le texte de l'idée.
    */
+  import Prose from '../Prose.svelte';
   import type { Locale } from '../../steps/types';
 
   let { locale }: { locale: Locale } = $props();
   const L = {
-    fr: { center: 'centre', radius: 'rayon', surface: 'surface', caption: 'Tous les points de la surface sont à la distance r de C.' },
-    en: { center: 'centre', radius: 'radius', surface: 'surface', caption: 'Every point of the surface is at distance r from C.' },
+    fr: { center: 'centre', radius: 'rayon', surface: 'surface', caption: 'Tous les points de la surface sont à la distance {{vert:r}} de {{violet:C}}.' },
+    en: { center: 'centre', radius: 'radius', surface: 'surface', caption: 'Every point of the surface is at distance {{vert:r}} from {{violet:C}}.' },
   };
   const tx = $derived(L[locale]);
 
@@ -37,7 +38,7 @@
     <text x={C.x} y={C.y + 24} text-anchor="middle" class="label violet">{tx.center} C</text>
     <text x={C.x + R + 8} y={C.y + 60} class="dim">{tx.surface}</text>
   </svg>
-  <figcaption>{tx.caption}</figcaption>
+  <figcaption><Prose text={tx.caption} inline /></figcaption>
 </figure>
 
 <style>

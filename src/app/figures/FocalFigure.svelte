@@ -4,6 +4,8 @@
    * focale, et l'image s'y forme à l'envers. Un moteur de rendu 3D pose le capteur devant l'œil, à la même
    * distance : mêmes rayons, même angle de vue, image à l'endroit.
    */
+  import { plainText } from '../proseText';
+  import Prose from '../Prose.svelte';
   import type { Locale } from '../../steps/types';
 
   let { locale }: { locale: Locale } = $props();
@@ -31,7 +33,7 @@
 </script>
 
 <figure>
-  <svg viewBox="0 0 720 320" role="img" aria-label={tx.caption}>
+  <svg viewBox="0 0 720 320" role="img" aria-label={plainText(tx.caption)}>
     <!-- Silhouette de personnage : pieds en (x, feet), tête vers feet + h (h < 0 : debout, h > 0 : à l'envers). -->
     {#snippet person(x: number, feet: number, h: number, cls: string)}
       <g class="person {cls}" transform="translate({x} {feet}) scale({Math.abs(h)} {h})">
@@ -75,7 +77,7 @@
     <text class="dim" x={(RX + O.x) / 2} y={O.y + H + 34} text-anchor="middle">{tx.focal}</text>
     <text class="dim" x={(O.x + BX) / 2} y={O.y + H + 34} text-anchor="middle">{tx.focal2}</text>
   </svg>
-  <figcaption>{tx.caption}</figcaption>
+  <figcaption><Prose text={tx.caption} inline /></figcaption>
 </figure>
 
 <style>

@@ -4,6 +4,8 @@
    * avec les réglages courants (mêmes noms que dans python/etapes/02_rayons.py).
    * Schéma vu de face : le capteur, son coin, ses bords et le centre du pixel (0, 0).
    */
+  import Tspans from './Tspans.svelte';
+  import { plainText } from '../proseText';
   import type { Locale, ParamValues } from '../../steps/types';
   import { rayPixel, n, v3, cssColor, mul } from './rayPixel';
   import RayStepFigure from './RayStepFigure.svelte';
@@ -28,14 +30,14 @@
         `Image de ${w} × ${h} pixels. Clique une case pour choisir le pixel.`,
       steps: [
         ["L'{{or:œil}}", "La caméra, au centre du monde : tous les {{rouge:rayons}} partent de là."],
-        ['Le {{ciel:capteur}}', "Un rectangle posé devant l'{{or:œil}} (1 unité = 1 mm). L'image garde son format : sa hauteur en pixels, c'est sa largeur en pixels multipliée par le ratio hauteur / largeur du capteur, pour que les pixels restent carrés."],
+        ['Le {{ciel:capteur}}', "Un rectangle posé devant l'{{or:œil}} (1 unité = 1 mm). L'image garde son format : sa hauteur en pixels, c'est sa largeur en pixels multipliée par le ratio hauteur / largeur du {{ciel:capteur}}, pour que les pixels restent carrés."],
         ['Les deux bords du {{ciel:capteur}}', "Bord du haut vers la droite, bord de gauche vers le bas (y négatif : en 3D y monte, dans l'image j descend)."],
         ["Le pas d'un pixel", "Chaque bord divisé par le nombre de pixels de l'image : d'une case à la voisine."],
         ['Le coin en haut à gauche du {{ciel:capteur}}', "Depuis l'{{or:œil}} : la focale vers l'avant (−z), puis un demi-capteur vers la gauche et vers le haut."],
         ['Le centre du pixel (0, 0)', "Depuis le coin, un demi-pas à droite et un demi-pas en bas : le milieu de la première case."],
         ['Le centre du pixel choisi', "i pas vers la droite, j pas vers le bas. La seule ligne qui change d'un pixel à l'autre."],
-        ['La direction du {{rouge:rayon}}', "Le vecteur de l'{{or:œil}} au centre de la case. Le {{rouge:rayon}} : œil + {{lime:t}} · direction."],
-        ['La hauteur du {{rouge:rayon}}', "On ramène la direction à la longueur 1 : unit. Sa composante y est la hauteur du rayon : −1 s'il pointe droit vers le bas, 1 droit vers le haut, 0 à l'horizontale."],
+        ['La direction du {{rouge:rayon}}', "Le vecteur de l'{{or:œil}} au centre de la case. Le {{rouge:rayon}} : {{or:œil}} + {{lime:t}} · {{rouge:direction}}."],
+        ['La hauteur du {{rouge:rayon}}', "On ramène la {{rouge:direction}} à la longueur 1 : unit. Sa composante y est la hauteur du rayon : −1 s'il pointe droit vers le bas, 1 droit vers le haut, 0 à l'horizontale."],
         ['Le fit : de −1..1 à 0..1', "Pour doser un mélange de deux couleurs il faut un nombre a entre 0 et 1, or y va de −1 à 1. On décale : y + 1 va de 0 à 2. On divise par 2 : a = (y + 1) / 2 va de 0 à 1. C'est un fit range (Houdini) ou un remap (Nuke) de la plage −1..1 vers 0..1 : y = −1 donne a = 0, y = 0 donne a = 0,5, y = 1 donne a = 1."],
         ['Le mélange', "a dose le mélange, composante par composante : (1 − a) parts de blanc et a parts de bleu. a = 0 : tout blanc. a = 1 : tout bleu. Entre les deux, le dégradé (un lerp, le mix d'un nœud de shading)."],
       ],
@@ -43,22 +45,22 @@
       parts: ['Le capteur et ses pixels', 'Le pixel choisi et son rayon'], lines: (k: number) => `${k} lignes`,
       from: (i: number, j: number) => `Pour le pixel (${i}, ${j}) choisi au cas 1 :`,
       key: 'Code couleur', keys: ['œil', 'capteur', 'résultat de la ligne', 'pas intermédiaires'],
-      corner: 'coin', eyeMark: "l'œil est derrière ce point", p00: 'pixel (0, 0)',
-      caption: "Le capteur vu de face, depuis l'œil.",
+      corner: 'coin', eyeMark: "l'{{or:œil}} est derrière ce point", p00: 'pixel (0, 0)',
+      caption: "Le {{ciel:capteur}} vu de face, depuis l'{{or:œil}}.",
     },
     en: {
       intro: (w: number, h: number) =>
         `Image of ${w} × ${h} pixels. Click a cell to pick the pixel.`,
       steps: [
         ['The {{or:eye}}', 'The camera, at the centre of the world: every {{rouge:ray}} starts there.'],
-        ['The {{ciel:sensor}}', 'A rectangle placed in front of the {{or:eye}} (1 unit = 1 mm). The image keeps its format: its height in pixels is its width in pixels times the sensor height / width ratio, so that pixels stay square.'],
+        ['The {{ciel:sensor}}', 'A rectangle placed in front of the {{or:eye}} (1 unit = 1 mm). The image keeps its format: its height in pixels is its width in pixels times the {{ciel:sensor}} height / width ratio, so that pixels stay square.'],
         ['The two edges of the {{ciel:sensor}}', 'Top edge to the right, left edge downwards (negative y: in 3D y goes up, in the image j goes down).'],
         ['The step of one pixel', 'Each edge divided by the number of pixels of the image: from one cell to the next.'],
         ['The top-left corner of the {{ciel:sensor}}', 'From the {{or:eye}}: the focal length forward (−z), then half a sensor to the left and up.'],
         ['The centre of pixel (0, 0)', 'From the corner, half a step right and half a step down: the middle of the first cell.'],
         ['The centre of the chosen pixel', 'i steps right, j steps down. The only line that changes from one pixel to the next.'],
-        ['The {{rouge:ray}} direction', 'The vector from the {{or:eye}} to the centre of the cell. The {{rouge:ray}}: eye + {{lime:t}} · direction.'],
-        ['The height of the {{rouge:ray}}', 'We scale the direction to length 1: unit. Its y component is the height of the ray: −1 if it points straight down, 1 straight up, 0 when level.'],
+        ['The {{rouge:ray}} direction', 'The vector from the {{or:eye}} to the centre of the cell. The {{rouge:ray}}: {{or:eye}} + {{lime:t}} · {{rouge:direction}}.'],
+        ['The height of the {{rouge:ray}}', 'We scale the {{rouge:direction}} to length 1: unit. Its y component is the height of the ray: −1 if it points straight down, 1 straight up, 0 when level.'],
         ['The fit: from −1..1 to 0..1', 'To set the amount of a mix of two colours we need a number a between 0 and 1, but y goes from −1 to 1. We shift it: y + 1 goes from 0 to 2. We divide by 2: a = (y + 1) / 2 goes from 0 to 1. That is a fit range (Houdini) or a remap (Nuke) from the range −1..1 to 0..1: y = −1 gives a = 0, y = 0 gives a = 0.5, y = 1 gives a = 1.'],
         ['The mix', 'a sets the mix, component by component: (1 − a) parts of white and a parts of blue. a = 0: all white. a = 1: all blue. In between, the gradient (a lerp, the mix of a shading node).'],
       ],
@@ -66,8 +68,8 @@
       parts: ['The sensor and its pixels', 'The chosen pixel and its ray'], lines: (k: number) => `${k} lines`,
       from: (i: number, j: number) => `For pixel (${i}, ${j}), chosen in case 1:`,
       key: 'Colour code', keys: ['eye', 'sensor', 'result of the line', 'intermediate steps'],
-      corner: 'corner', eyeMark: 'the eye is behind this point', p00: 'pixel (0, 0)',
-      caption: 'The sensor seen from the front, from the eye.',
+      corner: 'corner', eyeMark: 'the {{or:eye}} is behind this point', p00: 'pixel (0, 0)',
+      caption: 'The {{ciel:sensor}} seen from the front, from the {{or:eye}}.',
     },
   };
   const tx = $derived(T[locale]);
@@ -175,7 +177,7 @@
   </div>
 
   <figure>
-    <svg viewBox="0 0 640 {Y0 + H + 40}" role="img" aria-label={tx.caption}>
+    <svg viewBox="0 0 640 {Y0 + H + 40}" role="img" aria-label={plainText(tx.caption)}>
       <defs>
         <marker id="rp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0,0 L10,5 L0,10 z" fill="var(--ciel)" />
@@ -217,9 +219,9 @@
         <line x1={X0 + W / 2 - 8} y1={Y0 + H / 2} x2={X0 + W / 2 + 8} y2={Y0 + H / 2} />
         <line x1={X0 + W / 2} y1={Y0 + H / 2 - 8} x2={X0 + W / 2} y2={Y0 + H / 2 + 8} />
       </g>
-      <text class="dim" x={X0 + W / 2} y={Y0 + H / 2 + 22} text-anchor="middle">{tx.eyeMark}</text>
+      <text class="dim" x={X0 + W / 2} y={Y0 + H / 2 + 22} text-anchor="middle"><Tspans text={tx.eyeMark} /></text>
     </svg>
-    <figcaption>{tx.caption}</figcaption>
+    <figcaption><Prose text={tx.caption} inline /></figcaption>
   </figure>
   {/if}
 

@@ -4,6 +4,7 @@
    * pas à pas, avec les mêmes noms que hit_sphere dans python/etapes/03_sphere.py et un petit
    * schéma par ligne. Le pixel est partagé avec l'étape 2 (pick.svelte.ts).
    */
+  import { plainText } from '../proseText';
   import type { Locale, ParamValues } from '../../steps/types';
   import { n, v3, cssColor, dot } from './rayPixel';
   import { sphereHit } from './sphereHit';
@@ -32,28 +33,28 @@
       intro: (w: number, h: number) => `Image de ${w} × ${h} pixels. Clique une case pour choisir le pixel.`,
       steps: [
         ["De l'{{or:œil}} au {{violet:centre}}", 'Le vecteur {{orange:oc}} : où est la sphère par rapport au départ du {{rouge:rayon}}.'],
-        ['a : la longueur² de la direction', "La {{rouge:direction}} de l'étape 2, produit scalaire avec elle-même."],
-        ['b : direction · {{orange:oc}}, le produit scalaire des deux vecteurs', "Il dit si la sphère est devant le {{rouge:rayon}} (positif) ou derrière (négatif) ; multiplié par −2, il donne b.{{livre:Le −2 vient de l'écriture du livre, b = −2 · d·oc.}}"],
+        ['a : la longueur² de la {{rouge:direction}}', "La {{rouge:direction}} de l'étape 2, produit scalaire avec elle-même."],
+        ['b : {{rouge:direction}} · {{orange:oc}}, le produit scalaire des deux vecteurs', "Il dit si la sphère est devant le {{rouge:rayon}} (positif) ou derrière (négatif) ; multiplié par −2, il donne b.{{livre:Le −2 vient de l'écriture du livre, b = −2 · d·oc.}}"],
         ['c : la distance² au {{violet:centre}}, moins {{vert:r}}²', "Positif : l'{{or:œil}} est hors de la sphère. Négatif : dedans."],
         ['Le discriminant', 'Négatif : le {{rouge:rayon}} rate, le pixel garde le fond. Nul ou positif : il touche, le pixel est rouge.'],
       ],
       col: 'i (colonne)', row: 'j (ligne)', goto: 'Voir le calcul, ligne', chosen: 'pixel choisi',
       key: 'Code couleur', keys: ['œil', 'capteur', 'résultat de la ligne', 'pas intermédiaires', 'centre', 'rayon de la sphère'],
-      caption: "Le capteur vu de face, depuis l'œil : en rouge, les pixels dont le rayon touche la sphère.",
+      caption: "Le {{ciel:capteur}} vu de face, depuis l'{{or:œil}} : en rouge, les pixels dont le {{rouge:rayon}} touche la sphère.",
       yes: 'oui → pixel rouge', no: 'non → le fond', test: 'discriminant ≥ 0 ?',
     },
     en: {
       intro: (w: number, h: number) => `Image of ${w} × ${h} pixels. Click a cell to pick the pixel.`,
       steps: [
         ['From the {{or:eye}} to the {{violet:centre}}', 'The vector {{orange:oc}}: where the sphere is, relative to the start of the {{rouge:ray}}.'],
-        ['a: the squared length of the direction', 'The {{rouge:direction}} from step 2, dot product with itself.'],
-        ['b: direction · {{orange:oc}}, the dot product of the two vectors', 'It says whether the sphere is ahead of the {{rouge:ray}} (positive) or behind (negative); multiplied by −2, it gives b.{{livre:The −2 comes from the book’s notation, b = −2 · d·oc.}}'],
+        ['a: the squared length of the {{rouge:direction}}', 'The {{rouge:direction}} from step 2, dot product with itself.'],
+        ['b: {{rouge:direction}} · {{orange:oc}}, the dot product of the two vectors', 'It says whether the sphere is ahead of the {{rouge:ray}} (positive) or behind (negative); multiplied by −2, it gives b.{{livre:The −2 comes from the book’s notation, b = −2 · d·oc.}}'],
         ['c: the squared distance to the {{violet:centre}}, minus {{vert:r}}²', 'Positive: the {{or:eye}} is outside the sphere. Negative: inside.'],
         ['The discriminant', 'Negative: the {{rouge:ray}} misses, the pixel keeps the background. Zero or positive: it hits, the pixel is red.'],
       ],
       col: 'i (column)', row: 'j (row)', goto: 'See the computation, line', chosen: 'chosen pixel',
       key: 'Colour code', keys: ['eye', 'sensor', 'result of the line', 'intermediate steps', 'centre', 'sphere radius'],
-      caption: 'The sensor seen from the front, from the eye: in red, the pixels whose ray hits the sphere.',
+      caption: 'The {{ciel:sensor}} seen from the front, from the {{or:eye}}: in red, the pixels whose {{rouge:ray}} hits the sphere.',
       yes: 'yes → red pixel', no: 'no → the background', test: 'discriminant ≥ 0?',
     },
   };
@@ -148,7 +149,7 @@
   </div>
 
   <figure>
-    <svg viewBox="0 0 640 {Y0 + H + 40}" role="img" aria-label={tx.caption}>
+    <svg viewBox="0 0 640 {Y0 + H + 40}" role="img" aria-label={plainText(tx.caption)}>
       {#each cells as row, r (r)}
         {#each row as fill, k (k)}
           {@const on = real && r === c.j && k === c.i}
@@ -160,7 +161,7 @@
       {#if real}<circle class="sel" cx={sel.x} cy={sel.y} r={Math.min(6, CW * 0.4)} />{/if}
       {#if real}<text class="code r" x={X0 + W} y={Y0 + H + 26} text-anchor="end">{tx.chosen} ({c.i}, {c.j})</text>{/if}
     </svg>
-    <figcaption>{tx.caption}</figcaption>
+    <figcaption><Prose text={tx.caption} inline /></figcaption>
   </figure>
 
   <section class="part">

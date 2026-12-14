@@ -4,17 +4,19 @@
    * normales (calculée ici même, pixel par pixel : couleur = (n + 1) / 2), et trois normales
    * repères avec leur couleur : vers la droite (x), vers le haut (y), vers toi (z).
    */
+  import { plainText } from '../proseText';
+  import Prose from '../Prose.svelte';
   import type { Locale } from '../../steps/types';
 
   let { locale }: { locale: Locale } = $props();
   const L = {
     fr: {
       right: 'vers la droite', up: 'vers le haut', you: 'vers toi',
-      caption: 'La sphère peinte avec ses normales : n = [1, 0, 0] (vers la droite) donne [1, 0.5, 0.5], rose ; [0, 1, 0] (vers le haut) donne [0.5, 1, 0.5], vert clair ; [0, 0, 1] (vers toi) donne [0.5, 0.5, 1], bleu clair.',
+      caption: 'La sphère peinte avec ses {{turquoise:normales}} : {{turquoise:n}} = [1, 0, 0] (vers la droite) donne [1, 0.5, 0.5], rose ; [0, 1, 0] (vers le haut) donne [0.5, 1, 0.5], vert clair ; [0, 0, 1] (vers toi) donne [0.5, 0.5, 1], bleu clair.',
     },
     en: {
       right: 'to the right', up: 'up', you: 'towards you',
-      caption: 'The sphere painted with its normals: n = [1, 0, 0] (to the right) gives [1, 0.5, 0.5], pink; [0, 1, 0] (up) gives [0.5, 1, 0.5], light green; [0, 0, 1] (towards you) gives [0.5, 0.5, 1], light blue.',
+      caption: 'The sphere painted with its {{turquoise:normals}}: {{turquoise:n}} = [1, 0, 0] (to the right) gives [1, 0.5, 0.5], pink; [0, 1, 0] (up) gives [0.5, 1, 0.5], light green; [0, 0, 1] (towards you) gives [0.5, 0.5, 1], light blue.',
     },
   };
   const tx = $derived(L[locale]);
@@ -58,7 +60,7 @@
 </script>
 
 <figure>
-  <svg viewBox="0 0 400 256" role="img" aria-label={tx.caption}>
+  <svg viewBox="0 0 400 256" role="img" aria-label={plainText(tx.caption)}>
     <defs>
       <marker id="npf-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="rgb(255,128,128)" /></marker>
       <marker id="npf-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="rgb(128,255,128)" /></marker>
@@ -81,7 +83,7 @@
       <text x="290" y={y + 29} class="code dim">→ {l.c}</text>
     {/each}
   </svg>
-  <figcaption>{tx.caption}</figcaption>
+  <figcaption><Prose text={tx.caption} inline /></figcaption>
 </figure>
 
 <style>

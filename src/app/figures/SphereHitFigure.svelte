@@ -4,6 +4,8 @@
    * le dernier la traverse (il entre, il ressort). Le signe du discriminant sous chaque cas.
    * À l'échelle du livre : la sphère à 1 unité devant l'œil (rayon 0,5), le capteur à 4.
    */
+  import { plainText } from '../proseText';
+  import Prose from '../Prose.svelte';
   import type { Locale } from '../../steps/types';
 
   let { locale }: { locale: Locale } = $props();
@@ -11,12 +13,12 @@
     fr: {
       eye: 'œil', sensor: 'capteur', sphere: 'sphère', miss: 'rate', graze: 'frôle', hit: 'touche',
       disc: ['discriminant < 0', 'discriminant = 0', 'discriminant > 0'],
-      caption: 'Trois rayons vus de profil.',
+      caption: 'Trois {{rouge:rayons}} vus de profil.',
     },
     en: {
       eye: 'eye', sensor: 'sensor', sphere: 'sphere', miss: 'misses', graze: 'grazes', hit: 'hits',
       disc: ['discriminant < 0', 'discriminant = 0', 'discriminant > 0'],
-      caption: 'Three rays seen from the side.',
+      caption: 'Three {{rouge:rays}} seen from the side.',
     },
   };
   const tx = $derived(L[locale]);
@@ -38,7 +40,7 @@
 </script>
 
 <figure>
-  <svg viewBox="0 0 640 340" role="img" aria-label={tx.caption}>
+  <svg viewBox="0 0 640 340" role="img" aria-label={plainText(tx.caption)}>
     <line class="axis" x1="0" y1={O.y} x2="640" y2={O.y} />
 
     <!-- Le capteur, à 4 unités, 8 de haut : la sphère est plus loin -->
@@ -75,7 +77,7 @@
       <text class="dim" x={p.x + Number(dx)} y={p.y + Number(dy) + 15} text-anchor={String(anchor)}>{tx.disc[k]}</text>
     {/each}
   </svg>
-  <figcaption>{tx.caption}</figcaption>
+  <figcaption><Prose text={tx.caption} inline /></figcaption>
 </figure>
 
 <style>

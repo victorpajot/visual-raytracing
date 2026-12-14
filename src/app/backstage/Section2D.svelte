@@ -10,6 +10,8 @@
   import type { Locale } from '../../steps/types';
   import { cameraGeometry } from '../../engine/camera';
   import { Rng, sampleSeed } from '../../engine/rng';
+  import { compileScene, rayColor, type PathVertex } from '../../engine/cpu/tracer';
+  import { Vec3 } from '../../engine/vec3';
   import { uiText } from '../i18n.svelte';
 
   let { scene, angle, locale }: { scene: Scene; angle: number; locale: Locale } = $props();
@@ -100,6 +102,42 @@
     }
     return { N, j, yTop, yBottom: yTop - ph, rays, counts };
   });
+  /**
+   * Étape 6 : en path tracing, la marche au hasard du rayon étudié, rejouée par le moteur
+   * (rayColor enregistre son chemin). Les rebonds sortent du plan de coupe : ils sont projetés
+   * dessus, en pointillé, car ce qu'on voit est leur ombre sur le plan, plus courte que le segment.
+   */
+  const walk = $derived.by(() => {
+    if ((scene.render.integrator ?? 'path') !== 'path' || !scene.prims.length) return null;
+    const cs = compileScene(scene);
+    const path: PathVertex[] = [];
+    // Une marche par angle : bouger le curseur, c'est aussi retirer les directions au hasard.
+    const rng = new Rng(sampleSeed(scene.render.seed, Math.round((angle + 90) * 4), 1));
+    const color = rayColor(cs, { origin: new Vec3(0, 0, 0), direction: new Vec3(0, geo.dy, geo.dz) }, scene.render.maxDepth, rng, path);
+    const hits = path.filter((v) => v.hit).length;
+    // Les rebonds d'acné : le rayon repart juste sous la surface qu'il vient de quitter (t_min = 0).
+    const acne = path.filter((v) => v.hit && v.hit.t < 1e-3).length;
+    const end = path.length ? path[path.length - 1].event : 'background';
+    const OUT = 1e-6;
+    const segs = path.map((v, k) => {
+      const len = Math.hypot(v.direction.x, v.direction.y, v.direction.z) || 1;
+      const tEnd = v.hit ? v.hit.t : (k === 0 ? far : Math.max(14, 3 * Math.max(geo.focus, 1)) / len);
+      const b = { x: v.origin.x + v.direction.x * tEnd, y: v.origin.y + v.direction.y * tEnd, z: v.origin.z + v.direction.z * tEnd };
+      return {
+        k,
+        a: v.origin,
+        b,
+        hit: !!v.hit,
+        kind: k === 0 ? 'camera' : v.hit ? 'bounce' : 'sky',
+        // Hors du plan x = 0 : le segment n'est qu'une projection.
+        flat: Math.abs(v.origin.x) < OUT && Math.abs(b.x) < OUT,
+      };
+    });
+    return { segs, hits, acne, end, color: color.toArray(), out: segs.some((g) => !g.flat) };
+  });
+  const css = (c: readonly number[]) => `rgb(${c.map((x) => Math.round(255 * Math.min(1, Math.max(0, Math.sqrt(x))))).join(' ')})`;
+  /** Une couleur rapportée peut être très sombre (0.5 à chaque rebond) : 3 chiffres significatifs, pas 2 décimales. */
+  const sig = (x: number) => (x === 0 ? '0' : String(Number(x.toPrecision(3)))).replace('-', '−');
   const countLabel = (k: number) => (k < 0 ? t('sectionBackground') : geo.objects[k].ground ? t('sectionGround') : t('sectionSphere'));
 
   // Repère SVG : z vers la gauche (la caméra regarde vers −z, dessinée vers la droite), y vers le haut.
@@ -157,6 +195,15 @@
         <circle cx={X(o.cz)} cy={Y(o.cy)} r="3" class="center" />
       {/if}
     {/each}
+    {#if walk}
+      <!-- étape 6 : la marche au hasard du rayon étudié, projetée sur le plan de coupe -->
+      {#each walk.segs as g (g.k)}
+        <line x1={X(g.a.z)} y1={Y(g.a.y)} x2={X(g.b.z)} y2={Y(g.b.y)} class="walk {g.kind}" class:projected={!g.flat} />
+      {/each}
+      {#each walk.segs as g (g.k)}
+        {#if g.hit}<circle cx={X(g.b.z)} cy={Y(g.b.y)} r="3.5" class="walk-hit" />{/if}
+      {/each}
+    {/if}
     <!-- œil -->
     <circle cx="0" cy="0" r="4" class="eye" />
     {#each geo.objects as o, k (k)}
@@ -190,10 +237,17 @@
         <span>→ <strong class="red">{geo.winner < 0 ? t('missAll') : `${name(geo.winner)} ${t('wins')}`}</strong></span>
       </span>
       {#if arrow}<span>{t('normal')}{t('colon')} <strong style:color={arrow.color}>[0, {fmt(arrow.ny)}, {fmt(arrow.nz)}]</strong></span>{/if}
-      {#if samples}
+      {#if samples && !walk}
         <span class="many">
           <span>{samples.N} {t('sectionSamples')} (j = {samples.j}){t('colon')}</span>
           {#each [...samples.counts] as [k, n] (k)}<span><strong>{n} × {countLabel(k)}</strong></span>{/each}
+        </span>
+      {/if}
+      {#if walk}
+        <span class="many">
+          <span><strong class="orange">{walk.hits} {walk.hits > 1 ? t('sectionBounces') : t('sectionBounce')}</strong>{#if walk.acne} <span class="dim">({walk.acne} {t('sectionAcne')})</span>{/if} → <strong>{walk.end === 'background' ? t('sectionReachesSky') : t('sectionMaxDepth')}</strong></span>
+          <span>{t('sectionBrings')}{t('colon')} <i class="sw" style:background={css(walk.color)}></i><strong>[{walk.color.map(sig).join(', ')}]</strong></span>
+          {#if walk.out}<span class="dim">{t('sectionOutOfPlane')}</span>{/if}
         </span>
       {/if}
     {:else}
@@ -223,6 +277,16 @@
   .center { fill: var(--violet); }
   .normal { stroke-width: 3; stroke-linecap: round; }
   .sample { stroke-width: 1.2; opacity: 0.9; }
+  /* La marche au hasard (étape 6) : rayon caméra rouge, rebonds orange, segment vers le ciel en ciel. */
+  .walk { stroke-width: 2.5; stroke-linecap: round; fill: none; }
+  .walk.camera { stroke: var(--rouge); }
+  .walk.bounce { stroke: var(--orange); }
+  .walk.sky { stroke: var(--ciel); stroke-dasharray: 7 5; }
+  .walk.projected { stroke-dasharray: 6 5; opacity: 0.9; }
+  .walk-hit { fill: var(--rose); stroke: var(--encre); stroke-width: 1; }
+  .sw { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 3px; border: 1px solid var(--border); margin-right: 5px; vertical-align: -1px; }
+  .readout .dim { color: var(--text-dim); }
+  .readout strong.orange { color: var(--orange); }
   .sample-hit { stroke: var(--encre); stroke-width: 0.6; }
   .pixel { stroke: var(--rouge); stroke-width: 5; stroke-linecap: butt; }
   /* Halo couleur du fond : l’étiquette reste lisible sur le capteur ou le contour de la sphère. */

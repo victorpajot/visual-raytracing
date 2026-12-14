@@ -31,10 +31,18 @@
   let host: HTMLDivElement;
   /** Plafond de rayons primaires dessinés : au-delà, la vue n'est plus lisible et le rejeu des chemins devient lent. */
   const MAX_PRIMARY_RAYS = 4096;
+  /** Plafond quand on dessine aussi les chemins (rebonds et ciel) : un chemin coûte jusqu'à max_depth rayons. */
+  const MAX_PATH_RAYS = 400;
   /** Couleurs des familles de rayons (reprises dans la légende de StepView). */
   const BOUNCE = [1, 0.66, 0.3];
   const SKY = [0.56, 0.83, 1];
   const v3 = (v: Vec3) => new THREE.Vector3(v.x, v.y, v.z);
+
+  /**
+   * La couleur d'un rayon de path tracing à l'écran : ce qu'il rapporte, jamais tout à fait noir,
+   * sinon un rayon qui ne rapporte rien disparaîtrait du dessin alors qu'il existe.
+   */
+  const shown = (c: readonly number[]): number[] => c.map((x) => Math.max(0.14, Math.min(1, x)));
 
   /** La normale peinte, comme dans le rendu de l'étape 4 : (n + 1) / 2. */
   const paintedNormal = (nrm: Vec3): [number, number, number] => [0.5 * (nrm.x + 1), 0.5 * (nrm.y + 1), 0.5 * (nrm.z + 1)];
@@ -114,7 +122,7 @@
           color: paintNormals ? new THREE.Color(0.5, 1, 0.5) : materialColor(scene, p['material:binding']),
           roughness: 1,
           transparent: true,
-          opacity: paintNormals ? 0.35 : 0.6,
+          opacity: paintNormals ? 0.35 : 0.45,
         }),
       );
       disk.rotation.x = -Math.PI / 2;
@@ -162,11 +170,15 @@
     // colorés par le fond qu'ils voient.
     if (raysPercent > 0 && (layers.camera || layers.bounces || layers.sky || layers.normals)) {
       const cs = compileScene({ ...scene, camera: { ...scene.camera, imageWidth: width } });
+      // Path tracing : un rayon caméra prend la couleur que son premier sample rapporte, pas celle
+      // de la surface touchée (une sphère grise mate renvoie du ciel, pas du gris).
+      const isPath = (scene.render.integrator ?? 'path') === 'path';
       // Étape 4 : le rendu peint la normale, les rayons prennent la même couleur.
       const paintNormals = scene.render.integrator === 'normals';
       const nLen = normalLength(scene);
       const tMin = scene.render.tMin;
-      const share = Math.min(raysPercent / 100, MAX_PRIMARY_RAYS / (W * H));
+      const cap = isPath && (layers.bounces || layers.sky) ? MAX_PATH_RAYS : MAX_PRIMARY_RAYS;
+      const share = Math.min(raysPercent / 100, cap / (W * H));
       const k = Math.sqrt(share);
       const cols = Math.max(1, Math.min(W, Math.round(W * k)));
       const rows = Math.max(1, Math.min(H, Math.round(H * k)));
@@ -185,8 +197,14 @@
           const hit = scene.prims.length ? hitWorld(cs, { origin: cam.center, direction }, tMin, Infinity) : null;
           const target = v3(pixel);
           let end = eye.clone().lerp(target, reach);
+          // Le premier sample de ce pixel : sa couleur pour le rayon caméra, son chemin pour les rebonds.
+          const sample = isPath && (layers.camera || layers.bounces || layers.sky) ? traceSample(cs, i, j, 0, layers.bounces || layers.sky) : null;
           let c: number[];
-          if (hit) {
+          if (sample) {
+            c = shown(sample.color.toArray());
+            if (hit && hit.t > 0) end = v3(hit.p);
+            if (layers.normals && hit && hit.t > 0) normalArrow(cameraGroup, hit.p, hit.normal, nLen);
+          } else if (hit) {
             const m = cs.spheres[hit.primIndex].material;
             c = m.type === 'dielectric' ? [1, 1, 1] : [...m.albedo];
             if (paintNormals) c = paintedNormal(hit.normal);
@@ -204,9 +222,8 @@
           }
           // Rebonds (GI) et segments vers le ciel : le chemin du premier sample de ce pixel,
           // rejoué par le moteur de référence (seulement en path tracing).
-          if ((layers.bounces || layers.sky) && (scene.render.integrator ?? 'path') === 'path') {
-            const path = traceSample(cs, i, j, 0, true).path!;
-            path.forEach((seg, n) => {
+          if ((layers.bounces || layers.sky) && sample?.path) {
+            sample.path.forEach((seg, n) => {
               if (n === 0) return;
               const a = v3(seg.origin);
               const dl = v3(seg.direction).normalize();
@@ -252,15 +269,24 @@
     const redMat = new THREE.MeshBasicMaterial({ color: PICK_RED });
     // Étape 5 : plusieurs rayons par pixel, chacun de la couleur de ce qu'il voit (la normale peinte, ou le fond),
     // comme les pastilles de l'inspecteur ; à un seul sample, le rayon reste rouge (étapes 2 à 4).
+    const isPath = (scene.render.integrator ?? 'path') === 'path';
+    // Étape 5 (normales peintes) : un tube par sample, de la couleur de ce qu'il voit.
     const bySample = scene.render.integrator === 'normals' && insp.samples.length > 1;
+    // Path tracing : les couleurs rapportées sont trop sombres pour se voir ; on reprend le code couleur
+    // de la leçon, celui de la légende et de la coupe (rayon caméra rouge, rebond orange, ciel en ciel).
+    const bounceMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(...(BOUNCE as [number, number, number])) });
+    const skyMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(...(SKY as [number, number, number])) });
     const positions: number[] = [];
     const escape = 6; // longueur dessinée d'un rayon qui part dans le fond
     const paintNormals = scene.render.integrator === 'normals';
     const nLen = normalLength(scene) * 1.4;
     let tubes = 0;
     for (const s of insp.samples) {
-      const tubeMat = bySample ? new THREE.MeshBasicMaterial({ color: new THREE.Color(...s.color) }) : redMat;
+      const sampleMat = bySample ? new THREE.MeshBasicMaterial({ color: new THREE.Color(...s.color) }) : redMat;
+      let n = -1;
       for (const seg of s.path) {
+        n++;
+        const tubeMat = isPath ? (n === 0 ? redMat : seg.hit ? bounceMat : skyMat) : sampleMat;
         const a = seg.origin;
         const d = seg.direction;
         const len = Math.hypot(d.x, d.y, d.z);

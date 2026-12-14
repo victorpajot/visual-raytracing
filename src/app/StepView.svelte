@@ -104,9 +104,17 @@
   const tab = $derived<Tab>(tabs.includes(lesson.tab) ? lesson.tab : 'concept');
   // Les cas pratiques ont leur propre onglet ; sans cas, la section reste vide et Concept garde tout.
   const practiceTab = $derived(tabs.includes('practice'));
-  // Familles de rayons affichées dans la vue 3D. Rebonds et ciel n'existent qu'en path tracing.
+  // Familles de rayons affichées dans la vue 3D. Rebonds et ciel n'existent qu'en path tracing ;
+  // une leçon dit lesquels cocher d'entrée (step.backstageLayers) : sans eux, les coulisses d'une
+  // leçon sur les rebonds ne montreraient aucun rebond.
   let layers = $state({ camera: true, bounces: false, sky: false, normals: false });
   const hasPaths = $derived((scene.render.integrator ?? 'path') === 'path');
+  let layersFor = '';
+  $effect(() => {
+    if (layersFor === step.id) return;
+    layersFor = step.id;
+    layers = { camera: true, bounces: false, sky: false, normals: false, ...step.backstageLayers };
+  });
   // Étape 4 : le rendu peint les normales ; la vue 3D peut dessiner celles des points touchés.
   const paintsNormals = $derived(scene.render.integrator === 'normals');
   // Avant l'antialiasing (un sample, pas de rebond), l'inspecteur parle avec les mots de la leçon (Victor, PR 55).

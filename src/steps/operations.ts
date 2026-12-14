@@ -265,6 +265,72 @@ export const operations = [
       },
     },
   },
+  {
+    id: 'random',
+    group: 'number',
+    texts: {
+      fr: {
+        sym: 'random()',
+        name: 'un nombre au hasard',
+        what: 'Rend un réel au hasard entre 0 (compris) et 1 (exclu), différent à chaque appel ; pour une plage min..max : min + (max − min) · random().',
+        rule: '0 ≤ random() < 1   random_double(min, max) = min + (max − min) · random()',
+        example: 'random() = 0.6699\n\nrandom() − 0.5 = 0.1699 (entre −0.5 et 0.5)\n\n−1 + 2 · random() = 0.3398 (entre −1 et 1)',
+        prod: "`rand()` en VEX, `random.random()` ou `np.random.random()` en Python, le nœud Random de Nuke. Une graine (seed) fixe redonne la même suite à chaque rendu : c'est ce que fait l'app, pour pouvoir rejouer un {{rouge:rayon}}.",
+      },
+      en: {
+        sym: 'random()',
+        name: 'a random number',
+        what: 'Returns a real number at random between 0 (included) and 1 (excluded), different on every call; for a range min..max: min + (max − min) · random().',
+        rule: '0 ≤ random() < 1   random_double(min, max) = min + (max − min) · random()',
+        example: 'random() = 0.6699\n\nrandom() − 0.5 = 0.1699 (between −0.5 and 0.5)\n\n−1 + 2 · random() = 0.3398 (between −1 and 1)',
+        prod: '`rand()` in VEX, `random.random()` or `np.random.random()` in Python, the Random node in Nuke. A fixed seed gives the same sequence on every render: that is what the app does, so that a {{rouge:ray}} can be replayed.',
+      },
+    },
+  },
+  {
+    id: 'average',
+    group: 'vector',
+    texts: {
+      fr: {
+        sym: '(c_0 + … + c_N−1) / N',
+        name: 'la moyenne',
+        what: 'La somme des N valeurs, divisée par N ; pour des couleurs, composante par composante.',
+        rule: 'moyenne = (c_0 + c_1 + … + c_N−1) / N   = somme · (1 / N)',
+        example: 'N = 4\n\n[0.6231, 0.7738, 1] + [0.622, 0.7732, 1] + [0.5805, 0.9126, 0.7706] + [0.5298, 0.8427, 0.8628] = [2.355, 3.302, 3.633]\n\n[2.355, 3.302, 3.633] / 4 = [0.5888, 0.8256, 0.9084]',
+        prod: "`np.mean(colors, axis=0)` en numpy, `avg` en VEX. C'est le cœur du Monte Carlo : une moyenne de tirages au hasard, dont le bruit baisse avec N (quatre fois plus de samples, deux fois moins de bruit).",
+      },
+      en: {
+        sym: '(c_0 + … + c_N−1) / N',
+        name: 'the mean',
+        what: 'The sum of the N values, divided by N; for colours, component by component.',
+        rule: 'mean = (c_0 + c_1 + … + c_N−1) / N   = sum · (1 / N)',
+        example: 'N = 4\n\n[0.6231, 0.7738, 1] + [0.622, 0.7732, 1] + [0.5805, 0.9126, 0.7706] + [0.5298, 0.8427, 0.8628] = [2.355, 3.302, 3.633]\n\n[2.355, 3.302, 3.633] / 4 = [0.5888, 0.8256, 0.9084]',
+        prod: '`np.mean(colors, axis=0)` in numpy, `avg` in VEX. This is the heart of Monte Carlo: a mean of random draws, whose noise drops with N (four times more samples, half the noise).',
+      },
+    },
+  },
+  {
+    id: 'clamp',
+    group: 'range',
+    texts: {
+      fr: {
+        sym: 'clamp(x, 0, 1)',
+        name: 'le clamp',
+        what: "Ramène un nombre dans une plage : en dessous du minimum il prend le minimum, au-dessus du maximum il prend le maximum, entre les deux il ne change pas.",
+        rule: 'clamp(x, min, max) = min si x < min   max si x > max   x sinon',
+        example: 'clamp(0.5888, 0, 1) = 0.5888\n\nclamp(1.3, 0, 1) = 1\n\nclamp(−0.2, 0, 1) = 0',
+        prod: "`clamp` en VEX et en OSL, `np.clip` en numpy, le nœud Clamp de Nuke. Un clamp avant d'écrire un fichier 8 bits ; en EXR flottant, on garde les valeurs au-dessus de 1.",
+      },
+      en: {
+        sym: 'clamp(x, 0, 1)',
+        name: 'the clamp',
+        what: 'Brings a number into a range: below the minimum it takes the minimum, above the maximum it takes the maximum, in between it is unchanged.',
+        rule: 'clamp(x, min, max) = min if x < min   max if x > max   x otherwise',
+        example: 'clamp(0.5888, 0, 1) = 0.5888\n\nclamp(1.3, 0, 1) = 1\n\nclamp(−0.2, 0, 1) = 0',
+        prod: '`clamp` in VEX and OSL, `np.clip` in numpy, the Clamp node in Nuke. A clamp before writing an 8-bit file; in floating-point EXR, values above 1 are kept.',
+      },
+    },
+  },
 ] as const satisfies readonly Operation[];
 
 export type OpId = (typeof operations)[number]['id'];

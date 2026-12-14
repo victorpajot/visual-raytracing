@@ -8,6 +8,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { compileScene, traceSample } from '../src/engine/cpu/tracer';
+import { Vec3 } from '../src/engine/vec3';
 import { steps } from '../src/steps/registry';
 import { defaultValues, pythonFor } from '../src/steps/types';
 
@@ -18,14 +19,21 @@ function compute() {
   for (const step of steps) {
     const py = pythonFor(step, defaultValues(step));
     if (!py) continue;
-    const cs = compileScene(step.scene(defaultValues(step)));
+    const sc = step.scene(defaultValues(step));
+    const cs = compileScene(sc);
+    // À partir de l'antialiasing, la couleur d'un pixel est la moyenne de ses N samples (même ordre d'addition que le Python).
+    const spp = sc.render.samplesPerPixel ?? 1;
     const { imageWidth: w, imageHeight: h } = cs.camera;
     const pixels = [];
     // Les quatre coins, puis une grille régulière de 8 × 6 pixels.
     const coords: [number, number][] = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]];
     for (let gy = 0; gy < 6; gy++)
       for (let gx = 0; gx < 8; gx++) coords.push([Math.floor(((gx + 0.5) * w) / 8), Math.floor(((gy + 0.5) * h) / 6)]);
-    for (const [i, j] of coords) pixels.push({ i, j, color: traceSample(cs, i, j, 0).color.toArray() });
+    for (const [i, j] of coords) {
+      let sum = new Vec3(0, 0, 0);
+      for (let s = 0; s < spp; s++) sum = sum.add(traceSample(cs, i, j, s).color);
+      pixels.push({ i, j, color: sum.scale(1 / spp).toArray() });
+    }
     out[step.id] = { script: py.file, width: w, height: h, pixels };
   }
   return { generatedBy: 'tests/etapes.test.ts', steps: out };

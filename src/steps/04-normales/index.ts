@@ -61,7 +61,7 @@ export const step: StepModule = {
       ideas: [
         "**La normale : le vecteur qui pointe vers l'extérieur au point touché.** Sur une sphère, c'est la direction du {{violet:centre}} vers le point, ramenée à la longueur un. Elle dit de quel côté regarde la surface : tout l'éclairage, plus tard, en dépendra.",
         "**Pour voir une normale, on la peint.** Ses trois composantes peuvent être négatives, or une couleur ne l'est pas : le même fit qu'à l'étape Rayons et caméra les ramène dans la plage d'une couleur. C'est la passe de normales, l'AOV N que l'on sort en EXR.",
-        "**Plusieurs objets : le plus proche gagne.** Chaque {{rouge:rayon}} teste tous les objets et garde le plus petit t positif, devant l'{{or:œil}} : le premier objet rencontré cache les autres. Le sol du livre est une sphère énorme, la même formule sert pour tout.",
+        "**Plusieurs objets : le plus proche gagne.** Chaque {{rouge:rayon}} teste tous les objets et garde le plus petit t positif, devant l'{{or:œil}} : le premier objet rencontré cache les autres. Le sol est une sphère énorme, la même formule sert pour tout.",
       ],
       cases: [
         { title: 'La normale au point touché', worked: 'normalAt' },
@@ -117,7 +117,7 @@ export const step: StepModule = {
       ideas: [
         '**The normal: the vector that points outwards at the hit point.** On a sphere, it is the direction from the {{violet:centre}} to the point, scaled to length one. It says which way the surface faces: all the lighting, later, will depend on it.',
         '**To see a normal, we paint it.** Its three components can be negative, and a colour cannot: the same fit as in the Rays and camera step brings them into the range of a colour. That is the normal pass, the N AOV we write out in EXR.',
-        '**Several objects: the closest wins.** Each {{rouge:ray}} tests every object and keeps the smallest positive t, ahead of the {{or:eye}}: the first object met hides the others. The ground in the book is a huge sphere, the same formula serves for everything.',
+        '**Several objects: the closest wins.** Each {{rouge:ray}} tests every object and keeps the smallest positive t, ahead of the {{or:eye}}: the first object met hides the others. The ground is a huge sphere, the same formula serves for everything.',
       ],
       cases: [
         { title: 'The normal at the hit point', worked: 'normalAt' },

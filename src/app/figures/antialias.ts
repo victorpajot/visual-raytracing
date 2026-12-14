@@ -11,6 +11,16 @@ import { hitRay, type HitCalc } from './normals';
 /** La graine globale de la scène (render.seed) : 0 à toutes les étapes. */
 export const SEED = 0;
 
+/**
+ * Couleur « à plat » pour les schémas de L'idée : la sphère en rouge, le sol en vert, le fond tel quel.
+ * La normale peinte (bleu-vert sur le bord haut) se confond avec le ciel : le bord ne se voyait pas (Victor).
+ */
+export const FLAT_SPHERE: V = [1, 0.23, 0.23];
+export const FLAT_GROUND: V = [0.35, 0.83, 0.54];
+export function flatColor(hit: HitCalc): V {
+  return hit.winner === 0 ? FLAT_SPHERE : hit.winner === 1 ? FLAT_GROUND : hit.color;
+}
+
 export interface SampleCalc {
   /** L'indice du rayon, de 0 à N − 1. */
   s: number;
@@ -82,11 +92,15 @@ export function pixelSamples(values: ParamValues, pick: { i: number; j: number }
 /**
  * La couleur moyenne du pixel (i, j) avec N rayons : pour les schémas qui peignent plusieurs pixels.
  * `first` décale les numéros de sample (first..first + N − 1) : d'autres tirages, pour « relancer les dés ».
+ * `flat` : la sphère et le sol peints à plat (schémas de L'idée).
  */
-export function meanColor(values: ParamValues, i: number, j: number, spp: number, first = 0): V {
+export function meanColor(values: ParamValues, i: number, j: number, spp: number, first = 0, flat = false): V {
   const ray = rayPixel(values, { i, j });
   let sum: V = [0, 0, 0];
-  for (let s = 0; s < spp; s++) sum = add(sum, sampleAt(values, ray, first + s).color);
+  for (let s = 0; s < spp; s++) {
+    const smp = sampleAt(values, ray, first + s);
+    sum = add(sum, flat ? flatColor(smp.hit) : smp.color);
+  }
   return mul(sum, 1 / spp);
 }
 

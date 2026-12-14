@@ -10,18 +10,18 @@
   import type { Locale } from '../../steps/types';
   import { cssColor, FOCAL_LENGTH, SENSOR_WIDTH } from './rayPixel';
   import { normalHit } from './normals';
-  import { meanColor } from './antialias';
+  import { flatColor, meanColor } from './antialias';
   import { SPHERE_RADIUS, SPHERE_Z } from './sphereHit';
 
   let { locale }: { locale: Locale } = $props();
   const L = {
     fr: {
       per: 'rayons par pixel', centre: 'un, par le centre (étape 4)', random: (N: number) => `${N} au hasard`,
-      caption: 'Le haut de la sphère vu de près ; en pointillé, sa vraie silhouette. Chaque pixel est peint par ce que voient ses {{rouge:rayons}}.',
+      caption: 'Le haut de la sphère vu de près, peinte à plat en rouge pour voir le bord ; en pointillé, sa vraie silhouette. Chaque pixel est peint par ce que voient ses {{rouge:rayons}}.',
     },
     en: {
       per: 'rays per pixel', centre: 'one, through the centre (step 4)', random: (N: number) => `${N} at random`,
-      caption: 'The top of the sphere up close; dashed, its true silhouette. Each pixel is painted by what its {{rouge:rays}} see.',
+      caption: 'The top of the sphere up close, painted flat red to see the edge; dashed, its true silhouette. Each pixel is painted by what its {{rouge:rays}} see.',
     },
   };
   const tx = $derived(L[locale]);
@@ -39,7 +39,8 @@
     for (let r = 0; r < NR; r++)
       for (let k = 0; k < NC; k++) {
         const i = I0 + k, j = J0 + r;
-        const color = mode === 'centre' ? normalHit(VALUES, { i, j }).color : meanColor(VALUES, i, j, mode);
+        // La sphère à plat, en rouge : avec la normale peinte, le bord se confondait avec le ciel.
+        const color = mode === 'centre' ? flatColor(normalHit(VALUES, { i, j })) : meanColor(VALUES, i, j, mode, 0, true);
         out.push({ x: x0 + k * CW, y: y0 + r * CW, fill: cssColor(color) });
       }
     return out;
@@ -75,7 +76,7 @@
   figure { margin: 0; max-width: 72ch; }
   svg { width: 100%; max-width: 600px; height: auto; display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
   .cell { stroke: var(--encre); stroke-width: 1; }
-  .silhouette { fill: none; stroke: var(--rouge); stroke-width: 2.5; stroke-dasharray: 8 7; }
+  .silhouette { fill: none; stroke: var(--texte); stroke-width: 2.5; stroke-dasharray: 8 7; }
   .frame { fill: none; stroke: var(--ciel); stroke-width: 2.5; }
   .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
   .lbl { color: var(--text-dim); font-size: 0.9rem; margin-right: 4px; }

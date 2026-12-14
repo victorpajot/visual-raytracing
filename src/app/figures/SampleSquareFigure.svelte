@@ -9,12 +9,12 @@
   import Prose from '../Prose.svelte';
   import type { Locale } from '../../steps/types';
   import { cssColor, rayPixel, v3, add, mul, type V } from './rayPixel';
-  import { sampleAt, seenAt } from './antialias';
+  import { flatColor, sampleAt, seenAt } from './antialias';
 
   let { locale }: { locale: Locale } = $props();
   const L = {
-    fr: { per: 'rayons', redraw: 'Autres tirages', mean: 'moyenne', sphere: 'la sphère', sky: 'le fond', ground: 'le sol', caption: "Le carré d'un pixel vu de près : en bas la sphère, en haut le fond. Chaque point est un {{rouge:rayon}} tiré au hasard, de la couleur de ce qu'il voit ; à droite, la moyenne." },
-    en: { per: 'rays', redraw: 'Other draws', mean: 'mean', sphere: 'the sphere', sky: 'the background', ground: 'the ground', caption: 'The square of a pixel up close: the sphere at the bottom, the background at the top. Each dot is a {{rouge:ray}} drawn at random, in the colour of what it sees; on the right, the mean.' },
+    fr: { per: 'rayons', redraw: 'Autres tirages', mean: 'moyenne', sphere: 'la sphère', sky: 'le fond', ground: 'le sol', caption: "Le carré d'un pixel vu de près : en bas la sphère (peinte à plat en rouge), en haut le fond. Chaque point est un {{rouge:rayon}} tiré au hasard, de la couleur de ce qu'il voit ; à droite, la moyenne." },
+    en: { per: 'rays', redraw: 'Other draws', mean: 'mean', sphere: 'the sphere', sky: 'the background', ground: 'the ground', caption: 'The square of a pixel up close: the sphere (painted flat red) at the bottom, the background at the top. Each dot is a {{rouge:ray}} drawn at random, in the colour of what it sees; on the right, the mean.' },
   };
   const tx = $derived(L[locale]);
 
@@ -26,7 +26,7 @@
   const samples = $derived(Array.from({ length: N }, (_, s) => sampleAt(VALUES, ray, draw * 1000 + s)));
   const mean = $derived.by(() => {
     let sum: V = [0, 0, 0];
-    for (const s of samples) sum = add(sum, s.color);
+    for (const s of samples) sum = add(sum, flatColor(s.hit));
     return mul(sum, 1 / N);
   });
   const counts = $derived.by(() => {
@@ -42,7 +42,7 @@
   const G = 48;
   const raster: { x: number; y: number; fill: string }[] = [];
   for (let gy = 0; gy < G; gy++)
-    for (let gx = 0; gx < G; gx++) raster.push({ x: x0 + (gx * SZ) / G, y: y0 + (gy * SZ) / G, fill: cssColor(seenAt(VALUES, ray, (gx + 0.5) / G - 0.5, (gy + 0.5) / G - 0.5).color) });
+    for (let gx = 0; gx < G; gx++) raster.push({ x: x0 + (gx * SZ) / G, y: y0 + (gy * SZ) / G, fill: cssColor(flatColor(seenAt(VALUES, ray, (gx + 0.5) / G - 0.5, (gy + 0.5) / G - 0.5))) });
   const big = { x: 420, y: 50, s: 120 };
 </script>
 
@@ -53,7 +53,7 @@
     {/each}
     <rect class="frame" x={x0} y={y0} width={SZ} height={SZ} />
     {#each samples as s (s.s)}
-      <circle class="dot" cx={X(s.ox)} cy={Y(s.oy)} r={N <= 16 ? 7 : 4} style:fill={cssColor(s.color)} />
+      <circle class="dot" cx={X(s.ox)} cy={Y(s.oy)} r={N <= 16 ? 7 : 4} style:fill={cssColor(flatColor(s.hit))} />
     {/each}
     <text class="code" x={x0} y={y0 + SZ + 30}>{N} {tx.per} : {counts}</text>
     <line class="arrow" x1={x0 + SZ + 30} y1={y0 + SZ / 2} x2={big.x - 16} y2={y0 + SZ / 2} marker-end="url(#ssf-arrow)" />
@@ -80,9 +80,9 @@
   figure { margin: 0; max-width: 72ch; }
   svg { width: 100%; max-width: 640px; height: auto; display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
   .frame { fill: none; stroke: var(--ciel); stroke-width: 2.5; }
-  .dot { stroke: var(--rouge); stroke-width: 2; }
+  .dot { stroke: var(--texte); stroke-width: 2; }
   .arrow { stroke: var(--pale); stroke-width: 2; }
-  .big { stroke: var(--rouge); stroke-width: 3; rx: 6; }
+  .big { stroke: var(--texte); stroke-width: 3; rx: 6; }
   text { font-family: var(--font); font-size: 12px; fill: var(--text); }
   .label { font-size: 13px; font-weight: 700; }
   .code { font-family: var(--font-mono); font-size: 12px; }

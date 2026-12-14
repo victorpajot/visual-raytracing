@@ -87,6 +87,7 @@ export const step: StepModule = {
         ops: [
           { op: 'scale', sym: 't · {{rouge:direction}}', text: 'Un nombre fois un vecteur : chaque composante de la {{rouge:direction}} est multipliée par t, même direction, t fois plus loin (pas le produit scalaire de l’étape 3, qui prend deux vecteurs).' },
           { op: 'add', sym: '{{or:œil}} + …', text: 'Composante par composante : un point plus un déplacement, on se déplace.' },
+          { op: 'fit', sym: '(y + 1) / 2', text: 'Au cas pratique 2 : la hauteur y du {{rouge:rayon}}, entre −1 et 1, ramenée entre 0 et 1 pour doser le mélange du fond (un fit range).' },
         ],
         example: "Réglages par défaut, pixel (2, 1) : œil = [0, 0, 0], direction = [−3, 1, −4].\n\nP(2) = [0, 0, 0] + 2 · [−3, 1, −4] = [−6, 2, −8]",
       },
@@ -128,6 +129,7 @@ export const step: StepModule = {
         ops: [
           { op: 'scale', sym: 't · {{rouge:direction}}', text: 'A number times a vector: each component of the {{rouge:direction}} is multiplied by t, same direction, t times as far (not the dot product of step 3, which takes two vectors).' },
           { op: 'add', sym: '{{or:eye}} + …', text: 'Component by component: a point plus a move, we move.' },
+          { op: 'fit', sym: '(y + 1) / 2', text: 'In worked example 2: the height y of the {{rouge:ray}}, between −1 and 1, brought between 0 and 1 to set the mix of the background (a fit range).' },
         ],
         example: 'Default settings, pixel (2, 1): eye = [0, 0, 0], direction = [−3, 1, −4].\n\nP(2) = [0, 0, 0] + 2 · [−3, 1, −4] = [−6, 2, −8]',
       },

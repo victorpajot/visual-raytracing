@@ -2,7 +2,7 @@
   import { steps, findStep } from '../steps/registry';
   import { LOCALES } from '../steps/types';
   import { planEntries } from '../steps/plan';
-  import { route, navigate, routeUrl, HOME } from './router.svelte';
+  import { route, navigate, routeUrl, HOME, OPERATIONS } from './router.svelte';
   import { uiText } from './i18n.svelte';
   import { tabsOf, TAB_KEYS, type Tab } from './tabs';
   import { lesson } from './ui.svelte';
@@ -10,8 +10,11 @@
   import Menu, { type MenuItem } from './Menu.svelte';
   import StepView from './StepView.svelte';
   import Home from './Home.svelte';
+  import Operations from './Operations.svelte';
 
   const step = $derived(findStep(route.stepId));
+  // La page des opérations : même en-tête qu'une leçon (menu Chapitre), sans menu Étape.
+  const opsPage = $derived(route.stepId === OPERATIONS);
   const index = $derived(step ? steps.indexOf(step) : -1);
   const t = (k: Parameters<typeof uiText>[1]) => uiText(route.locale, k);
   let mainEl: HTMLElement;
@@ -30,7 +33,7 @@
     goStep(HOME);
   }
 
-  // Les deux menus de l'en-tête : le chapitre (la leçon) et l'étape (l'onglet).
+  // Les deux menus de l'en-tête : le chapitre (la leçon) et l'étape (l'onglet). Le menu Chapitre finit par la page des opérations.
   const tabs = $derived(step ? tabsOf(step) : []);
   const chapterItems = $derived<MenuItem[]>([
     { id: HOME, label: `⌂ ${t('home')}` },
@@ -40,6 +43,7 @@
       hint: e.status === 'preview' ? t('previewBadge') : e.status === 'soon' ? t('soon') : undefined,
       disabled: !e.step,
     })),
+    { id: OPERATIONS, label: `∑ ${t('operations')}`, hint: t('opsHint') },
   ]);
   const tabItems = $derived<MenuItem[]>(tabs.map((k, n) => ({ id: k, label: `${n + 1}. ${t(TAB_KEYS[k])}` })));
   const otherLocale = $derived(LOCALES.find((l) => l !== route.locale) ?? route.locale);
@@ -63,12 +67,12 @@
   });
 
   $effect(() => {
-    document.title = step ? `${step.texts[route.locale].title} — ${t('appTitle')}` : t('appTitle');
+    document.title = step ? `${step.texts[route.locale].title} — ${t('appTitle')}` : opsPage ? `${t('operationsTitle')} — ${t('appTitle')}` : t('appTitle');
   });
 </script>
 
 <div class="shell">
-  {#if step}
+  {#if step || opsPage}
     <!-- En-tête d'une leçon : le chapitre et l'étape, cliquables ; rien d'autre. -->
     <header class="lesson" use:swipe={{ left: () => swipeBy(1), right: () => swipeBy(-1) }}>
       <a class="home" href={routeUrl(route.locale, HOME)} onclick={goHome} aria-label={t('home')} title={t('home')}>
@@ -78,12 +82,14 @@
         </svg>
       </a>
       <div class="crumb chapter">
-        <Menu kicker={t('chapterMenu')} label={step.texts[route.locale].title} items={chapterItems} current={step.id} onpick={(id) => goStep(id)} />
+        <Menu kicker={t('chapterMenu')} label={step ? step.texts[route.locale].title : t('operations')} items={chapterItems} current={route.stepId} onpick={(id) => goStep(id)} />
       </div>
-      <span class="sep" aria-hidden="true">›</span>
-      <div class="crumb tab">
-        <Menu kicker={t('stepMenu')} label={t(TAB_KEYS[tabs.includes(lesson.tab) ? lesson.tab : 'concept'])} items={tabItems} current={lesson.tab} onpick={(id) => goTab(id as Tab)} align="right" />
-      </div>
+      {#if step}
+        <span class="sep" aria-hidden="true">›</span>
+        <div class="crumb tab">
+          <Menu kicker={t('stepMenu')} label={t(TAB_KEYS[tabs.includes(lesson.tab) ? lesson.tab : 'concept'])} items={tabItems} current={lesson.tab} onpick={(id) => goTab(id as Tab)} align="right" />
+        </div>
+      {/if}
       <a class="signature" href="https://victorpajot.com/" aria-label={t('signatureLabel')}>Victor <b>Pajot</b></a>
       <button class="lang-one" onclick={() => navigate({ locale: otherLocale })} aria-label={otherLocale === 'fr' ? 'Français' : 'English'}>{otherLocale.toUpperCase()}</button>
     </header>
@@ -114,6 +120,8 @@
       {#key step.id}
         <StepView {step} locale={route.locale} onNextStep={index < steps.length - 1 ? () => goStep(steps[index + 1].id) : undefined} onPrevStep={index > 0 ? () => goStep(steps[index - 1].id) : undefined} onTab={goTab} />
       {/key}
+    {:else if opsPage}
+      {#key route.locale}<Operations locale={route.locale} />{/key}
     {:else}
       <Home locale={route.locale} />
     {/if}

@@ -98,10 +98,10 @@ export const step: StepModule = {
           { sym: 'a, b, c', name: 'trois nombres', text: 'Les coefficients de l’équation, calculés une fois par rayon avec trois produits scalaires. Ce sont les a, b, c du code.' },
         ],
         ops: [
-          { sym: 'u·v', name: 'le produit scalaire', text: 'Même point « · » qu’à l’étape 2, mais cette fois il y a un vecteur de chaque côté : deux vecteurs → un seul nombre, [x, y, z]·[x′, y′, z′] = x·x′ + y·y′ + z·z′. Il mesure à quel point les deux vecteurs vont dans le même sens : positif s’ils se suivent, nul s’ils sont perpendiculaires, négatif s’ils s’opposent.' },
-          { sym: 'v·v', name: 'une longueur au carré', text: 'Le produit scalaire d’un vecteur avec lui-même : sa longueur au carré, x² + y² + z².' },
-          { sym: '{{violet:C}} − {{or:œil}}', name: 'soustraire deux points', text: 'Le vecteur de l’œil au centre de la sphère (oc dans le code).' },
-          { sym: 'b² − 4ac', name: 'le discriminant', text: 'Négatif : aucune solution, le rayon rate la sphère. Nul : il la frôle. Positif : deux solutions, il entre et il ressort.{{livre:Au chapitre 6, le livre allège l’écriture avec h = −b/2 : même signe, mêmes solutions.}}' },
+          { op: 'dot', text: 'Même point « · » qu’à l’étape 2, mais un vecteur de chaque côté : deux vecteurs → un seul nombre, x·x′ + y·y′ + z·z′, positif s’ils vont dans le même sens, nul s’ils sont perpendiculaires, négatif s’ils s’opposent.' },
+          { op: 'length', sym: 'v·v', text: 'Le produit scalaire d’un vecteur avec lui-même : sa longueur au carré, x² + y² + z².' },
+          { op: 'sub', sym: '{{violet:C}} − {{or:œil}}', text: 'Le vecteur de l’œil au centre de la sphère (oc dans le code).' },
+          { op: 'discriminant', text: 'Négatif : aucune solution, le rayon rate la sphère ; nul : il la frôle ; positif : deux solutions, il entre et il ressort.{{livre:Au chapitre 6, le livre allège l’écriture avec h = −b/2 : même signe, mêmes solutions.}}' },
         ],
       },
       params: {
@@ -147,10 +147,10 @@ export const step: StepModule = {
           { sym: 'a, b, c', name: 'three numbers', text: 'The coefficients of the equation, computed once per ray with three dot products. They are the a, b, c of the code.' },
         ],
         ops: [
-          { sym: 'u·v', name: 'the dot product', text: 'Same dot “·” as in step 2, but this time there is a vector on each side: two vectors → a single number, [x, y, z]·[x′, y′, z′] = x·x′ + y·y′ + z·z′. It measures how much the two vectors point the same way: positive if they agree, zero if perpendicular, negative if they oppose.' },
-          { sym: 'v·v', name: 'a squared length', text: 'The dot product of a vector with itself: its squared length, x² + y² + z².' },
-          { sym: '{{violet:C}} − {{or:eye}}', name: 'subtract two points', text: 'The vector from the eye to the centre of the sphere (oc in the code).' },
-          { sym: 'b² − 4ac', name: 'the discriminant', text: 'Negative: no solution, the ray misses the sphere. Zero: it grazes it. Positive: two solutions, it goes in and comes out.{{livre:In chapter 6 the book lightens the notation with h = −b/2: same sign, same solutions.}}' },
+          { op: 'dot', text: 'Same dot “·” as in step 2, but a vector on each side: two vectors → a single number, x·x′ + y·y′ + z·z′, positive if they point the same way, zero if perpendicular, negative if they oppose.' },
+          { op: 'length', sym: 'v·v', text: 'The dot product of a vector with itself: its squared length, x² + y² + z².' },
+          { op: 'sub', sym: '{{violet:C}} − {{or:eye}}', text: 'The vector from the eye to the centre of the sphere (oc in the code).' },
+          { op: 'discriminant', text: 'Negative: no solution, the ray misses the sphere; zero: it grazes it; positive: two solutions, it goes in and comes out.{{livre:In chapter 6 the book lightens the notation with h = −b/2: same sign, same solutions.}}' },
         ],
       },
       params: {

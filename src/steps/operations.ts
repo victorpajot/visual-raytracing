@@ -1,0 +1,291 @@
+/**
+ * Les opérations du parcours, déclarées une seule fois (FR / EN) et citées par id depuis les leçons
+ * (`FormulaSection.ops`). La page /<langue>/operations les présente toutes : ce que fait chacune,
+ * sa règle, un exemple chiffré et le mot employé en production. Une leçon n'en garde qu'une ligne,
+ * avec un lien vers l'entrée (Victor, 2026-12-14).
+ *
+ * Ajouter une opération = ajouter une entrée ici ; la citer dans une leçon = `{ op: '<id>' }`.
+ */
+import type { Locale } from './types';
+
+/** Famille de l'opération, pour grouper la page. */
+export type OpGroup = 'vector' | 'number' | 'range';
+
+export interface OperationText {
+  /** Le symbole, tel qu'il apparaît dans les formules (en police mono). */
+  sym: string;
+  /** Le nom, en minuscules (« le produit scalaire »). */
+  name: string;
+  /** Ce qu'elle fait, en une phrase : la ligne reprise dans les leçons. */
+  what: string;
+  /** La règle, en mono ; les morceaux séparés par trois espaces passent à la ligne un par un. */
+  rule: string;
+  /** Un exemple chiffré, une ligne par calcul (lignes séparées par une ligne vide). */
+  example: string;
+  /** Le mot de production (Houdini, Nuke, numpy) et ce qu'il faut savoir. */
+  prod: string;
+}
+
+export interface Operation {
+  /** Identifiant stable, utilisé dans l'ancre (#op-<id>) et dans les leçons. */
+  id: string;
+  group: OpGroup;
+  texts: Record<Locale, OperationText>;
+  /** Étapes qui l'emploient sans la citer dans « Les opérations » (ex. le fit dans un cas pratique de l'étape 2). */
+  usedIn?: string[];
+}
+
+export const operations = [
+  {
+    id: 'scale',
+    group: 'vector',
+    usedIn: ['normales'],
+    texts: {
+      fr: {
+        sym: 't · v',
+        name: 'multiplier un vecteur par un nombre',
+        what: 'Chaque composante est multipliée par t : le vecteur garde sa direction, sa longueur est multipliée par t.',
+        rule: 't · [x, y, z] = [t·x, t·y, t·z]',
+        example: '2 · [−3, 1, −4] = [−6, 2, −8]\n\n0.5 · [−6, 2, −8] = [−3, 1, −4]',
+        prod: "numpy et VEX écrivent `t * v` et font les trois multiplications d'un coup. À ne pas confondre avec le produit scalaire : même point « · », mais deux vecteurs et un nombre en sortie.",
+      },
+      en: {
+        sym: 't · v',
+        name: 'multiply a vector by a number',
+        what: 'Each component is multiplied by t: the vector keeps its direction, its length is multiplied by t.',
+        rule: 't · [x, y, z] = [t·x, t·y, t·z]',
+        example: '2 · [−3, 1, −4] = [−6, 2, −8]\n\n0.5 · [−6, 2, −8] = [−3, 1, −4]',
+        prod: 'numpy and VEX write `t * v` and do the three multiplications at once. Not to be confused with the dot product: same dot “·”, but two vectors in and a number out.',
+      },
+    },
+  },
+  {
+    id: 'add',
+    group: 'vector',
+    usedIn: ['normales'],
+    texts: {
+      fr: {
+        sym: 'P + v',
+        name: 'ajouter un vecteur à un point',
+        what: 'Composante par composante : un point plus un déplacement, on arrive à un autre point.',
+        rule: '[x, y, z] + [x′, y′, z′] = [x + x′, y + y′, z + z′]',
+        example: '[2, 1, 0] + [−6, 2, −8] = [−4, 3, −8]',
+        prod: '`p + v` en numpy comme en VEX. Même règle pour additionner deux couleurs, canal par canal : le Merge « plus » de Nuke.',
+      },
+      en: {
+        sym: 'P + v',
+        name: 'add a vector to a point',
+        what: 'Component by component: a point plus a move, we land on another point.',
+        rule: '[x, y, z] + [x′, y′, z′] = [x + x′, y + y′, z + z′]',
+        example: '[2, 1, 0] + [−6, 2, −8] = [−4, 3, −8]',
+        prod: '`p + v` in numpy as in VEX. Same rule to add two colours, channel by channel: the “plus” Merge in Nuke.',
+      },
+    },
+  },
+  {
+    id: 'sub',
+    group: 'vector',
+    usedIn: ['rayons', 'normales'],
+    texts: {
+      fr: {
+        sym: 'B − A',
+        name: 'soustraire deux points',
+        what: 'Composante par composante : le résultat est le vecteur qui va de A à B.',
+        rule: '[x, y, z] − [x′, y′, z′] = [x − x′, y − y′, z − z′]',
+        example: "pixel_center − œil = [−3, 1, −4] − [0, 0, 0] = [−3, 1, −4] : la direction du rayon\n\n[−3, 1, −4] − [2, 1, 0] = [−5, 0, −4] : le vecteur de [2, 1, 0] à [−3, 1, −4]",
+        prod: "`b - a` partout. L'ordre compte : A − B est le vecteur opposé.",
+      },
+      en: {
+        sym: 'B − A',
+        name: 'subtract two points',
+        what: 'Component by component: the result is the vector that goes from A to B.',
+        rule: '[x, y, z] − [x′, y′, z′] = [x − x′, y − y′, z − z′]',
+        example: 'pixel_center − eye = [−3, 1, −4] − [0, 0, 0] = [−3, 1, −4]: the ray direction\n\n[−3, 1, −4] − [2, 1, 0] = [−5, 0, −4]: the vector from [2, 1, 0] to [−3, 1, −4]',
+        prod: '`b - a` everywhere. Order matters: A − B is the opposite vector.',
+      },
+    },
+  },
+  {
+    id: 'dot',
+    group: 'vector',
+    usedIn: ['normales'],
+    texts: {
+      fr: {
+        sym: 'u·v',
+        name: 'le produit scalaire',
+        what: "Deux vecteurs → un seul nombre, qui mesure à quel point ils vont dans le même sens : positif s'ils se suivent, nul s'ils sont perpendiculaires, négatif s'ils s'opposent.",
+        rule: '[x, y, z]·[x′, y′, z′] = x·x′ + y·y′ + z·z′',
+        example: '[0, 2, −4]·[0, 0, −10] = 0 × 0 + 2 × 0 + (−4) × (−10) = 40\n\n[1, 0, 0]·[0, 1, 0] = 0 : perpendiculaires',
+        prod: "`dot(u, v)` en VEX et en OSL, `np.dot(u, v)` en numpy. Entre deux vecteurs de longueur 1, il vaut le cosinus de leur angle : c'est le N·L de tout éclairage.",
+      },
+      en: {
+        sym: 'u·v',
+        name: 'the dot product',
+        what: 'Two vectors → a single number, which measures how much they point the same way: positive if they agree, zero if perpendicular, negative if they oppose.',
+        rule: '[x, y, z]·[x′, y′, z′] = x·x′ + y·y′ + z·z′',
+        example: '[0, 2, −4]·[0, 0, −10] = 0 × 0 + 2 × 0 + (−4) × (−10) = 40\n\n[1, 0, 0]·[0, 1, 0] = 0: perpendicular',
+        prod: '`dot(u, v)` in VEX and OSL, `np.dot(u, v)` in numpy. Between two vectors of length 1 it is the cosine of their angle: the N·L of every lighting model.',
+      },
+    },
+  },
+  {
+    id: 'length',
+    group: 'vector',
+    usedIn: ['rayons'],
+    texts: {
+      fr: {
+        sym: 'length(v)',
+        name: "la longueur d'un vecteur",
+        what: 'Pythagore en 3D : la racine carrée de la somme des carrés des composantes ; son carré, v·v, suffit souvent et évite la racine.',
+        rule: 'length(v) = √(x² + y² + z²)   v·v = x² + y² + z²',
+        example: 'length([2, 3, 6]) = √(4 + 9 + 36) = √49 = 7\n\n[2, 3, 6]·[2, 3, 6] = 49 : la longueur au carré',
+        prod: '`length(v)` en VEX, `np.linalg.norm(v)` en numpy. Pour comparer deux distances, on compare les longueurs au carré (`length2`), sans racine.',
+      },
+      en: {
+        sym: 'length(v)',
+        name: 'the length of a vector',
+        what: 'Pythagoras in 3D: the square root of the sum of the squared components; its square, v·v, is often enough and avoids the root.',
+        rule: 'length(v) = √(x² + y² + z²)   v·v = x² + y² + z²',
+        example: 'length([2, 3, 6]) = √(4 + 9 + 36) = √49 = 7\n\n[2, 3, 6]·[2, 3, 6] = 49: the squared length',
+        prod: '`length(v)` in VEX, `np.linalg.norm(v)` in numpy. To compare two distances, compare the squared lengths (`length2`), no root needed.',
+      },
+    },
+  },
+  {
+    id: 'normalize',
+    group: 'vector',
+    usedIn: ['rayons'],
+    texts: {
+      fr: {
+        sym: 'v / length(v)',
+        name: 'normaliser un vecteur',
+        what: 'On divise chaque composante par la longueur : même direction, longueur 1 (un vecteur unitaire).',
+        rule: 'unit = [x, y, z] / L = [x / L, y / L, z / L]   avec   L = length(v)',
+        example: '[2, 3, 6] / 7 = [0.2857, 0.4286, 0.8571]\n\nlength([0.2857, 0.4286, 0.8571]) = 1',
+        prod: "`normalize(v)` en VEX comme en OSL, `v / np.linalg.norm(v)` en numpy. Une normale est toujours de longueur 1 ; un vecteur de longueur nulle ne peut pas être normalisé (division par zéro).",
+      },
+      en: {
+        sym: 'v / length(v)',
+        name: 'normalize a vector',
+        what: 'Divide each component by the length: same direction, length 1 (a unit vector).',
+        rule: 'unit = [x, y, z] / L = [x / L, y / L, z / L]   with   L = length(v)',
+        example: '[2, 3, 6] / 7 = [0.2857, 0.4286, 0.8571]\n\nlength([0.2857, 0.4286, 0.8571]) = 1',
+        prod: '`normalize(v)` in VEX as in OSL, `v / np.linalg.norm(v)` in numpy. A normal always has length 1; a vector of length zero cannot be normalized (division by zero).',
+      },
+    },
+  },
+  {
+    id: 'sqrt',
+    group: 'number',
+    usedIn: ['rayons'],
+    texts: {
+      fr: {
+        sym: '√x',
+        name: 'la racine carrée',
+        what: "Le nombre positif dont le carré vaut x ; elle n'existe que si x ≥ 0.",
+        rule: '√x = y   tel que   y² = x   (x ≥ 0)',
+        example: "√49 = 7\n\n√20 = 4.472\n\n√(−4) : n'existe pas",
+        prod: "`sqrt(x)` partout (VEX, numpy, `math.sqrt` en Python). Un moteur l'évite quand il peut : elle coûte plus cher qu'une multiplication.",
+      },
+      en: {
+        sym: '√x',
+        name: 'the square root',
+        what: 'The positive number whose square is x; it only exists if x ≥ 0.',
+        rule: '√x = y   such that   y² = x   (x ≥ 0)',
+        example: '√49 = 7\n\n√20 = 4.472\n\n√(−4): does not exist',
+        prod: '`sqrt(x)` everywhere (VEX, numpy, `math.sqrt` in Python). A renderer avoids it when it can: it costs more than a multiplication.',
+      },
+    },
+  },
+  {
+    id: 'discriminant',
+    group: 'number',
+    usedIn: ['normales'],
+    texts: {
+      fr: {
+        sym: 'b² − 4ac',
+        name: 'le discriminant',
+        what: "Un seul nombre dont le signe dit combien de solutions a l'équation a·t² + b·t + c = 0 : négatif aucune, nul une, positif deux.",
+        rule: 'Δ = b² − 4·a·c   avec h = −b/2 :   h² − a·c, même signe',
+        example: 't² − 6·t + 5 = 0 : 36 − 20 = 16 > 0 → deux solutions, t = 1 et t = 5\n\nt² − 6·t + 9 = 0 : 36 − 36 = 0 → une solution, t = 3\n\nt² − 6·t + 13 = 0 : 36 − 52 = −16 < 0 → aucune',
+        prod: "Pas de nœud pour lui : c'est le test « touché ou raté » de tout intersecteur de sphère, dans le code de n'importe quel moteur.",
+      },
+      en: {
+        sym: 'b² − 4ac',
+        name: 'the discriminant',
+        what: 'A single number whose sign says how many solutions the equation a·t² + b·t + c = 0 has: negative none, zero one, positive two.',
+        rule: 'Δ = b² − 4·a·c   with h = −b/2:   h² − a·c, same sign',
+        example: 't² − 6·t + 5 = 0: 36 − 20 = 16 > 0 → two solutions, t = 1 and t = 5\n\nt² − 6·t + 9 = 0: 36 − 36 = 0 → one solution, t = 3\n\nt² − 6·t + 13 = 0: 36 − 52 = −16 < 0 → none',
+        prod: 'No node for it: it is the “hit or miss” test of every sphere intersector, in the code of any renderer.',
+      },
+    },
+  },
+  {
+    id: 'fit',
+    group: 'range',
+    usedIn: ['rayons'],
+    texts: {
+      fr: {
+        sym: '(y + 1) / 2',
+        name: 'le fit range (remap)',
+        what: "Ramène un nombre d'une plage à une autre, ici de −1..1 vers 0..1 : on décale, puis on divise.",
+        rule: 'a = (y − min) / (max − min)   ici min = −1 et max = 1 :   a = (y + 1) / 2',
+        example: 'y = −1 → a = (−1 + 1) / 2 = 0\n\ny = 0 → a = (0 + 1) / 2 = 0.5\n\ny = 1 → a = (1 + 1) / 2 = 1\n\ny = 0.2 → a = (0.2 + 1) / 2 = 0.6',
+        prod: "`fit(y, -1, 1, 0, 1)` en VEX, le nœud Fit Range de Houdini, un Grade ou une Expression dans Nuke, `np.interp` en numpy. Sur une normale, composante par composante : c'est la couleur de l'AOV N.",
+      },
+      en: {
+        sym: '(y + 1) / 2',
+        name: 'the fit range (remap)',
+        what: 'Brings a number from one range to another, here from −1..1 to 0..1: shift, then divide.',
+        rule: 'a = (y − min) / (max − min)   here min = −1 and max = 1:   a = (y + 1) / 2',
+        example: 'y = −1 → a = (−1 + 1) / 2 = 0\n\ny = 0 → a = (0 + 1) / 2 = 0.5\n\ny = 1 → a = (1 + 1) / 2 = 1\n\ny = 0.2 → a = (0.2 + 1) / 2 = 0.6',
+        prod: '`fit(y, -1, 1, 0, 1)` in VEX, the Fit Range node in Houdini, a Grade or an Expression in Nuke, `np.interp` in numpy. On a normal, component by component: that is the colour of the N AOV.',
+      },
+    },
+  },
+  {
+    id: 'mix',
+    group: 'range',
+    usedIn: ['rayons'],
+    texts: {
+      fr: {
+        sym: '(1 − a) · A + a · B',
+        name: 'le mélange (lerp)',
+        what: 'Un dosage entre deux valeurs : a = 0 donne A, a = 1 donne B, entre les deux un dégradé, composante par composante pour des couleurs.',
+        rule: 'mix(A, B, a) = (1 − a) · A + a · B',
+        example: 'a = 0.25, blanc = [1, 1, 1], bleu = [0.5, 0.7, 1]\n\n0.75 · [1, 1, 1] + 0.25 · [0.5, 0.7, 1] = [0.875, 0.925, 1]',
+        prod: "`lerp(A, B, a)` en VEX, `mix` en OSL et en GLSL, le nœud Mix d'un shader ; dans Nuke, un Dissolve ou le curseur mix d'un Merge.",
+      },
+      en: {
+        sym: '(1 − a) · A + a · B',
+        name: 'the mix (lerp)',
+        what: 'A blend between two values: a = 0 gives A, a = 1 gives B, in between a gradient, component by component for colours.',
+        rule: 'mix(A, B, a) = (1 − a) · A + a · B',
+        example: 'a = 0.25, white = [1, 1, 1], blue = [0.5, 0.7, 1]\n\n0.75 · [1, 1, 1] + 0.25 · [0.5, 0.7, 1] = [0.875, 0.925, 1]',
+        prod: '`lerp(A, B, a)` in VEX, `mix` in OSL and GLSL, the Mix node of a shader; in Nuke, a Dissolve or the mix slider of a Merge.',
+      },
+    },
+  },
+] as const satisfies readonly Operation[];
+
+export type OpId = (typeof operations)[number]['id'];
+
+/** Référence d'une leçon à une opération : la ligne affichée dans « Les opérations », avec un lien vers l'entrée. */
+export interface OpRef {
+  op: OpId;
+  /** Le symbole tel qu'il apparaît dans la formule de la leçon (jetons de couleur autorisés) ; sinon celui de l'entrée. */
+  sym?: string;
+  /** La phrase de la leçon, si elle doit dire plus que l'entrée (ex. « oc dans le code ») ; sinon `what`. */
+  text?: string;
+}
+
+/** L'entrée d'une opération ; lève une erreur si l'id est inconnu (les leçons ne citent que des `OpId`). */
+export function findOperation(id: string): Operation {
+  const op = operations.find((o) => o.id === id);
+  if (!op) throw new Error(`Opération inconnue : ${id}`);
+  return op;
+}
+
+export function opAnchor(id: OpId): string {
+  return `op-${id}`;
+}

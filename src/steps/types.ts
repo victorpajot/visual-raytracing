@@ -6,6 +6,7 @@
  * Ajouter une étape = ajouter un dossier src/steps/<id>/index.ts qui exporte `step`.
  */
 import type { Scene } from '../engine/scene';
+import type { OpRef } from './operations';
 
 export type Locale = 'fr' | 'en';
 export const LOCALES: Locale[] = ['fr', 'en'];
@@ -89,8 +90,11 @@ export interface FormulaSection {
   read?: string;
   /** Les termes : symbole, nom court, explication. */
   terms: { sym: string; name: string; text: string }[];
-  /** Les opérations mathématiques : symbole, nom, explication. */
-  ops?: { sym: string; name: string; text: string }[];
+  /**
+   * Les opérations mathématiques, citées par id depuis src/steps/operations.ts : une ligne par opération
+   * (symbole de la leçon, nom, une phrase) et un lien vers son entrée de la page Opérations.
+   */
+  ops?: OpRef[];
   /** Un exemple chiffré. */
   example?: string;
   /** « D'où vient l'équation » : une ligne par étape du raisonnement (phrase, puis ligne de calcul en mono), affichée en première sous-section. */

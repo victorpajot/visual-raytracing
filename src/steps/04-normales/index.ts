@@ -103,9 +103,9 @@ export const step: StepModule = {
           { sym: 'couleur', name: 'la normale peinte', text: 'Chaque composante de n ramenée de −1..1 à 0..1 : x fait le rouge, y le vert, z le bleu.' },
         ],
         ops: [
-          { sym: '√', name: 'la racine carrée', text: "Le contraire du carré : √(h² − a·c) est le nombre positif dont le carré vaut h² − a·c. Elle n'existe que si h² − a·c ≥ 0 : c'est le discriminant de l'étape 3 divisé par 4, même signe." },
-          { sym: '(P − C) / r', name: 'diviser un vecteur par un nombre', text: 'Chaque composante divisée par {{vert:r}}. Comme P est sur la sphère, P − {{violet:C}} a pour longueur {{vert:r}} : divisé par {{vert:r}}, il a pour longueur 1 (normalize, dans Houdini comme dans Nuke).' },
-          { sym: '(n + 1) / 2', name: 'ajouter un nombre à un vecteur', text: "On ajoute 1 à chaque composante, puis on divise chacune par 2 : le fit range de l'étape 2, trois fois (numpy le fait d'un coup, c'est le broadcasting)." },
+          { op: 'sqrt', sym: '√(h² − a·c)', text: "Le nombre positif dont le carré vaut h² − a·c ; elle n'existe que si h² − a·c ≥ 0, le discriminant de l'étape 3 divisé par 4, même signe." },
+          { op: 'normalize', sym: '(P − {{violet:C}}) / {{vert:r}}', text: 'Chaque composante divisée par {{vert:r}} ; comme P est sur la sphère, P − {{violet:C}} a pour longueur {{vert:r}}, donc le résultat a pour longueur 1 (normalize).' },
+          { op: 'fit', sym: '(n + 1) / 2', text: "On ajoute 1 à chaque composante, puis on divise chacune par 2 : le fit range de l'étape 2, trois fois (numpy le fait d'un coup, c'est le broadcasting)." },
         ],
         example:
           "pixel (16, 11) : {{rouge:d}} = [0.25, −1.75, −4], oc = [0, 0, −10]\n\na = 19.13, h = 40, c = 75\n\nh² − a·c = 165.6, √ = 12.87\n\nt = (40 − 12.87) / 19.13 = 1.419 (la sortie serait à 2.764)\n\nP = [0.3546, −2.483, −5.674]\n\nP − {{violet:C}} = [0.3546, −2.483, 4.326]\n\nn = [0.07093, −0.4965, 0.8651]\n\ncouleur = [0.5355, 0.2517, 0.9326] : un bleu violacé, la normale regarde surtout vers nous (z) et un peu vers le bas (y négatif).",
@@ -165,9 +165,9 @@ export const step: StepModule = {
           { sym: 'colour', name: 'the painted normal', text: 'Each component of n brought from −1..1 to 0..1: x makes red, y green, z blue.' },
         ],
         ops: [
-          { sym: '√', name: 'the square root', text: 'The opposite of squaring: √(h² − a·c) is the positive number whose square is h² − a·c. It only exists if h² − a·c ≥ 0: that is the discriminant from step 3 divided by 4, same sign.' },
-          { sym: '(P − C) / r', name: 'dividing a vector by a number', text: 'Each component divided by {{vert:r}}. Since P is on the sphere, P − {{violet:C}} has length {{vert:r}}: divided by {{vert:r}}, it has length 1 (normalize, in Houdini as in Nuke).' },
-          { sym: '(n + 1) / 2', name: 'adding a number to a vector', text: 'Add 1 to each component, then divide each by 2: the fit range from step 2, three times (numpy does it at once, that is broadcasting).' },
+          { op: 'sqrt', sym: '√(h² − a·c)', text: 'The positive number whose square is h² − a·c; it only exists if h² − a·c ≥ 0, the discriminant from step 3 divided by 4, same sign.' },
+          { op: 'normalize', sym: '(P − {{violet:C}}) / {{vert:r}}', text: 'Each component divided by {{vert:r}}; since P is on the sphere, P − {{violet:C}} has length {{vert:r}}, so the result has length 1 (normalize).' },
+          { op: 'fit', sym: '(n + 1) / 2', text: 'Add 1 to each component, then divide each by 2: the fit range from step 2, three times (numpy does it at once, that is broadcasting).' },
         ],
         example:
           'pixel (16, 11): {{rouge:d}} = [0.25, −1.75, −4], oc = [0, 0, −10]\n\na = 19.13, h = 40, c = 75\n\nh² − a·c = 165.6, √ = 12.87\n\nt = (40 − 12.87) / 19.13 = 1.419 (the exit would be at 2.764)\n\nP = [0.3546, −2.483, −5.674]\n\nP − {{violet:C}} = [0.3546, −2.483, 4.326]\n\nn = [0.07093, −0.4965, 0.8651]\n\ncolour = [0.5355, 0.2517, 0.9326]: a purplish blue, the normal mostly faces us (z) and a little downwards (negative y).',

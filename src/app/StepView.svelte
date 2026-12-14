@@ -6,6 +6,8 @@
    * coulisses (on y clique un pixel pour l'inspecter), et les réglages restent sous la main.
    */
   import { defaultValues, pythonFor, type Figure, type Locale, type ParamValues, type StepModule } from '../steps/types';
+  import { findOperation, opAnchor, type OpId } from '../steps/operations';
+  import { navigate, routeUrl, OPERATIONS } from './router.svelte';
   import { uiText } from './i18n.svelte';
   import { tabsOf, TAB_KEYS } from './tabs';
   import { lesson } from './ui.svelte';
@@ -74,6 +76,12 @@
     return f === undefined ? !CLOSED_BY_DEFAULT.has(k) : !f;
   };
   const toggle = (k: string) => (folded[fkey(k)] = isOpen(k));
+  // « Les opérations » : chaque ligne renvoie à son entrée de la page des opérations (ancre #op-<id>).
+  const opsUrl = (id?: OpId) => routeUrl(locale, OPERATIONS) + (id ? `#${opAnchor(id)}` : '');
+  function goOps(e: MouseEvent, id?: OpId) {
+    e.preventDefault();
+    navigate({ stepId: OPERATIONS }, id ? opAnchor(id) : '');
+  }
   // Une nouvelle scène invalide la sélection : les chemins ne correspondraient plus.
   $effect(() => {
     void scene;
@@ -182,14 +190,18 @@
             {/if}
           </section>
           {#if f.ops}
-            <section class="sub" class:open={isOpen('f.ops')}>
+            <section class="sub ops" class:open={isOpen('f.ops')}>
               {@render subHead('f.ops', 2, t('formulaOps'))}
               {#if isOpen('f.ops')}
+                <!-- Une ligne par opération : le symbole de la leçon, le nom, une phrase, et le lien vers l'entrée de la page des opérations (Victor, 2026-12-14). -->
                 <dl>
-                  {#each f.ops as op, n (n)}
-                    <div class="term"><dt><span class="sym"><Prose text={op.sym} /></span><span class="name">{op.name}</span></dt><dd><Prose text={op.text} /></dd></div>
+                  {#each f.ops as ref, n (n)}
+                    {@const op = findOperation(ref.op)}
+                    {@const ot = op.texts[locale]}
+                    <div class="term"><dt><span class="sym"><Prose text={ref.sym ?? ot.sym} /></span><span class="name">{ot.name}</span></dt><dd><Prose text={ref.text ?? ot.what} /> <a class="op-link" href={opsUrl(ref.op)} onclick={(e) => goOps(e, ref.op)}>{t('operations')} ›</a></dd></div>
                   {/each}
                 </dl>
+                <p class="ops-all"><a href={opsUrl()} onclick={(e) => goOps(e)}>{t('opsAll')} ›</a></p>
               {/if}
             </section>
           {/if}
@@ -420,6 +432,13 @@
   .formula .name { font-size: 0.8rem; color: var(--text-dim); }
   .formula dd { margin: 0; }
   .formula dd :global(p) { margin: 0; }
+  /* La ligne d'une opération : la phrase et son lien « Opérations › » sur la même ligne. */
+  .ops dd :global(p) { display: inline; }
+  .op-link { white-space: nowrap; font-size: 0.85rem; color: var(--link); text-decoration: none; }
+  .op-link:hover { text-decoration: underline; }
+  .ops-all { margin: 0; padding: 0 12px 12px; font-size: 0.85rem; text-align: right; }
+  .ops-all a { color: var(--text-dim); text-decoration: none; }
+  .ops-all a:hover { color: var(--link); }
   .formula .example { padding: 0 12px 12px; }
   .formula .example :global(p) { margin: 0; font-family: var(--font-mono); font-size: 0.9rem; }
   /* Sous-sections numérotées de la formule (même allure que les parties du pas à pas). */

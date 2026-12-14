@@ -369,29 +369,38 @@
       {/if}
     {/if}
 
-    <!-- Tout en bas de chaque onglet, sur une ligne : Précédent · lien vers le livre · Suivant (Victor, PR 46). -->
-    <div class="nav">
-      <div class="nav-l">
-        {#if prevTab}
-          <button class="nav-btn prev" onclick={() => onTab(prevTab)}>← {t('prev')}{t('colon')} {t(TAB_KEYS[prevTab])}</button>
-        {:else if onPrevStep}
-          <button class="nav-btn prev" onclick={onPrevStep}>← {t('prevLesson')}</button>
-        {/if}
-      </div>
+    <!--
+      Pied de page, rangé par nature de lien (Victor, PR 88) : 1. les onglets de la leçon,
+      2. les leçons voisines (style discret), 3. le lien vers le livre, centré et en sourd.
+      Chaque rang place son lien à gauche ou à droite, même quand l'autre manque.
+      Sur téléphone, les boutons d'onglet gardent le seul nom de l'onglet (« ← Concept »).
+    -->
+    <nav class="nav">
+      {#if prevTab || nextTab}
+        <div class="row tabs">
+          {#if prevTab}
+            <button class="nav-btn left" onclick={() => onTab(prevTab)}>←&nbsp;<span class="pfx">{t('prev')}{t('colon')}&nbsp;</span>{t(TAB_KEYS[prevTab])}</button>
+          {/if}
+          {#if nextTab}
+            <button class="nav-btn right" onclick={() => onTab(nextTab)}><span class="pfx">{t('next')}{t('colon')}&nbsp;</span>{t(TAB_KEYS[nextTab])}&nbsp;→</button>
+          {/if}
+        </div>
+      {/if}
+      {#if onPrevStep || onNextStep}
+        <div class="row steps">
+          {#if onPrevStep}
+            <button class="step-link left" onclick={onPrevStep}>←&nbsp;{t('prevLesson')}</button>
+          {/if}
+          {#if onNextStep}
+            <button class="step-link right" onclick={onNextStep}>{t('nextLesson')}&nbsp;→</button>
+          {/if}
+        </div>
+      {/if}
       <p class="kicker">
         <a href={bookUrl} target="_blank" rel="noopener">{t('book')}{t('colon')} {#if step.book.chapterTo}{t('chapters')} {step.book.chapter} {t('and')} {step.book.chapterTo}{:else}{t('chapter')} {step.book.chapter}{/if}</a>
         (v{step.book.version})
       </p>
-      <!-- À droite : l'onglet suivant, et toujours la leçon suivante (son Concept), sur tous les onglets (Victor, PR 69). -->
-      <div class="nav-r">
-        {#if nextTab}
-          <button class="nav-btn next" onclick={() => onTab(nextTab)}>{t('next')}{t('colon')} {t(TAB_KEYS[nextTab])} →</button>
-        {/if}
-        {#if onNextStep}
-          <button class="nav-btn next lesson" onclick={onNextStep}>{t('nextLesson')} →</button>
-        {/if}
-      </div>
-    </div>
+    </nav>
   </div>
 
   <SettingsDrawer {step} {locale} {tab} bind:values />
@@ -418,9 +427,10 @@
   [data-tab='backstage'] .side { display: flex; grid-column: 2; grid-row: 3; }
   [data-tab='backstage'] .stage.extra { display: block; grid-column: 1 / -1; grid-row: auto; height: min(50vh, 420px); }
   [data-tab='backstage'] .inspector { display: block; grid-column: 1 / -1; }
-  .panels > .nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; grid-column: 1 / -1; padding-top: 8px; }
-  .nav-l { justify-self: start; }
-  .nav-r { justify-self: end; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  .panels > .nav { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 12px; margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--trait); }
+  .nav .row { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 10px; }
+  .nav .left { grid-column: 1; justify-self: start; text-align: left; }
+  .nav .right { grid-column: 2; justify-self: end; text-align: right; }
 
   section { flex-direction: column; gap: 16px; }
   /* Les sections du concept respirent : quelques lignes d'air entre chacune (Victor). */
@@ -533,6 +543,8 @@
   .inspector { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; }
   .hint { margin: 0; color: var(--text-dim); font-size: 0.85rem; }
   .nav-btn { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 14px; cursor: pointer; color: var(--accent); font-weight: 600; }
+  .step-link { background: none; border: 0; padding: 2px 0; cursor: pointer; color: var(--text-dim); font: inherit; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--trait); }
+  .step-link:hover { color: var(--accent); text-decoration-color: currentColor; }
 
   @media (max-width: 800px) {
     .step { padding: 14px 10px 28px; gap: 12px; }
@@ -552,10 +564,11 @@
     [data-tab='backstage'] .stage.extra { order: 2; height: 75vw; }
     [data-tab='backstage'] .side { order: 4; }
     [data-tab='backstage'] .inspector { order: 5; }
-    .panels > .nav { order: 6; grid-template-columns: 1fr 1fr; }
-    .panels > .nav .kicker { grid-column: 1 / -1; grid-row: 2; }
-    .nav-l { grid-row: 1; }
-    .nav-r { grid-row: 1; }
+    .panels > .nav { order: 6; gap: 10px; }
+    /* Les boutons d'onglet gardent le seul nom de l'onglet, pour tenir sur une ligne. */
+    .nav .pfx { display: none; }
+    .nav-btn { padding: 8px 12px; font-size: 0.95rem; }
+    .step-link { font-size: 0.85rem; }
     .stage { height: 75vw; min-height: 300px; }
     .stage.ppm { height: 70vw; }
   }

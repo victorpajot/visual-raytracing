@@ -5,6 +5,7 @@
    * À l'échelle du livre : la sphère à 1 unité devant l'œil (rayon 0,5), le capteur à 4.
    */
   import { plainText } from '../proseText';
+  import { typoDeep } from '../typo';
   import Prose from '../Prose.svelte';
   import type { Locale } from '../../steps/types';
 
@@ -21,7 +22,7 @@
       caption: 'Three {{rouge:rays}} seen from the side.',
     },
   };
-  const tx = $derived(L[locale]);
+  const tx = $derived(typoDeep(L[locale]));
 
   // 1 unité de scène = S px ; l'œil à gauche, z vers la droite, y vers le haut.
   // La sphère à 10 devant l'œil (rayon 5), le capteur à 4 : plus près que la sphère.

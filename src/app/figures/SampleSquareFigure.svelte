@@ -6,6 +6,7 @@
    * de la couleur de ce qu'il voit ; à droite, la moyenne. Boutons : N, et « autres tirages ».
    */
   import { plainText } from '../proseText';
+  import { typoDeep } from '../typo';
   import Prose from '../Prose.svelte';
   import type { Locale } from '../../steps/types';
   import { cssColor, rayPixel, v3, add, mul, type V } from './rayPixel';
@@ -16,7 +17,7 @@
     fr: { per: 'rayons', redraw: 'Autres tirages', mean: 'moyenne', sphere: 'la sphère', sky: 'le fond', ground: 'le sol', caption: "Le carré d'un pixel vu de près : en bas la sphère (peinte à plat en rouge), en haut le fond. Chaque point est un {{rouge:rayon}} tiré au hasard, de la couleur de ce qu'il voit ; à droite, la moyenne." },
     en: { per: 'rays', redraw: 'Other draws', mean: 'mean', sphere: 'the sphere', sky: 'the background', ground: 'the ground', caption: 'The square of a pixel up close: the sphere (painted flat red) at the bottom, the background at the top. Each dot is a {{rouge:ray}} drawn at random, in the colour of what it sees; on the right, the mean.' },
   };
-  const tx = $derived(L[locale]);
+  const tx = $derived(typoDeep(L[locale]));
 
   const VALUES = { width: 32 };
   const ray = rayPixel(VALUES, { i: 16, j: 3 });
@@ -67,7 +68,7 @@
     <text class="code small" x={big.x + big.s / 2} y={big.y + big.s + 40} text-anchor="middle">{v3(mean)}</text>
   </svg>
   <div class="controls" role="group" aria-label={tx.per}>
-    <span class="lbl">{tx.per}{locale === 'fr' ? ' :' : ':'}</span>
+    <span class="lbl">{tx.per}{locale === 'fr' ? '\u00A0:' : ':'}</span>
     {#each NS as m (m)}
       <button class:on={N === m} onclick={() => (N = m)}>{m}</button>
     {/each}

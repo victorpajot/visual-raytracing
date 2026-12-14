@@ -4,6 +4,7 @@
    * à n'importe quel point de sa surface. Le même code couleur que dans le texte de l'idée.
    */
   import Prose from '../Prose.svelte';
+  import { typoDeep } from '../typo';
   import type { Locale } from '../../steps/types';
 
   let { locale }: { locale: Locale } = $props();
@@ -11,7 +12,7 @@
     fr: { center: 'centre', radius: 'rayon', surface: 'surface', caption: 'Tous les points de la surface sont à la distance {{vert:r}} de {{violet:C}}.' },
     en: { center: 'centre', radius: 'radius', surface: 'surface', caption: 'Every point of the surface is at distance {{vert:r}} from {{violet:C}}.' },
   };
-  const tx = $derived(L[locale]);
+  const tx = $derived(typoDeep(L[locale]));
 
   const C = { x: 200, y: 130 };
   const R = 96;

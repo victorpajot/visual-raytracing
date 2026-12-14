@@ -6,6 +6,7 @@
    * Même repère que RayStepFigure (frame3d.ts) : glisser pour tourner, double-clic pour revenir.
    */
   import type { Locale } from '../../steps/types';
+  import { typoDeep } from '../typo';
   import { add, mul, n, v3, type V } from './rayPixel';
   import { GROUND_CENTER, GROUND_RADIUS, type NormalCalc, type SphereTest } from './normals';
   import { HOME, axesFor, fitProjection, mid, pointsOf, projector, rotator, tickEnd, tickFor } from './frame3d';
@@ -30,7 +31,7 @@
     fr: { hint: 'glisser pour tourner', miss: 'rate', entry: 'entrée', exit: 'sortie', sphere: 'sphère', ground: 'sol', wins: 'gagne', none: 'rien : le fond', len: 'longueur' },
     en: { hint: 'drag to rotate', miss: 'misses', entry: 'entry', exit: 'exit', sphere: 'sphere', ground: 'ground', wins: 'wins', none: 'nothing: the background', len: 'length' },
   };
-  const t = $derived(L[locale]);
+  const t = $derived(typoDeep(L[locale]));
 
   let rot = $state({ ...HOME });
   let drag = $state<{ x: number; y: number; yaw: number; pitch: number } | null>(null);

@@ -5,6 +5,7 @@
    * P(t) = œil + t · direction : t = 0 à l'œil, t = 1 au centre du pixel, t > 1 au-delà.
    */
   import Tspans from './Tspans.svelte';
+  import { typoDeep } from '../typo';
   import { plainText } from '../proseText';
   import Prose from '../Prose.svelte';
   import type { Locale } from '../../steps/types';
@@ -28,7 +29,7 @@
       caption: 'Side view. Drag {{lime:t}} to move along the {{rouge:ray}}.',
     },
   };
-  const tx = $derived(L[locale]);
+  const tx = $derived(typoDeep(L[locale]));
 
   // Géométrie : œil E, viewport vertical en x = VX, 6 cases de CELL px, case n° J traversée.
   // L'œil à 150 : la place à sa gauche suffit aux étiquettes « œil / origine du rayon », même agrandies sur téléphone.

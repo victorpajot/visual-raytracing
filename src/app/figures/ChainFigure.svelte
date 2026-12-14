@@ -4,6 +4,7 @@
    * pastilles (le fond, × ½ par rebond, = la couleur rapportée), puis la moyenne des N samples.
    */
   import type { Locale } from '../../steps/types';
+  import { typoDeep } from '../typo';
   import { cssColor, v3 } from './rayPixel';
   import type { DiffuseCalc, WalkCalc } from './diffuse';
 
@@ -12,7 +13,7 @@
     fr: { sky: 'fond', black: 'noir (profondeur max)', more: (m: number) => `… et ${m} autres`, mean: 'moyenne des N samples', bytes: 'octets' },
     en: { sky: 'background', black: 'black (max depth)', more: (m: number) => `… and ${m} more`, mean: 'mean of the N samples', bytes: 'bytes' },
   };
-  const tx = $derived(L[locale]);
+  const tx = $derived(typoDeep(L[locale]));
   const S = 20, ROW = 30;
   const factor = (w: WalkCalc) => (w.bounces.length === 0 ? '' : w.bounces.length === 1 ? ' × 0.5' : ` × 0.5^${w.bounces.length}`);
   const rows = $derived(shown.length + (c.spp > shown.length ? 1 : 0));
@@ -47,10 +48,10 @@
       <rect class="sw" x={6 + i * 24} y="8" width={S} height={S} fill={cssColor(w.color)} />
     {/each}
     {#if c.spp > 16}<text class="code dim" x={6 + 16 * 24} y="23">…</text>{/if}
-    <text class="code dim" x="6" y="48">{tx.mean} : sum × (1 / {c.spp})</text>
+    <text class="code dim" x="6" y="48">{tx.mean}{locale === 'fr' ? '\u00A0' : ''}: sum × (1 / {c.spp})</text>
     <rect class="sw big" x="6" y="58" width="52" height="52" fill={cssColor(c.mean)} />
     <text class="code" x="68" y="78">pixel_color = {v3(c.mean)}</text>
-    <text class="code dim" x="68" y="98">{tx.bytes} : {c.bytes.join(' ')}</text>
+    <text class="code dim" x="68" y="98">{tx.bytes}{locale === 'fr' ? '\u00A0' : ''}: {c.bytes.join(' ')}</text>
   </svg>
 {/if}
 

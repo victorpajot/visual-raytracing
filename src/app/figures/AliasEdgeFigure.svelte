@@ -6,6 +6,7 @@
    * En pointillé, la vraie silhouette de la sphère sur le capteur.
    */
   import { plainText } from '../proseText';
+  import { typoDeep } from '../typo';
   import Prose from '../Prose.svelte';
   import type { Locale } from '../../steps/types';
   import { cssColor, FOCAL_LENGTH, SENSOR_WIDTH } from './rayPixel';
@@ -24,7 +25,7 @@
       caption: 'The top of the sphere up close, painted flat red to see the edge; dashed, its true silhouette. Each pixel is painted by what its {{rouge:rays}} see.',
     },
   };
-  const tx = $derived(L[locale]);
+  const tx = $derived(typoDeep(L[locale]));
 
   // L'image de la leçon (32 × 16) ; le bloc zoomé : colonnes 11 à 20, lignes 2 à 6, autour du haut de la sphère.
   const VALUES = { width: 32 };
@@ -64,7 +65,7 @@
     <rect class="frame" x={x0} y={y0} width={NC * CW} height={NR * CW} />
   </svg>
   <div class="controls" role="group" aria-label={tx.per}>
-    <span class="lbl">{tx.per}{locale === 'fr' ? ' :' : ':'}</span>
+    <span class="lbl">{tx.per}{locale === 'fr' ? '\u00A0:' : ':'}</span>
     {#each MODES as m (m)}
       <button class:on={mode === m} onclick={() => (mode = m)}>{m === 'centre' ? tx.centre : tx.random(m)}</button>
     {/each}

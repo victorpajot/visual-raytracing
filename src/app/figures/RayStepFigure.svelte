@@ -6,6 +6,7 @@
    * double-clic pour revenir à la vue de départ (repère partagé : frame3d.ts).
    */
   import type { Locale } from '../../steps/types';
+  import { typoDeep } from '../typo';
   import { add, mul, sub, n, v3, cssColor, type RayPixelCalc, type V } from './rayPixel';
   import { HOME, axesFor, fitProjection, mid, pointsOf, projector, rotator, tickEnd, tickFor } from './frame3d';
 
@@ -23,7 +24,7 @@
       units: 'ticks: 1 scene unit',
     },
   };
-  const t = $derived(L[locale]);
+  const t = $derived(typoDeep(L[locale]));
 
   let rot = $state({ ...HOME });
   let drag = $state<{ x: number; y: number; yaw: number; pitch: number } | null>(null);

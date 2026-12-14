@@ -5,6 +5,7 @@
    * couleur obtenue. Même gabarit que FitMixFigure (400 × 236, légende en bas).
    */
   import type { Locale } from '../../steps/types';
+  import { typoDeep } from '../typo';
   import { n, v3, cssColor, type V } from './rayPixel';
 
   let { k, normal, color, locale }: { k: 4 | 5; normal: V | null; color: V | null; locale: Locale } = $props();
@@ -13,7 +14,7 @@
     fr: { comps: ['x, vers la droite', 'y, vers le haut', 'z, vers toi'], chans: ['x → rouge', 'y → vert', 'z → bleu'], miss: 'le rayon rate : pas de normale', result: 'color' },
     en: { comps: ['x, to the right', 'y, up', 'z, towards you'], chans: ['x → red', 'y → green', 'z → blue'], miss: 'the ray misses: no normal', result: 'color' },
   };
-  const t = $derived(L[locale]);
+  const t = $derived(typoDeep(L[locale]));
 
   const W = 400, HT = 236;
   const x0 = 110, x1 = 300;

@@ -7,6 +7,8 @@
    * {{livre:…}} : une note sur le livre, cachée derrière un astérisque cliquable pour alléger la lecture (Victor, PR 56).
    */
   /** `inline` : des <span> au lieu de <p> (légende de schéma, relevé), pour un texte d'un seul paragraphe. */
+  import { typo } from './typo';
+
   let { text, inline = false }: { text: string; inline?: boolean } = $props();
   type Part =
     | { kind: 'text' | 'code'; text: string }
@@ -24,21 +26,21 @@
     const out: Part[] = [];
     let last = 0;
     for (const m of p.matchAll(INLINE)) {
-      if (m.index > last) out.push({ kind: 'text', text: p.slice(last, m.index) });
+      if (m.index > last) out.push({ kind: 'text', text: typo(p.slice(last, m.index)) });
       out.push(
         m[1] !== undefined
           ? { kind: 'code', text: m[1] }
           : m[4] !== undefined
             ? { kind: 'strong', parts: parse(m[4]) }
             : m[5] !== undefined
-              ? { kind: 'color', color: m[5], text: m[6] }
+              ? { kind: 'color', color: m[5], text: typo(m[6]) }
               : m[7] !== undefined
-                ? { kind: 'note', id: noteCount++, text: m[7] }
-                : { kind: 'link', text: m[2], href: m[3] },
+                ? { kind: 'note', id: noteCount++, text: typo(m[7]) }
+                : { kind: 'link', text: typo(m[2]), href: m[3] },
       );
       last = m.index + m[0].length;
     }
-    if (last < p.length) out.push({ kind: 'text', text: p.slice(last) });
+    if (last < p.length) out.push({ kind: 'text', text: typo(p.slice(last)) });
     return out;
   }
   const paragraphs = $derived.by(() => {

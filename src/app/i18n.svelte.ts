@@ -1,5 +1,6 @@
 /** Langue de l'interface. Les textes d'étape vivent dans chaque module ; ici, ceux du shell. */
 import type { Locale } from '../steps/types';
+import { typo } from './typo';
 
 const ui = {
   fr: {
@@ -235,7 +236,7 @@ const ui = {
 export type UiKey = keyof (typeof ui)['fr'];
 
 export function uiText(locale: Locale, key: UiKey): string {
-  return ui[locale][key];
+  return typo(ui[locale][key]);
 }
 
 export function detectLocale(): Locale {

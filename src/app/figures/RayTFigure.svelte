@@ -6,6 +6,7 @@
    * le rayon entre à t = 1,5 et ressort à t = 2,5, deux valeurs rondes.
    */
   import { plainText } from '../proseText';
+  import { typoDeep } from '../typo';
   import Prose from '../Prose.svelte';
   import type { Locale } from '../../steps/types';
 
@@ -22,7 +23,7 @@
       caption: 'Drag {{lime:t}}: in at {{lime:t}} = 1.5, out at {{lime:t}} = 2.5.',
     },
   };
-  const tx = $derived(L[locale]);
+  const tx = $derived(typoDeep(L[locale]));
 
   let t = $state(1);
   const D = { y: 2, z: -4 };

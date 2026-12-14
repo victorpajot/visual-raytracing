@@ -5,6 +5,7 @@
    * Le pixel en haut à droite est détaillé : image[0][5] = [1.0, 0.0, 0.0].
    */
   import { plainText } from '../proseText';
+  import { typoDeep } from '../typo';
   import Prose from '../Prose.svelte';
   import type { Locale } from '../../steps/types';
 
@@ -14,7 +15,7 @@
     fr: { cols: 'colonne i →', rows: 'ligne j ↓', caption: 'Une image de 6 × 4 pixels : chaque case porte son adresse (i, j).', pixel: 'image[0][5] =' },
     en: { cols: 'column i →', rows: 'row j ↓', caption: 'A 6 × 4 pixel image: each cell shows its address (i, j).', pixel: 'image[0][5] =' },
   };
-  const tx = $derived(L[locale]);
+  const tx = $derived(typoDeep(L[locale]));
   const cells = Array.from({ length: W * H }, (_, k) => {
     const i = k % W, j = Math.floor(k / W);
     const r = i / (W - 1), g = j / (H - 1);

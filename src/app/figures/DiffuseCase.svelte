@@ -7,6 +7,7 @@
    * Mêmes tirages et mêmes noms que python/etapes/06_diffus.py, un petit schéma par ligne.
    */
   import { plainText } from '../proseText';
+  import { typoDeep } from '../typo';
   import type { Locale, ParamValues } from '../../steps/types';
   import { n, v3, cssColor, sub, type V } from './rayPixel';
   import { compiled, meanColor, pixelWalks, walkSample, REFLECTANCE } from './diffuse';
@@ -79,7 +80,7 @@
       more: (m: number) => `… and ${m} more samples, same computation`, black: 'max depth: black', next: 'continued in worked example 2', chain: 'chain', acne: '0: shadow acne',
     },
   };
-  const tx = $derived(T[locale]);
+  const tx = $derived(typoDeep(T[locale]));
   const PARTS: Record<typeof part, [number, number]> = { bounce: [0, 5], walk: [5, 7] };
   const range = $derived(PARTS[part]);
 
@@ -218,7 +219,7 @@
 
 <div class="worked">
   <p class="intro">{tx.intro(c.width, c.height, N, c.depth)}</p>
-  <p class="key"><span class="kt">{tx.key}{locale === 'fr' ? ' : ' : ': '}</span><i class="or"></i>{tx.keys[0]} · <i class="rose"></i>{tx.keys[1]} · <i class="turquoise"></i>{tx.keys[2]} · <i class="rouge"></i>{tx.keys[3]} · <i class="pale"></i>{tx.keys[4]}</p>
+  <p class="key"><span class="kt">{tx.key}{locale === 'fr' ? '\u00A0: ' : ': '}</span><i class="or"></i>{tx.keys[0]} · <i class="rose"></i>{tx.keys[1]} · <i class="turquoise"></i>{tx.keys[2]} · <i class="rouge"></i>{tx.keys[3]} · <i class="pale"></i>{tx.keys[4]}</p>
 
   <div class="pick">
     <label>{tx.col} <input type="number" min="0" max={c.width - 1} bind:value={pick.i} /></label>

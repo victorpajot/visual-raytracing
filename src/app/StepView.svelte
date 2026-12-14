@@ -95,7 +95,7 @@
   const tabs = $derived(tabsOf(step));
   // L'onglet courant vient de l'en-tête (menu « Étape ») ; repli sur le premier s'il n'existe pas ici.
   const tab = $derived<Tab>(tabs.includes(lesson.tab) ? lesson.tab : 'concept');
-  // Les cas pratiques chiffrés ont leur propre onglet ; sinon ils restent sous la formule, dans Concept.
+  // Les cas pratiques ont leur propre onglet ; sans cas, la section reste vide et Concept garde tout.
   const practiceTab = $derived(tabs.includes('practice'));
   // Familles de rayons affichées dans la vue 3D. Rebonds et ciel n'existent qu'en path tracing.
   let layers = $state({ camera: true, bounces: false, sky: false, normals: false });
@@ -267,7 +267,7 @@
         </div>
       {/if}
     </section>
-    <!-- L'onglet « Cas pratiques » : les cas chiffrés quittent Concept quand l'étape en a (Victor, 2026-12-14). -->
+    <!-- L'onglet « Cas pratiques » : les cas quittent Concept dès que l'étape en a, étape 1 comprise (Victor, 2026-12-14). -->
     <section class="concept cases">
       {#if practiceTab}{@render casesBlock()}{/if}
     </section>

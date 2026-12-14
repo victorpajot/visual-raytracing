@@ -12,8 +12,8 @@ export const step: StepModule = {
   book: { volume: 1, chapter: 8, version: '4.0.2', anchor: 'antialiasing' },
   params: [
     { id: 'spp', kind: 'range', min: 1, max: 256, step: 1, default: 4, scale: 'log', primary: true },
-    { id: 'width', kind: 'range', min: 1, max: 400, step: 1, default: 32 },
-    { id: 'rays', kind: 'range', min: 0, max: 24, step: 1, default: 12, tabs: ['backstage'] },
+    { id: 'width', kind: 'range', min: 1, max: 400, step: 1, default: 32, scale: 'log' },
+    { id: 'rays', kind: 'range', min: 0, max: 100, step: 1, default: 25, tabs: ['backstage'] },
     // 27° : le rayon étudié entre près du haut de la sphère (silhouette à 30°) et traverse la ligne de pixels du bord,
     // dont les N rayons au hasard voient les uns la sphère, les autres le fond.
     { id: 'rayAngle', kind: 'range', min: -45, max: 45, step: 0.5, default: 27, tabs: ['backstage'] },
@@ -52,7 +52,7 @@ export const step: StepModule = {
   ],
   backstage: '3d',
   backstageExtra: 'section2d',
-  backstageOptions: (v) => ({ primaryRays: Number(v.rays), sectionRayAngle: Number(v.rayAngle) }),
+  backstageOptions: (v) => ({ raysPercent: Number(v.rays), sectionRayAngle: Number(v.rayAngle) }),
   requires: [],
   python: { file: 'python/etapes/05_antialiasing.py', source: python },
   ideaFigures: { 0: 'aliasEdge', 1: 'sampleSquare', 2: 'convergence' },
@@ -97,7 +97,7 @@ export const step: StepModule = {
       params: {
         spp: 'Rayons par pixel (samples)',
         width: 'Largeur de l’image (pixels)',
-        rays: 'Rayons affichés par ligne',
+        rays: 'Rayons affichés (% des pixels)',
         rayAngle: 'Angle du rayon en coupe (°)',
       },
     },
@@ -141,7 +141,7 @@ export const step: StepModule = {
       params: {
         spp: 'Rays per pixel (samples)',
         width: 'Image width (pixels)',
-        rays: 'Rays shown per row',
+        rays: 'Rays shown (% of pixels)',
         rayAngle: 'Section ray angle (°)',
       },
     },

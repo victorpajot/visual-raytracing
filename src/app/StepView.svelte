@@ -321,9 +321,9 @@
         {#if backstageOpened}
           {#if step.backstage === '3d'}
             {#await backstage3d then { default: Backstage3D }}
-              <Backstage3D {scene} {inspection} {renderWidth} primaryRays={options.primaryRays ?? 0} {layers} />
+              <Backstage3D {scene} {inspection} {renderWidth} raysPercent={options.raysPercent ?? 0} {layers} />
             {/await}
-            {#if options.primaryRays}
+            {#if options.raysPercent}
               <div class="layers" role="group" aria-label={t('layersLabel')}>
                 {#each layerDefs as l (l.k)}
                   <label><input type="checkbox" bind:checked={layers[l.k]} /><i style:background={l.color}></i>{l.label}</label>

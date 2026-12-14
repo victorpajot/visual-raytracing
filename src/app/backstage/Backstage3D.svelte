@@ -16,19 +16,21 @@
     scene,
     inspection,
     renderWidth,
-    primaryRays = 0,
+    raysPercent = 0,
     layers = { camera: true, bounces: false, sky: false, normals: false },
   }: {
     scene: Scene;
     inspection: Inspection | null;
     renderWidth: number;
-    /** Nombre de rayons échantillonnés par ligne de pixels (0 = aucun). */
-    primaryRays?: number;
+    /** Part des pixels dont le rayon est dessiné, en % (100 = un rayon par pixel, 0 = aucun). */
+    raysPercent?: number;
     /** Familles de rayons affichées : caméra, rebonds (GI), segments qui atteignent le ciel, normales aux points touchés. */
     layers?: { camera: boolean; bounces: boolean; sky: boolean; normals?: boolean };
   } = $props();
 
   let host: HTMLDivElement;
+  /** Plafond de rayons primaires dessinés : au-delà, la vue n'est plus lisible et le rejeu des chemins devient lent. */
+  const MAX_PRIMARY_RAYS = 4096;
   /** Couleurs des familles de rayons (reprises dans la légende de StepView). */
   const BOUNCE = [1, 0.66, 0.3];
   const SKY = [0.56, 0.83, 1];
@@ -154,16 +156,20 @@
         new THREE.LineBasicMaterial({ color: 0x8fd3ff, transparent: true, opacity: 0.25 }),
       ),
     );
-    // Rayons primaires : un échantillon régulier de pixels. Un rayon qui touche un objet s'arrête
-    // sur sa surface et prend sa couleur ; les autres continuent, colorés par le fond qu'ils voient.
-    if (primaryRays > 0 && (layers.camera || layers.bounces || layers.sky || layers.normals)) {
+    // Rayons primaires : un pixel sur k dans chaque direction, de sorte que la part de pixels dessinés
+    // soit raysPercent (100 % = un rayon par pixel, 25 % = un pixel sur deux en largeur et en hauteur).
+    // Un rayon qui touche un objet s'arrête sur sa surface et prend sa couleur ; les autres continuent,
+    // colorés par le fond qu'ils voient.
+    if (raysPercent > 0 && (layers.camera || layers.bounces || layers.sky || layers.normals)) {
       const cs = compileScene({ ...scene, camera: { ...scene.camera, imageWidth: width } });
       // Étape 4 : le rendu peint la normale, les rayons prennent la même couleur.
       const paintNormals = scene.render.integrator === 'normals';
       const nLen = normalLength(scene);
       const tMin = scene.render.tMin;
-      const cols = Math.min(primaryRays, W);
-      const rows = Math.max(1, Math.min(H, Math.round((cols * H) / W)));
+      const share = Math.min(raysPercent / 100, MAX_PRIMARY_RAYS / (W * H));
+      const k = Math.sqrt(share);
+      const cols = Math.max(1, Math.min(W, Math.round(W * k)));
+      const rows = Math.max(1, Math.min(H, Math.round(H * k)));
       const pos: number[] = [];
       const col: number[] = [];
       // Longueur dessinée des rayons sans impact : un peu au-delà du viewport et des objets.

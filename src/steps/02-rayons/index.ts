@@ -11,8 +11,8 @@ export const step: StepModule = {
     { id: 'focal', kind: 'range', min: 1, max: 12, step: 0.5, default: 4, primary: true },
     { id: 'sensorWidth', kind: 'range', min: 2, max: 32, step: 1, default: SENSOR_WIDTH },
     { id: 'sensorHeight', kind: 'range', min: 2, max: 32, step: 1, default: SENSOR_HEIGHT },
-    { id: 'width', kind: 'range', min: 1, max: 400, step: 1, default: 8 },
-    { id: 'rays', kind: 'range', min: 0, max: 24, step: 1, default: 8, tabs: ['backstage'] },
+    { id: 'width', kind: 'range', min: 1, max: 400, step: 1, default: 8, scale: 'log' },
+    { id: 'rays', kind: 'range', min: 0, max: 100, step: 1, default: 100, tabs: ['backstage'] },
   ],
   resolution: 'scene',
   scene: (v) => {
@@ -37,7 +37,7 @@ export const step: StepModule = {
     };
   },
   backstage: '3d',
-  backstageOptions: (v) => ({ primaryRays: Number(v.rays) }),
+  backstageOptions: (v) => ({ raysPercent: Number(v.rays) }),
   requires: [],
   ideaFigures: { 1: 'rayThroughPixel', 2: 'focal' },
   // Petites images (format 16/9) pour bien voir chaque pixel et son rayon.
@@ -97,7 +97,7 @@ export const step: StepModule = {
         "Le ciel vu par la caméra. Change la focale : le {{ciel:capteur}} s'éloigne, les {{rouge:rayons}} se resserrent et l'image zoome, alors que rien n'a bougé dans la scène.",
       backstage:
         "La caméra, le {{ciel:capteur}} et une partie des {{rouge:rayons}}, en 3D. Clique sur un pixel du rendu pour afficher son {{rouge:rayon}}.",
-      params: { focal: 'Focale (mm)', sensorWidth: 'Largeur du capteur (mm)', sensorHeight: 'Hauteur du capteur (mm)', width: 'Largeur de l’image (pixels)', rays: 'Rayons affichés par ligne' },
+      params: { focal: 'Focale (mm)', sensorWidth: 'Largeur du capteur (mm)', sensorHeight: 'Hauteur du capteur (mm)', width: 'Largeur de l’image (pixels)', rays: 'Rayons affichés (% des pixels)' },
     },
     en: {
       title: 'Rays and camera',
@@ -139,7 +139,7 @@ export const step: StepModule = {
         "The sky as seen by the camera. Change the focal length: the {{ciel:sensor}} moves away, the {{rouge:rays}} get closer together and the image zooms in, yet nothing moved in the scene.",
       backstage:
         "The camera, the {{ciel:sensor}} and some of the {{rouge:rays}}, in 3D. Click a pixel in the render to show its {{rouge:ray}}.",
-      params: { focal: 'Focal length (mm)', sensorWidth: 'Sensor width (mm)', sensorHeight: 'Sensor height (mm)', width: 'Image width (pixels)', rays: 'Rays shown per row' },
+      params: { focal: 'Focal length (mm)', sensorWidth: 'Sensor width (mm)', sensorHeight: 'Sensor height (mm)', width: 'Image width (pixels)', rays: 'Rays shown (% of pixels)' },
     },
   },
 };

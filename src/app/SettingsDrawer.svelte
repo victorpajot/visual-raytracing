@@ -34,7 +34,9 @@
 </aside>
 
 <style>
-  .drawer { position: sticky; bottom: 0; z-index: 3; margin: 6px -8px 0; background: var(--cadre); border: 1px solid var(--cadre-trait); border-bottom: none; border-radius: var(--radius) var(--radius) 0 0; box-shadow: 0 -8px 24px rgb(0 0 0 / 0.35); }
+  /* Fond légèrement hachuré (Victor) : des rayures à 45°, à peine visibles, pour distinguer le
+     panneau de réglages de la page sans l'alourdir. La teinte pétrole reste dessous. */
+  .drawer { position: sticky; bottom: 0; z-index: 3; margin: 6px -8px 0; background: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.015) 0 3px, transparent 3px 10px), var(--cadre); border: 1px solid var(--cadre-trait); border-bottom: none; border-radius: var(--radius) var(--radius) 0 0; box-shadow: 0 -8px 24px rgb(0 0 0 / 0.35); }
   .bar { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; background: none; border: none; cursor: pointer; color: var(--text); text-align: left; font: inherit; min-height: 44px; }
   .title { color: var(--accent); font: 600 0.95rem var(--font-display); white-space: nowrap; }
   .summary { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-dim); font-size: 0.85rem; }

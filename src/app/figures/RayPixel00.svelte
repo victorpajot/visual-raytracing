@@ -34,7 +34,7 @@
         ['Le coin en haut à gauche du {{ciel:capteur}}', "Depuis l'{{or:œil}} : la focale vers l'avant (−z), puis un demi-capteur vers la gauche et vers le haut."],
         ['Le centre du pixel (0, 0)', "Depuis le coin, un demi-pas à droite et un demi-pas en bas : le milieu de la première case."],
         ['Le centre du pixel choisi', "i pas vers la droite, j pas vers le bas. La seule ligne qui change d'un pixel à l'autre."],
-        ['La direction du {{rouge:rayon}}', "Le vecteur de l'{{or:œil}} au centre de la case. Le {{rouge:rayon}} : œil + t · direction."],
+        ['La direction du {{rouge:rayon}}', "Le vecteur de l'{{or:œil}} au centre de la case. Le {{rouge:rayon}} : œil + {{lime:t}} · direction."],
         ['La hauteur du {{rouge:rayon}}', "On ramène la direction à la longueur 1 : unit. Sa composante y est la hauteur du rayon : −1 s'il pointe droit vers le bas, 1 droit vers le haut, 0 à l'horizontale."],
         ['Le fit : de −1..1 à 0..1', "Pour doser un mélange de deux couleurs il faut un nombre a entre 0 et 1, or y va de −1 à 1. On décale : y + 1 va de 0 à 2. On divise par 2 : a = (y + 1) / 2 va de 0 à 1. C'est un fit range (Houdini) ou un remap (Nuke) de la plage −1..1 vers 0..1 : y = −1 donne a = 0, y = 0 donne a = 0,5, y = 1 donne a = 1."],
         ['Le mélange', "a dose le mélange, composante par composante : (1 − a) parts de blanc et a parts de bleu. a = 0 : tout blanc. a = 1 : tout bleu. Entre les deux, le dégradé (un lerp, le mix d'un nœud de shading)."],
@@ -57,7 +57,7 @@
         ['The top-left corner of the {{ciel:sensor}}', 'From the {{or:eye}}: the focal length forward (−z), then half a sensor to the left and up.'],
         ['The centre of pixel (0, 0)', 'From the corner, half a step right and half a step down: the middle of the first cell.'],
         ['The centre of the chosen pixel', 'i steps right, j steps down. The only line that changes from one pixel to the next.'],
-        ['The {{rouge:ray}} direction', 'The vector from the {{or:eye}} to the centre of the cell. The {{rouge:ray}}: eye + t · direction.'],
+        ['The {{rouge:ray}} direction', 'The vector from the {{or:eye}} to the centre of the cell. The {{rouge:ray}}: eye + {{lime:t}} · direction.'],
         ['The height of the {{rouge:ray}}', 'We scale the direction to length 1: unit. Its y component is the height of the ray: −1 if it points straight down, 1 straight up, 0 when level.'],
         ['The fit: from −1..1 to 0..1', 'To set the amount of a mix of two colours we need a number a between 0 and 1, but y goes from −1 to 1. We shift it: y + 1 goes from 0 to 2. We divide by 2: a = (y + 1) / 2 goes from 0 to 1. That is a fit range (Houdini) or a remap (Nuke) from the range −1..1 to 0..1: y = −1 gives a = 0, y = 0 gives a = 0.5, y = 1 gives a = 1.'],
         ['The mix', 'a sets the mix, component by component: (1 − a) parts of white and a parts of blue. a = 0: all white. a = 1: all blue. In between, the gradient (a lerp, the mix of a shading node).'],
@@ -303,6 +303,7 @@
   .part-head .pl { grid-column: 4; }
   .part-head .chev { grid-column: 5; }
   .part-head:hover { background: var(--surface-2); }
+  .part-head[aria-expanded='true'] { border-bottom: 1px solid var(--border); }
   .pn { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--surface-2); color: var(--text-dim); font-size: 0.85rem; flex: none; }
   .open .pn { background: var(--or); color: var(--encre); }
   .pt { font: 600 1rem var(--font-display); }

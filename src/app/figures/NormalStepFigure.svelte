@@ -75,9 +75,9 @@
     switch (k) {
       case 0: return [['orange', `oc = ${v3(sp.oc)}`], ['pale', `direction = ${v3(ray.dir)}`], ['red', `a = ${n(sp.a)}   h = ${n(sp.h)}   c = ${n(sp.c)}`]];
       case 1: return tS === null ? [['red', `h² − a·c = ${n(sp.disc)} < 0  →  ${t.miss}`]] : [['pale', `${t.exit} : t = ${n(sp.roots[1])}`], ['red', `t = ${n(tS)}   (${t.entry})`]];
-      case 2: return pS ? [['pale', `t = ${n(tS!)}`], ['red', `P = ${v3(pS)}`]] : [['red', t.miss]];
+      case 2: return pS ? [['lime', `t = ${n(tS!)}`], ['red', `P = ${v3(pS)}`]] : [['red', t.miss]];
       case 3: return pS && nS ? [['vert', `P − center = ${v3([pS[0] - sp.center[0], pS[1] - sp.center[1], pS[2] - sp.center[2]])}   (${t.len} ${n(sp.radius)})`], ['red', `n = ${v3(nS)}   (${t.len} 1)`]] : [['red', t.miss]];
-      case 6: return [['pale', `t_sphere = ${tS === null ? t.miss : n(tS)}`], ['pale', `t_ground = ${s.ground.t === null ? t.miss : n(s.ground.t)}`]];
+      case 6: return [['lime', `t_sphere = ${tS === null ? t.miss : n(tS)}`], ['lime', `t_ground = ${s.ground.t === null ? t.miss : n(s.ground.t)}`]];
       default:
         return s.t === null ? [['red', t.none]] : [['red', `closest_t = ${n(s.t)}  →  ${s.winner === 0 ? t.sphere : t.ground} ${t.wins}`], ['red', `normal = ${v3(s.normal!)}`]];
     }
@@ -205,8 +205,8 @@
     {:else if k === 6}
       <!-- Les deux candidats : l'entrée dans la sphère et l'entrée dans le sol, en creux -->
       <line class="ray thick" x1={eye.x} y1={eye.y} x2={far.x} y2={far.y} />
-      {#if pP}<circle class="dot hollow" cx={pP.x} cy={pP.y} r="6" /><text class="code" x={pP.x + 8} y={pP.y - 8}>t_sphere = {n(tS!)}</text>{/if}
-      {#if pGp}<circle class="dot hollow" cx={pGp.x} cy={pGp.y} r="6" /><text class="code" x={pGp.x - 8} y={pGp.y + 18} text-anchor="end">t_ground = {n(s.ground.t!)}</text>{/if}
+      {#if pP}<circle class="dot hollow" cx={pP.x} cy={pP.y} r="6" /><text class="code lime" x={pP.x + 8} y={pP.y - 8}>t_sphere = {n(tS!)}</text>{/if}
+      {#if pGp}<circle class="dot hollow" cx={pGp.x} cy={pGp.y} r="6" /><text class="code lime" x={pGp.x - 8} y={pGp.y + 18} text-anchor="end">t_ground = {n(s.ground.t!)}</text>{/if}
     {:else}
       <!-- Le gagnant : le rayon s'arrête là, sa normale est dessinée de sa couleur -->
       {#if hitEnd && s.p && s.normal}
@@ -263,6 +263,7 @@
   .code.red { fill: var(--rouge); }
   .code.vert { fill: var(--vert); }
   .code.orange { fill: var(--orange); }
+  .code.lime { fill: var(--lime); }
   .dim { fill: var(--sourd); font: 11px var(--font); }
   .hint { font-size: 10px; }
   .legend-bg { fill: var(--encre); }

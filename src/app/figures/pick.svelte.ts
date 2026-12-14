@@ -16,3 +16,5 @@ export const antialiasVisit = { done: false };
 
 /** L'étape 6 choisit à sa première visite un pixel dont le premier sample rebondit au moins deux fois avant le fond (sphère puis sol), une seule fois. */
 export const diffuseVisit = { done: false };
+/** Étape 7 : la première ligne dont le sample 0 montre l'acné sans seuil. */
+export const lambertVisit = { done: false };

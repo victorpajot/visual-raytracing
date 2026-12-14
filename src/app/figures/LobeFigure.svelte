@@ -22,15 +22,17 @@
     fr: {
       angle: "angle d'incidence", per: 'tirages', redraw: 'Autre tirage', cut: 'Coupe', three: '3D', hint: 'glisser pour tourner',
       ray: '{{rouge:rayon}}', normal: '{{turquoise:n}}', point: '{{rose:P}}', lobe: 'lobe', surface: 'surface mate',
-      readout: (a: number, N: number, all: boolean) => `angle ${a}° · ${N} ${N > 1 ? 'tirages' : 'tirage'}${all ? ', tous du côté de n' : ''}`,
-      caption: "Le {{rouge:rayon}} arrive en {{rose:P}} ; la {{turquoise:normale}} dit de quel côté est l'extérieur. En pointillé, le lobe : toutes les directions de rebond possibles, ici tout l'hémisphère. Chaque {{orange:trait}} est une direction tirée au hasard par le moteur.",
+      readout: (a: number, N: number, all: boolean, cos: boolean) => `angle ${a}° · ${N} ${N > 1 ? 'tirages' : 'tirage'}${all ? (cos ? ', serrés autour de n' : ', tous du côté de n') : ''}`,
+      caption: "Le {{rouge:rayon}} arrive en {{rose:P}} ; la {{turquoise:normale}} dit de quel côté est l'extérieur. En pointillé, le lobe : les directions de rebond possibles, ici tout l'hémisphère. Chaque {{orange:trait}} est une direction tirée au hasard par le moteur.",
+      captionCos: "Le {{rouge:rayon}} arrive en {{rose:P}} ; la {{turquoise:normale}} dit de quel côté est l'extérieur. En pointillé, le lobe : les directions de rebond possibles, ici un cosinus, serré autour de la {{turquoise:normale}}. Chaque {{orange:trait}} est une direction tirée au hasard par le moteur.",
       cutNote: ' Dans la coupe, un tirage qui sort du plan paraît plus court.',
     },
     en: {
       angle: 'angle of incidence', per: 'draws', redraw: 'Other draw', cut: 'Section', three: '3D', hint: 'drag to rotate',
       ray: '{{rouge:ray}}', normal: '{{turquoise:n}}', point: '{{rose:P}}', lobe: 'lobe', surface: 'matte surface',
-      readout: (a: number, N: number, all: boolean) => `angle ${a}° · ${N} ${N > 1 ? 'draws' : 'draw'}${all ? ', all on the side of n' : ''}`,
-      caption: 'The {{rouge:ray}} arrives at {{rose:P}}; the {{turquoise:normal}} says which side is outside. Dashed, the lobe: all the possible bounce directions, here the whole hemisphere. Each {{orange:stroke}} is a direction drawn at random by the engine.',
+      readout: (a: number, N: number, all: boolean, cos: boolean) => `angle ${a}° · ${N} ${N > 1 ? 'draws' : 'draw'}${all ? (cos ? ', gathered around n' : ', all on the side of n') : ''}`,
+      caption: 'The {{rouge:ray}} arrives at {{rose:P}}; the {{turquoise:normal}} says which side is outside. Dashed, the lobe: the possible bounce directions, here the whole hemisphere. Each {{orange:stroke}} is a direction drawn at random by the engine.',
+      captionCos: 'The {{rouge:ray}} arrives at {{rose:P}}; the {{turquoise:normal}} says which side is outside. Dashed, the lobe: the possible bounce directions, here a cosine, gathered around the {{turquoise:normal}}. Each {{orange:stroke}} is a direction drawn at random by the engine.',
       cutNote: ' In the section, a draw that leaves the plane looks shorter.',
     },
   };
@@ -130,7 +132,15 @@
   const draws3 = $derived(draws.map(({ d, r }) => P3([d.x * r, d.y * r, d.z * r])));
   const surface = $derived(pts([[-1.4, 0, -1.4], [1.4, 0, -1.4], [1.4, 0, 1.4], [-1.4, 0, 1.4]]));
   const uid = 'lobe';
-  const caption = $derived(tx.caption + (view === 'cut' ? tx.cutNote : ''));
+  const cosLobe = $derived(variant === 'lambert');
+  const caption = $derived((cosLobe ? tx.captionCos : tx.caption) + (view === 'cut' ? tx.cutNote : ''));
+  /** L'étiquette du rayon, décalée perpendiculairement : elle ne tombe pas sur le trait. */
+  const rayOff = (from: { x: number; y: number }, to: { x: number; y: number }) => {
+    const dx = to.x - from.x, dy = to.y - from.y, d = Math.hypot(dx, dy) || 1;
+    return { x: (-dy / d) * 18, y: (dx / d) * 18 };
+  };
+  const off2 = $derived(rayOff(inStart, { x: PX, y: PY }));
+  const off3 = $derived(rayOff(inFrom, O));
 </script>
 
 <figure>
@@ -167,7 +177,7 @@
       <line class="normal" x1={PX} y1={PY} x2={PX} y2={PY - 125} marker-end="url(#{uid}-turq)" />
       <text class="code" x={PX + 10} y={PY - 118}><Tspans text={tx.normal} /></text>
       <line class="in" x1={inStart.x} y1={inStart.y} x2={PX} y2={PY} marker-end="url(#{uid}-red)" />
-      <text class="code" x={inMid.x - 10} y={inMid.y - 8} text-anchor="end"><Tspans text={tx.ray} /></text>
+      <text class="code" x={inMid.x + off2.x - 4} y={inMid.y + off2.y + 4} text-anchor="end"><Tspans text={tx.ray} /></text>
       <circle class="p" cx={PX} cy={PY} r="6" />
       <text class="code" x={PX - 12} y={PY + 20} text-anchor="end"><Tspans text={tx.point} /></text>
     {:else}
@@ -182,12 +192,12 @@
       <line class="normal" x1={O.x} y1={O.y} x2={nEnd.x} y2={nEnd.y} marker-end="url(#{uid}-turq)" />
       <text class="code" x={nEnd.x + 8} y={nEnd.y + 4}><Tspans text={tx.normal} /></text>
       <line class="in" x1={inFrom.x} y1={inFrom.y} x2={O.x} y2={O.y} marker-end="url(#{uid}-red)" />
-      <text class="code" x={inMid3.x - 10} y={inMid3.y + 4} text-anchor="end"><Tspans text={tx.ray} /></text>
+      <text class="code" x={inMid3.x + off3.x - 4} y={inMid3.y + off3.y + 4} text-anchor="end"><Tspans text={tx.ray} /></text>
       <circle class="p" cx={O.x} cy={O.y} r="6" />
       <text class="code" x={O.x - 12} y={O.y + 20} text-anchor="end"><Tspans text={tx.point} /></text>
       <text class="dim hint" x="632" y="14" text-anchor="end">↻ {tx.hint}</text>
     {/if}
-    <text class="code small" x="12" y="312">{tx.readout(angle, draws.length, allUp)}</text>
+    <text class="code small" x="12" y="312">{tx.readout(angle, draws.length, allUp, cosLobe)}</text>
   </svg>
   <div class="controls" role="group" aria-label={tx.per}>
     <label class="slider">

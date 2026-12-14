@@ -54,7 +54,7 @@ describe('étape 6, cas pratiques', () => {
   it('la moyenne des N samples est la couleur du pixel du rendu', () => {
     const values = defaultValues(step);
     const cs = compiled(values);
-    const c = pixelWalks(values, { i: 16, j: 11 });
+    const c = pixelWalks(compiled(values), { i: 16, j: 11 });
     let sum = new Vec3(0, 0, 0);
     for (let s = 0; s < c.spp; s++) sum = sum.add(traceSample(cs, 16, 11, s).color);
     expect(c.mean).toEqual(sum.scale(1 / c.spp).toArray());

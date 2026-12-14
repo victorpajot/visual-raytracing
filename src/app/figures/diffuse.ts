@@ -1,8 +1,11 @@
 /**
- * Étape 6, cas pratiques : la marche au hasard du sample s du pixel choisi, rebond après rebond, avec
+ * Étapes 6 et 7, cas pratiques : la marche au hasard du sample s du pixel choisi, rebond après rebond, avec
  * tous les intermédiaires (point touché, normale, tirages du vecteur unitaire, test du côté, direction).
  * Rejouée avec les fonctions du moteur (caméra, hitWorld, Rng) : le même chemin, au bit près, que le rendu
- * et que l'inspecteur, et les mêmes nombres que python/etapes/06_diffus.py.
+ * et que l'inspecteur, et les mêmes nombres que python/etapes/06_diffus.py et 07_lambert.py.
+ *
+ * Le tirage suit la variante de rebond de la scène (`render.diffuse`) : hémisphère au chapitre 9.1
+ * (u retourné s'il part sous la surface), Lambert au chapitre 9.4 (direction = n + u).
  */
 import type { ParamValues } from '../../steps/types';
 import { step } from '../../steps/06-diffus/index';
@@ -46,10 +49,15 @@ export interface BounceCalc {
   /** Les essais de random_unit_vector (le dernier est gardé) et le vecteur unitaire u obtenu. */
   tries: TryCalc[];
   u: V;
-  /** u · n, et la direction gardée : u si positif, −u sinon. */
+  /** u · n, et la direction gardée en hémisphère : u si positif, −u sinon. */
   dotUN: number;
   flipped: boolean;
+  /** Lambert (chapitre 9.4) : la somme n + u, la direction gardée telle quelle. */
+  sum: V;
+  /** La direction du rebond, selon la variante de la scène. */
   out: V;
+  /** Touche d'acné : le rebond retouche la surface qu'il vient de quitter (t sous le millième). */
+  acne: boolean;
 }
 
 export interface WalkCalc {
@@ -100,8 +108,14 @@ function unitVectorTries(rng: Rng): { tries: TryCalc[]; u: Vec3 } {
   }
 }
 
-/** Le sample s du pixel (i, j) : la marche complète. */
-export function walkSample(cs: CompiledScene, i: number, j: number, s: number): WalkCalc {
+/** Un rebond est de l'acné quand le rayon retouche sa propre surface, à un t minuscule. */
+export const ACNE_T = 1e-3;
+
+/**
+ * Le sample s du pixel (i, j) : la marche complète. `tMin` remplace le seuil de la scène quand il est
+ * donné (le cas pratique de l'acné rejoue la même marche avec et sans seuil).
+ */
+export function walkSample(cs: CompiledScene, i: number, j: number, s: number, tMinOverride?: number): WalkCalc {
   const { render } = cs.scene;
   const rng = new Rng(sampleSeed(render.seed, j * cs.camera.imageWidth + i, s));
   // getRay consomme deux tirages (jitter) ; on les relit pour les afficher, puis on rejoue getRay à l'identique.
@@ -111,7 +125,8 @@ export function walkSample(cs: CompiledScene, i: number, j: number, s: number): 
   let ray = getRay(cs.camera, i, j, rng, render.jitter ?? true);
   const dir0 = tup(ray.direction);
   const bounces: BounceCalc[] = [];
-  const tMin = render.tMin;
+  const tMin = tMinOverride ?? render.tMin;
+  const variant = render.diffuse ?? 'lambert';
   for (let depth = render.maxDepth; depth > 0; depth--) {
     const rec = hitWorld(cs, ray, tMin, Infinity);
     if (!rec) {
@@ -123,7 +138,9 @@ export function walkSample(cs: CompiledScene, i: number, j: number, s: number): 
     const outward = rec.p.sub(sp.center).div(sp.radius);
     const { tries, u } = unitVectorTries(rng);
     const dotUN = dot(u, rec.normal);
-    const out = dotUN > 0 ? u : u.neg();
+    const sum = rec.normal.add(u);
+    // Hémisphère : le vecteur tiré, retourné s'il part sous la surface. Lambert : la normale + le vecteur.
+    const out = variant === 'hemisphere' ? (dotUN > 0 ? u : u.neg()) : sum.nearZero() ? rec.normal : sum;
     bounces.push({
       k: bounces.length + 1,
       origin: tup(ray.origin),
@@ -140,7 +157,9 @@ export function walkSample(cs: CompiledScene, i: number, j: number, s: number): 
       u: tup(u),
       dotUN,
       flipped: dotUN <= 0,
+      sum: tup(sum),
       out: tup(out),
+      acne: rec.t < ACNE_T,
     });
     ray = { origin: rec.p, direction: out };
   }
@@ -160,9 +179,8 @@ export function meanColor(cs: CompiledScene, i: number, j: number): V {
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
-/** Les N samples du pixel choisi et leur moyenne (la couleur du pixel, sans gamma à cette étape). */
-export function pixelWalks(values: ParamValues, pick: { i: number; j: number }): DiffuseCalc {
-  const cs = compiled(values);
+/** Les N samples du pixel choisi et leur moyenne (la couleur linéaire du pixel, avant tout gamma). */
+export function pixelWalks(cs: CompiledScene, pick: { i: number; j: number }): DiffuseCalc {
   const cam = cameraGeometry(cs.scene.camera);
   const i = Math.min(pick.i, cam.imageWidth - 1);
   const j = Math.min(pick.j, cam.imageHeight - 1);

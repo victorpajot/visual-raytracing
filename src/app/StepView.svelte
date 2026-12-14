@@ -35,6 +35,9 @@
   import LobeFigure from './figures/LobeFigure.svelte';
   import WalkFigure from './figures/WalkFigure.svelte';
   import DiffuseCase from './figures/DiffuseCase.svelte';
+  import LambertCase from './figures/LambertCase.svelte';
+  import AcneFigure from './figures/AcneFigure.svelte';
+  import GammaBarFigure from './figures/GammaBarFigure.svelte';
   // Three.js chargé à la demande : la page s'affiche sans attendre la vue 3D.
   const backstage3d = import('./backstage/Backstage3D.svelte');
   import InspectorPanel from './backstage/InspectorPanel.svelte';
@@ -152,7 +155,7 @@
 {/snippet}
 
 {#snippet figure(fig: Figure)}
-  {#if fig === 'pixelGrid'}<PixelGrid {locale} />{:else if fig === 'rayThroughPixel'}<RayThroughPixel {locale} />{:else if fig === 'focal'}<FocalFigure {locale} />{:else if fig === 'sphereBasics'}<SphereBasicsFigure {locale} />{:else if fig === 'rayT'}<RayTFigure {locale} />{:else if fig === 'sphereHit'}<SphereHitFigure {locale} />{:else if fig === 'normalBasics'}<NormalBasicsFigure {locale} />{:else if fig === 'normalPaint'}<NormalPaintFigure {locale} />{:else if fig === 'closestHit'}<ClosestHitFigure {locale} />{:else if fig === 'aliasEdge'}<AliasEdgeFigure {locale} />{:else if fig === 'sampleSquare'}<SampleSquareFigure {locale} />{:else if fig === 'convergence'}<ConvergenceFigure {locale} />{:else if fig === 'lobe'}<LobeFigure {locale} />{:else if fig === 'randomWalk'}<WalkFigure {locale} mode="walk" />{:else if fig === 'maxDepth'}<WalkFigure {locale} mode="depth" />{/if}
+  {#if fig === 'pixelGrid'}<PixelGrid {locale} />{:else if fig === 'rayThroughPixel'}<RayThroughPixel {locale} />{:else if fig === 'focal'}<FocalFigure {locale} />{:else if fig === 'sphereBasics'}<SphereBasicsFigure {locale} />{:else if fig === 'rayT'}<RayTFigure {locale} />{:else if fig === 'sphereHit'}<SphereHitFigure {locale} />{:else if fig === 'normalBasics'}<NormalBasicsFigure {locale} />{:else if fig === 'normalPaint'}<NormalPaintFigure {locale} />{:else if fig === 'closestHit'}<ClosestHitFigure {locale} />{:else if fig === 'aliasEdge'}<AliasEdgeFigure {locale} />{:else if fig === 'sampleSquare'}<SampleSquareFigure {locale} />{:else if fig === 'convergence'}<ConvergenceFigure {locale} />{:else if fig === 'lobe'}<LobeFigure {locale} />{:else if fig === 'randomWalk'}<WalkFigure {locale} mode="walk" />{:else if fig === 'maxDepth'}<WalkFigure {locale} mode="depth" />{:else if fig === 'acneBall'}<AcneFigure {locale} />{:else if fig === 'lobeCosine'}<LobeFigure {locale} variant="lambert" />{:else if fig === 'gammaBar'}<GammaBarFigure {locale} />{/if}
 {/snippet}
 
 {#snippet fold(key: string, label: string)}
@@ -172,7 +175,7 @@
         {#if isOpen(`case${n}`)}
         {#if c.text}<Prose text={c.text} />{/if}
         {#if c.formula}<pre class="case-formula">{c.formula}</pre>{/if}
-        {#if c.worked === 'rayPixel00'}<RayPixel00 {locale} {values} />{:else if c.worked === 'background'}<RayPixel00 {locale} {values} only="color" />{:else if c.worked === 'sphereHit'}<SphereHit {locale} {values} />{:else if c.worked === 'normalAt'}<NormalCase {locale} {values} part="normal" />{:else if c.worked === 'normalPaint'}<NormalCase {locale} {values} part="paint" />{:else if c.worked === 'closest'}<NormalCase {locale} {values} part="closest" />{:else if c.worked === 'samples'}<AntialiasCase {locale} {values} part="samples" />{:else if c.worked === 'mean'}<AntialiasCase {locale} {values} part="mean" />{:else if c.worked === 'bounce'}<DiffuseCase {locale} {values} part="bounce" />{:else if c.worked === 'walk'}<DiffuseCase {locale} {values} part="walk" />{/if}
+        {#if c.worked === 'rayPixel00'}<RayPixel00 {locale} {values} />{:else if c.worked === 'background'}<RayPixel00 {locale} {values} only="color" />{:else if c.worked === 'sphereHit'}<SphereHit {locale} {values} />{:else if c.worked === 'normalAt'}<NormalCase {locale} {values} part="normal" />{:else if c.worked === 'normalPaint'}<NormalCase {locale} {values} part="paint" />{:else if c.worked === 'closest'}<NormalCase {locale} {values} part="closest" />{:else if c.worked === 'samples'}<AntialiasCase {locale} {values} part="samples" />{:else if c.worked === 'mean'}<AntialiasCase {locale} {values} part="mean" />{:else if c.worked === 'bounce'}<DiffuseCase {locale} {values} part="bounce" />{:else if c.worked === 'walk'}<DiffuseCase {locale} {values} part="walk" />{:else if c.worked === 'acne'}<LambertCase {locale} {values} part="acne" />{:else if c.worked === 'cosine'}<LambertCase {locale} {values} part="cosine" />{:else if c.worked === 'gamma'}<LambertCase {locale} {values} part="gamma" />{/if}
         {#if step.cases?.[n]}
           {#if activeCase === n}
             <p class="case-on">✓ {t('caseShown')}</p>

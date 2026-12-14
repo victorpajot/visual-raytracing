@@ -56,6 +56,6 @@ export function packParams(
   f[24] = cam.defocusAngle;
   f[25] = scene.render.tMin;
   u[26] = scene.prims.length;
-  u[27] = INTEGRATORS.indexOf(scene.render.integrator ?? 'path') | (scene.render.jitter === false ? 8 : 0);
+  u[27] = INTEGRATORS.indexOf(scene.render.integrator ?? 'path') | (scene.render.jitter === false ? 8 : 0) | (scene.render.diffuse === 'hemisphere' ? 16 : 0);
   return buf;
 }

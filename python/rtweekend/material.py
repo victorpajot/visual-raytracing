@@ -7,14 +7,19 @@ import numpy as np
 
 from .ray import Ray
 from .rng import Rng
-from .vec3 import dot, near_zero, random_unit_vector, reflect, refract, unit_vector, vec3
+from .vec3 import dot, near_zero, random_on_hemisphere, random_unit_vector, reflect, refract, unit_vector, vec3
 
 
 @dataclass
 class Lambertian:
+    """La closure diffuse : variant 'lambert' (chapitre 9.4, le défaut) ou 'hemisphere' (chapitre 9.1)."""
+
     albedo: np.ndarray
+    variant: str = "lambert"
 
     def scatter(self, r_in: Ray, rec, rng: Rng):
+        if self.variant == "hemisphere":
+            return self.albedo, Ray(rec.p, random_on_hemisphere(rng, rec.normal))
         scatter_direction = rec.normal + random_unit_vector(rng)
         if near_zero(scatter_direction):
             scatter_direction = rec.normal

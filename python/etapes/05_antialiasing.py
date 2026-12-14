@@ -71,6 +71,16 @@ spheres = [
 ]
 
 
+#fr Le produit scalaire, écrit à la main : les trois produits, additionnés dans l'ordre. np.dot ferait
+#fr pareil en théorie, mais arrondit parfois autrement selon la machine ; écrit ainsi, le script retrouve
+#fr exactement les nombres de l'app, même tout près d'une surface.
+#en The dot product, written by hand: the three products, added in order. np.dot would do the same
+#en in theory, but sometimes rounds differently depending on the machine; written this way, the script
+#en reproduces exactly the numbers of the app, even right next to a surface.
+def dot(u, v):
+    return u[0] * v[0] + u[1] * v[1] + u[2] * v[2]
+
+
 #fr hit_sphere ne répond plus oui ou non : il rend t, le nombre de pas jusqu'au point touché,
 #fr ou None si le rayon rate. Même équation qu'à l'étape 3, écrite avec h = direction · oc
 #fr (c'est -b / 2) : t = (h ± √(h² - a·c)) / a. On garde la plus petite solution qui est
@@ -81,9 +91,9 @@ spheres = [
 #en ahead of the eye, between t_min and t_max; else the larger one (the eye is inside the sphere); else nothing.
 def hit_sphere(center, radius, origin, direction, t_min, t_max):
     oc = center - origin
-    a = np.dot(direction, direction)
-    h = np.dot(direction, oc)
-    c = np.dot(oc, oc) - radius * radius
+    a = dot(direction, direction)
+    h = dot(direction, oc)
+    c = dot(oc, oc) - radius * radius
     discriminant = h * h - a * c
     if discriminant < 0:
         return None
@@ -96,15 +106,17 @@ def hit_sphere(center, radius, origin, direction, t_min, t_max):
     return t
 
 
-#fr La normale au point touché : du centre vers le point, divisé par radius pour avoir la longueur 1.
+#fr La normale au point touché : du centre vers le point, divisé par radius pour avoir la longueur 1
+#fr (écrit « × (1 / radius) », comme le livre : la même suite d'opérations que l'app).
 #fr Elle pointe vers l'extérieur. Si le rayon arrive de l'intérieur (face arrière), on la retourne
 #fr vers lui : la normale regarde toujours le rayon, ce qui servira pour le verre.
-#en The normal at the hit point: from the centre to the point, divided by radius to get length 1.
+#en The normal at the hit point: from the centre to the point, divided by radius to get length 1
+#en (written “× (1 / radius)”, like the book: the same sequence of operations as the app).
 #en It points outwards. If the ray comes from inside (back face), we flip it towards the ray:
 #en the normal always faces the ray, which will matter for glass.
 def normal_at(point, center, radius, direction):
-    outward = (point - center) / radius
-    front_face = np.dot(direction, outward) < 0
+    outward = (point - center) * (1.0 / radius)
+    front_face = dot(direction, outward) < 0
     return outward if front_face else -outward
 
 
@@ -164,12 +176,15 @@ def sample_square():
     return offset_x, offset_y
 
 
-#fr get_ray : un rayon du pixel (i, j), vers un point au hasard de son carré au lieu de son centre.
-#en get_ray: a ray of pixel (i, j), towards a random point of its square instead of its centre.
+#fr get_ray : un rayon du pixel (i, j), vers un point au hasard de son carré au lieu de son centre :
+#fr depuis pixel00, (i + offset_x) pas vers la droite et (j + offset_y) pas vers le bas, écrit comme
+#fr le livre (la même suite d'opérations que l'app).
+#en get_ray: a ray of pixel (i, j), towards a random point of its square instead of its centre:
+#en from pixel00, (i + offset_x) steps to the right and (j + offset_y) steps down, written like
+#en the book (the same sequence of operations as the app).
 def get_ray(i, j):
     offset_x, offset_y = sample_square()
-    pixel_center = pixel00 + i * pixel_delta_u + j * pixel_delta_v
-    pixel_sample = pixel_center + offset_x * pixel_delta_u + offset_y * pixel_delta_v
+    pixel_sample = pixel00 + (i + offset_x) * pixel_delta_u + (j + offset_y) * pixel_delta_v
     return pixel_sample - eye
 
 

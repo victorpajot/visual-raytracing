@@ -30,6 +30,8 @@ export const step: StepModule = {
       vup: [0, 1, 0],
       defocusAngle: 0,
       focusDist: FOCAL_LENGTH,
+      focalLength: FOCAL_LENGTH,
+      verticalAperture: SENSOR_HEIGHT,
     },
     render: {
       samplesPerPixel: 1,

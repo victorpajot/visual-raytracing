@@ -13,3 +13,6 @@ export const normalsVisit = { done: false };
 
 /** L'étape 5 choisit à sa première visite un pixel à cheval sur le bord de la sphère (des rayons voient la sphère, d'autres le fond), une seule fois. */
 export const antialiasVisit = { done: false };
+
+/** L'étape 6 choisit à sa première visite un pixel dont le premier sample rebondit au moins deux fois avant le fond (sphère puis sol), une seule fois. */
+export const diffuseVisit = { done: false };

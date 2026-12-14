@@ -36,9 +36,9 @@ export function cameraGeometry(p: CameraParams): CameraGeometry {
   const imageHeight = Math.max(1, Math.trunc(imageWidth / p.aspectRatio));
 
   const center = Vec3.fromArray(p.lookfrom);
-  const theta = degreesToRadians(p.vfov);
-  const h = Math.tan(theta / 2);
-  const viewportHeight = 2 * h * p.focusDist;
+  // Capteur explicite (leçons, UsdGeomCamera) : hauteur exacte ; sinon le champ vertical du livre.
+  const viewportHeight =
+    p.focalLength && p.verticalAperture ? (p.verticalAperture * p.focusDist) / p.focalLength : 2 * Math.tan(degreesToRadians(p.vfov) / 2) * p.focusDist;
   const viewportWidth = viewportHeight * (imageWidth / imageHeight);
 
   const w = unitVector(center.sub(Vec3.fromArray(p.lookat)));

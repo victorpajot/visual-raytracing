@@ -14,7 +14,8 @@ struct Params {
   defocusU: vec3f, sampleCount: u32,
   defocusV: vec3f, maxDepth: u32,
   defocusAngle: f32, tMin: f32, sphereCount: u32,
-  // bits 0-2 : intégrateur (0 gradient, 1 background, 2 flat, 3 normals, 4 path, 5 random) ; bit 3 : pas de jitter.
+  // bits 0-2 : intégrateur (0 gradient, 1 background, 2 flat, 3 normals, 4 path, 5 random) ; bit 3 : pas de jitter ;
+  // bit 4 : rebond diffus « hémisphère » (chapitre 9.1) au lieu de Lambert (chapitre 9.4).
   flags: u32,
 };
 
@@ -158,8 +159,14 @@ fn rayColor(ro0: vec3f, rd0: vec3f, state: ptr<function, u32>) -> vec3f {
     var dir: vec3f;
     var attenuation: vec3f;
     if (s.matType == 0u) {
-      dir = rec.normal + randomUnitVector(state);
-      if (nearZero(dir)) { dir = rec.normal; }
+      if ((P.flags & 16u) != 0u) {
+        // Chapitre 9.1 : un vecteur unitaire au hasard, retourné s'il part sous la surface (random_on_hemisphere).
+        let u = randomUnitVector(state);
+        dir = select(-u, u, dot(u, rec.normal) > 0.0);
+      } else {
+        dir = rec.normal + randomUnitVector(state);
+        if (nearZero(dir)) { dir = rec.normal; }
+      }
       attenuation = s.albedo;
     } else if (s.matType == 1u) {
       let reflected = reflectV(rd, rec.normal);

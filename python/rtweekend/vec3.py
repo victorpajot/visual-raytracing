@@ -62,6 +62,14 @@ def random_unit_vector(rng: Rng) -> np.ndarray:
             return p * (1.0 / math.sqrt(lensq))
 
 
+def random_on_hemisphere(rng: Rng, normal: np.ndarray) -> np.ndarray:
+    """Chapitre 9.1 : un vecteur unitaire au hasard, retourné s'il part sous la surface."""
+    on_unit_sphere = random_unit_vector(rng)
+    if dot(on_unit_sphere, normal) > 0.0:
+        return on_unit_sphere
+    return -on_unit_sphere
+
+
 def reflect(v: np.ndarray, n: np.ndarray) -> np.ndarray:
     return v - n * (2 * dot(v, n))
 

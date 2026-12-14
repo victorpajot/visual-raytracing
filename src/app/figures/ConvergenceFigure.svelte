@@ -5,6 +5,7 @@
    * « Autres tirages » relance les dés : à gauche la couleur saute, à droite elle ne bouge presque plus.
    */
   import { plainText } from '../proseText';
+  import { typoDeep } from '../typo';
   import Prose from '../Prose.svelte';
   import type { Locale } from '../../steps/types';
   import { cssColor, type V } from './rayPixel';
@@ -15,7 +16,7 @@
     fr: { redraw: 'Autres tirages', rays: 'rayons', ray: 'rayon', caption: "Le même pixel (sphère rouge à plat, fond bleu) avec de plus en plus de {{rouge:rayons}}. Relance les dés : à gauche la couleur saute d'un tirage à l'autre, à droite elle ne bouge presque plus." },
     en: { redraw: 'Other draws', rays: 'rays', ray: 'ray', caption: 'The same pixel (flat red sphere, blue background) with more and more {{rouge:rays}}. Roll the dice again: on the left the colour jumps from one draw to the next, on the right it hardly moves.' },
   };
-  const tx = $derived(L[locale]);
+  const tx = $derived(typoDeep(L[locale]));
 
   const VALUES = { width: 32 };
   // Deux décimales suffisent pour voir la couleur se stabiliser.

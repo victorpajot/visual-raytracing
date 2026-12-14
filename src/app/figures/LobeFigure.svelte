@@ -7,6 +7,7 @@
    * Partagé par les étapes 6 à 9 : la prop `variant` choisit la closure dessinée.
    */
   import { plainText } from '../proseText';
+  import { typoDeep } from '../typo';
   import Prose from '../Prose.svelte';
   import Tspans from './Tspans.svelte';
   import type { Locale } from '../../steps/types';
@@ -33,7 +34,7 @@
       cutNote: ' In the section, a draw that leaves the plane looks shorter.',
     },
   };
-  const tx = $derived(L[locale]);
+  const tx = $derived(typoDeep(L[locale]));
 
   const NS = [1, 4, 16, 64];
   let angle = $state(35);
@@ -194,7 +195,7 @@
       <input type="range" min="0" max="80" step="1" bind:value={angle} aria-label={tx.angle} />
       <span class="code">{angle}°</span>
     </label>
-    <span class="lbl">{tx.per}{locale === 'fr' ? ' :' : ':'}</span>
+    <span class="lbl">{tx.per}{locale === 'fr' ? '\u00A0:' : ':'}</span>
     {#each NS as m (m)}
       <button class:on={N === m} onclick={() => (N = m)}>{m}</button>
     {/each}

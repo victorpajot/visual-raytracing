@@ -5,6 +5,7 @@
    * distance : mêmes rayons, même angle de vue, image à l'endroit.
    */
   import { plainText } from '../proseText';
+  import { typoDeep } from '../typo';
   import Prose from '../Prose.svelte';
   import type { Locale } from '../../steps/types';
 
@@ -21,7 +22,7 @@
       caption: 'The same focal length on both sides of the pinhole, the same angle of view.',
     },
   };
-  const tx = $derived(L[locale]);
+  const tx = $derived(typoDeep(L[locale]));
 
   // Géométrie : trou O, focale F px, capteurs verticaux en O.x − F (réel) et O.x + F (moteur), personnage à droite.
   const O = { x: 300, y: 160 }, F = 90, H = 70;

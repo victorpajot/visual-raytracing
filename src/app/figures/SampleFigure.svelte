@@ -9,6 +9,7 @@
    * Rouge = le résultat de la ligne, ciel = le capteur, pâle = les pas intermédiaires.
    */
   import type { Locale, ParamValues } from '../../steps/types';
+  import { typoDeep } from '../typo';
   import { n, v3, cssColor } from './rayPixel';
   import { seenAt, type AntialiasCalc } from './antialias';
 
@@ -18,7 +19,7 @@
     fr: { center: 'pixel_center', du: 'pixel_delta_u', dv: 'pixel_delta_v', ox: 'offset_x', oy: 'offset_y', rays: (N: number) => `N = ${N}`, sphere: 'la sphère', ground: 'le sol', sky: 'le fond', sees: 'voit' },
     en: { center: 'pixel_center', du: 'pixel_delta_u', dv: 'pixel_delta_v', ox: 'offset_x', oy: 'offset_y', rays: (N: number) => `N = ${N}`, sphere: 'the sphere', ground: 'the ground', sky: 'the background', sees: 'sees' },
   };
-  const t = $derived(L[locale]);
+  const t = $derived(typoDeep(L[locale]));
 
   const W = 400, HT = 300;
   const x0 = 70, y0 = 40, SZ = 210;
@@ -106,7 +107,7 @@
   {#if k === 3 && c.spp <= 8}
     {#each c.samples as s (s.s)}
       <circle cx={x0 + SZ + 22} cy={y0 + 12 + s.s * 22} r="6" class="dot seen" style:fill={cssColor(s.color)} />
-      <text class="code small" x={x0 + SZ + 34} y={y0 + 16 + s.s * 22}>{s.s} : {seen(s.hit.winner)}</text>
+      <text class="code small" x={x0 + SZ + 34} y={y0 + 16 + s.s * 22}>{s.s}{locale === 'fr' ? '\u00A0' : ''}: {seen(s.hit.winner)}</text>
     {/each}
   {/if}
 

@@ -5,6 +5,7 @@
    * glisser pour tourner, double-clic pour revenir à la vue de départ.
    */
   import type { Locale } from '../../steps/types';
+  import { typoDeep } from '../typo';
   import { add, dot, n, v3, type V } from './rayPixel';
   import { at, type SphereHitCalc } from './sphereHit';
   import { HOME, axesFor, fitProjection, mid, pointsOf, projector, rotator, tickEnd, tickFor } from './frame3d';
@@ -15,7 +16,7 @@
     fr: { hint: 'glisser pour tourner', len: 'longueur²', miss: 'rate', graze: 'frôle', hit: 'touche', in: 'entre', out: 'ressort', sensor: 'capteur', foot: 'point du rayon le plus proche du centre' },
     en: { hint: 'drag to rotate', len: 'length²', miss: 'misses', graze: 'grazes', hit: 'hits', in: 'in', out: 'out', sensor: 'sensor', foot: 'point of the ray closest to the centre' },
   };
-  const t = $derived(L[locale]);
+  const t = $derived(typoDeep(L[locale]));
 
   let rot = $state({ ...HOME });
   let drag = $state<{ x: number; y: number; yaw: number; pitch: number } | null>(null);

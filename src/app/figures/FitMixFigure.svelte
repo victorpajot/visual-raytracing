@@ -6,6 +6,7 @@
    * Même gabarit que RayStepFigure (400 × 236, légende « nom = valeur » en bas).
    */
   import type { Locale } from '../../steps/types';
+  import { typoDeep } from '../typo';
   import { n, v3, cssColor, type RayPixelCalc, type V } from './rayPixel';
 
   let { k, c, locale }: { k: 9 | 10; c: RayPixelCalc; locale: Locale } = $props();
@@ -20,7 +21,7 @@
       same: 'same position, two scales', white: 'white', blue: 'blue', result: 'pixel colour', parts: 'parts of',
     },
   };
-  const t = $derived(L[locale]);
+  const t = $derived(typoDeep(L[locale]));
 
   const W = 400, HT = 236;
   const WHITE: V = [1, 1, 1], BLUE: V = [0.5, 0.7, 1];

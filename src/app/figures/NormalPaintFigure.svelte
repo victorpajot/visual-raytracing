@@ -5,6 +5,7 @@
    * repères avec leur couleur : vers la droite (x), vers le haut (y), vers toi (z).
    */
   import { plainText } from '../proseText';
+  import { typoDeep } from '../typo';
   import Prose from '../Prose.svelte';
   import type { Locale } from '../../steps/types';
 
@@ -19,7 +20,7 @@
       caption: 'The sphere painted with its {{turquoise:normals}}: {{turquoise:n}} = [1, 0, 0] (to the right) gives [1, 0.5, 0.5], pink; [0, 1, 0] (up) gives [0.5, 1, 0.5], light green; [0, 0, 1] (towards you) gives [0.5, 0.5, 1], light blue.',
     },
   };
-  const tx = $derived(L[locale]);
+  const tx = $derived(typoDeep(L[locale]));
 
   // La passe de normales d'une sphère vue de face, en projection orthographique : pour un pixel
   // (u, v) du disque, n = (u, v, √(1 − u² − v²)), couleur = (n + 1) / 2.

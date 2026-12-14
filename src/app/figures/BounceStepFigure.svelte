@@ -7,6 +7,7 @@
    * glisser pour tourner, double-clic pour revenir.
    */
   import type { Locale } from '../../steps/types';
+  import { typoDeep } from '../typo';
   import { add, mul, n, sub, v3, type V } from './rayPixel';
   import type { WalkCalc } from './diffuse';
   import { SPHERE_RADIUS, SPHERE_Z } from './sphereHit';
@@ -19,7 +20,7 @@
     fr: { hint: 'glisser pour tourner', sphere: 'sphère', ground: 'sol', sky: 'rien : le fond', rejected: 'rejeté', kept: 'gardé', flipped: 'retourné', len: 'longueur', black: 'profondeur max : noir' },
     en: { hint: 'drag to rotate', sphere: 'sphere', ground: 'ground', sky: 'nothing: the background', rejected: 'rejected', kept: 'kept', flipped: 'flipped', len: 'length', black: 'max depth: black' },
   };
-  const t = $derived(L[locale]);
+  const t = $derived(typoDeep(L[locale]));
 
   let rot = $state({ ...HOME });
   let drag = $state<{ x: number; y: number; yaw: number; pitch: number } | null>(null);

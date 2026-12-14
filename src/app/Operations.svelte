@@ -5,6 +5,7 @@
    * Les leçons y renvoient par ancre (#op-<id>) depuis leur section « Les opérations » (Victor, 2026-12-14).
    */
   import type { Locale } from '../steps/types';
+  import { typo, typoDeep } from './typo';
   import { operations, opAnchor, type Operation, type OpGroup } from '../steps/operations';
   import { planEntries, type PlanEntry } from '../steps/plan';
   import { navigate, routeUrl, cameFrom, HOME } from './router.svelte';
@@ -57,7 +58,7 @@
   <p class="lead">{t('opsLead')}</p>
   <nav class="toc" aria-label={t('operationsTitle')}>
     {#each operations as op (op.id)}
-      <a href="#{opAnchor(op.id)}"><code>{op.texts[locale].sym}</code><span>{op.texts[locale].name}</span></a>
+      <a href="#{opAnchor(op.id)}"><code>{op.texts[locale].sym}</code><span>{typo(op.texts[locale].name)}</span></a>
     {/each}
   </nav>
 
@@ -65,7 +66,7 @@
     <section>
       <h2>{t(g.key)}</h2>
       {#each operations.filter((o) => o.group === g.id) as op (op.id)}
-        {@const ot = op.texts[locale]}
+        {@const ot = typoDeep(op.texts[locale])}
         <article class="op" id={opAnchor(op.id)}>
           <h3><span class="sym">{ot.sym}</span><span class="name">{ot.name}</span></h3>
           <div class="what"><Prose text={ot.what} /></div>

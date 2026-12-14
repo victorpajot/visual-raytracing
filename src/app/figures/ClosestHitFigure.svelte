@@ -6,6 +6,7 @@
    * Même convention que les leçons : direction = de l'œil au capteur, t = 1 sur le capteur.
    */
   import { plainText } from '../proseText';
+  import { typoDeep } from '../typo';
   import Prose from '../Prose.svelte';
   import type { Locale } from '../../steps/types';
   import { testSphere, GROUND_CENTER, GROUND_RADIUS } from './normals';
@@ -23,7 +24,7 @@
       caption: 'Drag the angle: for each object, {{lime:t}}; the smallest positive {{lime:t}} wins, the other point stays hidden behind.',
     },
   };
-  const tx = $derived(L[locale]);
+  const tx = $derived(typoDeep(L[locale]));
 
   let angle = $state(-12);
   const FOCAL = 4;
@@ -82,8 +83,8 @@
     <label><span class="mono">{tx.angle}</span><input type="range" min="-40" max="30" step="0.5" bind:value={angle} /><span class="mono">{angle}°</span></label>
   </div>
   <p class="readout">
-    <span>{tx.sphere}{locale === 'fr' ? ' : ' : ': '}<strong class:red={winner === 0}>{sph.t === null ? tx.miss : `t = ${f(sph.t)}`}</strong></span>
-    <span>{tx.ground}{locale === 'fr' ? ' : ' : ': '}<strong class:red={winner === 1}>{gnd.t === null ? tx.miss : `t = ${f(gnd.t)}`}</strong></span>
+    <span>{tx.sphere}{locale === 'fr' ? '\u00A0: ' : ': '}<strong class:red={winner === 0}>{sph.t === null ? tx.miss : `t = ${f(sph.t)}`}</strong></span>
+    <span>{tx.ground}{locale === 'fr' ? '\u00A0: ' : ': '}<strong class:red={winner === 1}>{gnd.t === null ? tx.miss : `t = ${f(gnd.t)}`}</strong></span>
     <span>→ <strong class="red">{winner === 0 ? `${tx.sphere} ${tx.wins}` : winner === 1 ? `${tx.ground} ${tx.wins}` : tx.none}</strong></span>
   </p>
   <figcaption><Prose text={tx.caption} inline /></figcaption>

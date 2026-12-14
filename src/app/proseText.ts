@@ -2,6 +2,8 @@
  * Les jetons de couleur des textes ({{or:œil}}, {{violet:C}}…), hors du composant Prose :
  * en morceaux colorés pour les étiquettes SVG (Tspans), en texte nu pour les aria-label.
  */
+import { typo } from './typo';
+
 export type ColorPart = { color?: string; text: string };
 
 const TOKEN = /\{\{(or|ciel|rouge|violet|vert|orange|rose|turquoise|lime):([^}]+)\}\}|\{\{livre:[^}]*\}\}/g;
@@ -11,11 +13,11 @@ export function colorParts(text: string): ColorPart[] {
   const out: ColorPart[] = [];
   let last = 0;
   for (const m of text.matchAll(TOKEN)) {
-    if (m.index > last) out.push({ text: text.slice(last, m.index) });
-    if (m[1]) out.push({ color: m[1], text: m[2] });
+    if (m.index > last) out.push({ text: typo(text.slice(last, m.index)) });
+    if (m[1]) out.push({ color: m[1], text: typo(m[2]) });
     last = m.index + m[0].length;
   }
-  if (last < text.length) out.push({ text: text.slice(last) });
+  if (last < text.length) out.push({ text: typo(text.slice(last)) });
   return out;
 }
 

@@ -8,6 +8,7 @@
    * Rouge = le résultat de la ligne.
    */
   import type { Locale } from '../../steps/types';
+  import { typoDeep } from '../typo';
   import { n, v3, cssColor } from './rayPixel';
   import type { AntialiasCalc } from './antialias';
 
@@ -17,7 +18,7 @@
     fr: { sum: 'sum', mean: 'pixel_color', bytes: 'octets', more: (m: number) => `+ ${m} …`, clamp: 'clamp(…, 0, 1)' },
     en: { sum: 'sum', mean: 'pixel_color', bytes: 'bytes', more: (m: number) => `+ ${m} …`, clamp: 'clamp(…, 0, 1)' },
   };
-  const t = $derived(L[locale]);
+  const t = $derived(typoDeep(L[locale]));
 
   const W = 400, HT = 150;
   // Jusqu'à 8 pastilles dessinées ; au-delà, les 7 premières et « + m … ».

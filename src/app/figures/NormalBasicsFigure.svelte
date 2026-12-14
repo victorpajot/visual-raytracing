@@ -6,6 +6,7 @@
    * Chaque normale est dessinée de la couleur qu'elle aura une fois peinte (idée suivante).
    */
   import Tspans from './Tspans.svelte';
+  import { typoDeep } from '../typo';
   import { plainText } from '../proseText';
   import Prose from '../Prose.svelte';
   import type { Locale } from '../../steps/types';
@@ -15,7 +16,7 @@
     fr: { center: 'centre C', radius: '{{rose:P}} − {{violet:C}}, longueur {{vert:r}}', normal: '{{turquoise:n}}, longueur 1', caption: 'La normale {{turquoise:n}} = ({{rose:P}} − {{violet:C}}) / {{vert:r}} : la direction de {{violet:C}} vers {{rose:P}}, ramenée à la longueur 1. Chaque normale est dessinée de la couleur qu’elle aura une fois peinte.' },
     en: { center: 'centre C', radius: '{{rose:P}} − {{violet:C}}, length {{vert:r}}', normal: '{{turquoise:n}}, length 1', caption: 'The normal {{turquoise:n}} = ({{rose:P}} − {{violet:C}}) / {{vert:r}}: the direction from {{violet:C}} to {{rose:P}}, scaled to length 1. Each normal is drawn in the colour it will get once painted.' },
   };
-  const tx = $derived(L[locale]);
+  const tx = $derived(typoDeep(L[locale]));
 
   const C = { x: 220, y: 140 };
   const R = 88;

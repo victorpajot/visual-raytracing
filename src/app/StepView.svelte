@@ -6,6 +6,7 @@
    * coulisses (on y clique un pixel pour l'inspecter), et les réglages restent sous la main.
    */
   import { defaultValues, pythonFor, type Figure, type Locale, type ParamValues, type StepModule } from '../steps/types';
+  import { typoDeep } from './typo';
   import { findOperation, opAnchor, type OpId } from '../steps/operations';
   import { navigate, routeUrl, OPERATIONS } from './router.svelte';
   import { uiText } from './i18n.svelte';
@@ -51,7 +52,9 @@
     onTab,
   }: { step: StepModule; locale: Locale; onNextStep?: () => void; onPrevStep?: () => void; onTab: (tab: Tab) => void } = $props();
   const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
-  const tx = $derived(step.texts[locale]);
+  // Les textes de la leçon passent par Prose (qui applique la typo française sans toucher au `code`) ;
+  // les titres et libellés rendus en texte nu la reçoivent ici.
+  const tx = $derived(typoDeep(step.texts[locale]));
   const bookUrl = $derived(
     `https://raytracing.github.io/books/RayTracingInOneWeekend.html${step.book.anchor ? '#' + step.book.anchor : ''}`,
   );

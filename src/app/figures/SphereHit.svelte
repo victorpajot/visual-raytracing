@@ -5,6 +5,7 @@
    * schéma par ligne. Le pixel est partagé avec l'étape 2 (pick.svelte.ts).
    */
   import { plainText } from '../proseText';
+  import { typoDeep } from '../typo';
   import type { Locale, ParamValues } from '../../steps/types';
   import { n, v3, cssColor, dot } from './rayPixel';
   import { sphereHit } from './sphereHit';
@@ -58,7 +59,7 @@
       yes: 'yes → red pixel', no: 'no → the background', test: 'discriminant ≥ 0?',
     },
   };
-  const tx = $derived(T[locale]);
+  const tx = $derived(typoDeep(T[locale]));
 
   const rows = $derived([
     [
@@ -141,7 +142,7 @@
 
 <div class="worked">
   <p class="intro">{tx.intro(c.width, c.height)}</p>
-  <p class="key"><span class="kt">{tx.key}{locale === 'fr' ? ' : ' : ': '}</span><i class="or"></i>{tx.keys[0]} · <i class="ciel"></i>{tx.keys[1]} · <i class="rouge"></i>{tx.keys[2]} · <i class="pale"></i>{tx.keys[3]} · <i class="violet"></i>{tx.keys[4]} · <i class="vert"></i>{tx.keys[5]}</p>
+  <p class="key"><span class="kt">{tx.key}{locale === 'fr' ? '\u00A0: ' : ': '}</span><i class="or"></i>{tx.keys[0]} · <i class="ciel"></i>{tx.keys[1]} · <i class="rouge"></i>{tx.keys[2]} · <i class="pale"></i>{tx.keys[3]} · <i class="violet"></i>{tx.keys[4]} · <i class="vert"></i>{tx.keys[5]}</p>
 
   <div class="pick">
     <label>{tx.col} <input type="number" min="0" max={c.width - 1} bind:value={pick.i} /></label>

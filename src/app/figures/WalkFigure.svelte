@@ -7,6 +7,7 @@
    * n'est pas atteint à temps. Les tirages viennent du générateur du moteur (Rng), rejoués au bouton.
    */
   import { plainText } from '../proseText';
+  import { typoDeep } from '../typo';
   import Prose from '../Prose.svelte';
   import Tspans from './Tspans.svelte';
   import type { Locale } from '../../steps/types';
@@ -28,7 +29,7 @@
       captionDepth: 'The same walk, cut at the max depth: if the {{rouge:ray}} has not reached the {{ciel:sky}} in time, it returns black.',
     },
   };
-  const tx = $derived(L[locale]);
+  const tx = $derived(typoDeep(L[locale]));
 
   // Le décor, en pixels : 21 px par unité de scène (la sphère de rayon 5 à 10 unités devant l'œil, posée sur le sol).
   const W = 640, H = 352;
@@ -148,7 +149,7 @@
   </svg>
   <div class="controls" role="group" aria-label={tx.redraw}>
     {#if mode === 'depth'}
-      <span class="lbl">{tx.depth}{locale === 'fr' ? ' :' : ':'}</span>
+      <span class="lbl">{tx.depth}{locale === 'fr' ? '\u00A0:' : ':'}</span>
       {#each DEPTHS as d (d)}
         <button class:on={depth === d} onclick={() => (depth = d)}>{d}</button>
       {/each}

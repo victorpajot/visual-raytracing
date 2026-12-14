@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Locale } from '../steps/types';
+  import { typo, typoDeep } from './typo';
   import { planEntries, type PlanEntry } from '../steps/plan';
   import { navigate, routeUrl, OPERATIONS } from './router.svelte';
   import { uiText } from './i18n.svelte';
@@ -63,7 +64,7 @@
     },
   } as const;
 
-  const tx = $derived(text[locale]);
+  const tx = $derived(typoDeep(text[locale]));
   const first = planEntries.find((e) => e.status === 'ready');
 
   function title(e: PlanEntry): string {
@@ -117,7 +118,7 @@
               <span class="num">{e.n}</span>
               <span class="body">
                 <span class="title">{title(e)}{#if e.status === 'preview'}<em class="badge">{t('previewBadge')}</em>{/if}</span>
-                <span class="teaser">{e.teaser[locale]}</span>
+                <span class="teaser">{typo(e.teaser[locale])}</span>
                 <span class="meta">{tx.chapters} {e.chapters}</span>
               </span>
             </a>
@@ -126,7 +127,7 @@
               <span class="num">{e.n}</span>
               <span class="body">
                 <span class="title">{title(e)}<em class="badge">{t('soon')}</em></span>
-                <span class="teaser">{e.teaser[locale]}</span>
+                <span class="teaser">{typo(e.teaser[locale])}</span>
                 <span class="meta">{tx.chapters} {e.chapters}</span>
               </span>
             </div>

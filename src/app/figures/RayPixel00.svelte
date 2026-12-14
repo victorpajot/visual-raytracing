@@ -5,6 +5,7 @@
    * Schéma vu de face : le capteur, son coin, ses bords et le centre du pixel (0, 0).
    */
   import Tspans from './Tspans.svelte';
+  import { typoDeep } from '../typo';
   import { plainText } from '../proseText';
   import type { Locale, ParamValues } from '../../steps/types';
   import { rayPixel, n, v3, cssColor, mul } from './rayPixel';
@@ -72,7 +73,7 @@
       caption: 'The {{ciel:sensor}} seen from the front, from the {{or:eye}}.',
     },
   };
-  const tx = $derived(T[locale]);
+  const tx = $derived(typoDeep(T[locale]));
 
   const rows = $derived([
     [['eye = [0, 0, 0]', v3(c.eye)]],
@@ -168,7 +169,7 @@
   {:else}
   <p class="intro">{tx.intro(c.width, c.height)}</p>
 
-  <p class="key"><span class="kt">{tx.key}{locale === 'fr' ? ' : ' : ': '}</span><i class="or"></i>{tx.keys[0]} · <i class="ciel"></i>{tx.keys[1]} · <i class="rouge"></i>{tx.keys[2]} · <i class="pale"></i>{tx.keys[3]}</p>
+  <p class="key"><span class="kt">{tx.key}{locale === 'fr' ? '\u00A0: ' : ': '}</span><i class="or"></i>{tx.keys[0]} · <i class="ciel"></i>{tx.keys[1]} · <i class="rouge"></i>{tx.keys[2]} · <i class="pale"></i>{tx.keys[3]}</p>
 
   <div class="pick">
     <label>{tx.col} <input type="number" min="0" max={c.width - 1} bind:value={pick.i} /></label>

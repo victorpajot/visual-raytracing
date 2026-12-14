@@ -3,6 +3,7 @@
   import type { Locale } from '../steps/types';
   import { uiText } from './i18n.svelte';
   import { localizedSource, parsePython } from './python';
+  import { typo } from './typo';
 
   let { source, file, locale }: { source: string; file: string; locale: Locale } = $props();
   const blocks = $derived(parsePython(source, locale));
@@ -35,7 +36,8 @@
 </div>
 
 {#snippet lines(ls: typeof blocks[number]['lines'])}
-  <pre>{#each ls as l, k (k)}{#each l as t, m (m)}{#if t.kind === 'plain'}{t.text}{:else}<span class={t.kind}>{t.text}</span>{/if}{/each}
+  <!-- Les commentaires sont de la prose : la typo française s'y applique à l'affichage (le bouton Copier copie la source brute). -->
+  <pre>{#each ls as l, k (k)}{#each l as t, m (m)}{#if t.kind === 'plain'}{t.text}{:else}<span class={t.kind}>{t.kind === 'comment' ? typo(t.text) : t.text}</span>{/if}{/each}
 {/each}</pre>
 {/snippet}
 

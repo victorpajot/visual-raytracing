@@ -6,6 +6,7 @@
    * Mêmes tirages et mêmes noms que python/etapes/05_antialiasing.py, un petit schéma par ligne.
    */
   import { plainText } from '../proseText';
+  import { typoDeep } from '../typo';
   import type { Locale, ParamValues } from '../../steps/types';
   import { n, v3, cssColor, type V } from './rayPixel';
   import { pixelSamples, meanColor } from './antialias';
@@ -71,7 +72,7 @@
       sphere: 'the sphere', ground: 'the ground', sky: 'the background', more: (m: number) => `… and ${m} more rays, same computation`, chans: ['red', 'green', 'blue'],
     },
   };
-  const tx = $derived(T[locale]);
+  const tx = $derived(typoDeep(T[locale]));
   const PARTS: Record<typeof part, [number, number]> = { samples: [0, 4], mean: [4, 7] };
   const range = $derived(PARTS[part]);
 
@@ -114,7 +115,7 @@
       ...shown.map((s) => ({ code: `color_${s.s}`, value: v3(s.color), sw: s.color })),
       ...moreRow(),
       { code: `sum = color_0 + … + color_${N - 1}`, value: v3(c.sum) },
-      ...(N <= 8 ? [0, 1, 2].map((ch) => ({ code: `${tx.chans[ch]} : ${c.samples.map((s) => n(s.color[ch])).join(' + ')} = ${n(c.sum[ch])}`, detail: true })) : []),
+      ...(N <= 8 ? [0, 1, 2].map((ch) => ({ code: `${tx.chans[ch]}${locale === 'fr' ? '\u00A0' : ''}: ${c.samples.map((s) => n(s.color[ch])).join(' + ')} = ${n(c.sum[ch])}`, detail: true })) : []),
     ],
     [
       { code: 'pixel_samples_scale = 1 / samples_per_pixel', value: n(c.scale) },
@@ -183,7 +184,7 @@
 
 <div class="worked">
   <p class="intro">{tx.intro(ray.width, ray.height, N)}</p>
-  <p class="key"><span class="kt">{tx.key}{locale === 'fr' ? ' : ' : ': '}</span><i class="or"></i>{tx.keys[0]} · <i class="ciel"></i>{tx.keys[1]} · <i class="rouge"></i>{tx.keys[2]} · <i class="pale"></i>{tx.keys[3]}</p>
+  <p class="key"><span class="kt">{tx.key}{locale === 'fr' ? '\u00A0: ' : ': '}</span><i class="or"></i>{tx.keys[0]} · <i class="ciel"></i>{tx.keys[1]} · <i class="rouge"></i>{tx.keys[2]} · <i class="pale"></i>{tx.keys[3]}</p>
 
   <div class="pick">
     <label>{tx.col} <input type="number" min="0" max={ray.width - 1} bind:value={pick.i} /></label>

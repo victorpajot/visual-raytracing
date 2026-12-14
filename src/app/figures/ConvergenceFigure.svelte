@@ -12,8 +12,8 @@
 
   let { locale }: { locale: Locale } = $props();
   const L = {
-    fr: { redraw: 'Autres tirages', rays: 'rayons', ray: 'rayon', caption: "Le même pixel avec de plus en plus de {{rouge:rayons}}. Relance les dés : à gauche la couleur saute d'un tirage à l'autre, à droite elle ne bouge presque plus." },
-    en: { redraw: 'Other draws', rays: 'rays', ray: 'ray', caption: 'The same pixel with more and more {{rouge:rays}}. Roll the dice again: on the left the colour jumps from one draw to the next, on the right it hardly moves.' },
+    fr: { redraw: 'Autres tirages', rays: 'rayons', ray: 'rayon', caption: "Le même pixel (sphère rouge à plat, fond bleu) avec de plus en plus de {{rouge:rayons}}. Relance les dés : à gauche la couleur saute d'un tirage à l'autre, à droite elle ne bouge presque plus." },
+    en: { redraw: 'Other draws', rays: 'rays', ray: 'ray', caption: 'The same pixel (flat red sphere, blue background) with more and more {{rouge:rays}}. Roll the dice again: on the left the colour jumps from one draw to the next, on the right it hardly moves.' },
   };
   const tx = $derived(L[locale]);
 
@@ -22,7 +22,7 @@
   const v2 = (c: V) => `[${c.map((x) => String(Math.round(x * 100) / 100)).join(', ')}]`;
   const NS = [1, 2, 4, 8, 16, 32, 64, 128, 256];
   let draw = $state(0);
-  const swatches = $derived(NS.map((N) => ({ N, color: meanColor(VALUES, 16, 3, N, draw * 1000) })));
+  const swatches = $derived(NS.map((N) => ({ N, color: meanColor(VALUES, 16, 3, N, draw * 1000, true) })));
 </script>
 
 <figure>

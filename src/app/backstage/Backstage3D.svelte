@@ -243,13 +243,17 @@
     // Le rayon du pixel cliqué doit sauter aux yeux : rouge vif, en tubes (les lignes WebGL font 1 px).
     // Au-delà de MAX_TUBES segments (beaucoup de samples), le reste est dessiné en lignes rouges.
     const radius = Math.max(cam.viewportWidth, cam.viewportHeight) * 0.006;
-    const tubeMat = new THREE.MeshBasicMaterial({ color: PICK_RED });
+    const redMat = new THREE.MeshBasicMaterial({ color: PICK_RED });
+    // Étape 5 : plusieurs rayons par pixel, chacun de la couleur de ce qu'il voit (la normale peinte, ou le fond),
+    // comme les pastilles de l'inspecteur ; à un seul sample, le rayon reste rouge (étapes 2 à 4).
+    const bySample = scene.render.integrator === 'normals' && insp.samples.length > 1;
     const positions: number[] = [];
     const escape = 6; // longueur dessinée d'un rayon qui part dans le fond
     const paintNormals = scene.render.integrator === 'normals';
     const nLen = normalLength(scene) * 1.4;
     let tubes = 0;
     for (const s of insp.samples) {
+      const tubeMat = bySample ? new THREE.MeshBasicMaterial({ color: new THREE.Color(...s.color) }) : redMat;
       for (const seg of s.path) {
         const a = seg.origin;
         const d = seg.direction;

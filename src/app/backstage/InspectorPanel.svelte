@@ -10,6 +10,7 @@
     displayed,
     locale,
     simple = false,
+    oneRay = false,
     kinds = [],
   }: {
     inspection: Inspection;
@@ -17,6 +18,8 @@
     locale: Locale;
     /** Avant l'antialiasing (un sample, pas de rebond) : un rayon, un verdict, une couleur, sans le vocabulaire du path tracing. */
     simple?: boolean;
+    /** Un seul rayon par sample (normales peintes, pas de rebond) : chaque ligne dit ce que le rayon a vu, sans compter les segments. */
+    oneRay?: boolean;
     /** Nature de chaque objet de la scène : « touche la sphère », « touche le sol », sinon « touche un objet ». */
     kinds?: ('sphere' | 'ground')[];
   } = $props();
@@ -33,6 +36,9 @@
   const simpleLabel = (v: PathVertex) =>
     v.event === 'background' ? t('rayBackground') : kinds[v.hit?.primIndex ?? -1] === 'ground' ? t('rayHitsGround') : spheres === 1 ? t('rayHitsSphere') : t('rayHitsObject');
   const first = $derived(inspection.samples[0]);
+  // À un rayon par sample : « voit la sphère / le sol / le fond ».
+  const seesLabel = (v: PathVertex) =>
+    v.hit === null ? t('seesBackground') : kinds[v.hit.primIndex] === 'ground' ? t('seesGround') : spheres === 1 ? t('seesSphere') : t('seesObject');
 </script>
 
 {#if simple && first}
@@ -59,7 +65,9 @@
       <li>
         <i style:background={css(s.color)}></i>
         <span class="idx">#{s.index}</span>
-        {#if s.path.length}
+        {#if s.path.length && oneRay}
+          <span class="ev wide">{seesLabel(s.path[s.path.length - 1])}</span>
+        {:else if s.path.length}
           <span>{s.path.length} {s.path.length > 1 ? t('segments') : t('segment')}</span>
           <span class="ev">{eventLabel(s.path[s.path.length - 1].event)}</span>
         {:else}
@@ -84,4 +92,5 @@
   i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -2px; border: 1px solid #0006; }
   .idx, .rgb { color: var(--text-dim); }
   .ev { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ev.wide { grid-column: 3 / 5; }
 </style>

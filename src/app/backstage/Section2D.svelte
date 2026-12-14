@@ -9,22 +9,20 @@
   import type { Scene } from '../../engine/scene';
   import type { Locale } from '../../steps/types';
   import { cameraGeometry } from '../../engine/camera';
+  import { Rng, sampleSeed } from '../../engine/rng';
   import { uiText } from '../i18n.svelte';
 
   let { scene, angle, locale }: { scene: Scene; angle: number; locale: Locale } = $props();
   const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
 
-  const geo = $derived.by(() => {
-    const cam = cameraGeometry(scene.camera);
-    // Rayon dans le plan (y, z) : origine à l'œil, direction (0, focale · tan(angle), −focale).
-    // Même convention que la leçon : la direction va de l'œil au capteur, donc t = 1 sur le capteur
-    // (et non une direction de longueur 1, qui donnerait t en unités de scène) (Victor, PR 55).
-    const focus = scene.camera.focusDist;
-    const dy = Math.tan((angle * Math.PI) / 180) * focus;
-    const dz = -focus;
+  /**
+   * Un rayon (0, dy, dz) depuis l'œil contre chaque objet coupé par le plan x = 0 : les a, b, c du
+   * chapitre 5 (b = −2 · d·oc), comme dans les cas pratiques des étapes 3 et 4, puis la première
+   * solution devant la caméra (t > tMin) ; le gagnant est le plus petit t ; sa normale (n.x = 0),
+   * retournée si l'on voit la face arrière, et la couleur que le rayon rapporte (normale peinte ou fond).
+   */
+  function traceRay(dy: number, dz: number) {
     const tMin = scene.render.tMin;
-    // Chaque objet, coupé par le plan x = 0 : les a, b, c du chapitre 5 (b = −2 · d·oc), comme dans
-    // les cas pratiques des étapes 3 et 4, puis la première solution devant la caméra (t > tMin).
     const objects = scene.prims.map((prim) => {
       const [, cy, cz] = prim['xformOp:translate'];
       const r = prim.radius;
@@ -36,13 +34,11 @@
       const hit = roots.find((x) => x > tMin) ?? null;
       return { cy, cz, r, ground: r > 100, disc, roots, hit };
     });
-    const spheres = objects.filter((o) => !o.ground).length;
     // Le gagnant : le plus petit t parmi les objets touchés.
     let winner = -1;
     objects.forEach((o, k) => {
       if (o.hit !== null && (winner < 0 || o.hit < objects[winner].hit!)) winner = k;
     });
-    // Sa normale, dans le plan (x = 0, donc n.x = 0) : (P − C) / r, retournée si l'on voit la face arrière.
     let normal: { py: number; pz: number; ny: number; nz: number } | null = null;
     if (winner >= 0 && scene.render.integrator === 'normals') {
       const o = objects[winner];
@@ -51,10 +47,60 @@
       if (dy * ny + dz * nz > 0) { ny = -ny; nz = -nz; }
       normal = { py, pz, ny, nz };
     }
+    // La couleur rapportée : la normale peinte (n + 1) / 2, ou le dégradé du fond selon la hauteur.
+    let color: string;
+    if (normal) color = `rgb(${Math.round(127.5)}, ${Math.round((255 * (normal.ny + 1)) / 2)}, ${Math.round((255 * (normal.nz + 1)) / 2)})`;
+    else {
+      const k = 0.5 * (dy / Math.hypot(dy, dz) + 1);
+      color = `rgb(${Math.round(255 * (1 - 0.5 * k))}, ${Math.round(255 * (1 - 0.3 * k))}, 255)`;
+    }
+    return { dy, dz, tMin, objects, winner, normal, color };
+  }
+
+  const geo = $derived.by(() => {
+    const cam = cameraGeometry(scene.camera);
+    // Rayon dans le plan (y, z) : origine à l'œil, direction (0, focale · tan(angle), −focale).
+    // Même convention que la leçon : la direction va de l'œil au capteur, donc t = 1 sur le capteur
+    // (et non une direction de longueur 1, qui donnerait t en unités de scène) (Victor, PR 55).
+    const focus = scene.camera.focusDist;
+    const dy = Math.tan((angle * Math.PI) / 180) * focus;
+    const dz = -focus;
+    const ray = traceRay(dy, dz);
+    const spheres = ray.objects.filter((o) => !o.ground).length;
     // Le premier objet garde l'affichage historique (discriminant, entrée / sortie) quand il est seul.
-    const first = objects[0];
-    return { focus, vh: cam.viewportHeight, dy, dz, tMin, objects, spheres, winner, normal, first };
+    const first = ray.objects[0];
+    return { focus, vh: cam.viewportHeight, ...ray, spheres, first };
   });
+
+  /**
+   * Étape 5 : à plusieurs rayons par pixel, les N rayons du pixel que le rayon étudié traverse sur le
+   * capteur (la ligne j de la colonne du milieu), tirés avec les mêmes graines que le rendu (la hauteur
+   * du point visé vient du second tirage, offset_y) ; chacun de la couleur de ce qu'il voit.
+   */
+  const samples = $derived.by(() => {
+    const N = scene.render.samplesPerPixel;
+    if (N <= 1 || scene.render.jitter === false) return null;
+    const cam = cameraGeometry(scene.camera);
+    const H = cam.imageHeight, W = cam.imageWidth;
+    const ph = cam.viewportHeight / H;
+    const j = Math.min(H - 1, Math.max(0, Math.floor((cam.viewportHeight / 2 - geo.dy) / ph)));
+    const i = Math.floor(W / 2);
+    const yTop = cam.viewportHeight / 2 - j * ph;
+    const yCenter = yTop - ph / 2;
+    const rays = [];
+    const counts = new Map<number, number>();
+    for (let s = 0; s < Math.min(N, 64); s++) {
+      const rng = new Rng(sampleSeed(scene.render.seed, j * W + i, s));
+      rng.random();
+      const oy = rng.random() - 0.5;
+      const r = traceRay(yCenter - oy * ph, geo.dz);
+      const tEnd = r.winner >= 0 ? r.objects[r.winner].hit! : far;
+      rays.push({ s, dy: r.dy, tEnd, hit: r.winner >= 0, color: r.color });
+      counts.set(r.winner, (counts.get(r.winner) ?? 0) + 1);
+    }
+    return { N, j, yTop, yBottom: yTop - ph, rays, counts };
+  });
+  const countLabel = (k: number) => (k < 0 ? t('sectionBackground') : geo.objects[k].ground ? t('sectionGround') : t('sectionSphere'));
 
   // Repère SVG : z vers la gauche (la caméra regarde vers −z, dessinée vers la droite), y vers le haut.
   // Échelle : 60 px par unité avec la caméra du livre ; réduite pour que le capteur et les objets
@@ -97,6 +143,14 @@
     <line x1={X(0)} y1={Y(0)} x2={X(geo.dz * far)} y2={Y(geo.dy * far)} class="ray" />
     <!-- le capteur -->
     <line x1={X(-geo.focus)} y1={Y(-geo.vh / 2)} x2={X(-geo.focus)} y2={Y(geo.vh / 2)} class="viewport" />
+    {#if samples}
+      <!-- étape 5 : le pixel traversé, et ses N rayons tirés au hasard, chacun de la couleur de ce qu'il voit -->
+      {#each samples.rays as r (r.s)}
+        <line x1={X(0)} y1={Y(0)} x2={X(geo.dz * r.tEnd)} y2={Y(r.dy * r.tEnd)} class="sample" style:stroke={r.color} />
+        {#if r.hit}<circle cx={X(geo.dz * r.tEnd)} cy={Y(r.dy * r.tEnd)} r="2.5" class="sample-hit" style:fill={r.color} />{/if}
+      {/each}
+      <line x1={X(-geo.focus)} y1={Y(samples.yTop)} x2={X(-geo.focus)} y2={Y(samples.yBottom)} class="pixel" />
+    {/if}
     {#each geo.objects as o, k (k)}
       {#if !o.ground}
         <circle cx={X(o.cz)} cy={Y(o.cy)} r={o.r * S} class="sphere" />
@@ -110,11 +164,12 @@
         <!-- Le sol n'a qu'une sortie lointaine : on ne dessine que son entrée. -->
         {#if !(o.ground && n === 1)}
           <circle cx={X(geo.dz * tr)} cy={Y(geo.dy * tr)} r="5" class:behind={tr <= geo.tMin || tr < 0} class:win={geo.winner === k && o.hit === tr} class="hit" />
-          <!-- Étiquettes : entrée au-dessus à droite, sortie en dessous à gauche, entrée dans le sol en dessous à droite : jamais l'une sur l'autre, ni sur le capteur. -->
+          <!-- Étiquettes : entrée au-dessus à droite, sortie en dessous à gauche (au-dessus à droite si le rayon monte : la sortie est alors plus haut que l'entrée), entrée dans le sol en dessous à droite : jamais l'une sur l'autre, ni sur le capteur. -->
+          {@const left = n === 1 && geo.dy <= 0}
           <text
-            x={X(geo.dz * tr) + (n ? -9 : 9)}
-            y={Y(geo.dy * tr) + (n || o.ground ? 19 : -11)}
-            text-anchor={n ? 'end' : 'start'}
+            x={X(geo.dz * tr) + (left ? -9 : 9)}
+            y={Y(geo.dy * tr) + (left || o.ground ? 19 : -11)}
+            text-anchor={left ? 'end' : 'start'}
             class="label"
             class:red={geo.winner === k && o.hit === tr && geo.objects.length > 1}>t = {fmt(tr)}</text>
         {/if}
@@ -135,6 +190,12 @@
         <span>→ <strong class="red">{geo.winner < 0 ? t('missAll') : `${name(geo.winner)} ${t('wins')}`}</strong></span>
       </span>
       {#if arrow}<span>{t('normal')}{t('colon')} <strong style:color={arrow.color}>[0, {fmt(arrow.ny)}, {fmt(arrow.nz)}]</strong></span>{/if}
+      {#if samples}
+        <span class="many">
+          <span>{samples.N} {t('sectionSamples')} (j = {samples.j}){t('colon')}</span>
+          {#each [...samples.counts] as [k, n] (k)}<span><strong>{n} × {countLabel(k)}</strong></span>{/each}
+        </span>
+      {/if}
     {:else}
       <span>{t('discriminant')}{t('colon')} <strong>{geo.first.disc.toFixed(3)}</strong></span>
       <span>
@@ -161,6 +222,9 @@
   .hit.behind { fill: var(--danger); }
   .center { fill: var(--violet); }
   .normal { stroke-width: 3; stroke-linecap: round; }
+  .sample { stroke-width: 1.2; opacity: 0.9; }
+  .sample-hit { stroke: var(--encre); stroke-width: 0.6; }
+  .pixel { stroke: var(--rouge); stroke-width: 5; stroke-linecap: butt; }
   /* Halo couleur du fond : l’étiquette reste lisible sur le capteur ou le contour de la sphère. */
   .label { fill: var(--text); font-size: 11px; font-family: var(--font-mono); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
   .label.red { fill: var(--rouge-texte); }

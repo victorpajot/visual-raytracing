@@ -347,7 +347,7 @@
       {#if inspection || step.backstage !== 'ppm'}
         <div class="inspector">
           {#if inspection}
-            <InspectorPanel {inspection} displayed={picked && picked.samples <= MAX_INSPECTED ? picked.displayed : null} {locale} simple={simpleInspector} kinds={scene.prims.map((p) => (p.radius > 100 ? 'ground' : 'sphere'))} />
+            <InspectorPanel {inspection} displayed={picked && picked.samples <= MAX_INSPECTED ? picked.displayed : null} {locale} simple={simpleInspector} oneRay={!hasPaths} kinds={scene.prims.map((p) => (p.radius > 100 ? 'ground' : 'sphere'))} />
           {:else}
             <p class="hint">{t('pickHint')}</p>
           {/if}

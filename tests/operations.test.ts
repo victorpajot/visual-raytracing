@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { steps } from '../src/steps/registry';
 import { LOCALES } from '../src/steps/types';
-import { operations, findOperation } from '../src/steps/operations';
+import { operations as declared, findOperation, type Operation } from '../src/steps/operations';
+
+/** La liste typée en `Operation` : `usedIn` est optionnel, les littéraux `as const` ne le portent pas tous. */
+const operations: readonly Operation[] = declared;
 
 /** Les opérations citées par une étape dans « Les opérations », toutes langues confondues. */
 function refsOf(stepId: string): string[] {

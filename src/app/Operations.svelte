@@ -32,7 +32,8 @@
     navigate({ stepId: e.step.id });
   }
 
-  // « ← Retour » : la page d'où l'on vient (la leçon, sur l'onglet qu'on y avait ; sinon l'accueil), en haut et en bas.
+  // « ← Retour » : la page d'où l'on vient (la leçon, sur l'onglet qu'on y avait ; sinon l'accueil), dans une barre
+  // collée en bas de l'écran, visible où qu'on soit dans la page (Victor, 2026-12-14), comme le panneau Réglages des leçons.
   const from = $derived(cameFrom.stepId ?? HOME);
   const fromEntry = $derived(planEntries.find((e) => e.step?.id === from));
   const backLabel = $derived(fromEntry?.step ? `${t('backTo')}${t('colon')} ${fromEntry.n}. ${fromEntry.step.texts[locale].title}` : t('home'));
@@ -51,12 +52,7 @@
   });
 </script>
 
-{#snippet back()}
-  <p class="back"><a class="nav-btn" href={routeUrl(locale, from)} onclick={goBack}>← {backLabel}</a></p>
-{/snippet}
-
 <article class="ops">
-  {@render back()}
   <h1>{t('operationsTitle')}</h1>
   <p class="lead">{t('opsLead')}</p>
   <nav class="toc" aria-label={t('operationsTitle')}>
@@ -100,14 +96,17 @@
       {/each}
     </section>
   {/each}
-  {@render back()}
+  <div class="back-bar">
+    <a class="back" href={routeUrl(locale, from)} onclick={goBack}>← {backLabel}</a>
+  </div>
 </article>
 
 <style>
-  .ops { width: 100%; max-width: 860px; margin: 0 auto; padding: 24px 24px 48px; display: flex; flex-direction: column; gap: 16px; }
-  .back { margin: 0; }
-  .nav-btn { display: inline-block; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 14px; color: var(--accent); font-weight: 600; text-decoration: none; }
-  .nav-btn:hover { border-color: var(--accent); }
+  .ops { width: 100%; max-width: 860px; margin: 0 auto; padding: 24px 24px 0; display: flex; flex-direction: column; gap: 16px; }
+  /* La barre de retour : collée en bas de l'écran (sticky dans <main>, qui défile), teinte du cadre comme le panneau Réglages. */
+  .back-bar { position: sticky; bottom: 0; z-index: 3; margin: 24px -24px 0; padding: 10px 16px; background: var(--cadre); border: 1px solid var(--cadre-trait); border-bottom: none; border-radius: var(--radius) var(--radius) 0 0; box-shadow: 0 -8px 24px rgb(0 0 0 / 0.35); }
+  .back { display: inline-block; padding: 6px 4px; color: var(--accent); font-weight: 700; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .back:hover { text-decoration: underline; }
   h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.4rem); }
   .lead { margin: 0; max-width: 68ch; color: var(--sourd); }
   /* Le sommaire : une pastille par opération, en mono, pour sauter à son entrée. */
@@ -141,7 +140,8 @@
   .used a:hover { text-decoration: underline; }
 
   @media (max-width: 800px) {
-    .ops { padding: 14px 10px 32px; gap: 12px; }
+    .ops { padding: 14px 10px 0; gap: 12px; }
+    .back-bar { margin: 16px -10px 0; padding: 8px 12px; }
     .row { grid-template-columns: 1fr; gap: 2px; }
     .sym { font-size: 1.1rem; }
     /* Téléphone : la règle passe à la ligne plutôt que de déborder. */

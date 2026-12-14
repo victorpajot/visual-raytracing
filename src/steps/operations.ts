@@ -223,7 +223,6 @@ export const operations = [
   {
     id: 'fit',
     group: 'range',
-    usedIn: ['rayons'],
     texts: {
       fr: {
         sym: '(y + 1) / 2',

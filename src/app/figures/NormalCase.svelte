@@ -87,16 +87,16 @@
   const note0 = $derived.by(() => {
     if (onGround)
       return locale === 'fr'
-        ? `Ce rayon rate la sphère et touche le sol, la deuxième sphère (cas pratique 3) : center = ${v3(obj.center)} et radius = ${n(obj.radius)} sont ceux du sol.`
-        : `This ray misses the sphere and hits the ground, the second sphere (worked example 3): center = ${v3(obj.center)} and radius = ${n(obj.radius)} are the ground's.`;
+        ? `Ce {{rouge:rayon}} rate la sphère et touche le sol, la deuxième sphère (cas pratique 3) : {{violet:center}} = ${v3(obj.center)} et {{vert:radius}} = ${n(obj.radius)} sont ceux du sol.`
+        : `This {{rouge:ray}} misses the sphere and hits the ground, the second sphere (worked example 3): {{violet:center}} = ${v3(obj.center)} and {{vert:radius}} = ${n(obj.radius)} are the ground's.`;
     if (s.winner < 0)
       return locale === 'fr'
-        ? "Ce rayon ne touche rien : la couleur du fond, comme à l'étape 2. Choisis un pixel sur la sphère ou sur le sol."
-        : 'This ray hits nothing: the background colour, as in step 2. Choose a pixel on the sphere or on the ground.';
+        ? "Ce {{rouge:rayon}} ne touche rien : la couleur du fond, comme à l'étape 2. Choisis un pixel sur la sphère ou sur le sol."
+        : 'This {{rouge:ray}} hits nothing: the background colour, as in step 2. Choose a pixel on the sphere or on the ground.';
     if (obj.oc[0] === 0 && obj.oc[1] === 0)
       return locale === 'fr'
-        ? `Ici oc n'a qu'une composante z, et la composante z de direction vaut toujours ${n(c.dir[2])} (la focale) : h = ${num(c.dir[2])} × ${num(obj.oc[2])} = ${n(obj.h)}, le même pour tous les pixels ; seul a change avec le pixel.`
-        : `Here oc only has a z component, and the z component of direction is always ${n(c.dir[2])} (the focal length): h = ${num(c.dir[2])} × ${num(obj.oc[2])} = ${n(obj.h)}, the same for every pixel; only a changes with the pixel.`;
+        ? `Ici {{orange:oc}} n'a qu'une composante z, et la composante z de {{rouge:direction}} vaut toujours ${n(c.dir[2])} (la focale) : h = ${num(c.dir[2])} × ${num(obj.oc[2])} = ${n(obj.h)}, le même pour tous les pixels ; seul a change avec le pixel.`
+        : `Here {{orange:oc}} only has a z component, and the z component of {{rouge:direction}} is always ${n(c.dir[2])} (the focal length): h = ${num(c.dir[2])} × ${num(obj.oc[2])} = ${n(obj.h)}, the same for every pixel; only a changes with the pixel.`;
     return '';
   });
   const colS = $derived(nS ? ([(nS[0] + 1) / 2, (nS[1] + 1) / 2, (nS[2] + 1) / 2] as [number, number, number]) : null);

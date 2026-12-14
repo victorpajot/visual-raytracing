@@ -53,7 +53,7 @@
   <rect class="legend-bg" x="0" y={HT - 23} width={W} height="23" />
   {#if normal && color}
     {#if k === 4}
-      <text class="code lg" x="10" y={HT - 8}><tspan class="red">n = {v3(normal)}</tspan></text>
+      <text class="code lg" x="10" y={HT - 8}><tspan class="turquoise">n = {v3(normal)}</tspan></text>
     {:else}
       <text class="code lg" x="10" y={HT - 8}><tspan class="red">{t.result} = {v3(color)}</tspan></text>
       <rect class="swatch" x="336" y={HT - 20} width="54" height="14" fill={sky} />
@@ -72,6 +72,7 @@
   .code { fill: var(--texte); font: 500 11.5px var(--font-mono); }
   .code.pale, .pale { fill: var(--pale); }
   .code.red, .red { fill: var(--rouge); }
+  .turquoise { fill: var(--turquoise); }
   .dim { fill: var(--sourd); font: 11px var(--font); }
   .small { font-size: 10px; }
   .legend-bg { fill: var(--encre); }

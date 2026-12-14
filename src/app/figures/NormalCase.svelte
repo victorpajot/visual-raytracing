@@ -38,10 +38,10 @@
     fr: {
       intro: (w: number, h: number) => `Image de ${w} × ${h} pixels. Clique une case pour choisir le pixel.`,
       steps: [
-        ["Repris de l'étape 3 : oc, a, h et c", 'Les mêmes nombres, avec h = direction · oc à la place de b (b = −2 × h).'],
+        ["Repris de l'étape 3 : {{orange:oc}}, a, h et c", 'Les mêmes nombres, avec h = direction · {{orange:oc}} à la place de b (b = −2 × h).'],
         ['t : le nombre de pas jusqu’au point touché', "La plus petite des deux solutions, l'entrée, si elle est devant l'{{or:œil}}."],
-        ['P : le point touché', "t pas le long du {{rouge:rayon}}, comme P(t) à l'étape 2."],
-        ['n : la normale', 'Le vecteur du {{violet:centre}} à P a pour longueur {{vert:r}} : divisé par {{vert:r}}, il a pour longueur 1.'],
+        ['{{rose:P}} : le point touché', "t pas le long du {{rouge:rayon}}, comme {{rose:P(t)}} à l'étape 2."],
+        ['{{turquoise:n}} : la normale', 'Le vecteur du {{violet:centre}} à {{rose:P}} a pour longueur {{vert:r}} : divisé par {{vert:r}}, il a pour longueur 1.'],
         ['Les trois composantes de n', 'Trois nombres entre −1 et 1 : vers la droite (x), vers le haut (y), vers toi (z).'],
         ['Le fit, composante par composante', 'Chacune passe de −1..1 à 0..1 : x fait le rouge, y le vert, z le bleu.'],
         ['t pour chaque objet', 'Le même calcul pour la sphère et pour le sol, chacun avec son centre et son rayon.'],
@@ -55,10 +55,10 @@
     en: {
       intro: (w: number, h: number) => `Image of ${w} × ${h} pixels. Click a cell to pick the pixel.`,
       steps: [
-        ['Reused from step 3: oc, a, h and c', 'The same numbers, with h = direction · oc instead of b (b = −2 × h).'],
+        ['Reused from step 3: {{orange:oc}}, a, h and c', 'The same numbers, with h = direction · {{orange:oc}} instead of b (b = −2 × h).'],
         ['t: the number of steps to the hit point', 'The smaller of the two solutions, the entry, if it is ahead of the {{or:eye}}.'],
-        ['P: the hit point', 't steps along the {{rouge:ray}}, like P(t) in step 2.'],
-        ['n: the normal', 'The vector from the {{violet:centre}} to P has length {{vert:r}}: divided by {{vert:r}}, it has length 1.'],
+        ['{{rose:P}}: the hit point', 't steps along the {{rouge:ray}}, like {{rose:P(t)}} in step 2.'],
+        ['{{turquoise:n}}: the normal', 'The vector from the {{violet:centre}} to {{rose:P}} has length {{vert:r}}: divided by {{vert:r}}, it has length 1.'],
         ['The three components of n', 'Three numbers between −1 and 1: to the right (x), up (y), towards you (z).'],
         ['The fit, component by component', 'Each goes from −1..1 to 0..1: x makes red, y green, z blue.'],
         ['t for each object', 'The same computation for the sphere and for the ground, each with its centre and radius.'],
@@ -155,12 +155,14 @@
   // seulement à l'intérieur du cas affiché.
   const DEFINED_AT: Record<string, number> = { oc: 0, a: 0, h: 0, c: 0, t: 1, P: 2, n: 3, x: 4, y: 4, z: 4, red: 5, green: 5, blue: 5, color: 5, t_sphere: 6, t_ground: 6, center_ground: 6, radius_ground: 6, closest_t: 7, closest: 7, normal: 7 };
   type Part = { text: string; to?: number; name?: string };
+  /** Les variables qui ont une couleur, la même que dans les textes et les schémas. */
+  const NAMED = new Set(['eye', 'direction', 'center', 'radius', 'oc', 'P', 'n']);
   function parts(code: string, here: number): Part[] {
     const out: Part[] = [];
     let last = 0;
     for (const m of code.matchAll(/[A-Za-z_][A-Za-z0-9_]*/g)) {
       const to = DEFINED_AT[m[0]];
-      const name = m[0] === 'center' || m[0] === 'radius' ? m[0] : undefined;
+      const name = NAMED.has(m[0]) ? m[0] : undefined;
       if (to === undefined && !name) continue;
       if (m.index! > last) out.push({ text: code.slice(last, m.index) });
       if (to !== undefined && to !== here && to >= range[0] && to < range[1]) out.push({ text: m[0], to, name: m[0] });
@@ -292,6 +294,11 @@
   .var { all: unset; cursor: pointer; color: var(--ciel); text-decoration: underline dotted; text-underline-offset: 3px; border-radius: 3px; }
   .var.center, .self.center, .self.center_ground { color: var(--violet); }
   .var.radius, .self.radius, .self.radius_ground { color: var(--vert); }
+  .var.eye, .self.eye { color: var(--or); }
+  .var.direction, .self.direction { color: var(--rouge-texte); }
+  .var.oc, .self.oc { color: var(--orange); }
+  .var.P, .self.P { color: var(--rose); }
+  .var.n, .self.n { color: var(--turquoise); }
   .var:hover, .var:focus-visible { background: color-mix(in srgb, var(--ciel) 18%, transparent); outline: none; }
   table { border-collapse: collapse; font-family: var(--font-mono); font-size: 0.82rem; width: 100%; }
   td { padding: 3px 8px; background: var(--surface-2); border-bottom: 1px solid var(--bg); vertical-align: top; }

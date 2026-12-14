@@ -31,6 +31,10 @@
   /* Sphère (étape 3) : centre = violet, rayon de la sphère = vert. */
   --violet: #c084fc;
   --vert: #5ad38a;
+  /* Variables qui reviennent d'une étape à l'autre (Victor, 2026-12-14) : oc = orange, P (point touché) = rose, n (normale) = turquoise. */
+  --orange: #ffa94d;
+  --rose: #ff8fc8;
+  --turquoise: #4fd8cf;
 
   /* Le cadre de l'app (en-tête, panneau de réglages, menus) : une teinte pétrole à part, pour qu'on
      le distingue de la page au premier coup d'œil. */

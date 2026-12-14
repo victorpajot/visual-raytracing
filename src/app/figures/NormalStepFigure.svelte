@@ -73,7 +73,7 @@
   });
   const legend = $derived.by((): [string, string][] => {
     switch (k) {
-      case 0: return [['pale', `oc = ${v3(sp.oc)}   direction = ${v3(ray.dir)}`], ['red', `a = ${n(sp.a)}   h = ${n(sp.h)}   c = ${n(sp.c)}`]];
+      case 0: return [['orange', `oc = ${v3(sp.oc)}`], ['pale', `direction = ${v3(ray.dir)}`], ['red', `a = ${n(sp.a)}   h = ${n(sp.h)}   c = ${n(sp.c)}`]];
       case 1: return tS === null ? [['red', `h² − a·c = ${n(sp.disc)} < 0  →  ${t.miss}`]] : [['pale', `${t.exit} : t = ${n(sp.roots[1])}`], ['red', `t = ${n(tS)}   (${t.entry})`]];
       case 2: return pS ? [['pale', `t = ${n(tS!)}`], ['red', `P = ${v3(pS)}`]] : [['red', t.miss]];
       case 3: return pS && nS ? [['vert', `P − center = ${v3([pS[0] - sp.center[0], pS[1] - sp.center[1], pS[2] - sp.center[2]])}   (${t.len} ${n(sp.radius)})`], ['red', `n = ${v3(nS)}   (${t.len} 1)`]] : [['red', t.miss]];
@@ -166,7 +166,7 @@
       {@const q = P(ray.center)}
       <line class="vec pale" x1={eye.x} y1={eye.y} x2={C.x} y2={C.y} marker-end="url(#{uid}-pale)" />
       {@const ocLab = ground ? toward(eye, C, 44) : mid(eye, C)}
-      <text class="code pale" x={ocLab.x + (ground ? 12 : 0)} y={ocLab.y + 14} text-anchor="middle">oc</text>
+      <text class="code orange" x={ocLab.x + (ground ? 12 : 0)} y={ocLab.y + 14} text-anchor="middle">oc</text>
       <line class="vec red thick" x1={eye.x} y1={eye.y} x2={q.x} y2={q.y} marker-end="url(#{uid}-red)" />
       <text class="code red" x={mid(eye, q).x} y={mid(eye, q).y + 24} text-anchor="middle">direction</text>
     {:else if k === 1}
@@ -262,6 +262,7 @@
   .code.pale { fill: var(--pale); }
   .code.red { fill: var(--rouge); }
   .code.vert { fill: var(--vert); }
+  .code.orange { fill: var(--orange); }
   .dim { fill: var(--sourd); font: 11px var(--font); }
   .hint { font-size: 10px; }
   .legend-bg { fill: var(--encre); }

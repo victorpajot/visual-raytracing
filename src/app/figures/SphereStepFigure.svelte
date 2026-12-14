@@ -141,7 +141,7 @@
       <line class="ray back" x1={eye.x} y1={eye.y} x2={back.x} y2={back.y} />
       <line class="ray" x1={eye.x} y1={eye.y} x2={far.x} y2={far.y} />
       <line class="vec pale" x1={eye.x} y1={eye.y} x2={C.x} y2={C.y} marker-end="url(#{uid}-pale)" />
-      <text class="code pale" x={mid(eye, C).x} y={mid(eye, C).y - 10} text-anchor="middle">oc</text>
+      <text class="code orange" x={mid(eye, C).x} y={mid(eye, C).y - 10} text-anchor="middle">oc</text>
       <line class="vec dash" x1={C.x} y1={C.y} x2={foot.x} y2={foot.y} />
       <line class="vec red thick" x1={eye.x} y1={eye.y} x2={foot.x} y2={foot.y} />
       <circle class="dot red" cx={foot.x} cy={foot.y} r="5" />
@@ -209,6 +209,7 @@
   .code.red { fill: var(--rouge); }
   .code.violet { fill: var(--violet); }
   .code.vert { fill: var(--vert); }
+  .code.orange { fill: var(--orange); }
   .vec.vert { stroke: var(--vert); }
   .dot.violet { fill: var(--violet); stroke: var(--encre); stroke-width: 1.5; }
   .dim { fill: var(--sourd); font: 11px var(--font); }

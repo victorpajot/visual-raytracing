@@ -79,14 +79,14 @@ export const step: StepModule = {
         "En 3D, la caméra, la sphère et une partie des rayons : ceux qui touchent la sphère s'arrêtent sur sa surface et deviennent rouges, les autres filent vers le ciel. Clique sur un pixel du rendu pour voir son rayon.\n\nEn dessous, une coupe de la scène dans le plan vertical de la caméra. Change l'angle du rayon étudié (réglage « Angle du rayon en coupe », dans Réglages en bas) et regarde le discriminant changer de signe quand le rayon quitte la sphère.",
       formulaSection: {
         expr: 'a·t² + b·t + c = 0   avec   a = {{rouge:d}}·{{rouge:d}}   b = −2 · {{rouge:d}}·({{violet:C}} − {{or:œil}})   c = ({{violet:C}} − {{or:œil}})·({{violet:C}} − {{or:œil}}) − {{vert:r}}²',
-        read: "« Pour quelle valeur de t le point P(t) du {{rouge:rayon}} est-il exactement à {{vert:r}} du centre {{violet:C}} ? » Une équation du second degré en t.",
+        read: "« Pour quelle valeur de t le point {{rose:P(t)}} du {{rouge:rayon}} est-il exactement à {{vert:r}} du centre {{violet:C}} ? » Une équation du second degré en t.",
         derivation: [
-          { text: "Un point du {{rouge:rayon}}, comme à l'étape 2. Une seule inconnue, t, à la puissance 1.", math: 'P(t) = {{or:œil}} + t·{{rouge:d}}' },
-          { text: "On cherche les points du {{rouge:rayon}} qui sont sur la sphère : ceux pour lesquels « P(t) − {{violet:C}} = {{vert:r}} », la distance du point au centre vaut le rayon. Mais P(t) − {{violet:C}} est un vecteur et {{vert:r}} un nombre : ce qui vaut {{vert:r}}, c'est la longueur du vecteur, √(x² + y² + z²). On élève les deux côtés au carré pour enlever la racine, sans rien perdre (deux longueurs positives sont égales si et seulement si leurs carrés le sont) ; et la longueur au carré, c'est le vecteur multiplié par lui-même, le produit scalaire.", math: '(P(t) − {{violet:C}})·(P(t) − {{violet:C}}) = {{vert:r}}²' },
-          { text: "On remplace P(t) par {{or:œil}} + t·{{rouge:d}}.", math: '(t·{{rouge:d}} + {{or:œil}} − {{violet:C}})·(t·{{rouge:d}} + {{or:œil}} − {{violet:C}}) = {{vert:r}}²' },
-          { text: "Le vecteur {{or:œil}} − {{violet:C}} est l'opposé de oc = {{violet:C}} − {{or:œil}}, le vecteur de l'œil au centre : on l'écrit − oc.", math: '(t·{{rouge:d}} − oc)·(t·{{rouge:d}} − oc) = {{vert:r}}²' },
-          { text: "On développe comme un carré ordinaire, (u − v)² = u² − 2·u·v + v². Chaque facteur contient t, leur produit contient t × t = t² : voilà le second degré.", math: 't²·({{rouge:d}}·{{rouge:d}}) − 2·t·({{rouge:d}}·oc) + oc·oc = {{vert:r}}²' },
-          { text: 'On range tout à gauche, par puissance de t. Les trois parenthèses ne contiennent plus que des nombres connus : ce sont a, b et c.', math: '({{rouge:d}}·{{rouge:d}})·t² + (−2·{{rouge:d}}·oc)·t + (oc·oc − {{vert:r}}²) = 0' },
+          { text: "Un point du {{rouge:rayon}}, comme à l'étape 2. Une seule inconnue, t, à la puissance 1.", math: '{{rose:P(t)}} = {{or:œil}} + t·{{rouge:d}}' },
+          { text: "On cherche les points du {{rouge:rayon}} qui sont sur la sphère : ceux pour lesquels « {{rose:P(t)}} − {{violet:C}} = {{vert:r}} », la distance du point au centre vaut le rayon. Mais {{rose:P(t)}} − {{violet:C}} est un vecteur et {{vert:r}} un nombre : ce qui vaut {{vert:r}}, c'est la longueur du vecteur, √(x² + y² + z²). On élève les deux côtés au carré pour enlever la racine, sans rien perdre (deux longueurs positives sont égales si et seulement si leurs carrés le sont) ; et la longueur au carré, c'est le vecteur multiplié par lui-même, le produit scalaire.", math: '({{rose:P(t)}} − {{violet:C}})·({{rose:P(t)}} − {{violet:C}}) = {{vert:r}}²' },
+          { text: "On remplace {{rose:P(t)}} par {{or:œil}} + t·{{rouge:d}}.", math: '(t·{{rouge:d}} + {{or:œil}} − {{violet:C}})·(t·{{rouge:d}} + {{or:œil}} − {{violet:C}}) = {{vert:r}}²' },
+          { text: "Le vecteur {{or:œil}} − {{violet:C}} est l'opposé de {{orange:oc}} = {{violet:C}} − {{or:œil}}, le vecteur de l'œil au centre : on l'écrit − {{orange:oc}}.", math: '(t·{{rouge:d}} − {{orange:oc}})·(t·{{rouge:d}} − {{orange:oc}}) = {{vert:r}}²' },
+          { text: "On développe comme un carré ordinaire, (u − v)² = u² − 2·u·v + v². Chaque facteur contient t, leur produit contient t × t = t² : voilà le second degré.", math: 't²·({{rouge:d}}·{{rouge:d}}) − 2·t·({{rouge:d}}·{{orange:oc}}) + {{orange:oc}}·{{orange:oc}} = {{vert:r}}²' },
+          { text: 'On range tout à gauche, par puissance de t. Les trois parenthèses ne contiennent plus que des nombres connus : ce sont a, b et c.', math: '({{rouge:d}}·{{rouge:d}})·t² + (−2·{{rouge:d}}·{{orange:oc}})·t + ({{orange:oc}}·{{orange:oc}} − {{vert:r}}²) = 0' },
           { text: "Cohérent avec le dessin : une droite traverse une sphère en deux points au plus, et une équation du second degré a deux solutions au plus." },
         ],
         terms: [
@@ -100,7 +100,7 @@ export const step: StepModule = {
         ops: [
           { op: 'dot', text: 'Même point « · » qu’à l’étape 2, mais un vecteur de chaque côté : deux vecteurs → un seul nombre, x·x′ + y·y′ + z·z′, positif s’ils vont dans le même sens, nul s’ils sont perpendiculaires, négatif s’ils s’opposent.' },
           { op: 'length', sym: 'v·v', text: 'Le produit scalaire d’un vecteur avec lui-même : sa longueur au carré, x² + y² + z².' },
-          { op: 'sub', sym: '{{violet:C}} − {{or:œil}}', text: 'Le vecteur de l’œil au centre de la sphère (oc dans le code).' },
+          { op: 'sub', sym: '{{violet:C}} − {{or:œil}}', text: 'Le vecteur de l’œil au centre de la sphère ({{orange:oc}} dans le code).' },
           { op: 'discriminant', text: 'Négatif : aucune solution, le rayon rate la sphère ; nul : il la frôle ; positif : deux solutions, il entre et il ressort.{{livre:Au chapitre 6, le livre allège l’écriture avec h = −b/2 : même signe, mêmes solutions.}}' },
         ],
       },
@@ -128,14 +128,14 @@ export const step: StepModule = {
         "In 3D, the camera, the sphere and some of the rays: those that hit the sphere stop on its surface and turn red, the others fly off to the sky. Click a pixel in the render to see its ray.\n\nBelow, a section of the scene in the camera's vertical plane. Change the angle of the studied ray (setting “Section ray angle”, in Controls at the bottom) and watch the discriminant change sign when the ray leaves the sphere.",
       formulaSection: {
         expr: 'a·t² + b·t + c = 0   with   a = {{rouge:d}}·{{rouge:d}}   b = −2 · {{rouge:d}}·({{violet:C}} − {{or:eye}})   c = ({{violet:C}} − {{or:eye}})·({{violet:C}} − {{or:eye}}) − {{vert:r}}²',
-        read: '“For which value of t is the point P(t) of the {{rouge:ray}} exactly {{vert:r}} away from the centre {{violet:C}}?” A quadratic equation in t.',
+        read: '“For which value of t is the point {{rose:P(t)}} of the {{rouge:ray}} exactly {{vert:r}} away from the centre {{violet:C}}?” A quadratic equation in t.',
         derivation: [
-          { text: 'A point of the {{rouge:ray}}, as in step 2. A single unknown, t, to the power 1.', math: 'P(t) = {{or:eye}} + t·{{rouge:d}}' },
-          { text: 'We look for the points of the {{rouge:ray}} that lie on the sphere: those for which “P(t) − {{violet:C}} = {{vert:r}}”, the distance from the point to the centre equals the radius. But P(t) − {{violet:C}} is a vector and {{vert:r}} a number: what equals {{vert:r}} is the length of the vector, √(x² + y² + z²). We square both sides to remove the root, losing nothing (two positive lengths are equal if and only if their squares are); and the squared length is the vector multiplied by itself, the dot product.', math: '(P(t) − {{violet:C}})·(P(t) − {{violet:C}}) = {{vert:r}}²' },
-          { text: 'Replace P(t) with {{or:eye}} + t·{{rouge:d}}.', math: '(t·{{rouge:d}} + {{or:eye}} − {{violet:C}})·(t·{{rouge:d}} + {{or:eye}} − {{violet:C}}) = {{vert:r}}²' },
-          { text: 'The vector {{or:eye}} − {{violet:C}} is the opposite of oc = {{violet:C}} − {{or:eye}}, the vector from the eye to the centre: we write it − oc.', math: '(t·{{rouge:d}} − oc)·(t·{{rouge:d}} − oc) = {{vert:r}}²' },
-          { text: 'Expand like an ordinary square, (u − v)² = u² − 2·u·v + v². Each factor contains t, their product contains t × t = t²: there is the second degree.', math: 't²·({{rouge:d}}·{{rouge:d}}) − 2·t·({{rouge:d}}·oc) + oc·oc = {{vert:r}}²' },
-          { text: 'Move everything to the left, by powers of t. The three brackets only contain known numbers: they are a, b and c.', math: '({{rouge:d}}·{{rouge:d}})·t² + (−2·{{rouge:d}}·oc)·t + (oc·oc − {{vert:r}}²) = 0' },
+          { text: 'A point of the {{rouge:ray}}, as in step 2. A single unknown, t, to the power 1.', math: '{{rose:P(t)}} = {{or:eye}} + t·{{rouge:d}}' },
+          { text: 'We look for the points of the {{rouge:ray}} that lie on the sphere: those for which “{{rose:P(t)}} − {{violet:C}} = {{vert:r}}”, the distance from the point to the centre equals the radius. But {{rose:P(t)}} − {{violet:C}} is a vector and {{vert:r}} a number: what equals {{vert:r}} is the length of the vector, √(x² + y² + z²). We square both sides to remove the root, losing nothing (two positive lengths are equal if and only if their squares are); and the squared length is the vector multiplied by itself, the dot product.', math: '({{rose:P(t)}} − {{violet:C}})·({{rose:P(t)}} − {{violet:C}}) = {{vert:r}}²' },
+          { text: 'Replace {{rose:P(t)}} with {{or:eye}} + t·{{rouge:d}}.', math: '(t·{{rouge:d}} + {{or:eye}} − {{violet:C}})·(t·{{rouge:d}} + {{or:eye}} − {{violet:C}}) = {{vert:r}}²' },
+          { text: 'The vector {{or:eye}} − {{violet:C}} is the opposite of {{orange:oc}} = {{violet:C}} − {{or:eye}}, the vector from the eye to the centre: we write it − {{orange:oc}}.', math: '(t·{{rouge:d}} − {{orange:oc}})·(t·{{rouge:d}} − {{orange:oc}}) = {{vert:r}}²' },
+          { text: 'Expand like an ordinary square, (u − v)² = u² − 2·u·v + v². Each factor contains t, their product contains t × t = t²: there is the second degree.', math: 't²·({{rouge:d}}·{{rouge:d}}) − 2·t·({{rouge:d}}·{{orange:oc}}) + {{orange:oc}}·{{orange:oc}} = {{vert:r}}²' },
+          { text: 'Move everything to the left, by powers of t. The three brackets only contain known numbers: they are a, b and c.', math: '({{rouge:d}}·{{rouge:d}})·t² + (−2·{{rouge:d}}·{{orange:oc}})·t + ({{orange:oc}}·{{orange:oc}} − {{vert:r}}²) = 0' },
           { text: 'Consistent with the drawing: a line crosses a sphere in at most two points, and a quadratic equation has at most two solutions.' },
         ],
         terms: [
@@ -149,7 +149,7 @@ export const step: StepModule = {
         ops: [
           { op: 'dot', text: 'Same dot “·” as in step 2, but a vector on each side: two vectors → a single number, x·x′ + y·y′ + z·z′, positive if they point the same way, zero if perpendicular, negative if they oppose.' },
           { op: 'length', sym: 'v·v', text: 'The dot product of a vector with itself: its squared length, x² + y² + z².' },
-          { op: 'sub', sym: '{{violet:C}} − {{or:eye}}', text: 'The vector from the eye to the centre of the sphere (oc in the code).' },
+          { op: 'sub', sym: '{{violet:C}} − {{or:eye}}', text: 'The vector from the eye to the centre of the sphere ({{orange:oc}} in the code).' },
           { op: 'discriminant', text: 'Negative: no solution, the ray misses the sphere; zero: it grazes it; positive: two solutions, it goes in and comes out.{{livre:In chapter 6 the book lightens the notation with h = −b/2: same sign, same solutions.}}' },
         ],
       },

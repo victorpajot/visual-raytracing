@@ -1,4 +1,4 @@
-/** Étape 4 — Normales et plusieurs objets (chapitres 6 et 7). */
+/** Étape 4 — Normales et deux sphères (chapitres 6 et 7). */
 import { sphere, type Scene } from '../../engine/scene';
 import type { StepModule } from '../types';
 import python from '../../../python/etapes/04_normales.py?raw';
@@ -57,7 +57,7 @@ export const step: StepModule = {
   ideaFigures: { 0: 'normalBasics', 1: 'normalPaint', 2: 'closestHit' },
   texts: {
     fr: {
-      title: 'Normales et plusieurs objets',
+      title: 'Normales et deux sphères',
       ideas: [
         "**La normale : le vecteur qui pointe vers l'extérieur au point touché.** Sur une sphère, c'est la direction du {{violet:centre}} vers le point, ramenée à la longueur un. Elle dit de quel côté regarde la surface : tout l'éclairage, plus tard, en dépendra.",
         "**Pour voir une normale, on la peint.** Ses trois composantes peuvent être négatives, or une couleur ne l'est pas : le même fit qu'à l'étape Rayons et caméra les ramène dans la plage d'une couleur. C'est la passe de normales, l'AOV N que l'on sort en EXR.",
@@ -113,7 +113,7 @@ export const step: StepModule = {
       },
     },
     en: {
-      title: 'Normals and multiple objects',
+      title: 'Normals and two spheres',
       ideas: [
         '**The normal: the vector that points outwards at the hit point.** On a sphere, it is the direction from the {{violet:centre}} to the point, scaled to length one. It says which way the surface faces: all the lighting, later, will depend on it.',
         '**To see a normal, we paint it.** Its three components can be negative, and a colour cannot: the same fit as in the Rays and camera step brings them into the range of a colour. That is the normal pass, the N AOV we write out in EXR.',

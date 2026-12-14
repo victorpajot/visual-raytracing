@@ -29,6 +29,8 @@ function parse(pathname: string): Route {
 }
 
 export const route = $state<Route>(parse(location.pathname));
+/** D'où l'on est venu sur la page des opérations (id d'étape, ou HOME) : son bouton « ← Retour » y ramène (Victor, 2026-12-14). */
+export const cameFrom = $state<{ stepId: string | null }>({ stepId: null });
 
 function sync() {
   const url = routeUrl(route.locale, route.stepId);
@@ -39,6 +41,7 @@ sync();
 
 /** Change de page ; `hash` (sans le #) cible une ancre de la page, ex. une entrée de la page des opérations. */
 export function navigate(next: Partial<Route>, hash = '') {
+  if (next.stepId === OPERATIONS && route.stepId !== OPERATIONS) cameFrom.stepId = route.stepId;
   Object.assign(route, next);
   const url = routeUrl(route.locale, route.stepId) + (hash ? `#${hash}` : '');
   if (location.pathname + location.hash !== url) history.pushState(null, '', url);

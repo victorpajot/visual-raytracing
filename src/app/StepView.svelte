@@ -425,13 +425,18 @@
   .formula .expr { padding: 12px 16px; background: var(--surface-2); border-radius: 8px; overflow-x: auto; display: flex; flex-wrap: wrap; column-gap: 28px; row-gap: 4px; }
   .formula .expr :global(p) { margin: 0; font: 600 1.35rem/1.4 var(--font-mono); white-space: nowrap; }
   .formula .read :global(p) { margin: 0; color: var(--sourd); }
-  .formula dl { margin: 0; display: flex; flex-direction: column; gap: 8px; }
-  .formula .term { display: grid; grid-template-columns: minmax(9rem, max-content) 1fr; gap: 4px 14px; align-items: baseline; }
-  .formula dt { display: flex; flex-direction: column; gap: 2px; }
-  .formula .sym :global(p) { margin: 0; font: 600 1.05rem var(--font-mono); white-space: nowrap; }
-  .formula .name { font-size: 0.8rem; color: var(--text-dim); }
-  .formula dd { margin: 0; }
+  /* Un terme : le symbole en pastille mono, son nom en sourd dessous, et l'explication à part, en sourd
+     (comme le corps d'une puce de « L'idée ») : trois niveaux qu'on distingue au premier coup d'œil (Victor, 2026-12-14). */
+  .formula dl { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  /* Colonne des symboles de largeur fixe : les explications sont alignées d'un terme à l'autre (le nom passe à la ligne au besoin). */
+  .formula .term { display: grid; grid-template-columns: 13rem 1fr; gap: 4px 14px; align-items: baseline; }
+  .formula dt { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+  .formula .sym { display: inline-block; padding: 2px 9px; background: var(--surface-2); border-radius: 6px; }
+  .formula .sym :global(p) { margin: 0; font: 600 1rem var(--font-mono); white-space: nowrap; }
+  .formula .name { font-size: 0.8rem; color: var(--text-dim); padding-left: 2px; }
+  .formula dd { margin: 0; color: var(--sourd); }
   .formula dd :global(p) { margin: 0; }
+  .formula dd :global(strong) { color: var(--text); }
   /* La ligne d'une opération : la phrase et son lien « Opérations › » sur la même ligne. */
   .ops dd :global(p) { display: inline; }
   .op-link { white-space: nowrap; font-size: 0.85rem; color: var(--link); text-decoration: none; }
@@ -500,7 +505,11 @@
     .step { padding: 14px 10px 28px; gap: 12px; }
     .concept { gap: 32px; }
     .lead { font-size: 1rem; }
-    .formula .term { grid-template-columns: 1fr; gap: 2px; }
+    /* Téléphone : symbole et nom sur une ligne, l'explication dessous, décalée derrière un filet. */
+    .formula .term { grid-template-columns: 1fr; gap: 6px; }
+    .formula dt { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+    .formula .name { padding-left: 0; }
+    .formula dd { padding-left: 10px; border-left: 2px solid var(--trait); font-size: 0.97rem; }
     .formula .expr :global(p) { font-size: 1.1rem; }
     .why-math { font-size: 0.85rem; }
     .panels { grid-template-columns: 1fr; }

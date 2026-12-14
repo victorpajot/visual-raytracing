@@ -99,6 +99,7 @@ const ui = {
     opsVectors: 'Sur les vecteurs',
     opsNumbers: 'Sur les nombres',
     opsRanges: 'Plages et mélanges',
+    backTo: 'Retour',
   },
   en: {
     appTitle: 'Ray tracing, visually',
@@ -197,6 +198,7 @@ const ui = {
     opsVectors: 'On vectors',
     opsNumbers: 'On numbers',
     opsRanges: 'Ranges and mixes',
+    backTo: 'Back',
   },
 } satisfies Record<Locale, Record<string, string>>;
 

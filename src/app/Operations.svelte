@@ -7,7 +7,7 @@
   import type { Locale } from '../steps/types';
   import { operations, opAnchor, type Operation, type OpGroup } from '../steps/operations';
   import { planEntries, type PlanEntry } from '../steps/plan';
-  import { navigate, routeUrl } from './router.svelte';
+  import { navigate, routeUrl, cameFrom, HOME } from './router.svelte';
   import { uiText, type UiKey } from './i18n.svelte';
   import Prose from './Prose.svelte';
 
@@ -32,6 +32,15 @@
     navigate({ stepId: e.step.id });
   }
 
+  // « ← Retour » : la page d'où l'on vient (la leçon, sur l'onglet qu'on y avait ; sinon l'accueil), en haut et en bas.
+  const from = $derived(cameFrom.stepId ?? HOME);
+  const fromEntry = $derived(planEntries.find((e) => e.step?.id === from));
+  const backLabel = $derived(fromEntry?.step ? `${t('backTo')}${t('colon')} ${fromEntry.n}. ${fromEntry.step.texts[locale].title}` : t('home'));
+  function goBack(ev: MouseEvent) {
+    ev.preventDefault();
+    navigate({ stepId: from });
+  }
+
   // Arrivée par un lien d'une leçon (#op-<id>) : on fait défiler jusqu'à l'entrée, une fois la page en place
   // (l'app remet d'abord le défilement en haut à chaque changement de page).
   $effect(() => {
@@ -42,7 +51,12 @@
   });
 </script>
 
+{#snippet back()}
+  <p class="back"><a class="nav-btn" href={routeUrl(locale, from)} onclick={goBack}>← {backLabel}</a></p>
+{/snippet}
+
 <article class="ops">
+  {@render back()}
   <h1>{t('operationsTitle')}</h1>
   <p class="lead">{t('opsLead')}</p>
   <nav class="toc" aria-label={t('operationsTitle')}>
@@ -86,10 +100,14 @@
       {/each}
     </section>
   {/each}
+  {@render back()}
 </article>
 
 <style>
   .ops { width: 100%; max-width: 860px; margin: 0 auto; padding: 24px 24px 48px; display: flex; flex-direction: column; gap: 16px; }
+  .back { margin: 0; }
+  .nav-btn { display: inline-block; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 14px; color: var(--accent); font-weight: 600; text-decoration: none; }
+  .nav-btn:hover { border-color: var(--accent); }
   h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.4rem); }
   .lead { margin: 0; max-width: 68ch; color: var(--sourd); }
   /* Le sommaire : une pastille par opération, en mono, pour sauter à son entrée. */
@@ -104,9 +122,10 @@
   .op { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 14px 16px 12px; scroll-margin-top: 12px; }
   .op:target { border-color: var(--accent); }
   h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0 0 8px; }
-  .sym { font: 600 1.25rem var(--font-mono); color: var(--text); }
+  /* Même hiérarchie que dans les leçons : symbole en pastille mono, nom en sourd, explication en sourd. */
+  .sym { display: inline-block; padding: 2px 10px; background: var(--surface-2); border-radius: 6px; font: 600 1.15rem var(--font-mono); color: var(--text); }
   .name { font: 400 1rem var(--font); color: var(--text-dim); }
-  .what { max-width: 68ch; }
+  .what { max-width: 68ch; color: var(--sourd); }
   .what :global(p) { margin: 0 0 10px; }
   dl { margin: 0; display: flex; flex-direction: column; gap: 8px; }
   .row { display: grid; grid-template-columns: 8.5rem 1fr; gap: 4px 14px; align-items: baseline; }
@@ -125,6 +144,8 @@
     .ops { padding: 14px 10px 32px; gap: 12px; }
     .row { grid-template-columns: 1fr; gap: 2px; }
     .sym { font-size: 1.1rem; }
+    /* Téléphone : la règle passe à la ligne plutôt que de déborder. */
     .rule { font-size: 0.9rem; }
+    .part { white-space: normal; }
   }
 </style>

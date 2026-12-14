@@ -35,6 +35,8 @@
   --orange: #ffa94d;
   --rose: #ff8fc8;
   --turquoise: #4fd8cf;
+  /* t, le nombre de pas le long du rayon = vert citron. */
+  --lime: #c8f065;
 
   /* Le cadre de l'app (en-tête, panneau de réglages, menus) : une teinte pétrole à part, pour qu'on
      le distingue de la page au premier coup d'œil. */

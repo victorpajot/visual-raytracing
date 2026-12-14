@@ -2,7 +2,7 @@
   /**
    * Texte d'étape : paragraphes séparés par une ligne vide, `code` entre accents graves,
    * liens au format [texte](https://…), **gras**, et les jetons de couleur {{or:œil}}, {{ciel:capteur}},
-   * {{rouge:rayon}}, {{violet:centre}}, {{vert:rayon}}, {{orange:oc}}, {{rose:P}}, {{turquoise:n}} (le code couleur des concepts,
+   * {{rouge:rayon}}, {{violet:centre}}, {{vert:rayon}}, {{orange:oc}}, {{rose:P}}, {{turquoise:n}}, {{lime:t}} (le code couleur des concepts,
    * le même que dans les schémas), aussi dans le gras.
    * {{livre:…}} : une note sur le livre, cachée derrière un astérisque cliquable pour alléger la lecture (Victor, PR 56).
    */
@@ -13,7 +13,7 @@
     | { kind: 'color'; color: string; text: string }
     | { kind: 'note'; id: number; text: string }
     | { kind: 'link'; text: string; href: string };
-  const INLINE = /`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|\*\*([^*]+)\*\*|\{\{(or|ciel|rouge|violet|vert|orange|rose|turquoise):([^}]+)\}\}|\{\{livre:([^}]+)\}\}/g;
+  const INLINE = /`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|\*\*([^*]+)\*\*|\{\{(or|ciel|rouge|violet|vert|orange|rose|turquoise|lime):([^}]+)\}\}|\{\{livre:([^}]+)\}\}/g;
 
   // Notes dépliées (par numéro d'apparition dans le texte) ; tout est replié au départ.
   let openNotes = $state<Record<number, boolean>>({});
@@ -66,6 +66,7 @@
   .k.orange { color: var(--orange); }
   .k.rose { color: var(--rose); }
   .k.turquoise { color: var(--turquoise); }
+  .k.lime { color: var(--lime); }
   code { font-family: var(--font-mono); font-size: 0.88em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; color: var(--or); }
   /* Note sur le livre : un astérisque or, cliquable ; la note se déplie à la suite, en sourdine.
      Un span en ligne (pas un bouton inline-block) : l'astérisque reste collé au mot qui le précède, jamais seul en début de ligne. */

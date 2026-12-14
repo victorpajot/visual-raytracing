@@ -111,7 +111,7 @@
   .controls label { display: flex; align-items: center; gap: 10px; flex: 1 1 220px; }
   .controls input[type='range'] { flex: 1; accent-color: var(--rouge); min-height: 32px; }
   .controls button { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 4px 10px; cursor: pointer; font: inherit; font-size: 0.85rem; }
-  .mono { font-family: var(--font-mono); font-size: 0.9rem; white-space: nowrap; }
+  .mono { font-family: var(--font-mono); font-size: 0.9rem; white-space: nowrap; color: var(--lime); }
   .readout { margin: 6px 0 0; display: flex; gap: 16px; flex-wrap: wrap; color: var(--text-dim); }
   .readout strong { color: var(--text-dim); font-weight: 600; }
   .readout strong.vert { color: var(--vert); font-weight: 700; }

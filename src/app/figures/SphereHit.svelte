@@ -90,7 +90,7 @@
   const DEFINED_AT: Record<string, number> = { center: 0, radius: 0, oc: 0, direction: 1, a: 1, b: 2, c: 3, discriminant: 4 };
   type Part = { text: string; to?: number; name?: string };
   /** Les variables qui ont une couleur, la même que dans les textes et les schémas. */
-  const NAMED = new Set(['eye', 'direction', 'center', 'radius', 'oc']);
+  const NAMED = new Set(['eye', 'direction', 'center', 'radius', 'oc', 't']);
   function parts(code: string, here: number): Part[] {
     const out: Part[] = [];
     let last = 0;
@@ -222,6 +222,7 @@
   .var.eye, .self.eye { color: var(--or); }
   .var.direction, .self.direction { color: var(--rouge-texte); }
   .var.oc, .self.oc { color: var(--orange); }
+  .var.t, .self.t { color: var(--lime); }
   .var:hover, .var:focus-visible { background: color-mix(in srgb, var(--ciel) 18%, transparent); outline: none; }
   table { border-collapse: collapse; font-family: var(--font-mono); font-size: 0.82rem; width: 100%; }
   td { padding: 3px 8px; background: var(--surface-2); border-bottom: 1px solid var(--bg); vertical-align: top; }

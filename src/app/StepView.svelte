@@ -453,6 +453,8 @@
   .sub-head .pt { grid-column: 3; }
   .sub-head .chev { grid-column: 4; }
   .sub-head:hover { background: var(--surface-2); }
+  /* Un filet sous le titre d'une sous-section ouverte, pour séparer le titre de son contenu (Victor, 2026-12-14). */
+  .sub-head[aria-expanded='true'] { border-bottom: 1px solid var(--border); margin-bottom: 10px; }
   .sub .pn { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--surface-2); color: var(--text-dim); font-size: 0.85rem; flex: none; }
   /* Numéro discret : pas de pastille pleine, juste un cercle fin et un chiffre sourd. */
   .sub .pn { background: none; border: 1px solid var(--border); color: var(--text-dim); font-size: 0.8rem; }
@@ -511,7 +513,7 @@
     .formula .name { padding-left: 0; }
     .formula dd { padding-left: 10px; border-left: 2px solid var(--trait); font-size: 0.97rem; }
     .formula .expr :global(p) { font-size: 1.1rem; }
-    .why-math { font-size: 0.85rem; }
+    .why-math { font-size: 0.85rem; white-space: normal; }
     .panels { grid-template-columns: 1fr; }
     .panels > * { grid-column: 1 !important; grid-row: auto !important; }
     [data-tab='backstage'] .render-box { width: 55%; order: 3; }

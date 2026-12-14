@@ -40,12 +40,12 @@
       steps: [
         ["Repris de l'étape 3 : {{orange:oc}}, a, h et c", 'Les mêmes nombres, avec h = direction · {{orange:oc}} à la place de b (b = −2 × h).'],
         ['t : le nombre de pas jusqu’au point touché', "La plus petite des deux solutions, l'entrée, si elle est devant l'{{or:œil}}."],
-        ['{{rose:P}} : le point touché', "t pas le long du {{rouge:rayon}}, comme {{rose:P(t)}} à l'étape 2."],
+        ['{{rose:P}} : le point touché', "{{lime:t}} pas le long du {{rouge:rayon}}, comme {{rose:P(t)}} à l'étape 2."],
         ['{{turquoise:n}} : la normale', 'Le vecteur du {{violet:centre}} à {{rose:P}} a pour longueur {{vert:r}} : divisé par {{vert:r}}, il a pour longueur 1.'],
         ['Les trois composantes de n', 'Trois nombres entre −1 et 1 : vers la droite (x), vers le haut (y), vers toi (z).'],
         ['Le fit, composante par composante', 'Chacune passe de −1..1 à 0..1 : x fait le rouge, y le vert, z le bleu.'],
         ['t pour chaque objet', 'Le même calcul pour la sphère et pour le sol, chacun avec son centre et son rayon.'],
-        ['Le plus proche gagne', 'Le plus petit t positif : cet objet cache l’autre, sa normale fait la couleur.'],
+        ['Le plus proche gagne', 'Le plus petit {{lime:t}} positif : cet objet cache l’autre, sa normale fait la couleur.'],
       ],
       col: 'i (colonne)', row: 'j (ligne)', goto: 'Voir le calcul, ligne', chosen: 'pixel choisi',
       key: 'Code couleur', keys: ['œil', 'capteur', 'résultat de la ligne', 'pas intermédiaires', 'centre', 'rayon de la sphère'],
@@ -62,7 +62,7 @@
         ['The three components of n', 'Three numbers between −1 and 1: to the right (x), up (y), towards you (z).'],
         ['The fit, component by component', 'Each goes from −1..1 to 0..1: x makes red, y green, z blue.'],
         ['t for each object', 'The same computation for the sphere and for the ground, each with its centre and radius.'],
-        ['The closest wins', 'The smallest positive t: that object hides the other, its normal makes the colour.'],
+        ['The closest wins', 'The smallest positive {{lime:t}}: that object hides the other, its normal makes the colour.'],
       ],
       col: 'i (column)', row: 'j (row)', goto: 'See the computation, line', chosen: 'chosen pixel',
       key: 'Colour code', keys: ['eye', 'sensor', 'result of the line', 'intermediate steps', 'centre', 'sphere radius'],
@@ -156,7 +156,7 @@
   const DEFINED_AT: Record<string, number> = { oc: 0, a: 0, h: 0, c: 0, t: 1, P: 2, n: 3, x: 4, y: 4, z: 4, red: 5, green: 5, blue: 5, color: 5, t_sphere: 6, t_ground: 6, center_ground: 6, radius_ground: 6, closest_t: 7, closest: 7, normal: 7 };
   type Part = { text: string; to?: number; name?: string };
   /** Les variables qui ont une couleur, la même que dans les textes et les schémas. */
-  const NAMED = new Set(['eye', 'direction', 'center', 'radius', 'oc', 'P', 'n']);
+  const NAMED = new Set(['eye', 'direction', 'center', 'radius', 'oc', 'P', 'n', 't']);
   function parts(code: string, here: number): Part[] {
     const out: Part[] = [];
     let last = 0;
@@ -299,6 +299,7 @@
   .var.oc, .self.oc { color: var(--orange); }
   .var.P, .self.P { color: var(--rose); }
   .var.n, .self.n { color: var(--turquoise); }
+  .var.t, .self.t { color: var(--lime); }
   .var:hover, .var:focus-visible { background: color-mix(in srgb, var(--ciel) 18%, transparent); outline: none; }
   table { border-collapse: collapse; font-family: var(--font-mono); font-size: 0.82rem; width: 100%; }
   td { padding: 3px 8px; background: var(--surface-2); border-bottom: 1px solid var(--bg); vertical-align: top; }

@@ -76,16 +76,16 @@ export const step: StepModule = {
         },
       ],
       formulaSection: {
-        expr: '{{rose:P(t)}} = {{or:œil}} + t · {{rouge:direction}}',
-        read: "Un point du {{rouge:rayon}} : on part de l'{{or:œil}} et on avance de t fois la {{rouge:direction}}.",
+        expr: '{{rose:P(t)}} = {{or:œil}} + {{lime:t}} · {{rouge:direction}}',
+        read: "Un point du {{rouge:rayon}} : on part de l'{{or:œil}} et on avance de {{lime:t}} fois la {{rouge:direction}}.",
         terms: [
-          { sym: '{{rose:P(t)}}', name: 'un point du rayon', text: 'Le point où l’on arrive pour une valeur de t. Un triplet [x, y, z], comme toutes les positions.' },
+          { sym: '{{rose:P(t)}}', name: 'un point du rayon', text: 'Le point où l’on arrive pour une valeur de {{lime:t}}. Un triplet [x, y, z], comme toutes les positions.' },
           { sym: '{{or:œil}}', name: 'le point de départ', text: 'La position de la caméra, [0, 0, 0] ici. Un triplet.' },
-          { sym: 't', name: 'le nombre de pas', text: 'Un simple nombre. t = 0 : l’œil. t = 1 : le centre du pixel, quelle que soit la focale, puisque la direction va exactement de l’œil au pixel. t = 2 : deux fois plus loin. t négatif : derrière l’œil.{{livre:Le livre l’écarte au chapitre 6.}}' },
+          { sym: 't', name: 'le nombre de pas', text: 'Un simple nombre. {{lime:t}} = 0 : l’œil. {{lime:t}} = 1 : le centre du pixel, quelle que soit la focale, puisque la direction va exactement de l’œil au pixel. {{lime:t}} = 2 : deux fois plus loin. {{lime:t}} négatif : derrière l’œil.{{livre:Le livre l’écarte au chapitre 6.}}' },
           { sym: '{{rouge:direction}}', name: 'le vecteur', text: 'Le vecteur (une flèche) qui va de l’œil au centre du pixel : pixel_center − œil, composante par composante. Un triplet aussi, mais qui décrit un déplacement, pas une position.' },
         ],
         ops: [
-          { op: 'scale', sym: 't · {{rouge:direction}}', text: 'Un nombre fois un vecteur : chaque composante de la {{rouge:direction}} est multipliée par t, même direction, t fois plus loin (pas le produit scalaire de l’étape 3, qui prend deux vecteurs).' },
+          { op: 'scale', sym: 't · {{rouge:direction}}', text: 'Un nombre fois un vecteur : chaque composante de la {{rouge:direction}} est multipliée par {{lime:t}}, même direction, {{lime:t}} fois plus loin (pas le produit scalaire de l’étape 3, qui prend deux vecteurs).' },
           { op: 'add', sym: '{{or:œil}} + …', text: 'Composante par composante : un point plus un déplacement, on se déplace.' },
           { op: 'fit', sym: '(y + 1) / 2', text: 'Au cas pratique 2 : la hauteur y du {{rouge:rayon}}, entre −1 et 1, ramenée entre 0 et 1 pour doser le mélange du fond (un fit range).' },
         ],
@@ -118,16 +118,16 @@ export const step: StepModule = {
         },
       ],
       formulaSection: {
-        expr: '{{rose:P(t)}} = {{or:eye}} + t · {{rouge:direction}}',
-        read: 'A point of the {{rouge:ray}}: start from the {{or:eye}} and move t times the {{rouge:direction}}.',
+        expr: '{{rose:P(t)}} = {{or:eye}} + {{lime:t}} · {{rouge:direction}}',
+        read: 'A point of the {{rouge:ray}}: start from the {{or:eye}} and move {{lime:t}} times the {{rouge:direction}}.',
         terms: [
-          { sym: '{{rose:P(t)}}', name: 'a point of the ray', text: 'The point we reach for a value of t. A triplet [x, y, z], like every position.' },
+          { sym: '{{rose:P(t)}}', name: 'a point of the ray', text: 'The point we reach for a value of {{lime:t}}. A triplet [x, y, z], like every position.' },
           { sym: '{{or:eye}}', name: 'the starting point', text: 'The position of the camera, [0, 0, 0] here. A triplet.' },
-          { sym: 't', name: 'the number of steps', text: 'A plain number. t = 0: the eye. t = 1: the centre of the pixel, whatever the focal length, since the direction goes exactly from the eye to the pixel. t = 2: twice as far. Negative t: behind the eye.{{livre:The book rules it out in chapter 6.}}' },
+          { sym: 't', name: 'the number of steps', text: 'A plain number. {{lime:t}} = 0: the eye. {{lime:t}} = 1: the centre of the pixel, whatever the focal length, since the direction goes exactly from the eye to the pixel. {{lime:t}} = 2: twice as far. Negative {{lime:t}}: behind the eye.{{livre:The book rules it out in chapter 6.}}' },
           { sym: '{{rouge:direction}}', name: 'the vector', text: 'The vector (an arrow) from the eye to the centre of the pixel: pixel_center − eye, component by component. A triplet too, but one that describes a move, not a position.' },
         ],
         ops: [
-          { op: 'scale', sym: 't · {{rouge:direction}}', text: 'A number times a vector: each component of the {{rouge:direction}} is multiplied by t, same direction, t times as far (not the dot product of step 3, which takes two vectors).' },
+          { op: 'scale', sym: 't · {{rouge:direction}}', text: 'A number times a vector: each component of the {{rouge:direction}} is multiplied by {{lime:t}}, same direction, {{lime:t}} times as far (not the dot product of step 3, which takes two vectors).' },
           { op: 'add', sym: '{{or:eye}} + …', text: 'Component by component: a point plus a move, we move.' },
           { op: 'fit', sym: '(y + 1) / 2', text: 'In worked example 2: the height y of the {{rouge:ray}}, between −1 and 1, brought between 0 and 1 to set the mix of the background (a fit range).' },
         ],

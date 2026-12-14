@@ -108,7 +108,7 @@ export const step: StepModule = {
           { sym: '(n + 1) / 2', name: 'ajouter un nombre à un vecteur', text: "On ajoute 1 à chaque composante, puis on divise chacune par 2 : le fit range de l'étape 2, trois fois (numpy le fait d'un coup, c'est le broadcasting)." },
         ],
         example:
-          "pixel (16, 11) : {{rouge:d}} = [0.25, −1.75, −4], oc = [0, 0, −10]. a = 19.13, h = 40, c = 75. h² − a·c = 165.6, √ = 12.87. t = (40 − 12.87) / 19.13 = 1.419 (la sortie serait à 2.764). P = [0.3546, −2.483, −5.674]. P − {{violet:C}} = [0.3546, −2.483, 4.326], n = [0.07093, −0.4965, 0.8651]. couleur = [0.5355, 0.2517, 0.9326] : un bleu violacé, la normale regarde surtout vers nous (z) et un peu vers le bas (y négatif).",
+          "pixel (16, 11) : {{rouge:d}} = [0.25, −1.75, −4], oc = [0, 0, −10]\n\na = 19.13, h = 40, c = 75\n\nh² − a·c = 165.6, √ = 12.87\n\nt = (40 − 12.87) / 19.13 = 1.419 (la sortie serait à 2.764)\n\nP = [0.3546, −2.483, −5.674]\n\nP − {{violet:C}} = [0.3546, −2.483, 4.326]\n\nn = [0.07093, −0.4965, 0.8651]\n\ncouleur = [0.5355, 0.2517, 0.9326] : un bleu violacé, la normale regarde surtout vers nous (z) et un peu vers le bas (y négatif).",
       },
       params: {
         sphereZ: 'Position de la sphère (z)',
@@ -170,7 +170,7 @@ export const step: StepModule = {
           { sym: '(n + 1) / 2', name: 'adding a number to a vector', text: 'Add 1 to each component, then divide each by 2: the fit range from step 2, three times (numpy does it at once, that is broadcasting).' },
         ],
         example:
-          'pixel (16, 11): {{rouge:d}} = [0.25, −1.75, −4], oc = [0, 0, −10]. a = 19.13, h = 40, c = 75. h² − a·c = 165.6, √ = 12.87. t = (40 − 12.87) / 19.13 = 1.419 (the exit would be at 2.764). P = [0.3546, −2.483, −5.674]. P − {{violet:C}} = [0.3546, −2.483, 4.326], n = [0.07093, −0.4965, 0.8651]. colour = [0.5355, 0.2517, 0.9326]: a purplish blue, the normal mostly faces us (z) and a little downwards (negative y).',
+          'pixel (16, 11): {{rouge:d}} = [0.25, −1.75, −4], oc = [0, 0, −10]\n\na = 19.13, h = 40, c = 75\n\nh² − a·c = 165.6, √ = 12.87\n\nt = (40 − 12.87) / 19.13 = 1.419 (the exit would be at 2.764)\n\nP = [0.3546, −2.483, −5.674]\n\nP − {{violet:C}} = [0.3546, −2.483, 4.326]\n\nn = [0.07093, −0.4965, 0.8651]\n\ncolour = [0.5355, 0.2517, 0.9326]: a purplish blue, the normal mostly faces us (z) and a little downwards (negative y).',
       },
       params: {
         sphereZ: 'Sphere position (z)',

@@ -160,6 +160,11 @@ export interface StepModule {
   backstage: BackstageView;
   /** Vue coulisses secondaire, affichée sous la principale (ex. la coupe 2D en plus de la 3D). */
   backstageExtra?: BackstageView;
+  /**
+   * Calques cochés à l'ouverture des coulisses. Par défaut, seuls les rayons caméra ;
+   * une leçon sur les rebonds coche aussi « Rebonds (GI) » et « Vers le ciel ».
+   */
+  backstageLayers?: Partial<Record<'camera' | 'bounces' | 'sky' | 'normals', boolean>>;
   backstageOptions?: (values: ParamValues) => BackstageOptions;
   /**
    * 'fit' (défaut) : la résolution suit la taille de l'écran.

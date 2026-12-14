@@ -14,9 +14,11 @@ export const step: StepModule = {
     { id: 'spp', kind: 'range', min: 1, max: 256, step: 1, default: 16, scale: 'log', primary: true },
     { id: 'depth', kind: 'range', min: 1, max: 50, step: 1, default: 10 },
     { id: 'width', kind: 'range', min: 1, max: 400, step: 1, default: 32, scale: 'log' },
-    { id: 'rays', kind: 'range', min: 0, max: 100, step: 1, default: 25, tabs: ['backstage'] },
-    // −8° : le rayon étudié touche le bas de la sphère, d'où le rebond part vers le sol ou le ciel.
-    { id: 'rayAngle', kind: 'range', min: -45, max: 45, step: 0.5, default: -8, tabs: ['backstage'] },
+    // 8 % : avec les rebonds dessinés, un rayon caméra devient un chemin entier ; au-delà la vue se brouille.
+    { id: 'rays', kind: 'range', min: 0, max: 100, step: 1, default: 8, tabs: ['backstage'] },
+    // −7° : le rayon étudié touche la sphère, rebondit sur le sol, puis part vers le ciel — la même
+    // chaîne que le cas pratique, sans rebond d'acné.
+    { id: 'rayAngle', kind: 'range', min: -45, max: 45, step: 0.5, default: -7, tabs: ['backstage'] },
   ],
   // La scène et la caméra de l'étape 5, mais la sphère et le sol sont mats et gris (réflectance 0.5) :
   // path tracing, rebond « hémisphère » du chapitre 9.1, pas encore de t_min (l'acné) ni de gamma (chapitre 9.3 et 9.5).
@@ -66,6 +68,8 @@ export const step: StepModule = {
   ],
   backstage: '3d',
   backstageExtra: 'section2d',
+  // La leçon parle des rebonds : les calques correspondants sont cochés à l'ouverture.
+  backstageLayers: { bounces: true, sky: true },
   backstageOptions: (v) => ({ raysPercent: Number(v.rays), sectionRayAngle: Number(v.rayAngle) }),
   requires: ['diffuse'],
   python: { file: 'python/etapes/06_diffus.py', source: python },
@@ -87,7 +91,7 @@ export const step: StepModule = {
       render:
         "Le rendu de l'étape 5, mais la sphère et le sol sont gris et mats : plus de {{turquoise:normales}} peintes, la couleur vient des rebonds. Regarde l'ombre sous la sphère : personne ne l'a calculée, elle naît des {{rouge:rayons}} qui, après un rebond sur le sol, touchent la sphère au lieu du ciel. L'image est sombre (pas encore de correction gamma) et piquetée de points noirs : l'acné, que la prochaine étape corrige. Monte les samples pour calmer le bruit ; baisse la profondeur max à 1 : tout devient noir, les {{rouge:rayons}} n'ont plus le droit de rebondir.{{livre:Image 7 du chapitre 9 : la première sphère diffuse, à 100 samples et 50 rebonds, avant l'acné et le gamma.}}",
       backstage:
-        "En 3D, la caméra, la sphère, le sol et des {{rouge:rayons}} caméra, gris comme ce qu'ils touchent. Coche « Rebonds (GI) » et « Vers le ciel » : pour chaque {{rouge:rayon}} dessiné, le chemin de son premier sample, rebond après rebond, jusqu'au ciel. Clique un pixel du rendu : ses N chemins ; l'inspecteur liste chaque sample, son nombre de segments, comment il finit (fond atteint, profondeur max) et la couleur qu'il rapporte.\n\nEn dessous, la coupe dans le plan vertical de la caméra : le {{rouge:rayon}} étudié (réglage « Angle du {{rouge:rayon}} en coupe ») et ce qu'il touche.",
+        "En 3D, la caméra, la sphère, le sol et des {{rouge:rayons}} caméra, de la couleur que leur premier sample rapporte : clairs quand le chemin voit vite le ciel, sombres quand il s'enfonce entre la sphère et le sol. Les calques « Rebonds (GI) » et « Vers le ciel » dessinent ces chemins, rebond après rebond.\n\nClique un pixel du rendu : ses N chemins apparaissent avec le code couleur de la leçon ({{rouge:rayon}} caméra, {{orange:rebonds}}, segment vers le {{ciel:ciel}}), et l'inspecteur liste chaque sample, son nombre de segments, comment il finit (fond atteint, profondeur max) et la couleur qu'il rapporte.\n\nEn dessous, la coupe dans le plan vertical de la caméra : le {{rouge:rayon}} étudié (réglage « Angle du {{rouge:rayon}} en coupe ») et sa marche au hasard, projetée sur le plan de coupe — un segment en pointillé sort de ce plan, il est donc plus court qu'en vrai.",
       bridge:
         "Dans un moteur de production, ce rebond est une closure : en OSL, `diffuse(N)` (avec le lobe en cosinus de la prochaine étape) ; en MaterialX, le nœud `oren_nayar_diffuse_bsdf` à rugosité nulle, ou la `diffuseColor` d'un `UsdPreviewSurface`. La réflectance s'appelle l'albedo ou la couleur diffuse ; la profondeur max, diffuse depth (Arnold) ou max path length (RenderMan). Les correspondances sont tenues à jour dans docs/materials.md du dépôt.",
       formulaSection: {
@@ -134,7 +138,7 @@ export const step: StepModule = {
       render:
         'The render of step 5, but the sphere and the ground are grey and matte: no more painted {{turquoise:normals}}, the colour comes from the bounces. Look at the shadow under the sphere: nobody computed it, it emerges from the {{rouge:rays}} that, after a bounce on the ground, hit the sphere instead of the sky. The image is dark (no gamma correction yet) and speckled with black dots: shadow acne, which the next step fixes. Raise the samples to calm the noise; lower the max depth to 1: everything turns black, the {{rouge:rays}} are no longer allowed to bounce.{{livre:Image 7 of chapter 9: the first diffuse sphere, at 100 samples and 50 bounces, before acne and gamma.}}',
       backstage:
-        'In 3D, the camera, the sphere, the ground and camera {{rouge:rays}}, grey like what they hit. Tick “Bounces (GI)” and “To the sky”: for each {{rouge:ray}} drawn, the path of its first sample, bounce after bounce, up to the sky. Click a pixel in the render: its N paths; the inspector lists each sample, its number of segments, how it ends (background reached, max depth) and the colour it brings back.\n\nBelow, the section in the camera’s vertical plane: the studied {{rouge:ray}} (setting “Section {{rouge:ray}} angle”) and what it hits.',
+        'In 3D, the camera, the sphere, the ground and camera {{rouge:rays}}, in the colour their first sample brings back: bright when the path quickly sees the sky, dark when it sinks between the sphere and the ground. The “Bounces (GI)” and “To the sky” layers draw those paths, bounce after bounce.\n\nClick a pixel in the render: its N paths appear with the colour code of the lesson (camera {{rouge:ray}}, {{orange:bounces}}, segment to the {{ciel:sky}}), and the inspector lists each sample, its number of segments, how it ends (background reached, max depth) and the colour it brings back.\n\nBelow, the section in the camera’s vertical plane: the studied {{rouge:ray}} (setting “Section {{rouge:ray}} angle”) and its random walk, projected onto the section plane — a dashed segment leaves that plane, so it looks shorter than it is.',
       bridge:
         'In a production renderer, this bounce is a closure: in OSL, `diffuse(N)` (with the cosine lobe of the next step); in MaterialX, the `oren_nayar_diffuse_bsdf` node at zero roughness, or the `diffuseColor` of a `UsdPreviewSurface`. The reflectance is called the albedo or the diffuse colour; the max depth, diffuse depth (Arnold) or max path length (RenderMan). The correspondences are kept up to date in docs/materials.md in the repository.',
       formulaSection: {

@@ -13,6 +13,6 @@ describe('onglets des leçons', () => {
   });
   it("les étapes 1 à 5 ont toutes l'onglet (l'étape 1 y met ses deux variations)", () => {
     const byId = (id: string) => tabsOf(steps.find((s) => s.id === id)!);
-    for (const id of ['grille', 'rayons', 'sphere', 'normales', 'antialiasing']) expect(byId(id), id).toContain('practice');
+    for (const id of ['grille', 'rayons', 'sphere', 'normales', 'antialiasing', 'diffus']) expect(byId(id), id).toContain('practice');
   });
 });

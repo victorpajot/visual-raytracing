@@ -17,7 +17,7 @@ def degrees_to_radians(deg: float) -> float:
 class Camera:
     def __init__(self, aspect_ratio=16 / 9, image_width=400, vfov=90.0, lookfrom=(0, 0, 0), lookat=(0, 0, -1),
                  vup=(0, 1, 0), defocus_angle=0.0, focus_dist=10.0, samples_per_pixel=10, max_depth=10,
-                 seed=0, t_min=0.001):
+                 seed=0, t_min=0.001, focal_length=None, vertical_aperture=None):
         self.image_width = image_width
         self.image_height = max(1, int(image_width / aspect_ratio))
         self.samples_per_pixel = samples_per_pixel
@@ -27,9 +27,13 @@ class Camera:
         self.defocus_angle = defocus_angle
 
         self.center = vec3(*lookfrom)
-        theta = degrees_to_radians(vfov)
-        h = math.tan(theta / 2)
-        viewport_height = 2 * h * focus_dist
+        if focal_length and vertical_aperture:
+            # Capteur explicite (leçons, UsdGeomCamera) : hauteur exacte, comme src/engine/camera.ts.
+            viewport_height = (vertical_aperture * focus_dist) / focal_length
+        else:
+            theta = degrees_to_radians(vfov)
+            h = math.tan(theta / 2)
+            viewport_height = 2 * h * focus_dist
         viewport_width = viewport_height * (self.image_width / self.image_height)
 
         # Repère de la caméra : u à droite, v en haut, w vers l'arrière.

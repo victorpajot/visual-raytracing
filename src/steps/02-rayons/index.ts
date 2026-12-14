@@ -30,6 +30,8 @@ export const step: StepModule = {
         vup: [0, 1, 0],
         defocusAngle: 0,
         focusDist: focal,
+        focalLength: focal,
+        verticalAperture: sh,
       },
       render: { samplesPerPixel: 1, maxDepth: 1, seed: 0, tMin: 0, integrator: 'background', jitter: false, gamma: false },
       materials: {},

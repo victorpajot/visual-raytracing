@@ -331,6 +331,50 @@ export const operations = [
       },
     },
   },
+  {
+    id: 'random_unit_vector',
+    group: 'vector',
+    texts: {
+      fr: {
+        sym: 'random_unit_vector()',
+        name: 'une direction au hasard',
+        what: "Un vecteur de longueur 1 tiré au hasard, sans direction préférée : toutes les directions de l'espace sont aussi probables.",
+        rule: 'p = [random(−1, 1), random(−1, 1), random(−1, 1)]   gardé si 0 < |p|² ≤ 1, sinon on retire   résultat = p / |p|',
+        example: 'p = [0.9, −0.8, 0.5] : |p|² = 0.81 + 0.64 + 0.25 = 1.7 > 1, rejeté\n\np = [0.6, −0.6, 0.3] : |p|² = 0.36 + 0.36 + 0.09 = 0.81, gardé\n\n|p| = √0.81 = 0.9\n\nrandom_unit_vector = [0.6, −0.6, 0.3] / 0.9 = [0.6667, −0.6667, 0.3333]',
+        prod: "Le tirage par rejet du livre : un point dans le cube, gardé s'il est dans la boule, puis normalisé (sans le rejet, les coins du cube seraient favorisés). `sample_sphere` en VEX, `random_unit_vector` en numpy maison ; en OSL, les closures tirent elles-mêmes leurs directions.",
+      },
+      en: {
+        sym: 'random_unit_vector()',
+        name: 'a random direction',
+        what: 'A vector of length 1 drawn at random, with no preferred direction: every direction in space is equally likely.',
+        rule: 'p = [random(−1, 1), random(−1, 1), random(−1, 1)]   kept if 0 < |p|² ≤ 1, else draw again   result = p / |p|',
+        example: 'p = [0.9, −0.8, 0.5]: |p|² = 0.81 + 0.64 + 0.25 = 1.7 > 1, rejected\n\np = [0.6, −0.6, 0.3]: |p|² = 0.36 + 0.36 + 0.09 = 0.81, kept\n\n|p| = √0.81 = 0.9\n\nrandom_unit_vector = [0.6, −0.6, 0.3] / 0.9 = [0.6667, −0.6667, 0.3333]',
+        prod: 'The book’s rejection sampling: a point in the cube, kept if it lies inside the ball, then normalised (without the rejection, the corners of the cube would be favoured). `sample_sphere` in VEX, a home-made `random_unit_vector` in numpy; in OSL, closures draw their own directions.',
+      },
+    },
+  },
+  {
+    id: 'random_on_hemisphere',
+    group: 'vector',
+    texts: {
+      fr: {
+        sym: 'random_on_hemisphere(n)',
+        name: 'une direction au hasard du côté de la normale',
+        what: "Une direction au hasard, retournée si elle part sous la surface : le produit scalaire avec la {{turquoise:normale}} dit de quel côté elle est.",
+        rule: 'u = random_unit_vector()   u · n > 0 → u   sinon → −u',
+        example: 'n = [0, 1, 0], u = [0.6, −0.8, 0]\n\nu · n = 0.6 × 0 + (−0.8) × 1 + 0 × 0 = −0.8 < 0\n\nrandom_on_hemisphere = −u = [−0.6, 0.8, 0]',
+        prod: "Le rebond diffus du chapitre 9.1, uniforme sur l'hémisphère. Le chapitre 9.4 le remplace par Lambert (normale + vecteur unitaire au hasard, lobe en cosinus) : la closure `diffuse` d'OSL, le BSDF diffus de MaterialX.",
+      },
+      en: {
+        sym: 'random_on_hemisphere(n)',
+        name: 'a random direction on the side of the normal',
+        what: 'A random direction, flipped if it heads below the surface: the dot product with the {{turquoise:normal}} says which side it is on.',
+        rule: 'u = random_unit_vector()   u · n > 0 → u   otherwise → −u',
+        example: 'n = [0, 1, 0], u = [0.6, −0.8, 0]\n\nu · n = 0.6 × 0 + (−0.8) × 1 + 0 × 0 = −0.8 < 0\n\nrandom_on_hemisphere = −u = [−0.6, 0.8, 0]',
+        prod: 'The diffuse bounce of chapter 9.1, uniform over the hemisphere. Chapter 9.4 replaces it with Lambert (normal + random unit vector, cosine lobe): OSL’s `diffuse` closure, MaterialX’s diffuse BSDF.',
+      },
+    },
+  },
 ] as const satisfies readonly Operation[];
 
 export type OpId = (typeof operations)[number]['id'];

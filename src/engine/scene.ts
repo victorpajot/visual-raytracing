@@ -33,6 +33,14 @@ export interface CameraParams {
   imageWidth: number;
   /** Champ vertical en degrés. */
   vfov: number;
+  /**
+   * Le capteur des leçons, comme UsdGeomCamera : focale et ouverture verticale, en unités de scène
+   * (1 unité = 1 mm par convention). Quand les deux sont donnés, ils remplacent vfov : la hauteur du
+   * viewport vaut exactement verticalAperture × focusDist / focalLength, sans passer par tan(atan(…)),
+   * et le Python des leçons retrouve les mêmes nombres au bit près.
+   */
+  focalLength?: number;
+  verticalAperture?: number;
   lookfrom: Vec3Tuple;
   lookat: Vec3Tuple;
   vup: Vec3Tuple;
@@ -68,6 +76,11 @@ export interface RenderSettings {
   jitter?: boolean;
   /** Correction gamma 2 à l'affichage (chapitre 9.5). Par défaut true. */
   gamma?: boolean;
+  /**
+   * Rebond des surfaces diffuses : 'hemisphere' = direction uniforme du côté de la normale (chapitre 9.1),
+   * 'lambert' = normale + vecteur unitaire au hasard (chapitre 9.4). Par défaut 'lambert'.
+   */
+  diffuse?: 'hemisphere' | 'lambert';
 }
 
 export interface Scene {

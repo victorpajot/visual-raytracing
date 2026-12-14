@@ -22,6 +22,7 @@ import {
   type Color,
   type Point3,
 } from '../vec3';
+import { diffuse, type DiffuseVariant } from '../closures';
 import { cameraGeometry, type CameraGeometry } from '../camera';
 import type { Material, Scene } from '../scene';
 
@@ -117,13 +118,16 @@ export interface Scatter {
   scattered: Ray;
 }
 
-/** material::scatter pour les trois matériaux du tome 1. null = rayon absorbé. */
-export function scatter(m: Material, rIn: Ray, rec: HitRecord, rng: Rng): Scatter | null {
+/**
+ * material::scatter pour les trois matériaux du tome 1. null = rayon absorbé.
+ * Le diffus passe par la closure `diffuse` (closures.ts), avec la variante de la scène :
+ * hémisphère (chapitre 9.1) ou Lambert (chapitre 9.4, le défaut).
+ */
+export function scatter(m: Material, rIn: Ray, rec: HitRecord, rng: Rng, diffuseVariant: DiffuseVariant = 'lambert'): Scatter | null {
   switch (m.type) {
     case 'lambertian': {
-      let scatterDirection = rec.normal.add(randomUnitVector(rng));
-      if (scatterDirection.nearZero()) scatterDirection = rec.normal;
-      return { attenuation: Vec3.fromArray(m.albedo), scattered: { origin: rec.p, direction: scatterDirection } };
+      const s = diffuse.sample(rIn.direction, rec.normal, rng, { reflectance: Vec3.fromArray(m.albedo), variant: diffuseVariant });
+      return s && { attenuation: s.weight, scattered: { origin: rec.p, direction: s.direction } };
     }
     case 'metal': {
       let reflected = reflect(rIn.direction, rec.normal);
@@ -210,7 +214,7 @@ export function rayColor(cs: CompiledScene, r0: Ray, maxDepth: number, rng: Rng,
       path?.push({ origin: r.origin, direction: r.direction, hit: null, throughput, event: 'background' });
       return throughput.mul(background(r));
     }
-    const s = scatter(cs.spheres[rec.primIndex].material, r, rec, rng);
+    const s = scatter(cs.spheres[rec.primIndex].material, r, rec, rng, cs.scene.render.diffuse ?? 'lambert');
     path?.push({
       origin: r.origin,
       direction: r.direction,

@@ -30,6 +30,8 @@ export const step: StepModule = {
       vup: [0, 1, 0],
       defocusAngle: 0,
       focusDist: FOCAL_LENGTH,
+      focalLength: FOCAL_LENGTH,
+      verticalAperture: SENSOR_HEIGHT,
     },
     render: { samplesPerPixel: 1, maxDepth: 1, seed: 0, tMin: 0, integrator: 'normals', jitter: false, gamma: false },
     materials: { '/World/Looks/grey': { type: 'lambertian', albedo: [0.5, 0.5, 0.5] } },

@@ -70,6 +70,16 @@ center = np.array([0.0, 0.0, -10.0])
 radius = 5.0
 
 
+#fr Le produit scalaire, écrit à la main : les trois produits, additionnés dans l'ordre. np.dot ferait
+#fr pareil en théorie, mais arrondit parfois autrement selon la machine ; écrit ainsi, le script retrouve
+#fr exactement les nombres de l'app, même tout près d'une surface.
+#en The dot product, written by hand: the three products, added in order. np.dot would do the same
+#en in theory, but sometimes rounds differently depending on the machine; written this way, the script
+#en reproduces exactly the numbers of the app, even right next to a surface.
+def dot(u, v):
+    return u[0] * v[0] + u[1] * v[1] + u[2] * v[2]
+
+
 #fr Un point du rayon : P(t) = œil + t · direction. Il est sur la sphère si sa distance
 #fr au centre vaut radius. Ça donne une équation du second degré en t : a·t² + b·t + c = 0.
 #fr Le discriminant b² − 4ac dit tout : négatif, le rayon rate ; sinon, il touche.
@@ -78,9 +88,9 @@ radius = 5.0
 #en The discriminant b² − 4ac says it all: negative, the ray misses; otherwise, it hits.
 def hit_sphere(center, radius, origin, direction):
     oc = center - origin
-    a = np.dot(direction, direction)
-    b = -2.0 * np.dot(direction, oc)
-    c = np.dot(oc, oc) - radius * radius
+    a = dot(direction, direction)
+    b = -2.0 * dot(direction, oc)
+    c = dot(oc, oc) - radius * radius
     discriminant = b * b - 4 * a * c
     return discriminant >= 0
 

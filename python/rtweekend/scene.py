@@ -8,9 +8,9 @@ from .rng import Rng
 from .vec3 import length, random_vec3, vec3
 
 
-def make_material(m: dict):
+def make_material(m: dict, diffuse: str = "lambert"):
     if m["type"] == "lambertian":
-        return Lambertian(vec3(*m["albedo"]))
+        return Lambertian(vec3(*m["albedo"]), diffuse)
     if m["type"] == "metal":
         return Metal(vec3(*m["albedo"]), m["fuzz"])
     if m["type"] == "dielectric":
@@ -20,7 +20,8 @@ def make_material(m: dict):
 
 def load_scene(scene: dict):
     """Construit (world, camera) à partir d'une scène au format de l'app (src/engine/scene.ts)."""
-    materials = {path: make_material(m) for path, m in scene["materials"].items()}
+    diffuse = scene["render"].get("diffuse", "lambert")
+    materials = {path: make_material(m, diffuse) for path, m in scene["materials"].items()}
     world = HittableList(
         Sphere(vec3(*p["xformOp:translate"]), p["radius"], materials[p["material:binding"]]) for p in scene["prims"]
     )
@@ -29,6 +30,7 @@ def load_scene(scene: dict):
         aspect_ratio=c["aspectRatio"], image_width=c["imageWidth"], vfov=c["vfov"], lookfrom=c["lookfrom"],
         lookat=c["lookat"], vup=c["vup"], defocus_angle=c["defocusAngle"], focus_dist=c["focusDist"],
         samples_per_pixel=r["samplesPerPixel"], max_depth=r["maxDepth"], seed=r["seed"], t_min=r["tMin"],
+        focal_length=c.get("focalLength"), vertical_aperture=c.get("verticalAperture"),
     )
     return world, cam
 

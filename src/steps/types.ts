@@ -71,8 +71,8 @@ export type BackstageView = '3d' | 'section2d' | 'ppm' | 'none';
 
 /** Réglages de la vue coulisses dérivés des paramètres de l'étape. */
 export interface BackstageOptions {
-  /** Nombre de rayons primaires dessinés par ligne de pixels (0 = aucun). */
-  primaryRays?: number;
+  /** Part des pixels dont le rayon primaire est dessiné, en % (100 = un rayon par pixel, 0 = aucun). */
+  raysPercent?: number;
   /** Coupe 2D : angle vertical (degrés) du rayon étudié. */
   sectionRayAngle?: number;
 }

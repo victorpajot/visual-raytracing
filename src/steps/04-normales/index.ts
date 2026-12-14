@@ -1,4 +1,4 @@
-/** Étape 4 — Normales et plusieurs objets (chapitres 6 et 7). */
+/** Étape 4 — Normales et deux sphères (chapitres 6 et 7). */
 import { sphere, type Scene } from '../../engine/scene';
 import type { StepModule } from '../types';
 import python from '../../../python/etapes/04_normales.py?raw';
@@ -57,11 +57,11 @@ export const step: StepModule = {
   ideaFigures: { 0: 'normalBasics', 1: 'normalPaint', 2: 'closestHit' },
   texts: {
     fr: {
-      title: 'Normales et plusieurs objets',
+      title: 'Normales et deux sphères',
       ideas: [
         "**La normale : le vecteur qui pointe vers l'extérieur au point touché.** Sur une sphère, c'est la direction du {{violet:centre}} vers le point, ramenée à la longueur un. Elle dit de quel côté regarde la surface : tout l'éclairage, plus tard, en dépendra.",
         "**Pour voir une normale, on la peint.** Ses trois composantes peuvent être négatives, or une couleur ne l'est pas : le même fit qu'à l'étape Rayons et caméra les ramène dans la plage d'une couleur. C'est la passe de normales, l'AOV N que l'on sort en EXR.",
-        "**Plusieurs objets : le plus proche gagne.** Chaque {{rouge:rayon}} teste tous les objets et garde le plus petit t positif, devant l'{{or:œil}} : le premier objet rencontré cache les autres. Le sol du livre est une sphère énorme, la même formule sert pour tout.",
+        "**Plusieurs objets : le plus proche gagne.** Chaque {{rouge:rayon}} teste tous les objets et garde le plus petit t positif, devant l'{{or:œil}} : le premier objet rencontré cache les autres. Le sol est une sphère énorme, la même formule sert pour tout.",
       ],
       cases: [
         { title: 'La normale au point touché', worked: 'normalAt' },
@@ -76,10 +76,16 @@ export const step: StepModule = {
         "En 3D, la caméra, la sphère, le sol (qui dépasse du cadre) et des rayons qui s'arrêtent sur le premier objet rencontré, chacun de la couleur de la normale qu'il voit. Coche « Normales (peintes) » pour dessiner la normale à chaque point touché. Clique sur un pixel du rendu pour voir son rayon et sa normale.\n\nEn dessous, la coupe dans le plan vertical de la caméra : la sphère, le sol et le rayon étudié (réglage « Angle du rayon en coupe », dans Réglages en bas), avec t pour chaque objet, le gagnant et sa normale.",
       formulaSection: {
         expr: 't = (h − √(h² − a·c)) / a   avec   h = {{rouge:d}}·({{violet:C}} − {{or:œil}})   puis   P = {{or:œil}} + t·{{rouge:d}}   n = (P − {{violet:C}}) / {{vert:r}}   couleur = (n + 1) / 2',
-        read: "« À combien de pas le {{rouge:rayon}} touche-t-il, et de quel côté regarde la surface, là ? » Le plus petit t devant l'{{or:œil}}, le point P, puis la normale n, peinte en couleur.",
+        read: "« À combien de pas le {{rouge:rayon}} touche-t-il, et de quel côté regarde la surface ? » Le plus petit t devant l'{{or:œil}}, le point P, puis la normale n, peinte en couleur.",
         derivation: [
           { text: "L'équation de l'étape 3, avec ses trois nombres a, b, c. On cherche t, le nombre de pas jusqu'à la sphère.", math: 'a·t² + b·t + c = 0' },
-          { text: "La formule des solutions d'une équation du second degré : deux solutions, d'où le ±.", math: 't = (−b ± √(b² − 4·a·c)) / (2·a)' },
+          { text: "On veut isoler t, mais il apparaît deux fois (t² et t). On divise tout par a (a = {{rouge:d}}·{{rouge:d}}, jamais nul) pour que t² soit seul devant.", math: 't² + (b/a)·t + c/a = 0' },
+          { text: "On passe c/a de l'autre côté : à gauche, seulement les termes en t.", math: 't² + (b/a)·t = −c/a' },
+          { text: "Astuce : t² + (b/a)·t ressemble au début du carré (t + b/(2·a))² = t² + (b/a)·t + b²/(4·a²). Il manque b²/(4·a²) : on l'ajoute des deux côtés.", math: 't² + (b/a)·t + b²/(4·a²) = b²/(4·a²) − c/a' },
+          { text: "À gauche, c'est exactement ce carré : t n'apparaît plus qu'une fois.", math: '(t + b/(2·a))² = b²/(4·a²) − c/a' },
+          { text: "À droite, on met tout sur le même dénominateur 4·a² : c/a = 4·a·c/(4·a²). En haut apparaît b² − 4·a·c, le discriminant de l'étape 3.", math: '(t + b/(2·a))² = (b² − 4·a·c) / (4·a²)' },
+          { text: "On prend la racine carrée des deux côtés. Un carré a deux racines, une positive et une négative : d'où le ±. Et √(4·a²) = 2·a.", math: 't + b/(2·a) = ± √(b² − 4·a·c) / (2·a)' },
+          { text: "On passe b/(2·a) de l'autre côté : t est isolé. C'est la formule des solutions d'une équation du second degré.", math: 't = (−b ± √(b² − 4·a·c)) / (2·a)' },
           { text: 'b = −2·{{rouge:d}}·oc contient un −2 qui va se simplifier. On pose h = {{rouge:d}}·oc, donc b = −2·h, et on remplace b.', math: 't = (2·h ± √(4·h² − 4·a·c)) / (2·a)' },
           { text: 'Sous la racine, 4 est en facteur : √(4·(h² − a·c)) = 2·√(h² − a·c).', math: 't = (2·h ± 2·√(h² − a·c)) / (2·a)' },
           { text: 'Tout le haut a 2 en facteur, comme le bas : on simplifie par 2.', math: 't = (h ± √(h² − a·c)) / a' },
@@ -102,7 +108,7 @@ export const step: StepModule = {
           { sym: '(n + 1) / 2', name: 'ajouter un nombre à un vecteur', text: "On ajoute 1 à chaque composante, puis on divise chacune par 2 : le fit range de l'étape 2, trois fois (numpy le fait d'un coup, c'est le broadcasting)." },
         ],
         example:
-          "pixel (16, 11) : {{rouge:d}} = [0.25, −1.75, −4], oc = [0, 0, −10]. a = 19.13, h = 40, c = 75. h² − a·c = 165.6, √ = 12.87. t = (40 − 12.87) / 19.13 = 1.419 (la sortie serait à 2.764). P = [0.3546, −2.483, −5.674]. P − {{violet:C}} = [0.3546, −2.483, 4.326], n = [0.07093, −0.4965, 0.8651]. couleur = [0.5355, 0.2517, 0.9326] : un bleu violacé, la normale regarde surtout vers nous (z) et un peu vers le bas (y négatif).",
+          "pixel (16, 11) : {{rouge:d}} = [0.25, −1.75, −4], oc = [0, 0, −10]\n\na = 19.13, h = 40, c = 75\n\nh² − a·c = 165.6, √ = 12.87\n\nt = (40 − 12.87) / 19.13 = 1.419 (la sortie serait à 2.764)\n\nP = [0.3546, −2.483, −5.674]\n\nP − {{violet:C}} = [0.3546, −2.483, 4.326]\n\nn = [0.07093, −0.4965, 0.8651]\n\ncouleur = [0.5355, 0.2517, 0.9326] : un bleu violacé, la normale regarde surtout vers nous (z) et un peu vers le bas (y négatif).",
       },
       params: {
         sphereZ: 'Position de la sphère (z)',
@@ -113,11 +119,11 @@ export const step: StepModule = {
       },
     },
     en: {
-      title: 'Normals and multiple objects',
+      title: 'Normals and two spheres',
       ideas: [
         '**The normal: the vector that points outwards at the hit point.** On a sphere, it is the direction from the {{violet:centre}} to the point, scaled to length one. It says which way the surface faces: all the lighting, later, will depend on it.',
         '**To see a normal, we paint it.** Its three components can be negative, and a colour cannot: the same fit as in the Rays and camera step brings them into the range of a colour. That is the normal pass, the N AOV we write out in EXR.',
-        '**Several objects: the closest wins.** Each {{rouge:ray}} tests every object and keeps the smallest positive t, ahead of the {{or:eye}}: the first object met hides the others. The ground in the book is a huge sphere, the same formula serves for everything.',
+        '**Several objects: the closest wins.** Each {{rouge:ray}} tests every object and keeps the smallest positive t, ahead of the {{or:eye}}: the first object met hides the others. The ground is a huge sphere, the same formula serves for everything.',
       ],
       cases: [
         { title: 'The normal at the hit point', worked: 'normalAt' },
@@ -132,10 +138,16 @@ export const step: StepModule = {
         'In 3D, the camera, the sphere, the ground (which spills out of the frame) and rays that stop on the first object they meet, each in the colour of the normal it sees. Tick “Normals (painted)” to draw the normal at every hit point. Click a pixel in the render to see its ray and its normal.\n\nBelow, the section in the camera’s vertical plane: the sphere, the ground and the studied ray (setting “Section ray angle”, in Controls at the bottom), with t for each object, the winner and its normal.',
       formulaSection: {
         expr: 't = (h − √(h² − a·c)) / a   with   h = {{rouge:d}}·({{violet:C}} − {{or:eye}})   then   P = {{or:eye}} + t·{{rouge:d}}   n = (P − {{violet:C}}) / {{vert:r}}   colour = (n + 1) / 2',
-        read: '“How many steps until the {{rouge:ray}} hits, and which way does the surface face there?” The smallest t ahead of the {{or:eye}}, the point P, then the normal n, painted as a colour.',
+        read: '“How many steps until the {{rouge:ray}} hits, and which way does the surface face?” The smallest t ahead of the {{or:eye}}, the point P, then the normal n, painted as a colour.',
         derivation: [
           { text: 'The equation from step 3, with its three numbers a, b, c. We look for t, the number of steps to the sphere.', math: 'a·t² + b·t + c = 0' },
-          { text: 'The formula for the solutions of a quadratic equation: two solutions, hence the ±.', math: 't = (−b ± √(b² − 4·a·c)) / (2·a)' },
+          { text: 'We want to isolate t, but it appears twice (t² and t). Divide everything by a (a = {{rouge:d}}·{{rouge:d}}, never zero) so that t² stands alone in front.', math: 't² + (b/a)·t + c/a = 0' },
+          { text: 'Move c/a to the other side: on the left, only the terms in t.', math: 't² + (b/a)·t = −c/a' },
+          { text: 'Trick: t² + (b/a)·t looks like the start of the square (t + b/(2·a))² = t² + (b/a)·t + b²/(4·a²). b²/(4·a²) is missing: add it to both sides.', math: 't² + (b/a)·t + b²/(4·a²) = b²/(4·a²) − c/a' },
+          { text: 'On the left, this is exactly that square: t now appears only once.', math: '(t + b/(2·a))² = b²/(4·a²) − c/a' },
+          { text: 'On the right, put everything over the same denominator 4·a²: c/a = 4·a·c/(4·a²). On top appears b² − 4·a·c, the discriminant from step 3.', math: '(t + b/(2·a))² = (b² − 4·a·c) / (4·a²)' },
+          { text: 'Take the square root of both sides. A square has two roots, one positive and one negative: hence the ±. And √(4·a²) = 2·a.', math: 't + b/(2·a) = ± √(b² − 4·a·c) / (2·a)' },
+          { text: 'Move b/(2·a) to the other side: t is isolated. This is the formula for the solutions of a quadratic equation.', math: 't = (−b ± √(b² − 4·a·c)) / (2·a)' },
           { text: 'b = −2·{{rouge:d}}·oc contains a −2 that is about to cancel. Let h = {{rouge:d}}·oc, so b = −2·h, and replace b.', math: 't = (2·h ± √(4·h² − 4·a·c)) / (2·a)' },
           { text: 'Under the root, 4 is a common factor: √(4·(h² − a·c)) = 2·√(h² − a·c).', math: 't = (2·h ± 2·√(h² − a·c)) / (2·a)' },
           { text: 'The whole top has 2 as a factor, like the bottom: simplify by 2.', math: 't = (h ± √(h² − a·c)) / a' },
@@ -158,7 +170,7 @@ export const step: StepModule = {
           { sym: '(n + 1) / 2', name: 'adding a number to a vector', text: 'Add 1 to each component, then divide each by 2: the fit range from step 2, three times (numpy does it at once, that is broadcasting).' },
         ],
         example:
-          'pixel (16, 11): {{rouge:d}} = [0.25, −1.75, −4], oc = [0, 0, −10]. a = 19.13, h = 40, c = 75. h² − a·c = 165.6, √ = 12.87. t = (40 − 12.87) / 19.13 = 1.419 (the exit would be at 2.764). P = [0.3546, −2.483, −5.674]. P − {{violet:C}} = [0.3546, −2.483, 4.326], n = [0.07093, −0.4965, 0.8651]. colour = [0.5355, 0.2517, 0.9326]: a purplish blue, the normal mostly faces us (z) and a little downwards (negative y).',
+          'pixel (16, 11): {{rouge:d}} = [0.25, −1.75, −4], oc = [0, 0, −10]\n\na = 19.13, h = 40, c = 75\n\nh² − a·c = 165.6, √ = 12.87\n\nt = (40 − 12.87) / 19.13 = 1.419 (the exit would be at 2.764)\n\nP = [0.3546, −2.483, −5.674]\n\nP − {{violet:C}} = [0.3546, −2.483, 4.326]\n\nn = [0.07093, −0.4965, 0.8651]\n\ncolour = [0.5355, 0.2517, 0.9326]: a purplish blue, the normal mostly faces us (z) and a little downwards (negative y).',
       },
       params: {
         sphereZ: 'Sphere position (z)',

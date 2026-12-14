@@ -7,10 +7,24 @@
    */
   import type { Locale } from '../../steps/types';
   import { add, mul, n, v3, type V } from './rayPixel';
-  import { GROUND_CENTER, GROUND_RADIUS, type NormalCalc } from './normals';
+  import { GROUND_CENTER, GROUND_RADIUS, type NormalCalc, type SphereTest } from './normals';
   import { HOME, axesFor, fitProjection, mid, pointsOf, projector, rotator, tickEnd, tickFor } from './frame3d';
 
-  let { k, s, locale }: { k: number; s: NormalCalc; locale: Locale } = $props();
+  let {
+    k,
+    s,
+    obj,
+    ground = false,
+    locale,
+  }: {
+    k: number;
+    s: NormalCalc;
+    /** L'objet suivi par les lignes 1 à 4 : la sphère, ou le sol si c'est lui que le rayon touche. */
+    obj?: SphereTest;
+    /** Vrai si cet objet est le sol : son centre est très loin, on dessine le plan au point touché. */
+    ground?: boolean;
+    locale: Locale;
+  } = $props();
 
   const L = {
     fr: { hint: 'glisser pour tourner', miss: 'rate', entry: 'entrée', exit: 'sortie', sphere: 'sphère', ground: 'sol', wins: 'gagne', none: 'rien : le fond', len: 'longueur' },
@@ -35,7 +49,7 @@
   const R = $derived(rotator(rot));
 
   const ray = $derived(s.ray);
-  const sp = $derived(s.sphere);
+  const sp = $derived(obj ?? s.sphere);
   const at = (tt: number): V => add(ray.eye, mul(ray.dir, tt));
   // La sphère seule (lignes 1 à 4) : son entrée, son point P, sa normale.
   const tS = $derived(sp.t);
@@ -45,15 +59,16 @@
   const pG = $derived<V | null>(s.ground.t === null ? null : at(s.ground.t));
   const corners = $derived([ray.ul, add(ray.ul, ray.u), add(add(ray.ul, ray.u), ray.v), add(ray.ul, ray.v)] as V[]);
   const ball = $derived.by((): V[] => {
-    const r = sp.radius, c = sp.center;
+    const r = s.sphere.radius, c = s.sphere.center;
     return [[c[0] - r, c[1], c[2]], [c[0] + r, c[1], c[2]], [c[0], c[1] - r, c[2]], [c[0], c[1] + r, c[2]], [c[0], c[1], c[2] - r], [c[0], c[1], c[2] + r]];
   });
   // Ce que la vue doit contenir : l'œil et la sphère, plus les points de la ligne.
   const fit = $derived.by((): V[] => {
     const base: V[] = [ray.eye, ...ball];
     if (k >= 6 && pG) base.push(pG, add(pG, [0, -1.2, 0]));
+    if (ground && pS) base.push(pS, add(pS, [0, -1.2, 0]));
     if (k === 3 && pS && nS) base.push(add(pS, mul(nS, 2)));
-    if (k === 1 && tS !== null) base.push(at(sp.roots[1]));
+    if (k === 1 && tS !== null && !ground) base.push(at(sp.roots[1]));
     return base;
   });
   const legend = $derived.by((): [string, string][] => {
@@ -79,13 +94,20 @@
 
   const uid = $derived(`nsf${k}`);
   const eye = $derived(P(ray.eye));
+  // Le centre de l'objet suivi (hors cadre pour le sol) et la sphère de la scène, toujours dessinée.
   const C = $derived(P(sp.center));
-  const rad = $derived(sp.radius * proj.s);
+  const CS = $derived(P(s.sphere.center));
+  const radS = $derived(s.sphere.radius * proj.s);
+  // Un point à `px` pixels de a vers b : pour poser un libellé quand b est hors cadre.
+  const toward = (a: { x: number; y: number }, b: { x: number; y: number }, px: number) => {
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+    return { x: a.x + (dx / d) * px, y: a.y + (dy / d) * px };
+  };
   // Le sol : une sphère de rayon 1000, plate à cette échelle. On en dessine un carré autour du point touché,
   // à la hauteur de son sommet (centre + rayon).
   const groundY = GROUND_CENTER[1] + GROUND_RADIUS;
-  const ground = $derived.by((): V[] => {
-    const z = sp.center[2];
+  const groundQuad = $derived.by((): V[] => {
+    const z = s.sphere.center[2];
     return [[-12, groundY, 3], [12, groundY, 3], [12, groundY, z - 12], [-12, groundY, z - 12]];
   });
   // Le rayon dessiné jusqu'au point touché (ou jusqu'à t = 1.5 s'il rate), en pointillé au-delà.
@@ -120,7 +142,7 @@
 
   <g clip-path="url(#{uid}-clip)">
     <!-- Le sol : une sphère énorme, dont seul le bord passe dans le cadre -->
-    {#if k >= 6}<polygon class="ground" points={pts(ground)} />{/if}
+    {#if k >= 6 || ground}<polygon class="ground" points={pts(groundQuad)} />{/if}
     {#each axes as ax (ax.a)}
       {@const a0 = P(ax.at(ax.from))}
       {@const a1 = P(ax.at(ax.to))}
@@ -136,14 +158,15 @@
     {/each}
 
     <polygon class="vp faint" points={pts(corners)} />
-    <circle class="sphere" cx={C.x} cy={C.y} r={rad} />
+    <circle class="sphere" cx={CS.x} cy={CS.y} r={radS} />
     <circle class="dot violet" cx={C.x} cy={C.y} r="4" />
 
     {#if k === 0}
       <!-- oc et direction : les deux vecteurs dont on tire a, h et c -->
       {@const q = P(ray.center)}
       <line class="vec pale" x1={eye.x} y1={eye.y} x2={C.x} y2={C.y} marker-end="url(#{uid}-pale)" />
-      <text class="code pale" x={mid(eye, C).x} y={mid(eye, C).y + 14} text-anchor="middle">oc</text>
+      {@const ocLab = ground ? toward(eye, C, 44) : mid(eye, C)}
+      <text class="code pale" x={ocLab.x + (ground ? 12 : 0)} y={ocLab.y + 14} text-anchor="middle">oc</text>
       <line class="vec red thick" x1={eye.x} y1={eye.y} x2={q.x} y2={q.y} marker-end="url(#{uid}-red)" />
       <text class="code red" x={mid(eye, q).x} y={mid(eye, q).y + 24} text-anchor="middle">direction</text>
     {:else if k === 1}
@@ -173,7 +196,8 @@
       {#if pP && nEnd}
         <line class="ray" x1={eye.x} y1={eye.y} x2={pP.x} y2={pP.y} />
         <line class="vec vert" x1={C.x} y1={C.y} x2={pP.x} y2={pP.y} marker-end="url(#{uid}-vert)" />
-        <text class="code vert" x={mid(C, pP).x + 8} y={mid(C, pP).y + 4}>P − center</text>
+        {@const pcLab = ground ? toward(pP, C, 30) : mid(C, pP)}
+        <text class="code vert" x={pcLab.x + 8} y={pcLab.y + 4}>P − center</text>
         <line class="vec red thick" x1={pP.x} y1={pP.y} x2={nEnd.x} y2={nEnd.y} marker-end="url(#{uid}-red)" />
         <text class="code red" x={nEnd.x + 6} y={nEnd.y - 6}>n</text>
         <circle class="dot red" cx={pP.x} cy={pP.y} r="5" />

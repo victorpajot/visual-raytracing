@@ -1,5 +1,5 @@
-#fr Étape 4 : les normales, et plusieurs objets. Où le rayon touche-t-il, et de quel côté regarde la surface ?
-#en Step 4: normals, and several objects. Where does the ray hit, and which way does the surface face?
+#fr Étape 4 : les normales, et deux sphères. Où le rayon touche-t-il, et de quel côté regarde la surface ?
+#en Step 4: normals, and two spheres. Where does the ray hit, and which way does the surface face?
 import numpy as np
 
 # @reprise 2

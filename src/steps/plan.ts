@@ -48,7 +48,7 @@ export const plan: PlannedStep[] = [
   {
     order: 104,
     chapters: '6, 7',
-    title: { fr: 'Normales et plusieurs objets', en: 'Normals and multiple objects' },
+    title: { fr: 'Normales et deux sphères', en: 'Normals and two spheres' },
     teaser: {
       fr: "La passe de normales qu'on connaît en AOV, calculée à la main, et le hit le plus proche qui gagne.",
       en: 'The normal pass we know as an AOV, computed by hand, and the closest hit that wins.',

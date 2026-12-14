@@ -14,7 +14,9 @@ export const step: StepModule = {
     { id: 'spp', kind: 'range', min: 1, max: 256, step: 1, default: 4, scale: 'log', primary: true },
     { id: 'width', kind: 'range', min: 1, max: 400, step: 1, default: 32 },
     { id: 'rays', kind: 'range', min: 0, max: 24, step: 1, default: 12, tabs: ['backstage'] },
-    { id: 'rayAngle', kind: 'range', min: -45, max: 45, step: 0.5, default: -15, tabs: ['backstage'] },
+    // 27° : le rayon étudié entre près du haut de la sphère (silhouette à 30°) et traverse la ligne de pixels du bord,
+    // dont les N rayons au hasard voient les uns la sphère, les autres le fond.
+    { id: 'rayAngle', kind: 'range', min: -45, max: 45, step: 0.5, default: 27, tabs: ['backstage'] },
   ],
   // La scène et la caméra de l'étape 4 (sphère + sol, normales peintes). Nouveau : N rayons par pixel,
   // chacun vers un point au hasard du carré du pixel (jitter), et la couleur du pixel est leur moyenne.
@@ -71,7 +73,7 @@ export const step: StepModule = {
       render:
         "Le rendu de l'étape 4, avec plusieurs {{rouge:rayons}} par pixel : regarde le bord de la sphère et l'horizon du sol. À 1 sample, un seul {{rouge:rayon}} tiré au hasard dans chaque pixel : le bord est cassé et grésille. À 4, puis 16, il s'adoucit et se stabilise. Le bandeau sous l'image compte les samples.{{livre:Image 6 du chapitre 8 : le bord avant et après l'antialiasing, à 100 samples.}}",
       backstage:
-        "En 3D, la caméra, la sphère, le sol et des {{rouge:rayons}} lancés par le centre des pixels, chacun de la couleur de la {{turquoise:normale}} qu'il voit. Clique sur un pixel du rendu : l'inspecteur liste ses N samples, ce que chacun a vu et sa couleur, puis leur moyenne, la couleur du pixel.\n\nEn dessous, la coupe dans le plan vertical de la caméra, comme à l'étape 4.",
+        "En 3D, la caméra, la sphère, le sol et des {{rouge:rayons}} lancés par le centre des pixels, chacun de la couleur de la {{turquoise:normale}} qu'il voit. Clique sur un pixel du rendu : ses N {{rouge:rayons}}, tirés au hasard dans le carré du pixel, partent en éventail, chacun de la couleur de ce qu'il voit ; l'inspecteur les liste un par un, puis donne leur moyenne, la couleur du pixel.\n\nEn dessous, la coupe dans le plan vertical de la caméra : le {{rouge:rayon}} étudié (réglage « Angle du {{rouge:rayon}} en coupe ») et, autour de lui, les N {{rouge:rayons}} du pixel qu'il traverse, chacun de la couleur de ce qu'il voit.",
       formulaSection: {
         expr: 'pixel_color = (color_0 + … + color_N−1) / N   avec, pour chaque {{rouge:rayon}} s :   offset_x = random() − 0.5   offset_y = random() − 0.5   pixel_sample = pixel_center + offset_x · pixel_delta_u + offset_y · pixel_delta_v   {{rouge:direction}} = pixel_sample − {{or:œil}}   color_s = ce que voit le {{rouge:rayon}}',
         read: "« Quelle couleur pour un pixel qui voit plusieurs choses ? » N {{rouge:rayons}} tirés au hasard dans le carré du pixel, chacun rapporte une couleur ; le pixel prend la moyenne.",
@@ -115,7 +117,7 @@ export const step: StepModule = {
       render:
         'The render of step 4, with several {{rouge:rays}} per pixel: look at the edge of the sphere and the horizon of the ground. At 1 sample, a single {{rouge:ray}} drawn at random in each pixel: the edge is broken and crackles. At 4, then 16, it softens and settles. The strip under the image counts the samples.{{livre:Image 6 of chapter 8: the edge before and after antialiasing, at 100 samples.}}',
       backstage:
-        'In 3D, the camera, the sphere, the ground and {{rouge:rays}} cast through the centre of the pixels, each in the colour of the {{turquoise:normal}} it sees. Click a pixel in the render: the inspector lists its N samples, what each one saw and its colour, then their mean, the colour of the pixel.\n\nBelow, the section in the camera’s vertical plane, as in step 4.',
+        'In 3D, the camera, the sphere, the ground and {{rouge:rays}} cast through the centre of the pixels, each in the colour of the {{turquoise:normal}} it sees. Click a pixel in the render: its N {{rouge:rays}}, drawn at random inside the pixel’s square, fan out, each in the colour of what it sees; the inspector lists them one by one, then gives their mean, the colour of the pixel.\n\nBelow, the section in the camera’s vertical plane: the studied {{rouge:ray}} (setting “Section {{rouge:ray}} angle”) and, around it, the N {{rouge:rays}} of the pixel it goes through, each in the colour of what it sees.',
       formulaSection: {
         expr: 'pixel_color = (color_0 + … + color_N−1) / N   with, for each {{rouge:ray}} s:   offset_x = random() − 0.5   offset_y = random() − 0.5   pixel_sample = pixel_center + offset_x · pixel_delta_u + offset_y · pixel_delta_v   {{rouge:direction}} = pixel_sample − {{or:eye}}   color_s = what the {{rouge:ray}} sees',
         read: '“Which colour for a pixel that sees several things?” N {{rouge:rays}} drawn at random inside the pixel’s square, each brings back a colour; the pixel takes the mean.',

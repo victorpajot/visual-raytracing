@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Locale } from '../steps/types';
   import { planEntries, type PlanEntry } from '../steps/plan';
-  import { navigate, routeUrl } from './router.svelte';
+  import { navigate, routeUrl, OPERATIONS } from './router.svelte';
   import { uiText } from './i18n.svelte';
 
   let { locale }: { locale: Locale } = $props();
@@ -30,6 +30,8 @@
       tocTitle: 'Sommaire',
       tocLead: '12 étapes pour les 14 chapitres du tome 1. Les étapes grisées arrivent bientôt.',
       chapters: 'chap.',
+      opsLead: 'Produit scalaire, fit range, mélange… toutes les opérations du parcours, en une page, avec un exemple chiffré et le mot employé en production. Chaque leçon y renvoie.',
+      opsLink: 'Voir les opérations',
       footer:
         "Projet open source, dans le domaine public (CC0) comme le livre. Code sur <a href=\"" +
         REPO_URL +
@@ -54,6 +56,8 @@
       tocTitle: 'Contents',
       tocLead: '12 steps covering the 14 chapters of volume 1. Greyed-out steps are coming soon.',
       chapters: 'ch.',
+      opsLead: 'Dot product, fit range, mix… every operation of the course, on one page, with a worked number and the word used in production. Each lesson links to it.',
+      opsLink: 'See the operations',
       footer:
         'Open source project, in the public domain (CC0) like the book. Code on <a href="' + REPO_URL + '">GitHub</a>.',
     },
@@ -70,6 +74,10 @@
     if (!e.step) return;
     ev.preventDefault();
     navigate({ stepId: e.step.id });
+  }
+  function openOps(ev: MouseEvent) {
+    ev.preventDefault();
+    navigate({ stepId: OPERATIONS });
   }
 </script>
 
@@ -126,6 +134,13 @@
         </li>
       {/each}
     </ol>
+  </section>
+
+  <!-- La page des opérations : le lexique de tout le parcours (Victor, 2026-12-14). -->
+  <section>
+    <h2>{t('operationsTitle')}</h2>
+    <p class="dim">{tx.opsLead}</p>
+    <p><a class="btn" href={routeUrl(locale, OPERATIONS)} onclick={openOps}>{tx.opsLink} →</a></p>
   </section>
 
   <!-- eslint-disable-next-line svelte/no-at-html-tags -- texte statique -->

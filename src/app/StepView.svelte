@@ -184,7 +184,7 @@
             {#if isOpen('f.terms')}
               <dl>
                 {#each f.terms as term, n (n)}
-                  <div class="term"><dt><span class="sym"><Prose text={term.sym} /></span><span class="name">{term.name}</span></dt><dd><Prose text={term.text} /></dd></div>
+                  <div class="term"><dt><span class="sym"><Prose text={term.sym} /></span><span class="name"><Prose text={term.name} inline /></span></dt><dd><Prose text={term.text} /></dd></div>
                 {/each}
               </dl>
             {/if}
@@ -198,7 +198,7 @@
                   {#each f.ops as ref, n (n)}
                     {@const op = findOperation(ref.op)}
                     {@const ot = op.texts[locale]}
-                    <div class="term"><dt><span class="sym"><Prose text={ref.sym ?? ot.sym} /></span><span class="name">{ot.name}</span></dt><dd><Prose text={ref.text ?? ot.what} /> <a class="op-link" href={opsUrl(ref.op)} onclick={(e) => goOps(e, ref.op)}>{t('operations')} ›</a></dd></div>
+                    <div class="term"><dt><span class="sym"><Prose text={ref.sym ?? ot.sym} /></span><span class="name"><Prose text={ot.name} inline /></span></dt><dd><Prose text={ref.text ?? ot.what} /> <a class="op-link" href={opsUrl(ref.op)} onclick={(e) => goOps(e, ref.op)}>{t('operations')} ›</a></dd></div>
                   {/each}
                 </dl>
                 <p class="ops-all"><a href={opsUrl()} onclick={(e) => goOps(e)}>{t('opsAll')} ›</a></p>

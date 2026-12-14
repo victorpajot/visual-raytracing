@@ -4,6 +4,8 @@
    * colorée par la règle du livre (r = i / (largeur − 1), g = j / (hauteur − 1)).
    * Le pixel en haut à droite est détaillé : image[0][5] = [1.0, 0.0, 0.0].
    */
+  import { plainText } from '../proseText';
+  import Prose from '../Prose.svelte';
   import type { Locale } from '../../steps/types';
 
   let { locale }: { locale: Locale } = $props();
@@ -22,7 +24,7 @@
 </script>
 
 <figure>
-  <svg viewBox="0 0 {X0 + W * C + 190} {Y0 + H * C + 12}" role="img" aria-label={tx.caption}>
+  <svg viewBox="0 0 {X0 + W * C + 190} {Y0 + H * C + 12}" role="img" aria-label={plainText(tx.caption)}>
     <text class="axis" x={X0} y="16">{tx.cols}</text>
     <text class="axis" x="8" y={Y0 - 12}>{tx.rows}</text>
     {#each Array(W) as _, i (i)}<text class="num" x={X0 + i * C + C / 2} y={Y0 - 10} text-anchor="middle">{i}</text>{/each}
@@ -40,7 +42,7 @@
     <text class="code" x={X0 + W * C + 28} y={Y0 + C / 2 - 8}>{tx.pixel}</text>
     <text class="code val" x={X0 + W * C + 28} y={Y0 + C / 2 + 14}>[<tspan class="r">{fmt(1)}</tspan>, <tspan class="g">{fmt(0)}</tspan>, <tspan class="b">{fmt(0)}</tspan>]</text>
   </svg>
-  <figcaption>{tx.caption}</figcaption>
+  <figcaption><Prose text={tx.caption} inline /></figcaption>
 </figure>
 
 <style>

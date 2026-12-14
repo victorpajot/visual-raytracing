@@ -6,6 +6,7 @@
    *  - closest : t pour la sphère et pour le sol, le plus petit gagne.
    * Mêmes noms que python/etapes/04_normales.py, un petit schéma par ligne.
    */
+  import { plainText } from '../proseText';
   import type { Locale, ParamValues } from '../../steps/types';
   import { n, v3, cssColor } from './rayPixel';
   import { normalHit, GROUND_CENTER, GROUND_RADIUS } from './normals';
@@ -38,35 +39,35 @@
     fr: {
       intro: (w: number, h: number) => `Image de ${w} × ${h} pixels. Clique une case pour choisir le pixel.`,
       steps: [
-        ["Repris de l'étape 3 : {{orange:oc}}, a, h et c", 'Les mêmes nombres, avec h = direction · {{orange:oc}} à la place de b (b = −2 × h).'],
-        ['t : le nombre de pas jusqu’au point touché', "La plus petite des deux solutions, l'entrée, si elle est devant l'{{or:œil}}."],
+        ["Repris de l'étape 3 : {{orange:oc}}, a, h et c", 'Les mêmes nombres, avec h = {{rouge:direction}} · {{orange:oc}} à la place de b (b = −2 × h).'],
+        ['{{lime:t}} : le nombre de pas jusqu’au point touché', "La plus petite des deux solutions, l'entrée, si elle est devant l'{{or:œil}}."],
         ['{{rose:P}} : le point touché', "{{lime:t}} pas le long du {{rouge:rayon}}, comme {{rose:P(t)}} à l'étape 2."],
         ['{{turquoise:n}} : la normale', 'Le vecteur du {{violet:centre}} à {{rose:P}} a pour longueur {{vert:r}} : divisé par {{vert:r}}, il a pour longueur 1.'],
-        ['Les trois composantes de n', 'Trois nombres entre −1 et 1 : vers la droite (x), vers le haut (y), vers toi (z).'],
+        ['Les trois composantes de {{turquoise:n}}', 'Trois nombres entre −1 et 1 : vers la droite (x), vers le haut (y), vers toi (z).'],
         ['Le fit, composante par composante', 'Chacune passe de −1..1 à 0..1 : x fait le rouge, y le vert, z le bleu.'],
-        ['t pour chaque objet', 'Le même calcul pour la sphère et pour le sol, chacun avec son centre et son rayon.'],
-        ['Le plus proche gagne', 'Le plus petit {{lime:t}} positif : cet objet cache l’autre, sa normale fait la couleur.'],
+        ['{{lime:t}} pour chaque objet', 'Le même calcul pour la sphère et pour le sol, chacun avec son {{violet:centre}} et son {{vert:rayon}}.'],
+        ['Le plus proche gagne', 'Le plus petit {{lime:t}} positif : cet objet cache l’autre, sa {{turquoise:normale}} fait la couleur.'],
       ],
       col: 'i (colonne)', row: 'j (ligne)', goto: 'Voir le calcul, ligne', chosen: 'pixel choisi',
       key: 'Code couleur', keys: ['œil', 'capteur', 'résultat de la ligne', 'pas intermédiaires', 'centre', 'rayon de la sphère'],
-      caption: "Le capteur vu de face, depuis l'œil : chaque pixel peint avec la normale qu'il voit (ou le fond).",
+      caption: "Le {{ciel:capteur}} vu de face, depuis l'{{or:œil}} : chaque pixel peint avec la {{turquoise:normale}} qu'il voit (ou le fond).",
       miss: 'rate', sphere: 'la sphère', ground: 'le sol', none: 'rien : le fond', length: 'longueur de n',
     },
     en: {
       intro: (w: number, h: number) => `Image of ${w} × ${h} pixels. Click a cell to pick the pixel.`,
       steps: [
-        ['Reused from step 3: {{orange:oc}}, a, h and c', 'The same numbers, with h = direction · {{orange:oc}} instead of b (b = −2 × h).'],
-        ['t: the number of steps to the hit point', 'The smaller of the two solutions, the entry, if it is ahead of the {{or:eye}}.'],
+        ['Reused from step 3: {{orange:oc}}, a, h and c', 'The same numbers, with h = {{rouge:direction}} · {{orange:oc}} instead of b (b = −2 × h).'],
+        ['{{lime:t}}: the number of steps to the hit point', 'The smaller of the two solutions, the entry, if it is ahead of the {{or:eye}}.'],
         ['{{rose:P}}: the hit point', 't steps along the {{rouge:ray}}, like {{rose:P(t)}} in step 2.'],
         ['{{turquoise:n}}: the normal', 'The vector from the {{violet:centre}} to {{rose:P}} has length {{vert:r}}: divided by {{vert:r}}, it has length 1.'],
-        ['The three components of n', 'Three numbers between −1 and 1: to the right (x), up (y), towards you (z).'],
+        ['The three components of {{turquoise:n}}', 'Three numbers between −1 and 1: to the right (x), up (y), towards you (z).'],
         ['The fit, component by component', 'Each goes from −1..1 to 0..1: x makes red, y green, z blue.'],
-        ['t for each object', 'The same computation for the sphere and for the ground, each with its centre and radius.'],
-        ['The closest wins', 'The smallest positive {{lime:t}}: that object hides the other, its normal makes the colour.'],
+        ['{{lime:t}} for each object', 'The same computation for the sphere and for the ground, each with its {{violet:centre}} and {{vert:radius}}.'],
+        ['The closest wins', 'The smallest positive {{lime:t}}: that object hides the other, its {{turquoise:normal}} makes the colour.'],
       ],
       col: 'i (column)', row: 'j (row)', goto: 'See the computation, line', chosen: 'chosen pixel',
       key: 'Colour code', keys: ['eye', 'sensor', 'result of the line', 'intermediate steps', 'centre', 'sphere radius'],
-      caption: 'The sensor seen from the front, from the eye: each pixel painted with the normal it sees (or the background).',
+      caption: 'The {{ciel:sensor}} seen from the front, from the {{or:eye}}: each pixel painted with the {{turquoise:normal}} it sees (or the background).',
       miss: 'misses', sphere: 'the sphere', ground: 'the ground', none: 'nothing: the background', length: 'length of n',
     },
   };
@@ -213,7 +214,7 @@
   </div>
 
   <figure>
-    <svg viewBox="0 0 640 {Y0 + H + 40}" role="img" aria-label={tx.caption}>
+    <svg viewBox="0 0 640 {Y0 + H + 40}" role="img" aria-label={plainText(tx.caption)}>
       {#each cells as row, r (r)}
         {#each row as fill, k (k)}
           {@const on = real && r === c.j && k === c.i}
@@ -225,7 +226,7 @@
       {#if real}<circle class="sel" cx={sel.x} cy={sel.y} r={Math.min(6, CW * 0.4)} />{/if}
       {#if real}<text class="code r" x={X0 + W} y={Y0 + H + 26} text-anchor="end">{tx.chosen} ({c.i}, {c.j})</text>{/if}
     </svg>
-    <figcaption>{tx.caption}</figcaption>
+    <figcaption><Prose text={tx.caption} inline /></figcaption>
   </figure>
 
   <section class="part">

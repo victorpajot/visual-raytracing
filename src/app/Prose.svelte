@@ -6,7 +6,8 @@
    * le même que dans les schémas), aussi dans le gras.
    * {{livre:…}} : une note sur le livre, cachée derrière un astérisque cliquable pour alléger la lecture (Victor, PR 56).
    */
-  let { text }: { text: string } = $props();
+  /** `inline` : des <span> au lieu de <p> (légende de schéma, relevé), pour un texte d'un seul paragraphe. */
+  let { text, inline = false }: { text: string; inline?: boolean } = $props();
   type Part =
     | { kind: 'text' | 'code'; text: string }
     | { kind: 'strong'; parts: Part[] }
@@ -46,12 +47,12 @@
   });
 </script>
 
-{#snippet inline(parts: Part[])}
-  {#each parts as part, k (k)}{#if part.kind === 'code'}<code>{part.text}</code>{:else if part.kind === 'strong'}<strong>{@render inline(part.parts)}</strong>{:else if part.kind === 'color'}<span class="k {part.color}">{part.text}</span>{:else if part.kind === 'note'}<span class="note"><span class="note-mark" role="button" tabindex="0" aria-label="Note" aria-expanded={!!openNotes[part.id]} onclick={() => (openNotes[part.id] = !openNotes[part.id])} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNotes[part.id] = !openNotes[part.id]; } }}>*</span>{#if openNotes[part.id]}<span class="note-text">{part.text}</span>{/if}</span>{:else if part.kind === 'link'}<a href={part.href} target="_blank" rel="noopener">{part.text}</a>{:else}{part.text}{/if}{/each}
+{#snippet run(parts: Part[])}
+  {#each parts as part, k (k)}{#if part.kind === 'code'}<code>{part.text}</code>{:else if part.kind === 'strong'}<strong>{@render run(part.parts)}</strong>{:else if part.kind === 'color'}<span class="k {part.color}">{part.text}</span>{:else if part.kind === 'note'}<span class="note"><span class="note-mark" role="button" tabindex="0" aria-label="Note" aria-expanded={!!openNotes[part.id]} onclick={() => (openNotes[part.id] = !openNotes[part.id])} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNotes[part.id] = !openNotes[part.id]; } }}>*</span>{#if openNotes[part.id]}<span class="note-text">{part.text}</span>{/if}</span>{:else if part.kind === 'link'}<a href={part.href} target="_blank" rel="noopener">{part.text}</a>{:else}{part.text}{/if}{/each}
 {/snippet}
 
 {#each paragraphs as parts, n (n)}
-  <p>{@render inline(parts)}</p>
+  {#if inline}<span>{@render run(parts)}</span>{:else}<p>{@render run(parts)}</p>{/if}
 {/each}
 
 <style>

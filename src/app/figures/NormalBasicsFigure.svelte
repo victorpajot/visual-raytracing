@@ -5,12 +5,15 @@
    * de C à P (longueur r, en vert), puis n, la même direction ramenée à la longueur 1.
    * Chaque normale est dessinée de la couleur qu'elle aura une fois peinte (idée suivante).
    */
+  import Tspans from './Tspans.svelte';
+  import { plainText } from '../proseText';
+  import Prose from '../Prose.svelte';
   import type { Locale } from '../../steps/types';
 
   let { locale }: { locale: Locale } = $props();
   const L = {
-    fr: { center: 'centre C', radius: 'P − C, longueur r', normal: 'n, longueur 1', caption: 'La normale n = (P − C) / r : la direction de C vers P, ramenée à la longueur 1. Chaque normale est dessinée de la couleur qu’elle aura une fois peinte.' },
-    en: { center: 'centre C', radius: 'P − C, length r', normal: 'n, length 1', caption: 'The normal n = (P − C) / r: the direction from C to P, scaled to length 1. Each normal is drawn in the colour it will get once painted.' },
+    fr: { center: 'centre C', radius: '{{rose:P}} − {{violet:C}}, longueur {{vert:r}}', normal: '{{turquoise:n}}, longueur 1', caption: 'La normale {{turquoise:n}} = ({{rose:P}} − {{violet:C}}) / {{vert:r}} : la direction de {{violet:C}} vers {{rose:P}}, ramenée à la longueur 1. Chaque normale est dessinée de la couleur qu’elle aura une fois peinte.' },
+    en: { center: 'centre C', radius: '{{rose:P}} − {{violet:C}}, length {{vert:r}}', normal: '{{turquoise:n}}, length 1', caption: 'The normal {{turquoise:n}} = ({{rose:P}} − {{violet:C}}) / {{vert:r}}: the direction from {{violet:C}} to {{rose:P}}, scaled to length 1. Each normal is drawn in the colour it will get once painted.' },
   };
   const tx = $derived(L[locale]);
 
@@ -38,7 +41,7 @@
 </script>
 
 <figure>
-  <svg viewBox="0 0 400 276" role="img" aria-label={tx.caption}>
+  <svg viewBox="0 0 400 276" role="img" aria-label={plainText(tx.caption)}>
     <defs>
       <radialGradient id="nbf-shade" cx="38%" cy="32%" r="70%">
         <stop offset="0" stop-color="var(--texte)" stop-opacity="0.28" />
@@ -60,15 +63,15 @@
     {/each}
     <!-- la normale en détail : de C à P, puis n -->
     <line x1={C.x} y1={C.y} x2={P.x} y2={P.y} class="radius" marker-end="url(#nbf-vert)" />
-    <text x={(C.x + P.x) / 2 - 6} y={(C.y + P.y) / 2 + 17} text-anchor="end" class="label vert">{tx.radius}</text>
+    <text x={(C.x + P.x) / 2 - 6} y={(C.y + P.y) / 2 + 17} text-anchor="end" class="label vert"><Tspans text={tx.radius} /></text>
     <line x1={P.x} y1={P.y} x2={N.x} y2={N.y} class="normal main" style:stroke={paint(MAIN)} marker-end="url(#nbf-m{MAIN})" />
     <circle cx={P.x} cy={P.y} r="4.5" class="on-surface" />
-    <text x={P.x + 8} y={P.y - 4} class="label">P</text>
-    <text x={N.x} y={N.y - 10} text-anchor="middle" class="label" style:fill={paint(MAIN)}>{tx.normal}</text>
+    <text x={P.x + 8} y={P.y - 4} class="label"><Tspans text={'{{rose:P}}'} /></text>
+    <text x={N.x} y={N.y - 10} text-anchor="middle" class="label" style:fill={paint(MAIN)}><Tspans text={tx.normal} /></text>
     <circle cx={C.x} cy={C.y} r="6" class="center" />
     <text x={C.x} y={C.y + 24} text-anchor="middle" class="label violet">{tx.center}</text>
   </svg>
-  <figcaption>{tx.caption}</figcaption>
+  <figcaption><Prose text={tx.caption} inline /></figcaption>
 </figure>
 
 <style>

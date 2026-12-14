@@ -5,19 +5,21 @@
    * Direction d = [0, 2, −4] (le pixel à mi-hauteur du capteur, focale 4), sphère C = [0, 0, −10], r = 5 :
    * le rayon entre à t = 1,5 et ressort à t = 2,5, deux valeurs rondes.
    */
+  import { plainText } from '../proseText';
+  import Prose from '../Prose.svelte';
   import type { Locale } from '../../steps/types';
 
   let { locale }: { locale: Locale } = $props();
   const L = {
     fr: {
-      eye: 'œil', sensor: 'capteur', dist: 'distance à C', outside: '> r : dehors', on: '= r : sur la sphère, le rayon la touche', inside: '< r : dedans',
+      eye: 'œil', sensor: 'capteur', dist: 'distance à {{violet:C}}', outside: '> {{vert:r}} : dehors', on: '= {{vert:r}} : sur la sphère, le {{rouge:rayon}} la touche', inside: '< {{vert:r}} : dedans',
       entry: 'entrée', exit: 'sortie',
-      caption: 'Fais glisser t : entrée à t = 1,5, sortie à t = 2,5.',
+      caption: 'Fais glisser {{lime:t}} : entrée à {{lime:t}} = 1,5, sortie à {{lime:t}} = 2,5.',
     },
     en: {
-      eye: 'eye', sensor: 'sensor', dist: 'distance to C', outside: '> r: outside', on: '= r: on the sphere, the ray hits it', inside: '< r: inside',
+      eye: 'eye', sensor: 'sensor', dist: 'distance to {{violet:C}}', outside: '> {{vert:r}}: outside', on: '= {{vert:r}}: on the sphere, the {{rouge:ray}} hits it', inside: '< {{vert:r}}: inside',
       entry: 'entry', exit: 'exit',
-      caption: 'Drag t: in at t = 1.5, out at t = 2.5.',
+      caption: 'Drag {{lime:t}}: in at {{lime:t}} = 1.5, out at {{lime:t}} = 2.5.',
     },
   };
   const tx = $derived(L[locale]);
@@ -50,7 +52,7 @@
 </script>
 
 <figure>
-  <svg viewBox="0 0 640 356" role="img" aria-label={tx.caption}>
+  <svg viewBox="0 0 640 356" role="img" aria-label={plainText(tx.caption)}>
     <line class="axis" x1="0" y1={O.y} x2="640" y2={O.y} />
     <line class="sensor" x1={X(-4)} y1={Y(4)} x2={X(-4)} y2={Y(-4)} />
     <text class="label ciel" x={X(-4)} y={Y(-4) + 18} text-anchor="middle">{tx.sensor}</text>
@@ -77,11 +79,11 @@
     <button type="button" onclick={() => (t = 2.5)}>{tx.exit} (t = 2.5)</button>
   </div>
   <p class="readout mono">
-    <span>P(t) = [0, {f(P.y)}, {f(P.z)}]</span>
-    <span>{tx.dist} = {f(dist)}</span>
-    <strong class:vert={where === 'on'}>{tx[where]}</strong>
+    <span><span class="rose">P(t)</span> = [0, {f(P.y)}, {f(P.z)}]</span>
+    <span><Prose text={tx.dist} inline /> = {f(dist)}</span>
+    <strong class:vert={where === 'on'}><Prose text={tx[where]} inline /></strong>
   </p>
-  <figcaption>{tx.caption}</figcaption>
+  <figcaption><Prose text={tx.caption} inline /></figcaption>
 </figure>
 
 <style>
@@ -114,6 +116,7 @@
   .mono { font-family: var(--font-mono); font-size: 0.9rem; white-space: nowrap; color: var(--lime); }
   .readout { margin: 6px 0 0; display: flex; gap: 16px; flex-wrap: wrap; color: var(--text-dim); }
   .readout strong { color: var(--text-dim); font-weight: 600; }
+  .readout .rose { color: var(--rose); font-weight: 600; }
   .readout strong.vert { color: var(--vert); font-weight: 700; }
   figcaption { margin-top: 6px; color: var(--text-dim); font-size: 0.85rem; }
   @media (max-width: 800px) {

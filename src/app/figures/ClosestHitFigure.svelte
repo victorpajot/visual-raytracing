@@ -5,6 +5,8 @@
    * le rayon ; pour chaque objet on calcule t, et le plus petit t positif gagne.
    * Même convention que les leçons : direction = de l'œil au capteur, t = 1 sur le capteur.
    */
+  import { plainText } from '../proseText';
+  import Prose from '../Prose.svelte';
   import type { Locale } from '../../steps/types';
   import { testSphere, GROUND_CENTER, GROUND_RADIUS } from './normals';
   import { SPHERE_RADIUS, SPHERE_Z } from './sphereHit';
@@ -14,11 +16,11 @@
   const L = {
     fr: {
       eye: 'œil', sensor: 'capteur', sphere: 'sphère', ground: 'sol', angle: 'angle du rayon', miss: 'rate', wins: 'gagne', none: 'rien : le fond',
-      caption: "Fais glisser l'angle : pour chaque objet, t ; le plus petit t positif gagne, l'autre point reste caché derrière.",
+      caption: "Fais glisser l'angle : pour chaque objet, {{lime:t}} ; le plus petit {{lime:t}} positif gagne, l'autre point reste caché derrière.",
     },
     en: {
       eye: 'eye', sensor: 'sensor', sphere: 'sphere', ground: 'ground', angle: 'ray angle', miss: 'misses', wins: 'wins', none: 'nothing: the background',
-      caption: 'Drag the angle: for each object, t; the smallest positive t wins, the other point stays hidden behind.',
+      caption: 'Drag the angle: for each object, {{lime:t}}; the smallest positive {{lime:t}} wins, the other point stays hidden behind.',
     },
   };
   const tx = $derived(L[locale]);
@@ -47,7 +49,7 @@
 </script>
 
 <figure>
-  <svg viewBox="0 0 640 300" role="img" aria-label={tx.caption}>
+  <svg viewBox="0 0 640 300" role="img" aria-label={plainText(tx.caption)}>
     <!-- le sol : une sphère de rayon 1000, dont seul le dessus passe dans le cadre -->
     <circle cx={X(GROUND_CENTER[2])} cy={Y(GROUND_CENTER[1])} r={GROUND_RADIUS * S} class="ground" />
     <text x="12" y={Y(-5) + 22} class="label vert">{tx.ground}</text>
@@ -84,7 +86,7 @@
     <span>{tx.ground}{locale === 'fr' ? ' : ' : ': '}<strong class:red={winner === 1}>{gnd.t === null ? tx.miss : `t = ${f(gnd.t)}`}</strong></span>
     <span>→ <strong class="red">{winner === 0 ? `${tx.sphere} ${tx.wins}` : winner === 1 ? `${tx.ground} ${tx.wins}` : tx.none}</strong></span>
   </p>
-  <figcaption>{tx.caption}</figcaption>
+  <figcaption><Prose text={tx.caption} inline /></figcaption>
 </figure>
 
 <style>

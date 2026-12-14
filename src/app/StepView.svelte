@@ -95,6 +95,8 @@
   const tabs = $derived(tabsOf(step));
   // L'onglet courant vient de l'en-tête (menu « Étape ») ; repli sur le premier s'il n'existe pas ici.
   const tab = $derived<Tab>(tabs.includes(lesson.tab) ? lesson.tab : 'concept');
+  // Les cas pratiques chiffrés ont leur propre onglet ; sinon ils restent sous la formule, dans Concept.
+  const practiceTab = $derived(tabs.includes('practice'));
   // Familles de rayons affichées dans la vue 3D. Rebonds et ciel n'existent qu'en path tracing.
   let layers = $state({ camera: true, bounces: false, sky: false, normals: false });
   const hasPaths = $derived((scene.render.integrator ?? 'path') === 'path');
@@ -137,6 +139,33 @@
 
 {#snippet fold(key: string, label: string)}
   <button class="fold" aria-expanded={isOpen(key)} onclick={() => toggle(key)}><span class="ft">{label}</span><span class="chev" aria-hidden="true">{isOpen(key) ? '▾' : '▸'}</span></button>
+{/snippet}
+
+{#snippet casesBlock()}
+  {#if tx.practice && !tx.cases}
+    <div class="practice" class:folded={!isOpen('practice')}>
+      <h3>{@render fold('practice', t('practice'))}</h3>
+      {#if isOpen('practice')}<Prose text={tx.practice} />{/if}
+    </div>
+  {:else if tx.cases}
+    {#each tx.cases as c, n (n)}
+      <div class="practice" class:on={activeCase === n} class:folded={!isOpen(`case${n}`)}>
+        <h3>{@render fold(`case${n}`, `${t('practice')} ${n + 1} · ${c.title}`)}</h3>
+        {#if isOpen(`case${n}`)}
+        {#if c.text}<Prose text={c.text} />{/if}
+        {#if c.formula}<pre class="case-formula">{c.formula}</pre>{/if}
+        {#if c.worked === 'rayPixel00'}<RayPixel00 {locale} {values} />{:else if c.worked === 'background'}<RayPixel00 {locale} {values} only="color" />{:else if c.worked === 'sphereHit'}<SphereHit {locale} {values} />{:else if c.worked === 'normalAt'}<NormalCase {locale} {values} part="normal" />{:else if c.worked === 'normalPaint'}<NormalCase {locale} {values} part="paint" />{:else if c.worked === 'closest'}<NormalCase {locale} {values} part="closest" />{/if}
+        {#if step.cases?.[n]}
+          {#if activeCase === n}
+            <p class="case-on">✓ {t('caseShown')}</p>
+          {:else}
+            <button onclick={() => { values = { ...values, ...step.cases![n] }; }}>{t('caseUse')}</button>
+          {/if}
+        {/if}
+        {/if}
+      </div>
+    {/each}
+  {/if}
 {/snippet}
 
 <article class="step">
@@ -226,30 +255,7 @@
           {/if}
         </section>
       {/if}
-      {#if tx.practice && !tx.cases}
-        <div class="practice" class:folded={!isOpen('practice')}>
-          <h3>{@render fold('practice', t('practice'))}</h3>
-          {#if isOpen('practice')}<Prose text={tx.practice} />{/if}
-        </div>
-      {:else if tx.cases}
-        {#each tx.cases as c, n (n)}
-          <div class="practice" class:on={activeCase === n} class:folded={!isOpen(`case${n}`)}>
-            <h3>{@render fold(`case${n}`, `${t('practice')} ${n + 1} · ${c.title}`)}</h3>
-            {#if isOpen(`case${n}`)}
-            {#if c.text}<Prose text={c.text} />{/if}
-            {#if c.formula}<pre class="case-formula">{c.formula}</pre>{/if}
-            {#if c.worked === 'rayPixel00'}<RayPixel00 {locale} {values} />{:else if c.worked === 'background'}<RayPixel00 {locale} {values} only="color" />{:else if c.worked === 'sphereHit'}<SphereHit {locale} {values} />{:else if c.worked === 'normalAt'}<NormalCase {locale} {values} part="normal" />{:else if c.worked === 'normalPaint'}<NormalCase {locale} {values} part="paint" />{:else if c.worked === 'closest'}<NormalCase {locale} {values} part="closest" />{/if}
-            {#if step.cases?.[n]}
-              {#if activeCase === n}
-                <p class="case-on">✓ {t('caseShown')}</p>
-              {:else}
-                <button onclick={() => { values = { ...values, ...step.cases![n] }; }}>{t('caseUse')}</button>
-              {/if}
-            {/if}
-            {/if}
-          </div>
-        {/each}
-      {/if}
+      {#if !practiceTab}{@render casesBlock()}{/if}
       {#if tx.formula || tx.bridge}
         <div class="extras">
           {#if tx.formula}
@@ -260,6 +266,10 @@
           {/if}
         </div>
       {/if}
+    </section>
+    <!-- L'onglet « Cas pratiques » : les cas chiffrés quittent Concept quand l'étape en a (Victor, 2026-12-14). -->
+    <section class="concept cases">
+      {#if practiceTab}{@render casesBlock()}{/if}
     </section>
 
     {#if python}
@@ -377,7 +387,8 @@
   /* Chaque onglet affiche ses éléments ; le rendu et les réglages servent à deux onglets. */
   .panels { display: grid; gap: 14px 16px; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
   .panels > * { display: none; min-width: 0; }
-  [data-tab='concept'] .concept,
+  [data-tab='concept'] .concept:not(.cases),
+  [data-tab='practice'] .cases,
   [data-tab='code'] .code { display: flex; grid-column: 1 / -1; }
   [data-tab='render'] .render-intro,
   [data-tab='backstage'] .backstage-intro { display: block; grid-column: 1 / -1; }

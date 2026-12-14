@@ -25,8 +25,8 @@ export interface BookRef {
   anchor?: string;
 }
 
-/** Les quatre onglets d'une leçon. */
-export type Tab = 'concept' | 'code' | 'render' | 'backstage';
+/** Les onglets d'une leçon : Concept, Cas pratiques (étapes à cas chiffrés), Python, Rendu, Coulisses. */
+export type Tab = 'concept' | 'practice' | 'code' | 'render' | 'backstage';
 
 interface ParamBase {
   id: string;

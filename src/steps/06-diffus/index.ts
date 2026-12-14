@@ -78,7 +78,7 @@ export const step: StepModule = {
     fr: {
       title: 'Matériau diffus',
       ideas: [
-        "**Une surface mate renvoie le {{rouge:rayon}} dans une direction au hasard.** Le {{rouge:rayon}} qui touche la sphère ne s'arrête plus : il repart de {{rose:P}}, n'importe où du côté de la {{turquoise:normale}}, sans se souvenir d'où il venait. L'ensemble des directions possibles dessine le lobe du matériau : pour une surface mate, tout l'hémisphère, sans direction préférée.",
+        "**Une surface mate renvoie le {{rouge:rayon}} dans une direction au hasard.** Le {{rouge:rayon}} qui touche une surface ne s'arrête plus : il repart de {{rose:P}}, n'importe où du côté de la {{turquoise:normale}}. L'ensemble des directions possibles dessine le lobe du matériau : pour une surface mate, tout l'hémisphère, sans direction préférée.",
         "**La couleur est une chaîne de rebonds.** À chaque rebond, la surface absorbe une part de la lumière : ce que le {{rouge:rayon}} rapporte est multiplié par la réflectance, jusqu'au ciel, la seule lumière de la scène. Le {{rouge:rayon}} refait à l'envers le chemin de la lumière, et l'ombre sous la sphère apparaît toute seule : c'est l'occlusion.",
         "**On limite le nombre de rebonds.** Un {{rouge:rayon}} coincé entre la sphère et le sol pourrait rebondir sans fin : passé une profondeur maximale, il renvoie du noir. C'est le ray depth des moteurs de production (diffuse depth chez Arnold, max path length chez RenderMan).",
       ],
@@ -125,7 +125,7 @@ export const step: StepModule = {
     en: {
       title: 'Diffuse material',
       ideas: [
-        '**A matte surface sends the {{rouge:ray}} off in a random direction.** The {{rouge:ray}} that hits the sphere no longer stops: it leaves again from {{rose:P}}, anywhere on the side of the {{turquoise:normal}}, with no memory of where it came from. The set of possible directions draws the lobe of the material: for a matte surface, the whole hemisphere, with no preferred direction.',
+        '**A matte surface sends the {{rouge:ray}} off in a random direction.** The {{rouge:ray}} that hits a surface no longer stops: it leaves again from {{rose:P}}, anywhere on the side of the {{turquoise:normal}}. The set of possible directions draws the lobe of the material: for a matte surface, the whole hemisphere, with no preferred direction.',
         '**The colour is a chain of bounces.** At each bounce, the surface absorbs part of the light: what the {{rouge:ray}} brings back is multiplied by the reflectance, until the sky, the only light in the scene. The {{rouge:ray}} retraces the path of light backwards, and the shadow under the sphere appears on its own: that is occlusion.',
         '**We limit the number of bounces.** A {{rouge:ray}} stuck between the sphere and the ground could bounce forever: past a maximum depth, it returns black. That is the ray depth of production renderers (diffuse depth in Arnold, max path length in RenderMan).',
       ],

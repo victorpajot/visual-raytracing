@@ -431,9 +431,9 @@
   .nav .row { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 10px; }
   .nav .left { grid-column: 1; justify-self: start; text-align: left; }
   .nav .right { grid-column: 2; justify-self: end; text-align: right; }
-  /* La leçon suivante est centrée : c'est la suite du parcours, pas une option parmi d'autres (Victor). */
-  .nav .row.steps { grid-template-columns: 1fr auto 1fr; }
-  .nav .row.steps .right { grid-column: 2; justify-self: center; text-align: center; }
+  /* L'onglet suivant est centré : c'est la suite immédiate de la lecture (Victor). */
+  .nav .row.tabs { grid-template-columns: 1fr auto 1fr; }
+  .nav .row.tabs .right { grid-column: 2; justify-self: center; text-align: center; }
 
   section { flex-direction: column; gap: 16px; }
   /* Les sections du concept respirent : quelques lignes d'air entre chacune (Victor). */

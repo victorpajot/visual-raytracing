@@ -19,6 +19,10 @@
 
   const s = $derived(normalHit(values, pick));
   const c = $derived(s.ray);
+  // L'objet vraiment touché par le rayon : la sphère, ou le sol (la deuxième sphère) quand il passe devant.
+  // Les cas 1 et 2 suivent cet objet ; si le rayon ne touche rien, la sphère sert d'exemple (lignes « rate »).
+  const onGround = $derived(s.winner === 1);
+  const obj = $derived(onGround ? s.ground : s.sphere);
   // À la première visite de l'étape : un pixel du bas de la sphère, dont le rayon touche aussi le sol.
   $effect.pre(() => {
     untrack(() => {
@@ -70,25 +74,47 @@
   const PARTS: Record<typeof part, [number, number]> = { normal: [0, 4], paint: [4, 6], closest: [6, 8] };
   const range = $derived(PARTS[part]);
 
-  // La sphère seule (cas 1 et 2) : son point touché, même si le sol passait devant (il ne peut pas, il est dessous).
-  const sp = $derived(s.sphere);
-  const tS = $derived(sp.t);
+  // Cas 1 et 2 : le point touché sur l'objet gagnant, le vecteur du centre à ce point, la normale.
+  const tS = $derived(obj.t);
   const pS = $derived(tS === null ? null : ([c.eye[0] + tS * c.dir[0], c.eye[1] + tS * c.dir[1], c.eye[2] + tS * c.dir[2]] as [number, number, number]));
-  const pcS = $derived(pS ? ([pS[0] - sp.center[0], pS[1] - sp.center[1], pS[2] - sp.center[2]] as [number, number, number]) : null);
-  const nS = $derived(pcS ? ([pcS[0] / sp.radius, pcS[1] / sp.radius, pcS[2] / sp.radius] as [number, number, number]) : null);
+  const pcS = $derived(pS ? ([pS[0] - obj.center[0], pS[1] - obj.center[1], pS[2] - obj.center[2]] as [number, number, number]) : null);
+  const nS = $derived(pcS ? ([pcS[0] / obj.radius, pcS[1] / obj.radius, pcS[2] / obj.radius] as [number, number, number]) : null);
+  // Le produit scalaire écrit composante par composante, sous la ligne qui l'utilise.
+  const num = (x: number) => (x < 0 ? `(${n(x)})` : n(x));
+  const dotTerms = (u: readonly number[], v: readonly number[]) => u.map((x, i) => `${num(x)} × ${num(v[i])}`).join(' + ');
+  // Sous la ligne 1 : quel objet est touché, et pourquoi h ne dépend pas du pixel quand oc est le long de z.
+  const note0 = $derived.by(() => {
+    if (onGround)
+      return locale === 'fr'
+        ? `Ce rayon rate la sphère et touche le sol, la deuxième sphère (cas pratique 3) : center = ${v3(obj.center)} et radius = ${n(obj.radius)} sont ceux du sol.`
+        : `This ray misses the sphere and hits the ground, the second sphere (worked example 3): center = ${v3(obj.center)} and radius = ${n(obj.radius)} are the ground's.`;
+    if (s.winner < 0)
+      return locale === 'fr'
+        ? "Ce rayon ne touche rien : la couleur du fond, comme à l'étape 2. Choisis un pixel sur la sphère ou sur le sol."
+        : 'This ray hits nothing: the background colour, as in step 2. Choose a pixel on the sphere or on the ground.';
+    if (obj.oc[0] === 0 && obj.oc[1] === 0)
+      return locale === 'fr'
+        ? `Ici oc n'a qu'une composante z, et la composante z de direction vaut toujours ${n(c.dir[2])} (la focale) : h = ${num(c.dir[2])} × ${num(obj.oc[2])} = ${n(obj.h)}, le même pour tous les pixels ; seul a change avec le pixel.`
+        : `Here oc only has a z component, and the z component of direction is always ${n(c.dir[2])} (the focal length): h = ${num(c.dir[2])} × ${num(obj.oc[2])} = ${n(obj.h)}, the same for every pixel; only a changes with the pixel.`;
+    return '';
+  });
   const colS = $derived(nS ? ([(nS[0] + 1) / 2, (nS[1] + 1) / 2, (nS[2] + 1) / 2] as [number, number, number]) : null);
   const tt = (t: number | null) => (t === null ? tx.miss : n(t));
 
   const rows = $derived([
     [
-      ['oc = center − eye', v3(sp.oc)],
-      ['a = direction · direction', n(sp.a)],
-      ['h = direction · oc', n(sp.h)],
-      ['c = oc · oc − radius²', n(sp.c)],
+      ['oc = center − eye', v3(obj.oc)],
+      [`= ${v3(obj.center)} − ${v3(c.eye)}`, '', true],
+      ['a = direction · direction', n(obj.a)],
+      [`= ${dotTerms(c.dir, c.dir)}`, '', true],
+      ['h = direction · oc', n(obj.h)],
+      [`= ${dotTerms(c.dir, obj.oc)}`, '', true],
+      ['c = oc · oc − radius²', n(obj.c)],
+      [`= ${dotTerms(obj.oc, obj.oc)} − ${num(obj.radius)} × ${num(obj.radius)}`, '', true],
     ],
     [
-      ['h² − a × c', n(sp.disc)],
-      ['√(h² − a × c)', sp.disc >= 0 ? n(sp.sqrtd) : '—'],
+      ['h² − a × c', n(obj.disc)],
+      ['√(h² − a × c)', obj.disc >= 0 ? n(obj.sqrtd) : '—'],
       ['t = (h − √(h² − a × c)) / a', tt(tS)],
     ],
     [
@@ -123,7 +149,7 @@
       ['normal', s.normal ? v3(s.normal) : '—'],
       ['color = (normal + 1) / 2', v3(s.color)],
     ],
-  ] as [string, string][][]);
+  ] as [string, string, boolean?][][]);
 
   // Chaque variable d'une formule renvoie à la ligne qui la calcule (clic → défilement + surbrillance),
   // seulement à l'intérieur du cas affiché.
@@ -205,18 +231,23 @@
       {#each tx.steps.slice(range[0], range[1]) as [title, text], kk (kk)}
         {@const k = range[0] + kk}
         <li id="nc-step-{k}" class:flash={flash === k}>
-          <div class="txt"><Prose text={`**${title}.** ${text}`} /></div>
+          <div class="txt"><Prose text={`**${title}.** ${text}${k === 0 && note0 ? ` ${note0}` : ''}`} /></div>
           {#if k === 4 || k === 5}
             <PaintStepFigure {k} normal={nS} color={colS} {locale} />
           {:else}
-            <NormalStepFigure {k} {s} {locale} />
+            <NormalStepFigure {k} {s} {obj} ground={onGround} {locale} />
           {/if}
           <table>
             <tbody>
-              {#each rows[k] as [code, value] (code)}
-                <tr>
-                  <td class="f">{#each parts(code, k) as part, p (p)}{#if part.to !== undefined}<button class="var {part.name}" title={`${tx.goto} ${part.to + 1}`} onclick={() => jump(part.to!)}>{part.text}</button>{:else if part.name}<span class="self {part.name}">{part.text}</span>{:else}{part.text}{/if}{/each}</td>
-                  <td class="v">{#if swatch(k, code)}<i class="sw" style:background={cssColor(k === 7 ? s.color : (colS ?? [0, 0, 0]))}></i>{/if}{value}</td>
+              {#each rows[k] as [code, value, detail] (code)}
+                <tr class:detail={!!detail}>
+                  {#if detail}
+                    <!-- Le détail du calcul (produit scalaire composante par composante), en sourd. -->
+                    <td class="f" colspan="2">{code}</td>
+                  {:else}
+                    <td class="f">{#each parts(code, k) as part, p (p)}{#if part.to !== undefined}<button class="var {part.name}" title={`${tx.goto} ${part.to + 1}`} onclick={() => jump(part.to!)}>{part.text}</button>{:else if part.name}<span class="self {part.name}">{part.text}</span>{:else}{part.text}{/if}{/each}</td>
+                    <td class="v">{#if swatch(k, code)}<i class="sw" style:background={cssColor(k === 7 ? s.color : (colS ?? [0, 0, 0]))}></i>{/if}{value}</td>
+                  {/if}
                 </tr>
               {/each}
             </tbody>
@@ -266,6 +297,7 @@
   td { padding: 3px 8px; background: var(--surface-2); border-bottom: 1px solid var(--bg); vertical-align: top; }
   td.f { color: var(--text); word-break: break-word; }
   td.v { color: var(--ciel); white-space: nowrap; text-align: right; width: 1%; }
+  tr.detail td { color: var(--pale); font-size: 0.76rem; padding: 0 8px 4px 20px; }
   .sw { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; border: 1px solid var(--border); margin-right: 6px; vertical-align: -2px; }
   @media (max-width: 640px) {
     table, tbody, tr, td { display: block; width: auto; }

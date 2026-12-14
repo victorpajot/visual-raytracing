@@ -31,9 +31,9 @@
     fr: {
       intro: (w: number, h: number) => `Image de ${w} × ${h} pixels. Clique une case pour choisir le pixel.`,
       steps: [
-        ["De l'{{or:œil}} au {{violet:centre}}", 'Le vecteur oc : où est la sphère par rapport au départ du {{rouge:rayon}}.'],
+        ["De l'{{or:œil}} au {{violet:centre}}", 'Le vecteur {{orange:oc}} : où est la sphère par rapport au départ du {{rouge:rayon}}.'],
         ['a : la longueur² de la direction', "La {{rouge:direction}} de l'étape 2, produit scalaire avec elle-même."],
-        ['b : direction · oc, le produit scalaire des deux vecteurs', "Il dit si la sphère est devant le {{rouge:rayon}} (positif) ou derrière (négatif) ; multiplié par −2, il donne b.{{livre:Le −2 vient de l'écriture du livre, b = −2 · d·oc.}}"],
+        ['b : direction · {{orange:oc}}, le produit scalaire des deux vecteurs', "Il dit si la sphère est devant le {{rouge:rayon}} (positif) ou derrière (négatif) ; multiplié par −2, il donne b.{{livre:Le −2 vient de l'écriture du livre, b = −2 · d·oc.}}"],
         ['c : la distance² au {{violet:centre}}, moins {{vert:r}}²', "Positif : l'{{or:œil}} est hors de la sphère. Négatif : dedans."],
         ['Le discriminant', 'Négatif : le {{rouge:rayon}} rate, le pixel garde le fond. Nul ou positif : il touche, le pixel est rouge.'],
       ],
@@ -45,9 +45,9 @@
     en: {
       intro: (w: number, h: number) => `Image of ${w} × ${h} pixels. Click a cell to pick the pixel.`,
       steps: [
-        ['From the {{or:eye}} to the {{violet:centre}}', 'The vector oc: where the sphere is, relative to the start of the {{rouge:ray}}.'],
+        ['From the {{or:eye}} to the {{violet:centre}}', 'The vector {{orange:oc}}: where the sphere is, relative to the start of the {{rouge:ray}}.'],
         ['a: the squared length of the direction', 'The {{rouge:direction}} from step 2, dot product with itself.'],
-        ['b: direction · oc, the dot product of the two vectors', 'It says whether the sphere is ahead of the {{rouge:ray}} (positive) or behind (negative); multiplied by −2, it gives b.{{livre:The −2 comes from the book’s notation, b = −2 · d·oc.}}'],
+        ['b: direction · {{orange:oc}}, the dot product of the two vectors', 'It says whether the sphere is ahead of the {{rouge:ray}} (positive) or behind (negative); multiplied by −2, it gives b.{{livre:The −2 comes from the book’s notation, b = −2 · d·oc.}}'],
         ['c: the squared distance to the {{violet:centre}}, minus {{vert:r}}²', 'Positive: the {{or:eye}} is outside the sphere. Negative: inside.'],
         ['The discriminant', 'Negative: the {{rouge:ray}} misses, the pixel keeps the background. Zero or positive: it hits, the pixel is red.'],
       ],
@@ -89,15 +89,17 @@
   // Chaque variable d'une formule renvoie à la ligne qui la calcule (clic → défilement + surbrillance).
   const DEFINED_AT: Record<string, number> = { center: 0, radius: 0, oc: 0, direction: 1, a: 1, b: 2, c: 3, discriminant: 4 };
   type Part = { text: string; to?: number; name?: string };
+  /** Les variables qui ont une couleur, la même que dans les textes et les schémas. */
+  const NAMED = new Set(['eye', 'direction', 'center', 'radius', 'oc']);
   function parts(code: string, here: number): Part[] {
     const out: Part[] = [];
     let last = 0;
     for (const m of code.matchAll(/[A-Za-z_][A-Za-z0-9_]*/g)) {
       const to = DEFINED_AT[m[0]];
-      if (to === undefined) continue;
+      if (to === undefined && !NAMED.has(m[0])) continue;
       if (m.index! > last) out.push({ text: code.slice(last, m.index) });
-      // Définie sur cette ligne : pas de lien, mais la couleur du centre / du rayon.
-      out.push(to === here ? { text: m[0], name: m[0] } : { text: m[0], to, name: m[0] });
+      // Définie sur cette ligne (ou sans ligne) : pas de lien, mais la couleur de la variable.
+      out.push(to === undefined || to === here ? { text: m[0], name: m[0] } : { text: m[0], to, name: m[0] });
       last = m.index! + m[0].length;
     }
     if (last < code.length) out.push({ text: code.slice(last) });
@@ -217,6 +219,9 @@
   .var { all: unset; cursor: pointer; color: var(--ciel); text-decoration: underline dotted; text-underline-offset: 3px; border-radius: 3px; }
   .var.center, .self.center { color: var(--violet); }
   .var.radius, .self.radius { color: var(--vert); }
+  .var.eye, .self.eye { color: var(--or); }
+  .var.direction, .self.direction { color: var(--rouge-texte); }
+  .var.oc, .self.oc { color: var(--orange); }
   .var:hover, .var:focus-visible { background: color-mix(in srgb, var(--ciel) 18%, transparent); outline: none; }
   table { border-collapse: collapse; font-family: var(--font-mono); font-size: 0.82rem; width: 100%; }
   td { padding: 3px 8px; background: var(--surface-2); border-bottom: 1px solid var(--bg); vertical-align: top; }

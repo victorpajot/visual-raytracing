@@ -20,7 +20,7 @@
   let { locale, values, part }: { locale: Locale; values: ParamValues; part: 'bounce' | 'walk' } = $props();
 
   const cs = $derived(compiled(values));
-  const c = $derived(pixelWalks(values, pick));
+  const c = $derived(pixelWalks(cs, pick));
   const N = $derived(c.spp);
   const w = $derived(c.samples[0]);
   const b = $derived(w.bounces[0] ?? null);

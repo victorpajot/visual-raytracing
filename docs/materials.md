@@ -39,7 +39,14 @@ Vocabulaire :
 - la **profondeur max** (`max_depth`) = *diffuse depth* (Arnold), *max path length* (RenderMan),
   *ray depth* dans la plupart des moteurs ;
 - le **fond** (dégradé du ciel) = la seule lumière du tome 1 : un *environment light* uniforme en
-  production ; les segments qui l'atteignent sont l'« illumination directe » des coulisses.
+  production ; les segments qui l'atteignent sont l'« illumination directe » des coulisses ;
+- le **seuil `t_min`** de l'étape 7 (`0.001`) = le *ray bias* / *shadow bias* des moteurs (Arnold
+  `shadow_terminator_fix` mis à part, c'est le même réglage : décoller l'origine du rayon de la
+  surface pour éviter l'auto-intersection, l'« acné ») ;
+- le **gamma 2** de l'étape 7 = une *display transform*, en sortie du rendu : elle ne fait pas
+  partie du matériau. Dans l'app, `src/engine/output.ts` (`linearToGamma`) ; en production, l'OCIO
+  qui transforme le linéaire de l'EXR vers l'affichage (sRGB, ACES…). Les closures travaillent
+  toujours en linéaire.
 
 ## Écarts avec le livre (volontaires)
 
@@ -48,7 +55,8 @@ Vocabulaire :
   comme le livre, pour montrer le lobe « plat » avant le lobe en cosinus (étape 7) ; le moteur le
   porte comme une variante de la closure `diffuse`, choisie par `render.diffuse` dans la scène.
 - **Pas de gamma, pas de t_min à l'étape 6** : fidèle aux images 7 et 8 du chapitre 9 (image sombre
-  et acné) ; corrigé à l'étape 7, qui ajoute `tMin = 0.001` et le gamma 2.
+  et acné) ; corrigé à l'étape 7, qui ajoute `tMin = 0.001` (le *ray bias*) et le gamma 2. Les deux
+  sont réglables par un interrupteur à l'étape 7, pour comparer avec l'étape 6.
 - **Lambert du livre (9.4)** : `n + random_unit_vector()` tire bien selon un cosinus ; c'est
   exactement `diffuse(N)`. Pas d'écart.
 - **Fuzz (10)** : le fuzz du livre (une sphère de rayon `fuzz` autour du reflet) n'est pas un modèle

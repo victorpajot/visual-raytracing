@@ -10,11 +10,14 @@
   import { typoDeep } from '../typo';
   import { add, mul, n, sub, v3, type V } from './rayPixel';
   import type { WalkCalc } from './diffuse';
+  import type { DiffuseVariant } from '../../engine/closures';
   import { SPHERE_RADIUS, SPHERE_Z } from './sphereHit';
   import { GROUND_CENTER, GROUND_RADIUS } from './normals';
   import { HOME, axesFor, fitProjection, mid, pointsOf, projector, rotator, tickEnd, tickFor } from './frame3d';
 
-  let { k, w, locale }: { k: 0 | 1 | 2 | 3 | 4; w: WalkCalc; locale: Locale } = $props();
+  let { k, w, locale, variant = 'hemisphere' }: { k: 0 | 1 | 2 | 3 | 4; w: WalkCalc; locale: Locale; variant?: DiffuseVariant } = $props();
+  /** Lambert (étape 7) : la ligne 3 dessine la somme {{turquoise:n}} + u au lieu du test du côté. */
+  const cos = $derived(variant === 'lambert');
 
   const L = {
     fr: { hint: 'glisser pour tourner', sphere: 'sphère', ground: 'sol', sky: 'rien : le fond', rejected: 'rejeté', kept: 'gardé', flipped: 'retourné', len: 'longueur', black: 'profondeur max : noir' },
@@ -51,7 +54,15 @@
   // Ce que la vue doit contenir : l'œil et la sphère (lignes 0, 1, 4), ou la sphère unité autour de P (lignes 2, 3).
   const fit = $derived.by((): V[] => {
     if (!b) return [EYE, ...ball, add(EYE, mul(w.dir0, 2))];
-    if (zoom) return [add(b.p, [-1.3, -1.3, -1.3]), add(b.p, [1.3, 1.3, 1.3]), add(b.p, [-1.3, 1.3, 1.3]), add(b.p, [1.3, -1.3, -1.3]), add(b.p, [1.3, 1.3, -1.3]), add(b.p, [-1.3, -1.3, 1.3])];
+    if (zoom) {
+      // Lambert (ligne 3) : la vue tient les trois vecteurs dessinés, n, u et leur somme.
+      if (cos && k === 3) {
+        const m = 0.4;
+        return [b.p, add(b.p, b.normal), add(b.p, b.u), add(b.p, b.sum)].flatMap((q): V[] => [add(q, [m, m, m]), add(q, [-m, -m, -m])]);
+      }
+      const z = 1.3;
+      return [add(b.p, [-z, -z, -z]), add(b.p, [z, z, z]), add(b.p, [-z, z, z]), add(b.p, [z, -z, -z]), add(b.p, [z, z, -z]), add(b.p, [-z, -z, z])];
+    }
     if (k === 4) return [b.p, next!, ...ball];
     const base: V[] = [EYE, ...ball];
     if (ground) base.push(b.p, add(b.p, [0, -1.2, 0]));
@@ -64,7 +75,10 @@
       case 0: return [['lime', `t = ${n(b.t)}   (${b.winner === 0 ? t.sphere : t.ground})`], ['red', `P = ${v3(b.p)}`]];
       case 1: return [['vert', `P − center = ${v3(sub(b.p, b.center))}   (${t.len} ${n(b.radius)})`], ['red', `n = ${v3(b.normal)}   (${t.len} 1)`]];
       case 2: return [['pale', `${b.tries.length - 1} ${t.rejected}${b.tries.length - 1 > 1 && locale === 'fr' ? 's' : ''} · 1 ${t.kept}`], ['red', `u = ${v3(b.u)}   (${t.len} 1)`]];
-      case 3: return [['pale', `u · n = ${n(b.dotUN)}${b.flipped ? `  →  ${t.flipped}` : ''}`], ['red', `direction_1 = ${v3(b.out)}`]];
+      case 3:
+        return cos
+          ? [['pale', `n = ${v3(b.normal)}`], ['pale', `u = ${v3(b.u)}`], ['red', `direction_1 = n + u = ${v3(b.out)}`]]
+          : [['pale', `u · n = ${n(b.dotUN)}${b.flipped ? `  →  ${t.flipped}` : ''}`], ['red', `direction_1 = ${v3(b.out)}`]];
       default: return b2 ? [['lime', `t_1 = ${n(b2.t)}   (${b2.winner === 0 ? t.sphere : t.ground})`], ['red', `P_1 = ${v3(b2.p)}`]] : w.end === 'background' ? [['red', `rebond_1 → ${t.sky}`]] : [['red', t.black]];
     }
   });
@@ -179,6 +193,21 @@
       {/each}
       <line class="vec red thick" x1={pP!.x} y1={pP!.y} x2={uEnd!.x} y2={uEnd!.y} marker-end="url(#{uid}-red)" />
       <text class="code red" x={uEnd!.x + 8} y={uEnd!.y - 6}>u</text>
+      <circle class="dot rose" cx={pP!.x} cy={pP!.y} r="5" />
+      <text class="code rose" x={pP!.x - 8} y={pP!.y + 16} text-anchor="end">P</text>
+    {:else if k === 3 && cos}
+      <!-- Lambert : n (turquoise), puis u posé au bout de n, et la somme n + u en rouge -->
+      {@const nTip = P(add(b.p, b.normal))}
+      {@const sumEnd = P(add(b.p, b.out))}
+      {@const uTip = P(add(add(b.p, b.normal), b.u))}
+      <circle class="unit faint" cx={nTip.x} cy={nTip.y} r={proj.s} />
+      <line class="ray" x1={eye.x} y1={eye.y} x2={pP!.x} y2={pP!.y} />
+      <line class="vec turq" x1={pP!.x} y1={pP!.y} x2={nTip.x} y2={nTip.y} marker-end="url(#{uid}-turq)" />
+      <text class="code turq" x={nTip.x + 6} y={nTip.y - 6}>n</text>
+      <line class="vec pale dashed" x1={nTip.x} y1={nTip.y} x2={uTip.x} y2={uTip.y} marker-end="url(#{uid}-pale)" />
+      <text class="code pale" x={uTip.x + 6} y={uTip.y + 12}>u</text>
+      <line class="vec red thick" x1={pP!.x} y1={pP!.y} x2={sumEnd.x} y2={sumEnd.y} marker-end="url(#{uid}-red)" />
+      <text class="code red" x={sumEnd.x + 8} y={sumEnd.y - 6}>n + u</text>
       <circle class="dot rose" cx={pP!.x} cy={pP!.y} r="5" />
       <text class="code rose" x={pP!.x - 8} y={pP!.y + 16} text-anchor="end">P</text>
     {:else if k === 3}

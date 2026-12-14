@@ -375,6 +375,50 @@ export const operations = [
       },
     },
   },
+  {
+    id: 'random_on_cosine',
+    group: 'vector',
+    texts: {
+      fr: {
+        sym: 'random_on_cosine(n)',
+        name: 'une direction au hasard serrée autour de la normale',
+        what: "Le rebond d'une surface mate selon Lambert : on ajoute une direction au hasard à la {{turquoise:normale}}, ce qui rapproche le résultat de la {{turquoise:normale}}.",
+        rule: 'u = random_unit_vector()   random_on_cosine(n) = n + u   (si la somme s’annule, on garde n)',
+        example: 'n = [0, 1, 0], u = [0.6, −0.8, 0]\n\ndirection = [0 + 0.6, 1 + (−0.8), 0 + 0] = [0.6, 0.2, 0]\n\nu = [0.6, 0.8, 0] donnerait [0.6, 1.8, 0] : presque la normale, bien plus probable',
+        prod: "Le lobe en cosinus : la densité des directions suit le cosinus de l'angle à la {{turquoise:normale}}. C'est ce que fait la closure `diffuse(N)` d'OSL, le nœud `oren_nayar_diffuse_bsdf` de MaterialX à rugosité nulle, et la `diffuseColor` d'un `UsdPreviewSurface`.",
+      },
+      en: {
+        sym: 'random_on_cosine(n)',
+        name: 'a random direction gathered around the normal',
+        what: 'The bounce of a matte surface according to Lambert: a random direction is added to the {{turquoise:normal}}, which pulls the result towards the {{turquoise:normal}}.',
+        rule: 'u = random_unit_vector()   random_on_cosine(n) = n + u   (if the sum vanishes, keep n)',
+        example: 'n = [0, 1, 0], u = [0.6, −0.8, 0]\n\ndirection = [0 + 0.6, 1 + (−0.8), 0 + 0] = [0.6, 0.2, 0]\n\nu = [0.6, 0.8, 0] would give [0.6, 1.8, 0]: almost the normal, and far more likely',
+        prod: 'The cosine lobe: the density of directions follows the cosine of the angle to the {{turquoise:normal}}. That is what OSL’s `diffuse(N)` closure does, MaterialX’s `oren_nayar_diffuse_bsdf` node at zero roughness, and the `diffuseColor` of a `UsdPreviewSurface`.',
+      },
+    },
+  },
+  {
+    id: 'linear_to_gamma',
+    group: 'range',
+    texts: {
+      fr: {
+        sym: 'linear_to_gamma(x)',
+        name: 'le passage en gamma',
+        what: "Encode une valeur linéaire pour l'affichage : la racine carrée éclaircit les valeurs sombres, que l'écran assombrit ensuite.",
+        rule: 'linear_to_gamma(x) = √x si x > 0   0 sinon   (gamma 2)',
+        example: 'linear_to_gamma(0.25) = √0.25 = 0.5\n\nlinear_to_gamma(0.5) = √0.5 = 0.7071\n\nlinear_to_gamma(1) = 1 : le blanc et le noir ne bougent pas',
+        prod: "Le workflow linéaire : on calcule en linéaire, on stocke en linéaire (EXR), on encode à l'affichage. Le livre prend gamma 2 (une racine carrée) ; sRGB est une courbe voisine, et en production la conversion passe par une display transform OCIO (sRGB, ACES).",
+      },
+      en: {
+        sym: 'linear_to_gamma(x)',
+        name: 'the gamma encoding',
+        what: 'Encodes a linear value for display: the square root brightens the dark values, which the screen then darkens back.',
+        rule: 'linear_to_gamma(x) = √x if x > 0   0 otherwise   (gamma 2)',
+        example: 'linear_to_gamma(0.25) = √0.25 = 0.5\n\nlinear_to_gamma(0.5) = √0.5 = 0.7071\n\nlinear_to_gamma(1) = 1: white and black do not move',
+        prod: 'The linear workflow: compute in linear, store in linear (EXR), encode at display time. The book takes gamma 2 (a square root); sRGB is a nearby curve, and in production the conversion goes through an OCIO display transform (sRGB, ACES).',
+      },
+    },
+  },
 ] as const satisfies readonly Operation[];
 
 export type OpId = (typeof operations)[number]['id'];

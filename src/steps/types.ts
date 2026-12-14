@@ -81,7 +81,7 @@ export interface BackstageOptions {
 export type EngineFeature = 'diffuse' | 'metal' | 'dielectric' | 'defocus' | 'positionableCamera';
 
 /** Schémas disponibles (composants de src/app/figures). */
-export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal' | 'sphereBasics' | 'rayT' | 'sphereHit' | 'normalBasics' | 'normalPaint' | 'closestHit';
+export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal' | 'sphereBasics' | 'rayT' | 'sphereHit' | 'normalBasics' | 'normalPaint' | 'closestHit' | 'aliasEdge' | 'sampleSquare' | 'convergence';
 
 export interface FormulaSection {
   /** La formule telle qu'affichée, en police mono. */
@@ -109,7 +109,7 @@ export interface PracticeCase {
   /** La formule, affichée telle quelle sous le texte. */
   formula?: string;
   /** Calcul détaillé, pas à pas, avec les réglages courants (composant de src/app/figures). */
-  worked?: 'rayPixel00' | 'background' | 'sphereHit' | 'normalAt' | 'normalPaint' | 'closest';
+  worked?: 'rayPixel00' | 'background' | 'sphereHit' | 'normalAt' | 'normalPaint' | 'closest' | 'samples' | 'mean';
 }
 
 export interface StepTexts {

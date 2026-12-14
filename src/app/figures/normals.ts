@@ -47,8 +47,8 @@ export function testSphere(center: V, radius: number, eye: V, dir: V, tMin: numb
   return { center, radius, oc, a, h, c, disc, sqrtd, roots, t };
 }
 
-export interface NormalCalc {
-  ray: RayPixelCalc;
+/** Le résultat d'un rayon (œil, direction) dans la scène de l'étape 4 : la sphère, le sol, le plus proche gagne. */
+export interface HitCalc {
   sphere: SphereTest;
   ground: SphereTest;
   /** 0 = la sphère, 1 = le sol, −1 = rien (le fond). */
@@ -66,27 +66,36 @@ export interface NormalCalc {
   color: V;
 }
 
-/** Le calcul complet pour le pixel (i, j) : la sphère seule (cas 1 et 2), puis avec le sol (cas 3). */
-export function normalHit(values: ParamValues, pick: { i: number; j: number }): NormalCalc {
-  const ray = rayPixel(values, pick);
+export interface NormalCalc extends HitCalc {
+  ray: RayPixelCalc;
+}
+
+/** Un rayon quelconque (œil, direction) contre la sphère et le sol ; `background` = la couleur du fond pour ce rayon. */
+export function hitRay(values: ParamValues, eye: V, dir: V, background: V): HitCalc {
   const center: V = [0, Number(values.sphereY ?? 0), Number(values.sphereZ ?? SPHERE_Z)];
-  const sphere = testSphere(center, SPHERE_RADIUS, ray.eye, ray.dir, 0, Infinity);
-  const ground = testSphere(GROUND_CENTER, GROUND_RADIUS, ray.eye, ray.dir, 0, Infinity);
+  const sphere = testSphere(center, SPHERE_RADIUS, eye, dir, 0, Infinity);
+  const ground = testSphere(GROUND_CENTER, GROUND_RADIUS, eye, dir, 0, Infinity);
   // Le plus proche gagne : le plus petit t positif (le livre resserre tMax à chaque objet touché, même résultat).
   const winner: -1 | 0 | 1 =
     sphere.t !== null && (ground.t === null || sphere.t <= ground.t) ? 0 : ground.t !== null ? 1 : -1;
   const hit = winner === 1 ? ground : winner === 0 ? sphere : null;
   if (!hit || hit.t === null) {
-    return { ray, sphere, ground, winner, t: null, p: null, pc: null, normal: null, frontFace: true, color: ray.color };
+    return { sphere, ground, winner, t: null, p: null, pc: null, normal: null, frontFace: true, color: background };
   }
   const t = hit.t;
-  const p = add(ray.eye, mul(ray.dir, t));
+  const p = add(eye, mul(dir, t));
   const pc = sub(p, hit.center);
   const outward = mul(pc, 1 / hit.radius);
-  const frontFace = dot(ray.dir, outward) < 0;
+  const frontFace = dot(dir, outward) < 0;
   const normal = frontFace ? outward : mul(outward, -1);
   const color: V = [(normal[0] + 1) / 2, (normal[1] + 1) / 2, (normal[2] + 1) / 2];
-  return { ray, sphere, ground, winner, t, p, pc, normal, frontFace, color };
+  return { sphere, ground, winner, t, p, pc, normal, frontFace, color };
+}
+
+/** Le calcul complet pour le pixel (i, j) : la sphère seule (cas 1 et 2), puis avec le sol (cas 3). */
+export function normalHit(values: ParamValues, pick: { i: number; j: number }): NormalCalc {
+  const ray = rayPixel(values, pick);
+  return { ray, ...hitRay(values, ray.eye, ray.dir, ray.color) };
 }
 
 /** La couleur d'une normale, (n + 1) / 2 : la passe de normales. */

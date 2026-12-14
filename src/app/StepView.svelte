@@ -27,6 +27,10 @@
   import NormalPaintFigure from './figures/NormalPaintFigure.svelte';
   import ClosestHitFigure from './figures/ClosestHitFigure.svelte';
   import NormalCase from './figures/NormalCase.svelte';
+  import AliasEdgeFigure from './figures/AliasEdgeFigure.svelte';
+  import SampleSquareFigure from './figures/SampleSquareFigure.svelte';
+  import ConvergenceFigure from './figures/ConvergenceFigure.svelte';
+  import AntialiasCase from './figures/AntialiasCase.svelte';
   // Three.js chargé à la demande : la page s'affiche sans attendre la vue 3D.
   const backstage3d = import('./backstage/Backstage3D.svelte');
   import InspectorPanel from './backstage/InspectorPanel.svelte';
@@ -134,7 +138,7 @@
 {/snippet}
 
 {#snippet figure(fig: Figure)}
-  {#if fig === 'pixelGrid'}<PixelGrid {locale} />{:else if fig === 'rayThroughPixel'}<RayThroughPixel {locale} />{:else if fig === 'focal'}<FocalFigure {locale} />{:else if fig === 'sphereBasics'}<SphereBasicsFigure {locale} />{:else if fig === 'rayT'}<RayTFigure {locale} />{:else if fig === 'sphereHit'}<SphereHitFigure {locale} />{:else if fig === 'normalBasics'}<NormalBasicsFigure {locale} />{:else if fig === 'normalPaint'}<NormalPaintFigure {locale} />{:else if fig === 'closestHit'}<ClosestHitFigure {locale} />{/if}
+  {#if fig === 'pixelGrid'}<PixelGrid {locale} />{:else if fig === 'rayThroughPixel'}<RayThroughPixel {locale} />{:else if fig === 'focal'}<FocalFigure {locale} />{:else if fig === 'sphereBasics'}<SphereBasicsFigure {locale} />{:else if fig === 'rayT'}<RayTFigure {locale} />{:else if fig === 'sphereHit'}<SphereHitFigure {locale} />{:else if fig === 'normalBasics'}<NormalBasicsFigure {locale} />{:else if fig === 'normalPaint'}<NormalPaintFigure {locale} />{:else if fig === 'closestHit'}<ClosestHitFigure {locale} />{:else if fig === 'aliasEdge'}<AliasEdgeFigure {locale} />{:else if fig === 'sampleSquare'}<SampleSquareFigure {locale} />{:else if fig === 'convergence'}<ConvergenceFigure {locale} />{/if}
 {/snippet}
 
 {#snippet fold(key: string, label: string)}
@@ -154,7 +158,7 @@
         {#if isOpen(`case${n}`)}
         {#if c.text}<Prose text={c.text} />{/if}
         {#if c.formula}<pre class="case-formula">{c.formula}</pre>{/if}
-        {#if c.worked === 'rayPixel00'}<RayPixel00 {locale} {values} />{:else if c.worked === 'background'}<RayPixel00 {locale} {values} only="color" />{:else if c.worked === 'sphereHit'}<SphereHit {locale} {values} />{:else if c.worked === 'normalAt'}<NormalCase {locale} {values} part="normal" />{:else if c.worked === 'normalPaint'}<NormalCase {locale} {values} part="paint" />{:else if c.worked === 'closest'}<NormalCase {locale} {values} part="closest" />{/if}
+        {#if c.worked === 'rayPixel00'}<RayPixel00 {locale} {values} />{:else if c.worked === 'background'}<RayPixel00 {locale} {values} only="color" />{:else if c.worked === 'sphereHit'}<SphereHit {locale} {values} />{:else if c.worked === 'normalAt'}<NormalCase {locale} {values} part="normal" />{:else if c.worked === 'normalPaint'}<NormalCase {locale} {values} part="paint" />{:else if c.worked === 'closest'}<NormalCase {locale} {values} part="closest" />{:else if c.worked === 'samples'}<AntialiasCase {locale} {values} part="samples" />{:else if c.worked === 'mean'}<AntialiasCase {locale} {values} part="mean" />{/if}
         {#if step.cases?.[n]}
           {#if activeCase === n}
             <p class="case-on">✓ {t('caseShown')}</p>
@@ -433,8 +437,10 @@
   .practice.on { background: color-mix(in srgb, var(--ciel) 6%, transparent); }
   .formula { max-width: 72ch; border-left: 3px solid var(--texte); padding: 2px 0 2px 14px; display: flex; flex-direction: column; gap: 8px; }
   .formula h3 { margin: 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--texte); }
-  .formula .expr { padding: 12px 16px; background: var(--surface-2); border-radius: 8px; overflow-x: auto; display: flex; flex-wrap: wrap; column-gap: 28px; row-gap: 4px; }
-  .formula .expr :global(p) { margin: 0; font: 600 1.35rem/1.4 var(--font-mono); white-space: nowrap; }
+  .formula .expr { padding: 12px 16px; background: var(--surface-2); border-radius: 8px; display: flex; flex-wrap: wrap; column-gap: 28px; row-gap: 4px; }
+  .formula .expr .part { min-width: 0; max-width: 100%; }
+  /* Un morceau plus long que la ligne passe à la ligne, avec un retrait suspendu (les morceaux courts restent entiers). */
+  .formula .expr :global(p) { margin: 0; font: 600 1.35rem/1.4 var(--font-mono); white-space: normal; padding-left: 2ch; text-indent: -2ch; }
   .formula .read :global(p) { margin: 0; color: var(--sourd); }
   /* Un terme : le symbole en pastille mono, son nom en sourd dessous, et l'explication à part, en sourd
      (comme le corps d'une puce de « L'idée ») : trois niveaux qu'on distingue au premier coup d'œil (Victor, 2026-12-14). */
@@ -443,7 +449,7 @@
   .formula .term { display: grid; grid-template-columns: 13rem 1fr; gap: 4px 14px; align-items: baseline; }
   .formula dt { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
   .formula .sym { display: inline-block; padding: 2px 9px; background: var(--surface-2); border-radius: 6px; }
-  .formula .sym :global(p) { margin: 0; font: 600 1rem var(--font-mono); white-space: nowrap; }
+  .formula .sym :global(p) { margin: 0; font: 600 1rem var(--font-mono); white-space: normal; overflow-wrap: anywhere; }
   .formula .name { font-size: 0.8rem; color: var(--text-dim); padding-left: 2px; }
   .formula dd { margin: 0; color: var(--sourd); }
   .formula dd :global(p) { margin: 0; }

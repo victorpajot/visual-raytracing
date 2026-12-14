@@ -69,4 +69,11 @@ export function rayPixel(values: ParamValues, pick: { i: number; j: number }): R
   return { width, height, focal, vh, vw, eye, u, v, du, dv, ul, p00, i, j, center, dir, len, unit, a, color };
 }
 
+/** La couleur du fond (étape 2) pour une direction quelconque : le dégradé selon la hauteur de la direction ramenée à la longueur 1. */
+export function backgroundColor(dir: V): V {
+  const unit = mul(dir, 1 / Math.hypot(...dir));
+  const a = (unit[1] + 1) / 2;
+  return add(mul([1, 1, 1], 1 - a), mul([0.5, 0.7, 1], a));
+}
+
 export const cssColor = (c: V) => `rgb(${c.map((x) => Math.round(255 * Math.min(1, Math.max(0, x)))).join(',')})`;

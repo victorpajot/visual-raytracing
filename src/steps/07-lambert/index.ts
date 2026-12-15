@@ -84,9 +84,9 @@ export const step: StepModule = {
     fr: {
       title: 'Acné, Lambert, gamma',
       ideas: [
-        "**Un rebond peut retoucher la surface qu'il vient de quitter.** Le point de départ n'est jamais exactement sur la surface : il flotte un peu au-dessus ou un peu en dessous, et le nouveau {{rouge:rayon}} la retrouve aussitôt. Ces touches parasites noircissent l'image par points : c'est l'acné, qu'on supprime en ignorant les touches trop proches du départ.",
-        '**Les directions de rebond ne sont pas tirées à plat : elles se serrent autour de la {{turquoise:normale}}.** Au lieu de tirer n\'importe où dans l\'hémisphère, on ajoute une direction au hasard à la {{turquoise:normale}}. Le lobe devient un cosinus, la forme de toute surface mate : les ombres s\'adoucissent et le gris paraît juste.',
-        "**L'image est calculée en lumière, l'écran l'attend autrement.** Les nombres du rendu sont linéaires : deux fois plus de lumière, deux fois plus grands. L'écran, lui, attend des valeurs encodées, et sans conversion l'image paraît bien plus sombre qu'elle ne l'est : c'est le workflow linéaire.",
+        "**Un rebond peut retoucher la surface qu'il vient de quitter.** Le {{rose:point touché}} est calculé en virgule flottante, et chaque opération arrondit : il tombe un cheveu au-dessus ou en dessous de la surface, et en dessous le nouveau {{rouge:rayon}} la retrouve aussitôt. Ces touches parasites noircissent l'image par points : c'est {{terme:l'acné}}, qu'on supprime en ignorant les touches trop proches du départ.",
+        '**Le rebond de {{terme:Lambert}} : les directions se serrent autour de la {{turquoise:normale}}.** Au lieu de tirer n\'importe où dans l\'hémisphère, on ajoute une direction au hasard à la {{turquoise:normale}} : le lobe devient un cosinus, la forme de toute surface mate. Les ombres s\'adoucissent et le gris paraît juste.',
+        "**L'image est calculée en lumière, l'écran l'attend autrement.** Les nombres du rendu sont linéaires : deux fois plus de lumière, deux fois plus grands. L'écran, lui, attend des valeurs encodées, et sans conversion l'image paraît bien plus sombre qu'elle ne l'est : c'est le {{terme:workflow linéaire}}.",
       ],
       cases: [
         { title: 'Le rebond qui retouche la surface', text: "Le même sample, avec et sans seuil : une touche à {{lime:t}} minuscule coupe la chaîne et vole la lumière du pixel.", worked: 'acne' },
@@ -138,9 +138,9 @@ export const step: StepModule = {
     en: {
       title: 'Acne, Lambert, gamma',
       ideas: [
-        '**A bounce can hit again the surface it just left.** The starting point is never exactly on the surface: it floats slightly above or slightly below, and the new {{rouge:ray}} finds the surface right away. These spurious hits blacken the image in dots: that is shadow acne, removed by ignoring hits too close to the start.',
-        '**Bounce directions are not drawn flat: they gather around the {{turquoise:normal}}.** Instead of drawing anywhere in the hemisphere, a random direction is added to the {{turquoise:normal}}. The lobe becomes a cosine, the shape of every matte surface: shadows soften and the grey looks right.',
-        '**The image is computed in light, the screen expects something else.** The numbers of the render are linear: twice the light, twice the value. The screen expects encoded values, and without the conversion the image looks far darker than it is: that is the linear workflow.',
+        '**A bounce can hit again the surface it just left.** The {{rose:hit point}} is computed in floating point, and every operation rounds: it lands a hair above or below the surface, and below it the new {{rouge:ray}} finds the surface right away. These spurious hits blacken the image in dots: that is {{terme:shadow acne}}, removed by ignoring hits too close to the start.',
+        '**The {{terme:Lambert}} bounce: directions gather around the {{turquoise:normal}}.** Instead of drawing anywhere in the hemisphere, a random direction is added to the {{turquoise:normal}}: the lobe becomes a cosine, the shape of every matte surface. Shadows soften and the grey looks right.',
+        '**The image is computed in light, the screen expects something else.** The numbers of the render are linear: twice the light, twice the value. The screen expects encoded values, and without the conversion the image looks far darker than it is: that is the {{terme:linear workflow}}.',
       ],
       cases: [
         { title: 'The bounce that hits its own surface', text: 'The same sample, with and without the threshold: a hit at a tiny {{lime:t}} cuts the chain and steals the light of the pixel.', worked: 'acne' },

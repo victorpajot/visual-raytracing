@@ -12,12 +12,18 @@
   import SphereStepFigure from './SphereStepFigure.svelte';
   import { tick, untrack } from 'svelte';
   import Prose from '../Prose.svelte';
-  import { pick, sphereVisit } from './pick.svelte';
+  import { imageGrid } from './grid';
+  import { pick, sphereVisit, keepPick } from './pick.svelte';
 
   let { locale, values }: { locale: Locale; values: ParamValues } = $props();
 
   const s = $derived(sphereHit(values, pick));
   const c = $derived(s.ray);
+  // Changer la largeur de l'image ne doit pas déplacer le pixel étudié dans la scène.
+  $effect.pre(() => {
+    keepPick(c.width, c.height);
+  });
+
   // À la première visite de l'étape, on prend le centre de l'image : un pixel qui touche.
   $effect.pre(() => {
     untrack(() => {
@@ -117,12 +123,12 @@
     flashTimer = setTimeout(() => (flash = -1), 1600);
   }
 
-  // Schéma : la vraie grille de l'image tant qu'elle reste lisible (≤ 32 colonnes), chaque case
-  // dans la couleur que lui donne le code (rouge si son rayon touche, sinon le fond).
+  // Schéma : la grille de l'image, chaque case dans la couleur que lui donne le code (rouge si
+  // son rayon touche, sinon le fond). Au-delà de 32 colonnes, une case pour plusieurs pixels.
   const X0 = 120, Y0 = 50, W = 448;
-  const real = $derived(c.width <= 32);
-  const NC = $derived(real ? c.width : 8);
-  const NR = $derived(real ? c.height : 4);
+  const grid = $derived(imageGrid(c.width, c.height));
+  const NC = $derived(grid.cols);
+  const NR = $derived(grid.rows);
   const CW = $derived(W / NC);
   const H = $derived(NR * CW);
   const cells = $derived.by(() => {
@@ -130,14 +136,15 @@
     for (let r = 0; r < NR; r++) {
       const row: string[] = [];
       for (let k = 0; k < NC; k++) {
-        const h = real ? sphereHit(values, { i: k, j: r }) : null;
-        row.push(h ? (h.hit ? 'var(--rouge)' : cssColor(h.ray.color)) : 'var(--surface-2)');
+        const px = grid.at(k, r);
+        const h = sphereHit(values, { i: px.i, j: px.j });
+        row.push(h.hit ? 'var(--rouge)' : cssColor(h.ray.color));
       }
       out.push(row);
     }
     return out;
   });
-  const sel = $derived({ x: X0 + (c.i + 0.5) * CW, y: Y0 + (c.j + 0.5) * CW });
+  const sel = $derived({ x: X0 + (grid.cellOf(c.i, c.j).k + 0.5) * CW, y: Y0 + (grid.cellOf(c.i, c.j).r + 0.5) * CW });
 </script>
 
 <div class="worked">
@@ -153,14 +160,14 @@
     <svg viewBox="0 0 640 {Y0 + H + 40}" role="img" aria-label={plainText(tx.caption)}>
       {#each cells as row, r (r)}
         {#each row as fill, k (k)}
-          {@const on = real && r === c.j && k === c.i}
+          {@const px = grid.at(k, r)}{@const on = grid.cellIndex(c.i, c.j).k === k && grid.cellIndex(c.i, c.j).r === r}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <rect class="cell" class:pickable={real} class:on x={X0 + k * CW} y={Y0 + r * CW} width={CW} height={CW} style:fill={fill} onclick={() => { if (real) { pick.i = k; pick.j = r; } }} />
+          <rect class="cell pickable" class:on x={X0 + k * CW} y={Y0 + r * CW} width={CW} height={CW} style:fill={fill} onclick={() => { pick.i = px.i; pick.j = px.j; }} />
         {/each}
       {/each}
       <rect class="frame" x={X0} y={Y0} width={W} height={H} />
-      {#if real}<circle class="sel" cx={sel.x} cy={sel.y} r={Math.min(6, CW * 0.4)} />{/if}
-      {#if real}<text class="code r" x={X0 + W} y={Y0 + H + 26} text-anchor="end">{tx.chosen} ({c.i}, {c.j})</text>{/if}
+      <circle class="sel" cx={sel.x} cy={sel.y} r={Math.max(3, Math.min(6, CW * 0.4))} />
+      <text class="code r" x={X0 + W} y={Y0 + H + 26} text-anchor="end">{tx.chosen} ({c.i}, {c.j})</text>
     </svg>
     <figcaption><Prose text={tx.caption} inline /></figcaption>
   </figure>

@@ -167,8 +167,10 @@ export function walkSample(cs: CompiledScene, i: number, j: number, s: number, t
 }
 
 /** La couleur moyenne d'un pixel (ses N samples, par le moteur) : pour peindre la grille du choix du pixel. */
-export function meanColor(cs: CompiledScene, i: number, j: number): V {
-  const spp = cs.scene.render.samplesPerPixel;
+export function meanColor(cs: CompiledScene, i: number, j: number, maxSamples = Infinity): V {
+  // `maxSamples` : la vignette d'un cas pratique peint des centaines de pixels, elle se contente
+  // des premiers samples ; le rendu et les tableaux, eux, gardent tous les samples.
+  const spp = Math.min(cs.scene.render.samplesPerPixel, maxSamples);
   let r = 0, g = 0, b = 0;
   for (let s = 0; s < spp; s++) {
     const c = traceSample(cs, i, j, s).color;

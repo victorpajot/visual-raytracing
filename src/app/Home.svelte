@@ -10,7 +10,17 @@
   const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
 
   const BOOK_URL = 'https://raytracing.github.io/books/RayTracingInOneWeekend.html';
+  const SERIES_URL = 'https://raytracing.github.io';
   const REPO_URL = 'https://github.com/victorpajot/visual-raytracing';
+  // La citation du livre dans la forme que ses auteurs demandent (section « Citing This Book ») :
+  // titre de la série, titre du tome, auteurs, version et date, les deux liens.
+  const CITATION = {
+    series: 'Ray Tracing in One Weekend Series',
+    book: 'Ray Tracing in One Weekend',
+    authors: 'Peter Shirley, Trevor David Black, Steve Hollasch',
+    version: 'v4.0.2',
+    date: '2025-04-25',
+  };
 
   const text = {
     fr: {
@@ -36,6 +46,9 @@
       opsLink: 'Voir les opérations',
       floatsLead: "Une machine ne range pas 3,14, mais 3,1400001 : une fenêtre, une position dedans, et un écart minuscule qui explique l'acné des ombres, le Z-fighting et les objets qui tremblent loin de l'origine. Les leçons y renvoient dès qu'il est question d'arrondi.",
       floatsLink: 'Voir les flottants',
+      citeTitle: 'Le livre',
+      citeLead: 'La source de ce parcours, citée dans la forme demandée par ses auteurs :',
+      citeDate: 'du',
       footer:
         "Projet open source, dans le domaine public (CC0) comme le livre. Code sur <a href=\"" +
         REPO_URL +
@@ -64,6 +77,9 @@
       opsLink: 'See the operations',
       floatsLead: 'A machine does not store 3.14 but 3.1400001: a window, a position inside it, and a tiny gap that explains shadow acne, Z-fighting and objects that jitter far from the origin. The lessons link to it whenever rounding comes up.',
       floatsLink: 'See floating point',
+      citeTitle: 'The book',
+      citeLead: 'The source of this course, cited in the form its authors ask for:',
+      citeDate: 'of',
       footer:
         'Open source project, in the public domain (CC0) like the book. Code on <a href="' + REPO_URL + '">GitHub</a>.',
     },
@@ -160,6 +176,17 @@
     <p><a class="btn" href={routeUrl(locale, FLOATS)} onclick={openFloats}>{tx.floatsLink} →</a></p>
   </section>
 
+  <!-- La citation du livre, dans la forme demandée par ses auteurs (Victor, 2026-12-15). -->
+  <section class="cite">
+    <h2>{tx.citeTitle}</h2>
+    <p class="dim">{tx.citeLead}</p>
+    <p class="citation">
+      <a href={SERIES_URL} target="_blank" rel="noopener">{CITATION.series}</a>{t('colon')}
+      <a href={BOOK_URL} target="_blank" rel="noopener"><cite>{CITATION.book}</cite></a>,
+      {CITATION.authors}, {CITATION.version} {tx.citeDate} {CITATION.date}.
+    </p>
+  </section>
+
   <!-- eslint-disable-next-line svelte/no-at-html-tags -- texte statique -->
   <footer class="dim">{@html tx.footer}</footer>
 </article>
@@ -196,6 +223,10 @@
   .badge { margin-left: 8px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); font: 400 0.7rem/1.4 var(--font); font-style: normal; color: var(--text-dim); vertical-align: middle; white-space: nowrap; }
   .preview .badge { border-color: var(--ciel); color: var(--ciel); }
 
+  .citation { margin: 0; max-width: 68ch; color: var(--text); font-size: 0.95rem; line-height: 1.7; }
+  .citation a { color: var(--link); text-decoration: none; }
+  .citation a:hover { text-decoration: underline; }
+  .citation cite { font-style: italic; }
   footer { margin-top: 40px; font-size: 0.85rem; }
   footer :global(a) { color: var(--link); }
 

@@ -5,6 +5,8 @@
  * (NormalCase) et les petits schémas de chaque ligne (NormalStepFigure, PaintStepFigure).
  */
 import type { ParamValues } from '../../steps/types';
+import type { Scene } from '../../engine/scene';
+import { step } from '../../steps/04-normales/index';
 import { add, dot, mul, rayPixel, sub, type RayPixelCalc, type V } from './rayPixel';
 import { SPHERE_RADIUS, SPHERE_Z } from './sphereHit';
 
@@ -100,3 +102,8 @@ export function normalHit(values: ParamValues, pick: { i: number; j: number }): 
 
 /** La couleur d'une normale, (n + 1) / 2 : la passe de normales. */
 export const normalColor = (nrm: V): V => [(nrm[0] + 1) / 2, (nrm[1] + 1) / 2, (nrm[2] + 1) / 2];
+
+/** La scène du moteur pour ces réglages : la scène de l'étape 4 (normales peintes), celle que rend l'onglet Rendu. */
+export function sceneOf(values: ParamValues): Scene {
+  return step.scene(values);
+}

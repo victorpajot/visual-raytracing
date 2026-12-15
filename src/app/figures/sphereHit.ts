@@ -4,6 +4,8 @@
  * et les petits schémas de chaque ligne (SphereStepFigure).
  */
 import type { ParamValues } from '../../steps/types';
+import type { Scene } from '../../engine/scene';
+import { step } from '../../steps/03-sphere/index';
 import { add, dot, mul, rayPixel, sub, type RayPixelCalc, type V } from './rayPixel';
 
 export interface SphereHitCalc {
@@ -46,3 +48,8 @@ export function sphereHit(values: ParamValues, pick: { i: number; j: number }): 
 
 /** Le point P(t) du rayon. */
 export const at = (ray: RayPixelCalc, t: number): V => add(ray.eye, mul(ray.dir, t));
+
+/** La scène du moteur pour ces réglages : la scène de l'étape 3 (sphère rouge sur le fond), celle que rend l'onglet Rendu. */
+export function sceneOf(values: ParamValues): Scene {
+  return step.scene(values);
+}

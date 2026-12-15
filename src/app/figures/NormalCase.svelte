@@ -10,12 +10,13 @@
   import { typoDeep } from '../typo';
   import type { Locale, ParamValues } from '../../steps/types';
   import { n, v3, cssColor } from './rayPixel';
-  import { normalHit, GROUND_CENTER, GROUND_RADIUS } from './normals';
+  import { normalHit, sceneOf, GROUND_CENTER, GROUND_RADIUS } from './normals';
   import NormalStepFigure from './NormalStepFigure.svelte';
   import PaintStepFigure from './PaintStepFigure.svelte';
   import { tick, untrack } from 'svelte';
   import Prose from '../Prose.svelte';
-  import { imageGrid } from './grid';
+  import { thumbHeight } from './grid';
+  import PixelImage from './PixelImage.svelte';
   import { pick, normalsVisit, keepPick } from './pick.svelte';
 
   let { locale, values, part }: { locale: Locale; values: ParamValues; part: 'normal' | 'paint' | 'closest' } = $props();
@@ -193,24 +194,12 @@
   // Schéma : la vraie grille de l'image tant qu'elle reste lisible (≤ 32 colonnes), chaque case
   // dans la couleur que lui donne le code (la normale peinte, ou le fond).
   const X0 = 120, Y0 = 50, W = 448;
-  const grid = $derived(imageGrid(c.width, c.height));
-  const NC = $derived(grid.cols);
-  const NR = $derived(grid.rows);
-  const CW = $derived(W / NC);
-  const H = $derived(NR * CW);
-  const cells = $derived.by(() => {
-    const out: string[][] = [];
-    for (let r = 0; r < NR; r++) {
-      const row: string[] = [];
-      for (let k = 0; k < NC; k++) {
-        const px = grid.at(k, r);
-        row.push(cssColor(normalHit(values, { i: px.i, j: px.j }).color));
-      }
-      out.push(row);
-    }
-    return out;
+  const H = $derived(thumbHeight(c.width, c.height, W));
+  const thumbScene = $derived(sceneOf(values));
+  const cellColor = $derived.by(() => {
+    const v = values;
+    return (i: number, j: number) => cssColor(normalHit(v, { i, j }).color);
   });
-  const sel = $derived({ x: X0 + (grid.cellOf(c.i, c.j).k + 0.5) * CW, y: Y0 + (grid.cellOf(c.i, c.j).r + 0.5) * CW });
   const swatch = (k: number, code: string) => (k === 5 && code.startsWith('color')) || (k === 7 && code.startsWith('color'));
 </script>
 
@@ -225,15 +214,21 @@
 
   <figure>
     <svg viewBox="0 0 640 {Y0 + H + 40}" role="img" aria-label={plainText(tx.caption)}>
-      {#each cells as row, r (r)}
-        {#each row as fill, k (k)}
-          {@const px = grid.at(k, r)}{@const on = grid.cellIndex(c.i, c.j).k === k && grid.cellIndex(c.i, c.j).r === r}
-          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <rect class="cell pickable" class:on x={X0 + k * CW} y={Y0 + r * CW} width={CW} height={CW} style:fill={fill} onclick={() => { pick.i = px.i; pick.j = px.j; }} />
-        {/each}
-      {/each}
+      <PixelImage
+        {locale}
+        width={c.width}
+        height={c.height}
+        i={c.i}
+        j={c.j}
+        color={cellColor}
+        scene={thumbScene}
+        x={X0}
+        y={Y0}
+        w={W}
+        mark="encre"
+        onpick={(i, j) => { pick.i = i; pick.j = j; }}
+      />
       <rect class="frame" x={X0} y={Y0} width={W} height={H} />
-      <circle class="sel" cx={sel.x} cy={sel.y} r={Math.max(3, Math.min(6, CW * 0.4))} />
       <text class="code r" x={X0 + W} y={Y0 + H + 26} text-anchor="end">{tx.chosen} ({c.i}, {c.j})</text>
     </svg>
     <figcaption><Prose text={tx.caption} inline /></figcaption>
@@ -287,12 +282,7 @@
   figure { margin: 0; max-width: 640px; }
   svg { width: 100%; height: auto; display: block; }
   figcaption { margin-top: 4px; color: var(--text-dim); font-size: 0.85rem; }
-  .cell { stroke: var(--encre); stroke-width: 0.5; }
-  .cell.pickable { cursor: pointer; }
-  .cell.pickable:hover { stroke: var(--texte); stroke-width: 1.5; }
-  .cell.on { stroke: var(--texte); stroke-width: 2; }
   .frame { fill: none; stroke: var(--ciel); stroke-width: 2.5; }
-  .sel { fill: none; stroke: var(--encre); stroke-width: 2; }
   .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
   .pick label { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-dim); }
   .pick input { width: 4.5em; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font: inherit; }

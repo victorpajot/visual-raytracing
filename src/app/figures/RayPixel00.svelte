@@ -27,8 +27,10 @@
 
   const T = {
     fr: {
-      intro: (w: number, h: number) =>
-        `Image de ${w} × ${h} pixels. Clique une case pour choisir le pixel.`,
+      intro: (w: number, h: number, real: boolean) =>
+        real
+          ? `Image de ${w} × ${h} pixels. Clique une case pour choisir le pixel.`
+          : `Image de ${w} × ${h} pixels. Le schéma en montre le coin en haut à gauche ; choisis le pixel avec les champs ci-dessus.`,
       steps: [
         ["L'{{or:œil}}", "La caméra, au centre du monde : tous les {{rouge:rayons}} partent de là."],
         ['Le {{ciel:capteur}}', "Un rectangle posé devant l'{{or:œil}} (1 unité = 1 mm). L'image garde son format : sa hauteur en pixels, c'est sa largeur en pixels multipliée par le ratio hauteur / largeur du {{ciel:capteur}}, pour que les pixels restent carrés."],
@@ -50,8 +52,10 @@
       caption: "Le {{ciel:capteur}} vu de face, depuis l'{{or:œil}}.",
     },
     en: {
-      intro: (w: number, h: number) =>
-        `Image of ${w} × ${h} pixels. Click a cell to pick the pixel.`,
+      intro: (w: number, h: number, real: boolean) =>
+        real
+          ? `Image of ${w} × ${h} pixels. Click a cell to pick the pixel.`
+          : `Image of ${w} × ${h} pixels. The drawing shows its top-left corner; pick the pixel with the fields above.`,
       steps: [
         ['The {{or:eye}}', 'The camera, at the centre of the world: every {{rouge:ray}} starts there.'],
         ['The {{ciel:sensor}}', 'A rectangle placed in front of the {{or:eye}} (1 unit = 1 mm). The image keeps its format: its height in pixels is its width in pixels times the {{ciel:sensor}} height / width ratio, so that pixels stay square.'],
@@ -172,7 +176,7 @@
   {#if only === 'color'}
   <p class="intro from">{tx.from(c.i, c.j)} <code>direction = {v3(c.dir)}</code></p>
   {:else}
-  <p class="intro">{tx.intro(c.width, c.height)}</p>
+  <p class="intro">{tx.intro(c.width, c.height, real)}</p>
 
   <p class="key"><span class="kt">{tx.key}{locale === 'fr' ? '\u00A0: ' : ': '}</span><i class="or"></i>{tx.keys[0]} · <i class="ciel"></i>{tx.keys[1]} · <i class="rouge"></i>{tx.keys[2]} · <i class="pale"></i>{tx.keys[3]}</p>
 

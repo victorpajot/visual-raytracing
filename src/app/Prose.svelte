@@ -7,9 +7,11 @@
    * {{livre:…}} : une note sur le livre, cachée derrière un astérisque cliquable pour alléger la lecture (Victor, PR 56).
    * {{terme:…}} : le mot que la leçon nomme (l'acné, Lambert…), surligné — les couleurs sont prises par les
    * variables, donc un terme se marque autrement (Victor, 2026-12-15).
+   * {{flottants:…}} : un renvoi vers la page des nombres à virgule flottante, dès qu'une leçon parle d'arrondi.
    */
   /** `inline` : des <span> au lieu de <p> (légende de schéma, relevé), pour un texte d'un seul paragraphe. */
   import { typo } from './typo';
+  import { route, navigate, routeUrl, FLOATS } from './router.svelte';
 
   let { text, inline = false }: { text: string; inline?: boolean } = $props();
   type Part =
@@ -18,8 +20,9 @@
     | { kind: 'color'; color: string; text: string }
     | { kind: 'note'; id: number; text: string }
     | { kind: 'term'; text: string }
+    | { kind: 'page'; text: string }
     | { kind: 'link'; text: string; href: string };
-  const INLINE = /`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|\*\*([^*]+)\*\*|\{\{(or|ciel|rouge|violet|vert|orange|rose|turquoise|lime):([^}]+)\}\}|\{\{livre:([^}]+)\}\}|\{\{terme:([^}]+)\}\}/g;
+  const INLINE = /`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|\*\*([^*]+)\*\*|\{\{(or|ciel|rouge|violet|vert|orange|rose|turquoise|lime):([^}]+)\}\}|\{\{livre:([^}]+)\}\}|\{\{terme:([^}]+)\}\}|\{\{flottants:([^}]+)\}\}/g;
 
   // Notes dépliées (par numéro d'apparition dans le texte) ; tout est replié au départ.
   let openNotes = $state<Record<number, boolean>>({});
@@ -41,7 +44,9 @@
                 ? { kind: 'note', id: noteCount++, text: typo(m[7]) }
                 : m[8] !== undefined
                   ? { kind: 'term', text: typo(m[8]) }
-                  : { kind: 'link', text: typo(m[2]), href: m[3] },
+                  : m[9] !== undefined
+                    ? { kind: 'page', text: typo(m[9]) }
+                    : { kind: 'link', text: typo(m[2]), href: m[3] },
       );
       last = m.index + m[0].length;
     }
@@ -55,7 +60,7 @@
 </script>
 
 {#snippet run(parts: Part[])}
-  {#each parts as part, k (k)}{#if part.kind === 'code'}<code>{part.text}</code>{:else if part.kind === 'strong'}<strong>{@render run(part.parts)}</strong>{:else if part.kind === 'color'}<span class="k {part.color}">{part.text}</span>{:else if part.kind === 'note'}<span class="note"><span class="note-mark" role="button" tabindex="0" aria-label="Note" aria-expanded={!!openNotes[part.id]} onclick={() => (openNotes[part.id] = !openNotes[part.id])} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNotes[part.id] = !openNotes[part.id]; } }}>*</span>{#if openNotes[part.id]}<span class="note-text">{part.text}</span>{/if}</span>{:else if part.kind === 'term'}<span class="term">{part.text}</span>{:else if part.kind === 'link'}<a href={part.href} target="_blank" rel="noopener">{part.text}</a>{:else}{part.text}{/if}{/each}
+  {#each parts as part, k (k)}{#if part.kind === 'code'}<code>{part.text}</code>{:else if part.kind === 'strong'}<strong>{@render run(part.parts)}</strong>{:else if part.kind === 'color'}<span class="k {part.color}">{part.text}</span>{:else if part.kind === 'note'}<span class="note"><span class="note-mark" role="button" tabindex="0" aria-label="Note" aria-expanded={!!openNotes[part.id]} onclick={() => (openNotes[part.id] = !openNotes[part.id])} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNotes[part.id] = !openNotes[part.id]; } }}>*</span>{#if openNotes[part.id]}<span class="note-text">{part.text}</span>{/if}</span>{:else if part.kind === 'term'}<span class="term">{part.text}</span>{:else if part.kind === 'page'}<a class="page" href={routeUrl(route.locale, FLOATS)} onclick={(e) => { e.preventDefault(); navigate({ stepId: FLOATS }); }}>{part.text}</a>{:else if part.kind === 'link'}<a href={part.href} target="_blank" rel="noopener">{part.text}</a>{:else}{part.text}{/if}{/each}
 {/snippet}
 
 {#each paragraphs as parts, n (n)}
@@ -85,4 +90,7 @@
   .note-text { color: var(--text-dim); font-size: 0.92em; font-style: italic; margin-left: 2px; }
   .note-text::before { content: '(' ; }
   .note-text::after { content: ')' ; }
+  /* Renvoi vers une page de l'app (les flottants) : un lien discret, souligné en pointillé. */
+  .page { color: var(--link); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; cursor: pointer; }
+  .page:hover { text-decoration-style: solid; }
 </style>

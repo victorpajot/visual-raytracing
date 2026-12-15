@@ -2,8 +2,9 @@
   import type { Locale } from '../steps/types';
   import { typo, typoDeep } from './typo';
   import { planEntries, type PlanEntry } from '../steps/plan';
-  import { navigate, routeUrl, OPERATIONS } from './router.svelte';
+  import { navigate, routeUrl, OPERATIONS, FLOATS } from './router.svelte';
   import { uiText } from './i18n.svelte';
+  import { floatsText } from '../steps/floats';
 
   let { locale }: { locale: Locale } = $props();
   const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
@@ -33,6 +34,8 @@
       chapters: 'chap.',
       opsLead: 'Produit scalaire, fit range, mélange… toutes les opérations du parcours, en une page, avec un exemple chiffré et le mot employé en production. Chaque leçon y renvoie.',
       opsLink: 'Voir les opérations',
+      floatsLead: "Une machine ne range pas 3,14, mais 3,1400001 : une fenêtre, une position dedans, et un écart minuscule qui explique l'acné des ombres, le Z-fighting et les objets qui tremblent loin de l'origine. Les leçons y renvoient dès qu'il est question d'arrondi.",
+      floatsLink: 'Voir les flottants',
       footer:
         "Projet open source, dans le domaine public (CC0) comme le livre. Code sur <a href=\"" +
         REPO_URL +
@@ -59,6 +62,8 @@
       chapters: 'ch.',
       opsLead: 'Dot product, fit range, mix… every operation of the course, on one page, with a worked number and the word used in production. Each lesson links to it.',
       opsLink: 'See the operations',
+      floatsLead: 'A machine does not store 3.14 but 3.1400001: a window, a position inside it, and a tiny gap that explains shadow acne, Z-fighting and objects that jitter far from the origin. The lessons link to it whenever rounding comes up.',
+      floatsLink: 'See floating point',
       footer:
         'Open source project, in the public domain (CC0) like the book. Code on <a href="' + REPO_URL + '">GitHub</a>.',
     },
@@ -79,6 +84,10 @@
   function openOps(ev: MouseEvent) {
     ev.preventDefault();
     navigate({ stepId: OPERATIONS });
+  }
+  function openFloats(ev: MouseEvent) {
+    ev.preventDefault();
+    navigate({ stepId: FLOATS });
   }
 </script>
 
@@ -142,6 +151,13 @@
     <h2>{t('operationsTitle')}</h2>
     <p class="dim">{tx.opsLead}</p>
     <p><a class="btn" href={routeUrl(locale, OPERATIONS)} onclick={openOps}>{tx.opsLink} →</a></p>
+  </section>
+
+  <!-- La page des flottants : l'arrondi, expliqué une fois pour toutes (Victor, 2026-12-15). -->
+  <section>
+    <h2>{floatsText[locale].title}</h2>
+    <p class="dim">{tx.floatsLead}</p>
+    <p><a class="btn" href={routeUrl(locale, FLOATS)} onclick={openFloats}>{tx.floatsLink} →</a></p>
   </section>
 
   <!-- eslint-disable-next-line svelte/no-at-html-tags -- texte statique -->

@@ -6,7 +6,7 @@ import { typo } from './typo';
 
 export type ColorPart = { color?: string; text: string };
 
-const TOKEN = /\{\{(or|ciel|rouge|violet|vert|orange|rose|turquoise|lime):([^}]+)\}\}|\{\{livre:[^}]*\}\}|\{\{terme:([^}]+)\}\}/g;
+const TOKEN = /\{\{(or|ciel|rouge|violet|vert|orange|rose|turquoise|lime):([^}]+)\}\}|\{\{livre:[^}]*\}\}|\{\{(?:terme|flottants):([^}]+)\}\}/g;
 
 /** Découpe un texte en morceaux : les jetons de couleur portent leur couleur, les notes {{livre:…}} sont omises. */
 export function colorParts(text: string): ColorPart[] {

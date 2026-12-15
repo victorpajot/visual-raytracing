@@ -4,6 +4,7 @@
   import type { PathVertex } from '../../engine/cpu/tracer';
   import { toByte } from '../../engine/output';
   import { uiText } from '../i18n.svelte';
+  import Prose from '../Prose.svelte';
 
   let {
     inspection,
@@ -59,7 +60,7 @@
     <span><i style:background={css(inspection.mean)}></i>{t('replayedMean')}{t('colon')} {bytes(inspection.mean)}</span>
     {#if displayed}<span><i style:background={`rgb(${displayed.join(' ')})`}></i>{t('displayed')}{t('colon')} {displayed.join(', ')}</span>{/if}
   </div>
-  {#if mismatch}<p class="note">{t('precisionNote')}</p>{/if}
+  {#if mismatch}<p class="note"><Prose text={t('precisionNote')} inline /></p>{/if}
   <ol>
     {#each inspection.samples as s (s.index)}
       <li>

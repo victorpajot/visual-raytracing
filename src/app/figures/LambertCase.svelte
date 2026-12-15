@@ -21,7 +21,17 @@
   import PixelImage from './PixelImage.svelte';
   import { pick, lambertVisit, keepPick } from './pick.svelte';
 
-  let { locale, values, part }: { locale: Locale; values: ParamValues; part: 'acne' | 'cosine' | 'gamma' } = $props();
+  let { locale, values = $bindable(), part }: { locale: Locale; values: ParamValues; part: 'acne' | 'cosine' | 'gamma' } = $props();
+
+  /**
+   * L'interrupteur du cas, repris du panneau Réglages et posé sous l'image : on bascule avec et
+   * sans la correction sans ouvrir les réglages (Victor, 2026-12-15). Le bouton de gauche est
+   * toujours l'état de l'étape 6, celui de droite l'étape 7 corrigée.
+   */
+  const KEY = { acne: 'tmin', cosine: 'cosine', gamma: 'gamma' } as const;
+  const key = $derived(KEY[part]);
+  const on = $derived(!!values[key]);
+  const setOn = (v: boolean) => { values = { ...values, [key]: v }; };
 
   const cs = $derived(compiled(values));
   const c = $derived(pixelWalks(cs, pick));
@@ -80,6 +90,11 @@
         ['L’octet écrit dans l’image', 'La valeur encodée, ramenée sous 0.999 et multipliée par 256 : le nombre que lit l’écran.'],
       ],
       col: 'i (colonne)', row: 'j (ligne)', goto: 'Voir le calcul, ligne', chosen: 'pixel choisi',
+      toggle: {
+        acne: { label: 'acné', off: 'avec', on: 'sans' },
+        cosine: { label: 'Lambert', off: 'sans', on: 'avec' },
+        gamma: { label: 'gamma', off: 'sans', on: 'avec' },
+      },
       key: 'Code couleur', keys: ['œil', 'point touché', 'normale', 'résultat de la ligne', 'pas intermédiaires'],
       caption: "Le {{ciel:capteur}} vu de face, depuis l'{{or:œil}} : chaque pixel peint avec la moyenne de ses samples, telle qu'elle s'affiche.",
       sphere: 'la sphère', ground: 'le sol', sky: 'le fond', acne: 'acné', nothing: 'rien touché : le fond', black: 'profondeur max : noir',
@@ -107,6 +122,11 @@
         ['The byte written into the image', 'The encoded value, brought below 0.999 and multiplied by 256: the number the screen reads.'],
       ],
       col: 'i (column)', row: 'j (row)', goto: 'See the computation, line', chosen: 'chosen pixel',
+      toggle: {
+        acne: { label: 'acne', off: 'with', on: 'without' },
+        cosine: { label: 'Lambert', off: 'without', on: 'with' },
+        gamma: { label: 'gamma', off: 'without', on: 'with' },
+      },
       key: 'Colour code', keys: ['eye', 'hit point', 'normal', 'result of the line', 'intermediate steps'],
       caption: 'The {{ciel:sensor}} seen from the front, from the {{or:eye}}: each pixel painted with the mean of its samples, as it is displayed.',
       sphere: 'the sphere', ground: 'the ground', sky: 'the background', acne: 'acne', nothing: 'nothing hit: the background', black: 'max depth: black',
@@ -264,6 +284,11 @@
       <rect class="frame" x={X0} y={Y0} width={W} height={H} />
       <text class="code r" x={X0 + W} y={Y0 + H + 26} text-anchor="end">{tx.chosen} ({c.i}, {c.j})</text>
     </svg>
+    <div class="controls" role="group" aria-label={tx.toggle[part].label}>
+      <span class="lbl">{tx.toggle[part].label}{locale === 'fr' ? '\u00A0:' : ':'}</span>
+      <button class:on={!on} onclick={() => setOn(false)}>{tx.toggle[part].off}</button>
+      <button class:on={on} onclick={() => setOn(true)}>{tx.toggle[part].on}</button>
+    </div>
     <figcaption><Prose text={tx.caption} inline /></figcaption>
   </figure>
 
@@ -316,6 +341,13 @@
   svg { width: 100%; height: auto; display: block; }
   figcaption { margin-top: 4px; color: var(--text-dim); font-size: 0.85rem; }
   .frame { fill: none; stroke: var(--ciel); stroke-width: 2.5; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+  .controls .lbl { color: var(--text-dim); font-size: 0.9rem; margin-right: 4px; }
+  .controls button { font: inherit; font-size: 0.85rem; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; min-height: 32px; }
+  .controls button.on { background: var(--rouge); color: var(--encre); border-color: var(--rouge); font-weight: 700; }
+  @media (max-width: 800px) {
+    .controls button { min-height: 44px; }
+  }
   .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
   .pick label { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-dim); }
   .pick input { width: 4.5em; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font: inherit; }

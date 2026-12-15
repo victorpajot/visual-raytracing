@@ -180,10 +180,16 @@ export interface StepModule {
   python?: PythonSource | ((values: ParamValues) => PythonSource);
   /** Réglages de chaque cas pratique (même ordre que `texts.*.cases`). */
   cases?: ParamValues[];
+  /**
+   * Réglages auxquels correspond l'extrait Python, quand ses constantes ne sont pas les valeurs
+   * par défaut de l'étape (étape 7 : la leçon s'ouvre à 400 pixels de large, l'extrait en garde 32
+   * pour rester lisible et rapide à exécuter). La parité TS / Python est vérifiée à CES valeurs.
+   */
+  pythonValues?: ParamValues;
   /** Réglages du livre quand les valeurs par défaut de l'app sont plus petites (bouton « Valeurs du livre »). */
   bookValues?: ParamValues;
   /** Réglages prédéfinis affichés à côté de « Valeurs du livre » (libellé neutre, ex. « 8 × 8 »). */
-  presets?: { label: string; values: ParamValues }[];
+  presets?: { label: string | Record<Locale, string>; values: ParamValues }[];
   /** Schémas de « L'idée », par index de puce : chacun s'affiche sous la puce qu'il illustre. */
   ideaFigures?: Record<number, Figure>;
   /** Étape provisoire, absente du parcours final. */

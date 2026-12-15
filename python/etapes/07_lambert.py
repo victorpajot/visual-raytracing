@@ -22,8 +22,10 @@ sensor_width = 16.0
 sensor_height = 8.0
 focal_length = 4.0
 
-#fr L'image : 32 pixels de large (le livre en utilise 400) ; sa hauteur suit le format du capteur.
-#en The image: 32 pixels wide (the book uses 400); its height follows the sensor's format.
+#fr L'image : 32 pixels de large pour que l'extrait s'exécute en une seconde (la leçon et le livre
+#fr en rendent 400) ; sa hauteur suit le format du capteur.
+#en The image: 32 pixels wide so that the snippet runs in a second (the lesson and the book render
+#en 400); its height follows the sensor's format.
 image_width = 32
 ratio = sensor_height / sensor_width
 image_height = max(1, int(image_width * ratio))

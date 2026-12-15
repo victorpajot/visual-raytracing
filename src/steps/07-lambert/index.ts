@@ -19,7 +19,8 @@ export const step: StepModule = {
   params: [
     { id: 'spp', kind: 'range', min: 1, max: 256, step: 1, default: 16, scale: 'log', primary: true },
     { id: 'depth', kind: 'range', min: 1, max: 50, step: 1, default: 10 },
-    { id: 'width', kind: 'range', min: 1, max: 400, step: 1, default: 32, scale: 'log' },
+    // 400 de large par défaut : à 32 pixels, ni l'acné, ni le grain de Lambert, ni le gamma ne se voient (Victor).
+    { id: 'width', kind: 'range', min: 1, max: 400, step: 1, default: 400, scale: 'log' },
     // Les trois corrections du chapitre, cochées : le rendu est celui de la fin du chapitre 9.
     { id: 'tmin', kind: 'toggle', default: true },
     { id: 'cosine', kind: 'toggle', default: true },
@@ -60,10 +61,12 @@ export const step: StepModule = {
     ],
   }),
   resolution: 'scene',
+  // L'extrait Python garde une petite image : il doit rester lisible et s'exécuter en une seconde.
+  pythonValues: { width: 32 },
   bookValues: { width: 400, spp: 100, depth: 50, tmin: true, cosine: true, gamma: true },
   presets: [
-    { label: 'étape 6', values: { tmin: false, cosine: false, gamma: false } },
-    { label: '+ seuil', values: { tmin: true, cosine: false, gamma: false } },
+    { label: { fr: 'étape 6', en: 'step 6' }, values: { tmin: false, cosine: false, gamma: false } },
+    { label: { fr: '+ seuil', en: '+ threshold' }, values: { tmin: true, cosine: false, gamma: false } },
     { label: '+ Lambert', values: { tmin: true, cosine: true, gamma: false } },
     { label: '+ gamma', values: { tmin: true, cosine: true, gamma: true } },
     { label: '1 sample', values: { spp: 1 } },
@@ -95,7 +98,7 @@ export const step: StepModule = {
       ],
       code: "Trois changements sur le code de l'étape 6. `t_min` passe à `hit_sphere` : les touches trop proches du départ sont ignorées. `random_on_cosine` remplace `random_on_hemisphere` : la direction du rebond est la {{turquoise:normale}} plus un vecteur unitaire au hasard. Et `linear_to_gamma` encode chaque composante juste avant d'écrire le fichier : l'image reste linéaire en mémoire.{{livre:Le livre corrige l'acné au chapitre 9.3, passe à Lambert au 9.4 et ajoute le gamma au 9.5 ; il en profite pour écrire les octets avec 256 × clamp(x, 0, 0.999) au lieu de 255.999 × x.}}",
       render:
-        "Le rendu de l'étape 6, les trois corrections cochées. Décoche-les une par une pour voir ce que chacune apporte : sans seuil, les points noirs de l'acné reviennent ; sans Lambert, les ombres se durcissent et l'image change de grain ; sans gamma, tout s'assombrit d'un coup. Les trois boutons « étape 6 », « + seuil », « + Lambert », « + gamma » rejouent la progression du chapitre.{{livre:Images 9, 11 et 13 du chapitre 9 : l'acné corrigée, la sphère en Lambert, puis la même avec le gamma.}}",
+        "Le rendu de l'étape 6, les trois corrections cochées. Décoche-les une par une pour voir ce que chacune apporte : sans seuil, les points noirs de l'acné reviennent ; sans Lambert, les ombres se durcissent et l'image change de grain ; sans gamma, tout s'assombrit d'un coup. Les quatre boutons « étape 6 », « + seuil », « + Lambert », « + gamma » rejouent la progression du chapitre.{{livre:Images 9, 11 et 13 du chapitre 9 : l'acné corrigée, la sphère en Lambert, puis la même avec le gamma.}}",
       backstage:
         "La même vue qu'à l'étape 6 : la scène en 3D, les {{rouge:rayons}} caméra de la couleur que leur premier sample rapporte, les chemins du pixel cliqué, et la coupe dans le plan vertical de la caméra.\n\nDécoche le seuil et regarde la coupe : le relevé compte les rebonds d'acné, ces touches à {{lime:t}} minuscule qui coupent la marche. Coche-le de nouveau, ils disparaissent et le chemin va plus loin, souvent jusqu'au {{ciel:ciel}}.",
       bridge:
@@ -149,7 +152,7 @@ export const step: StepModule = {
       ],
       code: 'Three changes to the code of step 6. `t_min` is passed to `hit_sphere`: hits too close to the start are ignored. `random_on_cosine` replaces `random_on_hemisphere`: the bounce direction is the {{turquoise:normal}} plus a random unit vector. And `linear_to_gamma` encodes each component just before writing the file: the image stays linear in memory.{{livre:The book fixes acne in chapter 9.3, moves to Lambert in 9.4 and adds gamma in 9.5; it also switches to writing bytes with 256 × clamp(x, 0, 0.999) instead of 255.999 × x.}}',
       render:
-        'The render of step 6, with the three corrections ticked. Untick them one by one to see what each brings: without the threshold, the black dots of acne come back; without Lambert, shadows harden and the grain of the image changes; without gamma, everything darkens at once. The four buttons “étape 6”, “+ seuil”, “+ Lambert”, “+ gamma” replay the progression of the chapter.{{livre:Images 9, 11 and 13 of chapter 9: acne fixed, the Lambertian sphere, then the same with gamma.}}',
+        'The render of step 6, with the three corrections ticked. Untick them one by one to see what each brings: without the threshold, the black dots of acne come back; without Lambert, shadows harden and the grain of the image changes; without gamma, everything darkens at once. The four buttons “step 6”, “+ threshold”, “+ Lambert”, “+ gamma” replay the progression of the chapter.{{livre:Images 9, 11 and 13 of chapter 9: acne fixed, the Lambertian sphere, then the same with gamma.}}',
       backstage:
         'The same view as in step 6: the scene in 3D, the camera {{rouge:rays}} in the colour their first sample brings back, the paths of the clicked pixel, and the section in the camera’s vertical plane.\n\nUntick the threshold and look at the section: the readout counts the acne bounces, those hits at a tiny {{lime:t}} that cut the walk short. Tick it again and they vanish, and the path goes further, often all the way to the {{ciel:sky}}.',
       bridge:

@@ -18,13 +18,13 @@
     fr: {
       sphere: 'sphère', ground: 'sol', sky: 'le ciel', black: 'profondeur max', acne: 'acné', acneN: "touches d'acné",
       without: 'sans seuil', with: 'avec le seuil', eye: 'eye', surface: 'la surface, de très près',
-      out: 'ressort aussitôt', tmin: 't_min = 0.001', hint: 'écart exagéré',
+      out: 'ressort aussitôt', tmin: 't_min = 0.001', hint: 'écart exagéré', more: (m: number) => `+ ${m}`,
       lost: 'lumière perdue',
     },
     en: {
       sphere: 'sphere', ground: 'ground', sky: 'the sky', black: 'max depth', acne: 'acne', acneN: 'acne hits',
       without: 'without threshold', with: 'with the threshold', eye: 'eye', surface: 'the surface, very close',
-      out: 'comes straight back out', tmin: 't_min = 0.001', hint: 'gap exaggerated',
+      out: 'comes straight back out', tmin: 't_min = 0.001', hint: 'gap exaggerated', more: (m: number) => `+ ${m}`,
       lost: 'light lost',
     },
   };
@@ -34,8 +34,19 @@
   const W = 400;
   /** Une seule chaîne (k = 0) tient dans un cadre plus bas. */
   const HT = $derived(k === 0 ? 160 : 236);
-  /** Les étapes d'une marche : l'œil, puis chaque rebond, puis la fin. */
-  const nodes = (w: WalkCalc) => w.bounces.map((b) => ({ what: b.winner === 0 ? t.sphere : t.ground, t: b.t, acne: b.acne }));
+  /**
+   * Les étapes d'une marche : l'œil, puis chaque rebond, puis la fin. Au-delà de MAX rebonds
+   * (image large, profondeur max élevée), on montre les premiers et on résume le reste : six
+   * pastilles restent lisibles, quinze non.
+   */
+  const MAX = 6;
+  type Node = { what: string; t: number; acne: boolean; more?: number };
+  const nodes = (w: WalkCalc): Node[] => {
+    const all = w.bounces.map((b) => ({ what: b.winner === 0 ? t.sphere : t.ground, t: b.t, acne: b.acne }));
+    if (all.length <= MAX) return all;
+    const rest = all.slice(MAX - 1);
+    return [...all.slice(0, MAX - 1), { what: '…', t: 0, acne: rest.some((d) => d.acne), more: rest.length }];
+  };
   const first = $derived(pair.raw.bounces.find((b) => b.acne) ?? null);
 
   /** Une chaîne dessinée sur une ligne : œil → rebonds → fin, avec la couleur rapportée. */
@@ -86,10 +97,10 @@
       <circle class="dot or" cx={row.x0} cy={row.y} r="5" />
       <text class="code or" x={row.x0} y={row.y + 20} text-anchor="middle">{t.eye}</text>
       {#each row.ns as d, i (i)}
-        <circle class="dot" class:acne={d.acne} cx={d.x} cy={row.y} r="6" />
-        <text class="code" class:red={d.acne} x={d.x} y={row.y - 12} text-anchor="middle">{d.what}</text>
+        <circle class="dot" class:acne={d.acne} class:more={d.more} cx={d.x} cy={row.y} r="6" />
+        <text class="code" class:red={d.acne && !d.more} x={d.x} y={row.y - 12} text-anchor="middle">{d.what}</text>
         <!-- Une ligne sur deux plus bas : les t voisins ne se chevauchent pas. -->
-        <text class="code small" class:red={d.acne} class:pale={!d.acne} x={d.x} y={row.y + (i % 2 ? 34 : 20)} text-anchor="middle">{d.acne ? t.acne : `t = ${n(d.t)}`}</text>
+        <text class="code small" class:red={d.acne} class:pale={!d.acne} x={d.x} y={row.y + (i % 2 ? 34 : 20)} text-anchor="middle">{d.more ? t.more(d.more) : d.acne ? t.acne : `t = ${n(d.t)}`}</text>
       {/each}
       <text class="code" x={row.x1 + 6} y={row.y - 10}>{row.end === 'background' ? t.sky : t.black}</text>
       <rect class="swatch" x={row.x1 + 6} y={row.y - 2} width="54" height="22" fill={show(row.color)} />
@@ -120,6 +131,7 @@
   .dot { fill: var(--surface-2); stroke: var(--pale); stroke-width: 2; }
   .dot.or { fill: var(--or); stroke: var(--encre); }
   .dot.acne { fill: var(--rouge); stroke: var(--rouge); }
+  .dot.more { fill: var(--surface-2); stroke: var(--sourd); }
   .swatch { stroke: var(--border); }
   .code { fill: var(--texte); font: 500 11.5px var(--font-mono); }
   .code.small { font-size: 10px; }

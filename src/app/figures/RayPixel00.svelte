@@ -14,7 +14,7 @@
   import { tick } from 'svelte';
   import Prose from '../Prose.svelte';
 
-  import { pick } from './pick.svelte';
+  import { pick, keepPick } from './pick.svelte';
 
   /**
    * `only` : 'ray' = cas 1 « Lancer un rayon » (schéma, choix du pixel, lignes 1-8 jusqu'à la direction) ;
@@ -161,6 +161,11 @@
   const H = $derived(NR * CW);
   const sky = $derived(cssColor(c.color));
   const sel = $derived({ x: X0 + (c.i + 0.5) * CW, y: Y0 + (c.j + 0.5) * CW });
+  // Changer la largeur de l'image ne doit pas déplacer le pixel étudié dans la scène.
+  $effect.pre(() => {
+    keepPick(c.width, c.height);
+  });
+
 </script>
 
 <div class="worked">

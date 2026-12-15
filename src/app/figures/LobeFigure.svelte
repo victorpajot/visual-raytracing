@@ -4,7 +4,9 @@
    * l'extérieur ; le contour du lobe (la forme de l'ensemble des directions de rebond) et N directions
    * tirées au hasard viennent de la closure du moteur (engine/closures.ts) : le schéma et le rendu
    * partagent le même code. Deux vues : la coupe dans le plan du rayon (vue polaire) et la 3D.
-   * Partagé par les étapes 6 à 9 : la prop `variant` choisit la closure dessinée.
+   * Partagé par les étapes 6 à 9 : la prop `variant` choisit la closure dessinée. Quand elle vaut
+   * autre chose que l'hémisphère, deux boutons permettent de revenir à l'hémisphère de l'étape
+   * précédente : on voit l'avant et l'après sur le même schéma (Victor, 2026-12-15).
    */
   import { plainText } from '../proseText';
   import { typoDeep } from '../typo';
@@ -26,6 +28,7 @@
       caption: "Le {{rouge:rayon}} arrive en {{rose:P}} ; la {{turquoise:normale}} dit de quel côté est l'extérieur. En pointillé, le lobe : les directions de rebond possibles, ici tout l'hémisphère. Chaque {{orange:trait}} est une direction tirée au hasard par le moteur.",
       captionCos: "Le {{rouge:rayon}} arrive en {{rose:P}} ; la {{turquoise:normale}} dit de quel côté est l'extérieur. En pointillé, le lobe : les directions de rebond possibles, ici un cosinus, serré autour de la {{turquoise:normale}}. Chaque {{orange:trait}} est une direction tirée au hasard par le moteur.",
       cutNote: ' Dans la coupe, un tirage qui sort du plan paraît plus court.',
+      before: 'Hémisphère (étape 6)', after: 'Lambert (cosinus)', model: 'rebond',
     },
     en: {
       angle: 'angle of incidence', per: 'draws', redraw: 'Other draw', cut: 'Section', three: '3D', hint: 'drag to rotate',
@@ -34,10 +37,14 @@
       caption: 'The {{rouge:ray}} arrives at {{rose:P}}; the {{turquoise:normal}} says which side is outside. Dashed, the lobe: the possible bounce directions, here the whole hemisphere. Each {{orange:stroke}} is a direction drawn at random by the engine.',
       captionCos: 'The {{rouge:ray}} arrives at {{rose:P}}; the {{turquoise:normal}} says which side is outside. Dashed, the lobe: the possible bounce directions, here a cosine, gathered around the {{turquoise:normal}}. Each {{orange:stroke}} is a direction drawn at random by the engine.',
       cutNote: ' In the section, a draw that leaves the plane looks shorter.',
+      before: 'Hemisphere (step 6)', after: 'Lambert (cosine)', model: 'bounce',
     },
   };
   const tx = $derived(typoDeep(L[locale]));
 
+  /** La closure dessinée : celle de l'étape, ou celle de l'étape précédente pour comparer. */
+  let picked = $state<DiffuseVariant | null>(null);
+  const shown = $derived(picked ?? variant);
   const NS = [1, 4, 16, 64];
   let angle = $state(35);
   let N = $state(16);
@@ -48,7 +55,7 @@
   const normal = new Vec3(0, 1, 0);
   const rad = $derived((angle * Math.PI) / 180);
   const dirIn = $derived(new Vec3(Math.sin(rad), -Math.cos(rad), 0));
-  const params = $derived({ reflectance: new Vec3(0.5, 0.5, 0.5), variant });
+  const params = $derived({ reflectance: new Vec3(0.5, 0.5, 0.5), variant: shown });
   /** La forme du lobe dans une direction (longueur 1) : 0..1. */
   const lobeAt = (d: Vec3) => diffuse.lobe(dirIn, normal, d, params);
 
@@ -132,7 +139,7 @@
   const draws3 = $derived(draws.map(({ d, r }) => P3([d.x * r, d.y * r, d.z * r])));
   const surface = $derived(pts([[-1.4, 0, -1.4], [1.4, 0, -1.4], [1.4, 0, 1.4], [-1.4, 0, 1.4]]));
   const uid = 'lobe';
-  const cosLobe = $derived(variant === 'lambert');
+  const cosLobe = $derived(shown === 'lambert');
   const caption = $derived((cosLobe ? tx.captionCos : tx.caption) + (view === 'cut' ? tx.cutNote : ''));
   /** L'étiquette du rayon, décalée perpendiculairement : elle ne tombe pas sur le trait. */
   const rayOff = (from: { x: number; y: number }, to: { x: number; y: number }) => {
@@ -215,6 +222,14 @@
       <button class:on={view === '3d'} onclick={() => (view = '3d')}>{tx.three}</button>
     </span>
   </div>
+  {#if variant !== 'hemisphere'}
+    <!-- Avant / après : le lobe de l'étape précédente, puis celui de l'étape. -->
+    <div class="controls" role="group" aria-label={tx.model}>
+      <span class="lbl">{tx.model}{locale === 'fr' ? '\u00A0:' : ':'}</span>
+      <button class:on={shown === 'hemisphere'} onclick={() => (picked = 'hemisphere')}>{tx.before}</button>
+      <button class:on={shown === 'lambert'} onclick={() => (picked = 'lambert')}>{tx.after}</button>
+    </div>
+  {/if}
   <figcaption><Prose text={caption} inline /></figcaption>
 </figure>
 

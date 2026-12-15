@@ -5,6 +5,8 @@
    * {{rouge:rayon}}, {{violet:centre}}, {{vert:rayon}}, {{orange:oc}}, {{rose:P}}, {{turquoise:n}}, {{lime:t}} (le code couleur des concepts,
    * le même que dans les schémas), aussi dans le gras.
    * {{livre:…}} : une note sur le livre, cachée derrière un astérisque cliquable pour alléger la lecture (Victor, PR 56).
+   * {{terme:…}} : le mot que la leçon nomme (l'acné, Lambert…), surligné — les couleurs sont prises par les
+   * variables, donc un terme se marque autrement (Victor, 2026-12-15).
    */
   /** `inline` : des <span> au lieu de <p> (légende de schéma, relevé), pour un texte d'un seul paragraphe. */
   import { typo } from './typo';
@@ -15,8 +17,9 @@
     | { kind: 'strong'; parts: Part[] }
     | { kind: 'color'; color: string; text: string }
     | { kind: 'note'; id: number; text: string }
+    | { kind: 'term'; text: string }
     | { kind: 'link'; text: string; href: string };
-  const INLINE = /`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|\*\*([^*]+)\*\*|\{\{(or|ciel|rouge|violet|vert|orange|rose|turquoise|lime):([^}]+)\}\}|\{\{livre:([^}]+)\}\}/g;
+  const INLINE = /`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|\*\*([^*]+)\*\*|\{\{(or|ciel|rouge|violet|vert|orange|rose|turquoise|lime):([^}]+)\}\}|\{\{livre:([^}]+)\}\}|\{\{terme:([^}]+)\}\}/g;
 
   // Notes dépliées (par numéro d'apparition dans le texte) ; tout est replié au départ.
   let openNotes = $state<Record<number, boolean>>({});
@@ -36,7 +39,9 @@
               ? { kind: 'color', color: m[5], text: typo(m[6]) }
               : m[7] !== undefined
                 ? { kind: 'note', id: noteCount++, text: typo(m[7]) }
-                : { kind: 'link', text: typo(m[2]), href: m[3] },
+                : m[8] !== undefined
+                  ? { kind: 'term', text: typo(m[8]) }
+                  : { kind: 'link', text: typo(m[2]), href: m[3] },
       );
       last = m.index + m[0].length;
     }
@@ -50,7 +55,7 @@
 </script>
 
 {#snippet run(parts: Part[])}
-  {#each parts as part, k (k)}{#if part.kind === 'code'}<code>{part.text}</code>{:else if part.kind === 'strong'}<strong>{@render run(part.parts)}</strong>{:else if part.kind === 'color'}<span class="k {part.color}">{part.text}</span>{:else if part.kind === 'note'}<span class="note"><span class="note-mark" role="button" tabindex="0" aria-label="Note" aria-expanded={!!openNotes[part.id]} onclick={() => (openNotes[part.id] = !openNotes[part.id])} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNotes[part.id] = !openNotes[part.id]; } }}>*</span>{#if openNotes[part.id]}<span class="note-text">{part.text}</span>{/if}</span>{:else if part.kind === 'link'}<a href={part.href} target="_blank" rel="noopener">{part.text}</a>{:else}{part.text}{/if}{/each}
+  {#each parts as part, k (k)}{#if part.kind === 'code'}<code>{part.text}</code>{:else if part.kind === 'strong'}<strong>{@render run(part.parts)}</strong>{:else if part.kind === 'color'}<span class="k {part.color}">{part.text}</span>{:else if part.kind === 'note'}<span class="note"><span class="note-mark" role="button" tabindex="0" aria-label="Note" aria-expanded={!!openNotes[part.id]} onclick={() => (openNotes[part.id] = !openNotes[part.id])} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNotes[part.id] = !openNotes[part.id]; } }}>*</span>{#if openNotes[part.id]}<span class="note-text">{part.text}</span>{/if}</span>{:else if part.kind === 'term'}<span class="term">{part.text}</span>{:else if part.kind === 'link'}<a href={part.href} target="_blank" rel="noopener">{part.text}</a>{:else}{part.text}{/if}{/each}
 {/snippet}
 
 {#each paragraphs as parts, n (n)}
@@ -61,6 +66,8 @@
   p { margin: 0 0 0.8em; line-height: 1.6; }
   strong { color: var(--text); }
   .k { font-weight: 600; }
+  /* Le mot que la leçon nomme : surligné, puisque les couleurs désignent les variables. */
+  .term { font-weight: 600; color: var(--text); background: color-mix(in srgb, var(--or) 18%, transparent); border-radius: 4px; padding: 0 4px; box-decoration-break: clone; }
   .k.or { color: var(--or); }
   .k.ciel { color: var(--ciel); }
   .k.rouge { color: var(--rouge-texte); }

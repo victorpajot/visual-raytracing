@@ -5,6 +5,24 @@
  */
 export const pick = $state({ i: 2, j: 1 });
 
+/**
+ * La largeur d'image pour laquelle le pixel a été choisi. Quand on change la largeur dans les
+ * réglages, `keepPick` ramène le pixel au même endroit de l'image : sinon un pixel au bord de la
+ * sphère à 32 pixels de large se retrouve dans le ciel à 400 (Victor, 2026-12-15).
+ */
+let pickWidth = 0;
+
+export function keepPick(width: number, height: number): void {
+  if (width === pickWidth) return;
+  if (pickWidth > 0) {
+    const f = width / pickWidth;
+    const at = (v: number, max: number) => Math.min(max - 1, Math.max(0, Math.round((v + 0.5) * f - 0.5)));
+    pick.i = at(pick.i, width);
+    pick.j = at(pick.j, height);
+  }
+  pickWidth = width;
+}
+
 /** L'étape 3 recentre le pixel à sa première visite (un pixel qui touche la sphère), une seule fois. */
 export const sphereVisit = { done: false };
 

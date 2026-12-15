@@ -1,11 +1,14 @@
 /**
  * La grille de l'image des cas pratiques (la vignette cliquable qui montre le pixel choisi).
  *
- * Jusqu'à `maxCols` colonnes, une case = un pixel. Au-delà, on ne peint qu'un pixel sur `step`
- * (celui du milieu de la case) : la vignette reste juste et le calcul reste court — peindre
- * 400 × 200 pixels à 16 samples dans un schéma bloquerait la page. Avant, la grille passait à
- * un gris plat dès 33 pixels de large, ce qui donnait l'impression d'un rendu raté (Victor,
- * 2026-12-15).
+ * Jusqu'à `maxCols` colonnes, une case = un pixel, peinte par la leçon : on voit les pixels, et
+ * un clic en choisit un. Au-delà, la vignette n'est plus une grille de cases : PixelImage affiche
+ * la VRAIE image rendue par le moteur (voir thumb.svelte.ts), qui gagne en finesse avec la
+ * largeur — peindre 400 × 225 pixels à la main, 16 samples chacun, bloquerait la page (Victor,
+ * 2026-12-15 : « au-dessus de 32 la résolution de l'image ne s'améliore pas »).
+ *
+ * Les fonctions ci-dessous servent les deux modes : `at` donne le pixel d'une case, `cellOf` et
+ * `cellIndex` situent le pixel choisi, et `whole` dit si on est encore en cases.
  */
 export interface ImageGrid {
   /** Nombre de cases dessinées. */
@@ -42,4 +45,14 @@ export function imageGrid(width: number, height: number, maxCols = 32): ImageGri
     cellOf: (i, j) => ({ k: (i + 0.5) / step - 0.5, r: (j + 0.5) / step - 0.5 }),
     cellIndex: (i, j) => ({ k: Math.min(cols - 1, Math.floor(i / step)), r: Math.min(rows - 1, Math.floor(j / step)) }),
   };
+}
+
+/**
+ * Hauteur de la vignette, dans le repère du SVG, pour une largeur de dessin `w`.
+ * En cases : le nombre de lignes × la taille d'une case. En image : le format exact de l'image.
+ */
+export function thumbHeight(width: number, height: number, w = 448, maxCols = 32): number {
+  const g = imageGrid(width, height, maxCols);
+  if (g.whole) return g.rows * (w / g.cols);
+  return (w * Math.max(1, Math.round(height))) / Math.max(1, Math.round(width));
 }

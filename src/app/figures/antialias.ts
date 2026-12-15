@@ -4,6 +4,8 @@
  * par pixel et par sample) et que python/etapes/05_antialiasing.py, donc mêmes nombres partout.
  */
 import type { ParamValues } from '../../steps/types';
+import type { Scene } from '../../engine/scene';
+import { step } from '../../steps/05-antialiasing/index';
 import { Rng, sampleSeed } from '../../engine/rng';
 import { add, backgroundColor, mul, rayPixel, sub, type RayPixelCalc, type V } from './rayPixel';
 import { hitRay, type HitCalc } from './normals';
@@ -109,4 +111,9 @@ export function seenAt(values: ParamValues, ray: RayPixelCalc, ox: number, oy: n
   const pixelSample = add(add(ray.center, mul(ray.du, ox)), mul(ray.dv, oy));
   const dir = sub(pixelSample, ray.eye);
   return hitRay(values, ray.eye, dir, backgroundColor(dir));
+}
+
+/** La scène du moteur pour ces réglages : la scène de l'étape 5 (jitter, moyenne des samples), celle que rend l'onglet Rendu. */
+export function sceneOf(values: ParamValues): Scene {
+  return step.scene(values);
 }

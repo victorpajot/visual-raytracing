@@ -419,6 +419,28 @@ export const operations = [
       },
     },
   },
+  {
+    id: 'reflect',
+    group: 'vector',
+    texts: {
+      fr: {
+        sym: 'reflect(v, {{turquoise:n}})',
+        name: 'le reflet sur une surface',
+        what: "Renvoie le vecteur de l'autre côté de la {{turquoise:normale}} : on lui retire deux fois sa part le long de {{turquoise:n}}. Ce qui glissait le long de la surface ne bouge pas.",
+        rule: 'reflect(v, n) = v − 2 · (v · n) · n   (n de longueur 1)',
+        example: 'v = [0, −1, 0], n = [0, 1, 0]\n\nv · n = −1\n\n2 · (v · n) · n = [0, −2, 0]\n\nreflect = [0, −1, 0] − [0, −2, 0] = [0, 1, 0] : le rayon repart d’où il venait',
+        prod: "C'est le reflet spéculaire parfait : `reflect()` en GLSL et en VEX, la closure `reflection(N)` d'OSL. Un vrai métal y ajoute une rugosité, qui étale ce reflet autour de cette direction.",
+      },
+      en: {
+        sym: 'reflect(v, {{turquoise:n}})',
+        name: 'the reflection off a surface',
+        what: 'Sends the vector back on the other side of the {{turquoise:normal}}: twice its part along {{turquoise:n}} is subtracted. What was sliding along the surface does not move.',
+        rule: 'reflect(v, n) = v − 2 · (v · n) · n   (n of length 1)',
+        example: 'v = [0, −1, 0], n = [0, 1, 0]\n\nv · n = −1\n\n2 · (v · n) · n = [0, −2, 0]\n\nreflect = [0, −1, 0] − [0, −2, 0] = [0, 1, 0]: the ray leaves the way it came',
+        prod: 'This is the perfect specular reflection: `reflect()` in GLSL and VEX, OSL’s `reflection(N)` closure. A real metal adds a roughness, which spreads that reflection around this direction.',
+      },
+    },
+  },
 ] as const satisfies readonly Operation[];
 
 export type OpId = (typeof operations)[number]['id'];

@@ -14,7 +14,6 @@ import { Rng, sampleSeed } from '../rng';
 import {
   dot,
   randomInUnitDisk,
-  randomUnitVector,
   reflect,
   refract,
   unitVector,
@@ -22,7 +21,7 @@ import {
   type Color,
   type Point3,
 } from '../vec3';
-import { diffuse, type DiffuseVariant } from '../closures';
+import { diffuse, reflection, type DiffuseVariant } from '../closures';
 import { cameraGeometry, type CameraGeometry } from '../camera';
 import type { Material, Scene } from '../scene';
 
@@ -121,7 +120,8 @@ export interface Scatter {
 /**
  * material::scatter pour les trois matériaux du tome 1. null = rayon absorbé.
  * Le diffus passe par la closure `diffuse` (closures.ts), avec la variante de la scène :
- * hémisphère (chapitre 9.1) ou Lambert (chapitre 9.4, le défaut).
+ * hémisphère (chapitre 9.1) ou Lambert (chapitre 9.4, le défaut) ; le métal par la closure
+ * `reflection` (miroir + fuzz, chapitre 10).
  */
 export function scatter(m: Material, rIn: Ray, rec: HitRecord, rng: Rng, diffuseVariant: DiffuseVariant = 'lambert'): Scatter | null {
   switch (m.type) {
@@ -130,11 +130,8 @@ export function scatter(m: Material, rIn: Ray, rec: HitRecord, rng: Rng, diffuse
       return s && { attenuation: s.weight, scattered: { origin: rec.p, direction: s.direction } };
     }
     case 'metal': {
-      let reflected = reflect(rIn.direction, rec.normal);
-      reflected = unitVector(reflected).add(randomUnitVector(rng).scale(m.fuzz));
-      const scattered = { origin: rec.p, direction: reflected };
-      if (dot(scattered.direction, rec.normal) <= 0) return null;
-      return { attenuation: Vec3.fromArray(m.albedo), scattered };
+      const s = reflection.sample(rIn.direction, rec.normal, rng, { reflectance: Vec3.fromArray(m.albedo), fuzz: m.fuzz });
+      return s && { attenuation: s.weight, scattered: { origin: rec.p, direction: s.direction } };
     }
     case 'dielectric': {
       const ri = rec.frontFace ? 1 / m.refractionIndex : m.refractionIndex;

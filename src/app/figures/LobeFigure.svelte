@@ -4,74 +4,93 @@
    * l'extérieur ; le contour du lobe (la forme de l'ensemble des directions de rebond) et N directions
    * tirées au hasard viennent de la closure du moteur (engine/closures.ts) : le schéma et le rendu
    * partagent le même code. Deux vues : la coupe dans le plan du rayon (vue polaire) et la 3D.
-   * Partagé par les étapes 6 à 9 : la prop `variant` choisit la closure dessinée. Quand elle vaut
-   * autre chose que l'hémisphère, deux boutons permettent de revenir à l'hémisphère de l'étape
-   * précédente : on voit l'avant et l'après sur le même schéma (Victor, 2026-12-15).
+   * Partagé par les étapes 6 à 9 : la prop `material` choisit la closure dessinée (diffuse en variante
+   * hémisphère ou Lambert, ou bien la réflexion du métal). Dès que ce n'est pas la première, deux
+   * boutons ramènent à celle de l'étape précédente : on voit l'avant et l'après sur le même schéma
+   * (Victor, 2026-12-15). En métal, un curseur règle le fuzz, comme le réglage de l'étape 8.
    */
   import { plainText } from '../proseText';
   import { typoDeep } from '../typo';
   import Prose from '../Prose.svelte';
   import Tspans from './Tspans.svelte';
   import type { Locale } from '../../steps/types';
-  import { diffuse, type DiffuseVariant } from '../../engine/closures';
+  import { diffuse, reflection, type DiffuseVariant } from '../../engine/closures';
   import { Rng, sampleSeed } from '../../engine/rng';
-  import { Vec3, unitVector } from '../../engine/vec3';
+  import { Vec3, reflect as reflectV, unitVector } from '../../engine/vec3';
   import { HOME, fitProjection, pointsOf, projector, rotator } from './frame3d';
   import type { V } from './rayPixel';
 
-  let { locale, variant = 'hemisphere' }: { locale: Locale; variant?: DiffuseVariant } = $props();
+  // La closure dessinée : les deux variantes du diffus, ou la réflexion du métal (étape 8).
+  let { locale, material = 'hemisphere' }: { locale: Locale; material?: DiffuseVariant | 'metal' } = $props();
   const L = {
     fr: {
       angle: "angle d'incidence", per: 'tirages', redraw: 'Autre tirage', cut: 'Coupe', three: '3D', hint: 'glisser pour tourner',
-      ray: '{{rouge:rayon}}', normal: '{{turquoise:n}}', point: '{{rose:P}}', lobe: 'lobe', surface: 'surface mate',
+      ray: '{{rouge:rayon}}', normal: '{{turquoise:n}}', point: '{{rose:P}}', lobe: 'lobe', surface: 'surface mate', surfaceMetal: 'surface de métal',
       readout: (a: number, N: number, all: boolean, cos: boolean) => `angle ${a}° · ${N} ${N > 1 ? 'tirages' : 'tirage'}${all ? (cos ? ', serrés autour de n' : ', tous du côté de n') : ''}`,
+      readoutMetal: (a: number, N: number, lost: number, fuzz: number) => `angle ${a}° · fuzz ${fuzz}${N > 0 ? ` · ${N} ${N > 1 ? 'tirages' : 'tirage'} autour du reflet` : ''}${lost > 0 ? ` · ${lost} sous la surface : absorbé${lost > 1 ? 's' : ''}` : ''}`,
       caption: "Le {{rouge:rayon}} arrive en {{rose:P}} ; la {{turquoise:normale}} dit de quel côté est l'extérieur. En pointillé, le lobe : les directions de rebond possibles, ici tout l'hémisphère. Chaque {{orange:trait}} est une direction tirée au hasard par le moteur.",
       captionCos: "Le {{rouge:rayon}} arrive en {{rose:P}} ; la {{turquoise:normale}} dit de quel côté est l'extérieur. En pointillé, le lobe : les directions de rebond possibles, ici un cosinus, serré autour de la {{turquoise:normale}}. Chaque {{orange:trait}} est une direction tirée au hasard par le moteur.",
+      captionMetal: "Le {{rouge:rayon}} arrive en {{rose:P}} ; la {{turquoise:normale}} dit de quel côté est l'extérieur. Le reflet (une seule direction) est calculé, pas tiré ; le fuzz ouvre autour de lui un petit lobe où le moteur tire la direction de sortie. Un {{orange:trait}} qui passerait sous la surface est absorbé.",
       cutNote: ' Dans la coupe, un tirage qui sort du plan paraît plus court.',
       before: 'Hémisphère (étape 6)', after: 'Lambert (cosinus)', model: 'rebond',
+      beforeMetal: 'Lambert (étape 7)', afterMetal: 'Métal (reflet)', fuzz: 'fuzz', mirror: 'reflet',
     },
     en: {
       angle: 'angle of incidence', per: 'draws', redraw: 'Other draw', cut: 'Section', three: '3D', hint: 'drag to rotate',
-      ray: '{{rouge:ray}}', normal: '{{turquoise:n}}', point: '{{rose:P}}', lobe: 'lobe', surface: 'matte surface',
+      ray: '{{rouge:ray}}', normal: '{{turquoise:n}}', point: '{{rose:P}}', lobe: 'lobe', surface: 'matte surface', surfaceMetal: 'metal surface',
       readout: (a: number, N: number, all: boolean, cos: boolean) => `angle ${a}° · ${N} ${N > 1 ? 'draws' : 'draw'}${all ? (cos ? ', gathered around n' : ', all on the side of n') : ''}`,
+      readoutMetal: (a: number, N: number, lost: number, fuzz: number) => `angle ${a}° · fuzz ${fuzz}${N > 0 ? ` · ${N} ${N > 1 ? 'draws' : 'draw'} around the reflection` : ''}${lost > 0 ? ` · ${lost} below the surface: absorbed` : ''}`,
       caption: 'The {{rouge:ray}} arrives at {{rose:P}}; the {{turquoise:normal}} says which side is outside. Dashed, the lobe: the possible bounce directions, here the whole hemisphere. Each {{orange:stroke}} is a direction drawn at random by the engine.',
       captionCos: 'The {{rouge:ray}} arrives at {{rose:P}}; the {{turquoise:normal}} says which side is outside. Dashed, the lobe: the possible bounce directions, here a cosine, gathered around the {{turquoise:normal}}. Each {{orange:stroke}} is a direction drawn at random by the engine.',
+      captionMetal: 'The {{rouge:ray}} arrives at {{rose:P}}; the {{turquoise:normal}} says which side is outside. The reflection (a single direction) is computed, not drawn; fuzz opens around it a small lobe where the engine draws the outgoing direction. An {{orange:stroke}} that would pass below the surface is absorbed.',
       cutNote: ' In the section, a draw that leaves the plane looks shorter.',
       before: 'Hemisphere (step 6)', after: 'Lambert (cosine)', model: 'bounce',
+      beforeMetal: 'Lambert (step 7)', afterMetal: 'Metal (reflection)', fuzz: 'fuzz', mirror: 'reflection',
     },
   };
   const tx = $derived(typoDeep(L[locale]));
 
   /** La closure dessinée : celle de l'étape, ou celle de l'étape précédente pour comparer. */
-  let picked = $state<DiffuseVariant | null>(null);
-  const shown = $derived(picked ?? variant);
+  let picked = $state<DiffuseVariant | 'metal' | null>(null);
+  const shown = $derived(picked ?? material);
+  const metal = $derived(shown === 'metal');
   const NS = [1, 4, 16, 64];
   let angle = $state(35);
   let N = $state(16);
   let draw = $state(0);
+  let fuzz = $state(0.3);
   let view = $state<'cut' | '3d'>('cut');
 
   // La normale pointe vers +y ; le rayon arrive dans le plan xy, incliné de `angle` degrés sur la normale.
   const normal = new Vec3(0, 1, 0);
   const rad = $derived((angle * Math.PI) / 180);
   const dirIn = $derived(new Vec3(Math.sin(rad), -Math.cos(rad), 0));
-  const params = $derived({ reflectance: new Vec3(0.5, 0.5, 0.5), variant: shown });
-  /** La forme du lobe dans une direction (longueur 1) : 0..1. */
-  const lobeAt = (d: Vec3) => diffuse.lobe(dirIn, normal, d, params);
+  const albedo = new Vec3(0.5, 0.5, 0.5);
+  const dParams = $derived({ reflectance: albedo, variant: (shown === 'metal' ? 'lambert' : shown) as DiffuseVariant });
+  const rParams = $derived({ reflectance: albedo, fuzz });
+  /** La forme du lobe dans une direction (longueur 1) : 0..1. Toujours celle de la closure du moteur. */
+  const lobeAt = (d: Vec3) => (metal ? reflection.lobe(dirIn, normal, d, rParams) : diffuse.lobe(dirIn, normal, d, dParams));
+  /** La direction du reflet, calculée (le pic du lobe du métal). */
+  const mirrorDir = $derived(unitVector(reflectV(dirIn, normal)));
 
   /** N directions tirées par la closure du moteur, ramenées à la longueur 1 ; r = la valeur du lobe dans cette direction. */
   const draws = $derived.by(() => {
     const out: { d: Vec3; r: number }[] = [];
+    let lost = 0;
     for (let k = 0; k < N; k++) {
       const rng = new Rng(sampleSeed(6, draw, k));
-      const s = diffuse.sample(dirIn, normal, rng, params);
-      if (!s) continue;
+      const s = metal ? reflection.sample(dirIn, normal, rng, rParams) : diffuse.sample(dirIn, normal, rng, dParams);
+      // En métal, un tirage qui repart sous la surface est absorbé : on le compte, on ne le dessine pas.
+      if (!s) { lost++; continue; }
       const d = unitVector(s.direction);
-      out.push({ d, r: lobeAt(d) });
+      // Le lobe d'un miroir net est un pic : les tirages y sont tous dans la direction du reflet.
+      out.push({ d, r: metal && fuzz <= 0 ? 1 : lobeAt(d) });
     }
-    return out;
+    return { out, lost };
   });
-  const allUp = $derived(draws.every((s) => s.d.y > 0));
+  const lost = $derived(draws.lost);
+  const shots = $derived(draws.out);
+  const allUp = $derived(shots.every((s) => s.d.y > 0));
 
   // ---- Vue en coupe (plan xy) : P en bas au milieu, la normale vers le haut. ----
   const PX = 320, PY = 250, R = 150;
@@ -88,7 +107,7 @@
   const inStart = $derived({ x: PX - 200 * Math.sin(rad), y: PY - 200 * Math.cos(rad) });
   const inMid = $derived({ x: PX - 120 * Math.sin(rad), y: PY - 120 * Math.cos(rad) });
   /** Chaque tirage projeté sur le plan de la coupe (la composante z disparaît : plus court s'il sort du plan). */
-  const cutDraws = $derived(draws.map(({ d, r }) => ({ x: PX + R * r * d.x, y: PY - R * r * d.y })));
+  const cutDraws = $derived(shots.map(({ d, r }) => ({ x: PX + R * r * d.x, y: PY - R * r * d.y })));
 
   // ---- Vue 3D : le même repère tournant que les schémas pas à pas (frame3d). ----
   let rot = $state({ yaw: HOME.yaw + 0.5, pitch: 0.35 });
@@ -136,11 +155,11 @@
   const nEnd = $derived(P3([0, 1.2, 0]));
   const inFrom = $derived(P3([-dirIn.x * 1.6, -dirIn.y * 1.6, 0]));
   const inMid3 = $derived(P3([-dirIn.x * 0.9, -dirIn.y * 0.9, 0]));
-  const draws3 = $derived(draws.map(({ d, r }) => P3([d.x * r, d.y * r, d.z * r])));
+  const draws3 = $derived(shots.map(({ d, r }) => P3([d.x * r, d.y * r, d.z * r])));
   const surface = $derived(pts([[-1.4, 0, -1.4], [1.4, 0, -1.4], [1.4, 0, 1.4], [-1.4, 0, 1.4]]));
   const uid = 'lobe';
   const cosLobe = $derived(shown === 'lambert');
-  const caption = $derived((cosLobe ? tx.captionCos : tx.caption) + (view === 'cut' ? tx.cutNote : ''));
+  const caption = $derived((metal ? tx.captionMetal : cosLobe ? tx.captionCos : tx.caption) + (view === 'cut' ? tx.cutNote : ''));
   /** L'étiquette du rayon, décalée perpendiculairement : elle ne tombe pas sur le trait. */
   const rayOff = (from: { x: number; y: number }, to: { x: number; y: number }) => {
     const dx = to.x - from.x, dy = to.y - from.y, d = Math.hypot(dx, dy) || 1;
@@ -167,14 +186,20 @@
     <defs>
       <marker id="{uid}-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--rouge)" /></marker>
       <marker id="{uid}-turq" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--turquoise)" /></marker>
+      <marker id="{uid}-or" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--orange)" /></marker>
     </defs>
     {#if view === 'cut'}
       <!-- La surface mate : tout ce qui est sous P. -->
       <rect class="matter" x="40" y={PY} width="560" height="44" />
       <line class="surface" x1="40" y1={PY} x2="600" y2={PY} />
-      <text class="dim" x="46" y={PY + 20}>{tx.surface}</text>
+      <text class="dim" x="46" y={PY + 20}>{metal ? tx.surfaceMetal : tx.surface}</text>
       <!-- Le lobe : le contour calculé par la closure, et les N tirages projetés dans le plan. -->
-      <polygon class="lobe" points={outline} />
+      {#if !metal || fuzz > 0}<polygon class="lobe" points={outline} />{/if}
+      {#if metal}
+        <!-- Le reflet : la direction calculée, le pic du lobe. -->
+        <line class="mirror" x1={PX} y1={PY} x2={PX + R * mirrorDir.x} y2={PY - R * mirrorDir.y} marker-end="url(#{uid}-or)" />
+        <text class="code dim" x={PX + (R + 10) * mirrorDir.x} y={PY - (R + 10) * mirrorDir.y}>{tx.mirror}</text>
+      {/if}
       {#each cutDraws as d, k (k)}
         <line class="draw" x1={PX} y1={PY} x2={d.x} y2={d.y} />
         <circle class="tip" cx={d.x} cy={d.y} r={N <= 16 ? 3.5 : 2.5} />
@@ -189,9 +214,16 @@
       <text class="code" x={PX - 12} y={PY + 20} text-anchor="end"><Tspans text={tx.point} /></text>
     {:else}
       <polygon class="matter3" points={surface} />
-      {#each wires as w, k (k)}
-        {#if w.closed}<polygon class="wire" points={pts(w.pts)} />{:else}<polyline class="wire" points={pts(w.pts)} />{/if}
-      {/each}
+      {#if !metal || fuzz > 0}
+        {#each wires as w, k (k)}
+          {#if w.closed}<polygon class="wire" points={pts(w.pts)} />{:else}<polyline class="wire" points={pts(w.pts)} />{/if}
+        {/each}
+      {/if}
+      {#if metal}
+        {@const m = P3([mirrorDir.x, mirrorDir.y, mirrorDir.z])}
+        <line class="mirror" x1={O.x} y1={O.y} x2={m.x} y2={m.y} marker-end="url(#{uid}-or)" />
+        <text class="code dim" x={m.x + 8} y={m.y + 4}>{tx.mirror}</text>
+      {/if}
       {#each draws3 as d, k (k)}
         <line class="draw" x1={O.x} y1={O.y} x2={d.x} y2={d.y} />
         <circle class="tip" cx={d.x} cy={d.y} r={N <= 16 ? 3.5 : 2.5} />
@@ -204,7 +236,7 @@
       <text class="code" x={O.x - 12} y={O.y + 20} text-anchor="end"><Tspans text={tx.point} /></text>
       <text class="dim hint" x="632" y="14" text-anchor="end">↻ {tx.hint}</text>
     {/if}
-    <text class="code small" x="12" y="312">{tx.readout(angle, draws.length, allUp, cosLobe)}</text>
+    <text class="code small" x="12" y="312">{metal ? tx.readoutMetal(angle, shots.length, lost, fuzz) : tx.readout(angle, shots.length, allUp, cosLobe)}</text>
   </svg>
   <div class="controls" role="group" aria-label={tx.per}>
     <label class="slider">
@@ -212,6 +244,13 @@
       <input type="range" min="0" max="80" step="1" bind:value={angle} aria-label={tx.angle} />
       <span class="code">{angle}°</span>
     </label>
+    {#if metal}
+      <label class="slider">
+        <span class="lbl">{tx.fuzz}</span>
+        <input type="range" min="0" max="1" step="0.05" bind:value={fuzz} aria-label={tx.fuzz} />
+        <span class="code">{fuzz}</span>
+      </label>
+    {/if}
     <span class="lbl">{tx.per}{locale === 'fr' ? '\u00A0:' : ':'}</span>
     {#each NS as m (m)}
       <button class:on={N === m} onclick={() => (N = m)}>{m}</button>
@@ -222,12 +261,17 @@
       <button class:on={view === '3d'} onclick={() => (view = '3d')}>{tx.three}</button>
     </span>
   </div>
-  {#if variant !== 'hemisphere'}
+  {#if material !== 'hemisphere'}
     <!-- Avant / après : le lobe de l'étape précédente, puis celui de l'étape. -->
     <div class="controls" role="group" aria-label={tx.model}>
       <span class="lbl">{tx.model}{locale === 'fr' ? '\u00A0:' : ':'}</span>
-      <button class:on={shown === 'hemisphere'} onclick={() => (picked = 'hemisphere')}>{tx.before}</button>
-      <button class:on={shown === 'lambert'} onclick={() => (picked = 'lambert')}>{tx.after}</button>
+      {#if material === 'metal'}
+        <button class:on={shown === 'lambert'} onclick={() => (picked = 'lambert')}>{tx.beforeMetal}</button>
+        <button class:on={shown === 'metal'} onclick={() => (picked = 'metal')}>{tx.afterMetal}</button>
+      {:else}
+        <button class:on={shown === 'hemisphere'} onclick={() => (picked = 'hemisphere')}>{tx.before}</button>
+        <button class:on={shown === 'lambert'} onclick={() => (picked = 'lambert')}>{tx.after}</button>
+      {/if}
     </div>
   {/if}
   <figcaption><Prose text={caption} inline /></figcaption>
@@ -245,6 +289,7 @@
   .wire { fill: none; stroke: var(--sourd); stroke-width: 1; stroke-dasharray: 4 4; opacity: 0.9; }
   .draw { stroke: var(--orange); stroke-width: 1.5; opacity: 0.75; }
   .tip { fill: var(--orange); }
+  .mirror { stroke: var(--orange); stroke-width: 2.5; }
   .normal { stroke: var(--turquoise); stroke-width: 3; }
   .in { stroke: var(--rouge); stroke-width: 3; }
   .p { fill: var(--rose); stroke: var(--encre); stroke-width: 1.5; }

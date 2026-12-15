@@ -6,13 +6,14 @@
  *
  *  - étape 6 : diffuse, variante « hémisphère » (chapitre 9.1 : une direction uniforme du côté de la normale) ;
  *  - étape 7 : diffuse, variante « lambert » (chapitre 9.4 : normale + vecteur unitaire au hasard, lobe en cosinus) ;
- *  - étapes 8 et 9 (à venir) : reflection + fuzz (métal), refraction + reflection pondérées par Fresnel (verre).
+ *  - étape 8 : reflection, le miroir du chapitre 10, brouillé par le fuzz (chapitre 10.5) ;
+ *  - étape 9 (à venir) : refraction + reflection pondérées par Fresnel (verre).
  *
  * Le WGSL (gpu/pathtracer.wgsl) et le Python (rtweekend/material.py) gardent leur code miroir, tenus
  * par les tests de parité. Correspondance avec OSL et MaterialX : docs/materials.md.
  */
 import type { Rng } from './rng';
-import { Vec3, dot, randomUnitVector, type Color } from './vec3';
+import { Vec3, dot, randomUnitVector, reflect, unitVector, type Color } from './vec3';
 
 /** Comment une surface diffuse tire sa direction de rebond. */
 export type DiffuseVariant = 'hemisphere' | 'lambert';
@@ -76,5 +77,45 @@ export const diffuse: Closure<DiffuseParams> = {
     if (c <= 0) return 0;
     // Hémisphère : toutes les directions aussi probables. Lambert : en cosinus de l'angle à la normale.
     return p.variant === 'hemisphere' ? 1 : c;
+  },
+};
+
+export interface ReflectionParams {
+  /** La part de lumière renvoyée, par composante (l'albedo du métal). */
+  reflectance: Color;
+  /** Le flou du reflet (chapitre 10.5) : rayon de la petite sphère où l'on tire la direction de sortie. */
+  fuzz: number;
+}
+
+/**
+ * reflection(N) : un miroir. Contrairement au diffus, la direction de sortie est CALCULÉE à partir de
+ * celle d'arrivée (chapitre 10.4), puis brouillée par le fuzz (chapitre 10.5). Trop brouillée, elle
+ * repart sous la surface : le rayon est absorbé.
+ *
+ * Les opérations sont écrites dans le même ordre que le livre et que les trois moteurs (TS, WGSL,
+ * Python) : la parité des rendus en dépend.
+ */
+export const reflection: Closure<ReflectionParams> = {
+  id: 'reflection',
+  params: [
+    { id: 'reflectance', min: 0, max: 1, step: 0.05, default: 0.8 },
+    { id: 'fuzz', min: 0, max: 1, step: 0.05, default: 0 },
+  ],
+  sample(dirIn, n, rng, p) {
+    let reflected = reflect(dirIn, n);
+    reflected = unitVector(reflected).add(randomUnitVector(rng).scale(p.fuzz));
+    if (dot(reflected, n) <= 0) return null;
+    return { direction: reflected, weight: p.reflectance };
+  },
+  lobe(dirIn, n, dirOut, p) {
+    if (dot(dirOut, n) <= 0) return 0;
+    const mirror = unitVector(reflect(dirIn, n));
+    // Sans fuzz, une seule direction est possible : le lobe est un pic, que les schémas dessinent
+    // comme une flèche plutôt que comme un contour.
+    if (p.fuzz <= 0) return dot(dirOut, mirror) > 0.9999 ? 1 : 0;
+    // Avec fuzz : les directions tirées sont à distance ≤ fuzz du bout de la direction miroir.
+    // La densité relative décroît du centre au bord de cette petite sphère.
+    const d = dirOut.sub(mirror).length();
+    return d >= p.fuzz ? 0 : 1 - d / p.fuzz;
   },
 };

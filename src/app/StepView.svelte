@@ -8,6 +8,7 @@
   import { defaultValues, pythonFor, type Figure, type Locale, type ParamValues, type StepModule } from '../steps/types';
   import { typoDeep } from './typo';
   import { findOperation, opAnchor, type OpId } from '../steps/operations';
+  import { bookVolumeUrl } from '../steps/book';
   import { navigate, routeUrl, OPERATIONS } from './router.svelte';
   import { uiText } from './i18n.svelte';
   import { tabsOf, TAB_KEYS } from './tabs';
@@ -38,6 +39,9 @@
   import LambertCase from './figures/LambertCase.svelte';
   import AcneFigure from './figures/AcneFigure.svelte';
   import GammaBarFigure from './figures/GammaBarFigure.svelte';
+  import MirrorVsMatteFigure from './figures/MirrorVsMatteFigure.svelte';
+  import MirrorFigure from './figures/MirrorFigure.svelte';
+  import MetalCase from './figures/MetalCase.svelte';
   // Three.js chargé à la demande : la page s'affiche sans attendre la vue 3D.
   const backstage3d = import('./backstage/Backstage3D.svelte');
   import InspectorPanel from './backstage/InspectorPanel.svelte';
@@ -58,9 +62,7 @@
   // Les textes de la leçon passent par Prose (qui applique la typo française sans toucher au `code`) ;
   // les titres et libellés rendus en texte nu la reçoivent ici.
   const tx = $derived(typoDeep(step.texts[locale]));
-  const bookUrl = $derived(
-    `https://raytracing.github.io/books/RayTracingInOneWeekend.html${step.book.anchor ? '#' + step.book.anchor : ''}`,
-  );
+  const bookUrl = $derived(bookVolumeUrl(step.book.volume) + (step.book.anchor ? '#' + step.book.anchor : ''));
 
   // Valeurs initiales seulement : la vue est recréée à chaque changement d'étape ({#key} dans App).
   // svelte-ignore state_referenced_locally
@@ -155,7 +157,7 @@
 {/snippet}
 
 {#snippet figure(fig: Figure)}
-  {#if fig === 'pixelGrid'}<PixelGrid {locale} />{:else if fig === 'rayThroughPixel'}<RayThroughPixel {locale} />{:else if fig === 'focal'}<FocalFigure {locale} />{:else if fig === 'sphereBasics'}<SphereBasicsFigure {locale} />{:else if fig === 'rayT'}<RayTFigure {locale} />{:else if fig === 'sphereHit'}<SphereHitFigure {locale} />{:else if fig === 'normalBasics'}<NormalBasicsFigure {locale} />{:else if fig === 'normalPaint'}<NormalPaintFigure {locale} />{:else if fig === 'closestHit'}<ClosestHitFigure {locale} />{:else if fig === 'aliasEdge'}<AliasEdgeFigure {locale} />{:else if fig === 'sampleSquare'}<SampleSquareFigure {locale} />{:else if fig === 'convergence'}<ConvergenceFigure {locale} />{:else if fig === 'lobe'}<LobeFigure {locale} />{:else if fig === 'randomWalk'}<WalkFigure {locale} mode="walk" />{:else if fig === 'maxDepth'}<WalkFigure {locale} mode="depth" />{:else if fig === 'acneBall'}<AcneFigure {locale} />{:else if fig === 'lobeCosine'}<LobeFigure {locale} variant="lambert" />{:else if fig === 'gammaBar'}<GammaBarFigure {locale} />{/if}
+  {#if fig === 'pixelGrid'}<PixelGrid {locale} />{:else if fig === 'rayThroughPixel'}<RayThroughPixel {locale} />{:else if fig === 'focal'}<FocalFigure {locale} />{:else if fig === 'sphereBasics'}<SphereBasicsFigure {locale} />{:else if fig === 'rayT'}<RayTFigure {locale} />{:else if fig === 'sphereHit'}<SphereHitFigure {locale} />{:else if fig === 'normalBasics'}<NormalBasicsFigure {locale} />{:else if fig === 'normalPaint'}<NormalPaintFigure {locale} />{:else if fig === 'closestHit'}<ClosestHitFigure {locale} />{:else if fig === 'aliasEdge'}<AliasEdgeFigure {locale} />{:else if fig === 'sampleSquare'}<SampleSquareFigure {locale} />{:else if fig === 'convergence'}<ConvergenceFigure {locale} />{:else if fig === 'lobe'}<LobeFigure {locale} />{:else if fig === 'randomWalk'}<WalkFigure {locale} mode="walk" />{:else if fig === 'maxDepth'}<WalkFigure {locale} mode="depth" />{:else if fig === 'acneBall'}<AcneFigure {locale} />{:else if fig === 'lobeCosine'}<LobeFigure {locale} material="lambert" />{:else if fig === 'gammaBar'}<GammaBarFigure {locale} />{:else if fig === 'mirrorBounce'}<MirrorVsMatteFigure {locale} />{:else if fig === 'reflectVector'}<MirrorFigure {locale} />{:else if fig === 'lobeMetal'}<LobeFigure {locale} material="metal" />{/if}
 {/snippet}
 
 {#snippet fold(key: string, label: string)}
@@ -175,7 +177,7 @@
         {#if isOpen(`case${n}`)}
         {#if c.text}<Prose text={c.text} />{/if}
         {#if c.formula}<pre class="case-formula">{c.formula}</pre>{/if}
-        {#if c.worked === 'rayPixel00'}<RayPixel00 {locale} {values} />{:else if c.worked === 'background'}<RayPixel00 {locale} {values} only="color" />{:else if c.worked === 'sphereHit'}<SphereHit {locale} {values} />{:else if c.worked === 'normalAt'}<NormalCase {locale} {values} part="normal" />{:else if c.worked === 'normalPaint'}<NormalCase {locale} {values} part="paint" />{:else if c.worked === 'closest'}<NormalCase {locale} {values} part="closest" />{:else if c.worked === 'samples'}<AntialiasCase {locale} {values} part="samples" />{:else if c.worked === 'mean'}<AntialiasCase {locale} {values} part="mean" />{:else if c.worked === 'bounce'}<DiffuseCase {locale} {values} part="bounce" />{:else if c.worked === 'walk'}<DiffuseCase {locale} {values} part="walk" />{:else if c.worked === 'acne'}<LambertCase {locale} bind:values part="acne" />{:else if c.worked === 'cosine'}<LambertCase {locale} bind:values part="cosine" />{:else if c.worked === 'gamma'}<LambertCase {locale} bind:values part="gamma" />{/if}
+        {#if c.worked === 'rayPixel00'}<RayPixel00 {locale} {values} />{:else if c.worked === 'background'}<RayPixel00 {locale} {values} only="color" />{:else if c.worked === 'sphereHit'}<SphereHit {locale} {values} />{:else if c.worked === 'normalAt'}<NormalCase {locale} {values} part="normal" />{:else if c.worked === 'normalPaint'}<NormalCase {locale} {values} part="paint" />{:else if c.worked === 'closest'}<NormalCase {locale} {values} part="closest" />{:else if c.worked === 'samples'}<AntialiasCase {locale} {values} part="samples" />{:else if c.worked === 'mean'}<AntialiasCase {locale} {values} part="mean" />{:else if c.worked === 'bounce'}<DiffuseCase {locale} {values} part="bounce" />{:else if c.worked === 'walk'}<DiffuseCase {locale} {values} part="walk" />{:else if c.worked === 'acne'}<LambertCase {locale} bind:values part="acne" />{:else if c.worked === 'cosine'}<LambertCase {locale} bind:values part="cosine" />{:else if c.worked === 'gamma'}<LambertCase {locale} bind:values part="gamma" />{:else if c.worked === 'mirror'}<MetalCase {locale} bind:values part="mirror" />{:else if c.worked === 'fuzz'}<MetalCase {locale} bind:values part="fuzz" />{/if}
         {#if step.cases?.[n]}
           {#if activeCase === n}
             <p class="case-on">✓ {t('caseShown')}</p>

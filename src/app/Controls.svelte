@@ -52,8 +52,8 @@
     {:else}
       <button class="reset" onclick={() => (values = defaultValues(step))}>{uiText(locale, 'reset')}</button>
     {/if}
-    {#each step.presets ?? [] as p (p.label)}
-      <button class="reset" class:on={Object.entries(p.values).every(([k, v]) => values[k] === v)} onclick={() => (values = { ...values, ...p.values })}>{p.label}</button>
+    {#each step.presets ?? [] as p, n (n)}
+      <button class="reset" class:on={Object.entries(p.values).every(([k, v]) => values[k] === v)} onclick={() => (values = { ...values, ...p.values })}>{typeof p.label === 'string' ? p.label : p.label[locale]}</button>
     {/each}
   </div>
 </div>

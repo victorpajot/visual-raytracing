@@ -17,9 +17,11 @@ const FILE = new URL('../fixtures/etapes-pixels.json', import.meta.url);
 function compute() {
   const out: Record<string, { script: string; width: number; height: number; pixels: { i: number; j: number; color: number[] }[] }> = {};
   for (const step of steps) {
-    const py = pythonFor(step, defaultValues(step));
+    // Les valeurs écrites dans l'extrait : celles de l'étape, sauf ce que `pythonValues` rectifie.
+    const values = { ...defaultValues(step), ...(step.pythonValues ?? {}) };
+    const py = pythonFor(step, values);
     if (!py) continue;
-    const sc = step.scene(defaultValues(step));
+    const sc = step.scene(values);
     const cs = compileScene(sc);
     // À partir de l'antialiasing, la couleur d'un pixel est la moyenne de ses N samples (même ordre d'addition que le Python).
     const spp = sc.render.samplesPerPixel ?? 1;

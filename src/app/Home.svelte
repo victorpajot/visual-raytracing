@@ -5,22 +5,17 @@
   import { navigate, routeUrl, OPERATIONS, FLOATS } from './router.svelte';
   import { uiText } from './i18n.svelte';
   import { floatsText } from '../steps/floats';
+  import { BOOKS, SERIES } from '../steps/book';
 
   let { locale }: { locale: Locale } = $props();
   const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
 
-  const BOOK_URL = 'https://raytracing.github.io/books/RayTracingInOneWeekend.html';
-  const SERIES_URL = 'https://raytracing.github.io';
   const REPO_URL = 'https://github.com/victorpajot/visual-raytracing';
-  // La citation du livre dans la forme que ses auteurs demandent (section « Citing This Book ») :
-  // titre de la série, titre du tome, auteurs, version et date, les deux liens.
-  const CITATION = {
-    series: 'Ray Tracing in One Weekend Series',
-    book: 'Ray Tracing in One Weekend',
-    authors: 'Peter Shirley, Trevor David Black, Steve Hollasch',
-    version: 'v4.0.2',
-    date: '2025-04-25',
-  };
+  // La citation du livre dans la forme que ses auteurs demandent (chapitre « Citing This Book ») :
+  // titre de la série, titre du tome, auteurs, version et date, les deux liens. Les données des trois
+  // tomes vivent dans src/steps/book.ts ; le parcours suit le tome 1 (Victor, 2026-12-15).
+  const CITATION = BOOKS[1];
+  const BOOK_URL = CITATION.url;
 
   const text = {
     fr: {
@@ -181,8 +176,8 @@
     <h2>{tx.citeTitle}</h2>
     <p class="dim">{tx.citeLead}</p>
     <p class="citation">
-      <a href={SERIES_URL} target="_blank" rel="noopener">{CITATION.series}</a>{t('colon')}
-      <a href={BOOK_URL} target="_blank" rel="noopener"><cite>{CITATION.book}</cite></a>,
+      <a href={SERIES.url} target="_blank" rel="noopener">{SERIES.title}</a>{t('colon')}
+      <a href={CITATION.url} target="_blank" rel="noopener"><cite>{CITATION.title}</cite></a>,
       {CITATION.authors}, {CITATION.version} {tx.citeDate} {CITATION.date}.
     </p>
   </section>

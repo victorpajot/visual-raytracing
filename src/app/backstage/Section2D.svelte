@@ -1,8 +1,9 @@
 <script lang="ts">
   /**
    * Coupe 2D dans le plan vertical de la caméra (x = 0) : œil, capteur, les objets de la scène
-   * (chaque sphère coupée par ce plan est un cercle ; le sol du livre, une sphère énorme, passe
-   * comme une ligne d'horizon) et un rayon dont on résout l'équation d'intersection pour chacun.
+   * (chaque sphère coupée par ce plan est un cercle de rayon √(r² − cx²) ; une sphère que le plan
+   * ne traverse pas n'y apparaît pas ; le sol du livre, une sphère énorme, passe comme une ligne
+   * d'horizon) et un rayon dont on résout l'équation d'intersection pour chacun.
    * Le calcul est celui du livre (chapitre 5) ; avec plusieurs objets, le plus petit t devant
    * la caméra gagne (chapitre 6), et sa normale est dessinée de la couleur qu'elle donne au pixel.
    */
@@ -25,16 +26,20 @@
    */
   function traceRay(dy: number, dz: number) {
     const tMin = scene.render.tMin;
-    const objects = scene.prims.map((prim) => {
-      const [, cy, cz] = prim['xformOp:translate'];
-      const r = prim.radius;
+    // Une sphère hors du plan x = 0 y est coupée en un cercle PLUS PETIT (r² − cx²), et celles que le
+    // plan ne traverse pas (|cx| ≥ r, les sphères de métal de l'étape 8) n'y sont pas du tout.
+    const objects = scene.prims.flatMap((prim) => {
+      const [cx, cy, cz] = prim['xformOp:translate'];
+      const rr = prim.radius * prim.radius - cx * cx;
+      if (rr <= 0) return [];
+      const r = Math.sqrt(rr);
       const a = dy * dy + dz * dz;
       const b = -2 * (dy * cy + dz * cz);
       const c = cy * cy + cz * cz - r * r;
       const disc = b * b - 4 * a * c;
       const roots = disc >= 0 ? [(-b - Math.sqrt(disc)) / (2 * a), (-b + Math.sqrt(disc)) / (2 * a)] : [];
       const hit = roots.find((x) => x > tMin) ?? null;
-      return { cy, cz, r, ground: r > 100, disc, roots, hit };
+      return [{ cy, cz, r, ground: r > 100, disc, roots, hit }];
     });
     // Le gagnant : le plus petit t parmi les objets touchés.
     let winner = -1;

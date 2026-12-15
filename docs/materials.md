@@ -30,7 +30,7 @@ scènes ; chacun se traduit par une closure, étape par étape, à mesure que le
 | --- | --- | --- | --- | --- | --- |
 | 6 | Diffus, rebond uniforme sur l'hémisphère (9.1-9.2) | `diffuse`, variante `hemisphere` | `diffuse(N)` (lobe en cosinus : voir l'écart ci-dessous) | `oren_nayar_diffuse_bsdf` (roughness 0) | `diffuseColor` |
 | 7 | Diffus, Lambert (9.4) : `n + random_unit_vector()` | `diffuse`, variante `lambert` | `diffuse(N)` | `oren_nayar_diffuse_bsdf` (roughness 0) | `diffuseColor` |
-| 8 | Métal, `reflect` + `fuzz` (10) | `reflection` + fuzz (à venir) | `reflection(N)` ; fuzz ≈ `microfacet("ggx", N, roughness, ...)` | `conductor_bsdf` (roughness ≈ fuzz) | `metallic` 1, `roughness` |
+| 8 | Métal, `reflect` + `fuzz` (10) | `reflection` (fuzz = rayon de la sphère de tirage) | `reflection(N)` ; fuzz ≈ `microfacet("ggx", N, roughness, ...)` | `conductor_bsdf` (roughness ≈ fuzz) | `metallic` 1, `roughness` |
 | 9 | Diélectrique, `refract` + Schlick (11) | `refraction` + `reflection` pondérées par Fresnel (à venir) | `refraction(N, eta)` + `reflection(N)` × Fresnel | `dielectric_bsdf` | `opacity`, `ior` |
 
 Vocabulaire :
@@ -60,7 +60,16 @@ Vocabulaire :
 - **Lambert du livre (9.4)** : `n + random_unit_vector()` tire bien selon un cosinus ; c'est
   exactement `diffuse(N)`. Pas d'écart.
 - **Fuzz (10)** : le fuzz du livre (une sphère de rayon `fuzz` autour du reflet) n'est pas un modèle
-  à microfacettes ; la correspondance avec `microfacet` / `conductor_bsdf` est qualitative.
+  à microfacettes ; la correspondance avec `microfacet` / `conductor_bsdf` est qualitative. Deux
+  écarts concrets avec un métal de production : le fuzz ne dépend pas de l'angle d'incidence (pas de
+  reflet qui s'étire sur les bords, que donne GGX), et un tirage qui repart sous la surface est
+  **absorbé** au lieu d'être redistribué — au-delà de `fuzz` ≈ 0,5 le métal s'assombrit donc, ce qui
+  ne conserve pas l'énergie. La closure `reflection` du moteur garde ce comportement, parce que
+  l'étape doit donner les images du livre ; le passage à `microfacet("ggx", …)` est une étape
+  ultérieure, hors tome 1.
+- **Pas de Fresnel sur le métal (10)** : le livre renvoie `albedo` quel que soit l'angle. Un
+  conducteur réel réfléchit presque tout en incidence rasante (Fresnel avec les indices n et k) ;
+  `conductor_bsdf` de MaterialX le fait, `reflection(N)` d'OSL non.
 - **Schlick (11)** : approximation de Fresnel, la même que `dielectric_bsdf` à ior donné.
 
 ## Ce que la brique n'est pas (encore)

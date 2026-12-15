@@ -1,0 +1,367 @@
+#fr Étape 8 : le métal (chapitre 10). Une surface mate tire sa direction au hasard ; un miroir, lui,
+#fr la calcule : l'angle de sortie est l'angle d'arrivée, de l'autre côté de la normale. Le fuzz
+#fr brouille ensuite cette direction, et le reflet devient flou. Le reste est le code de l'étape 7, replié.
+#en Step 8: metal (chapter 10). A matte surface draws its direction at random; a mirror computes it:
+#en the outgoing angle is the incoming angle, on the other side of the normal. Fuzz then blurs that
+#en direction, and the reflection turns blurry. The rest is the code of step 7, folded.
+import numpy as np
+# @reprise 7
+#fr La caméra : un œil à l'origine et, devant lui, un rectangle : le capteur (le livre
+#fr l'appelle viewport), à une distance focal_length. L'image est posée sur ce rectangle.
+#fr Tout se mesure en unités de scène ; pour simplifier, ici 1 unité = 1 mm.
+#fr Capteur 16 × 8 à la focale 4 : un pixel mesure 2 et les calculs tombent juste.
+#fr Le livre prend un viewport de 2 de haut (format 16/9) à la focale 1 : même rapport,
+#fr donc même champ de vision et même image.
+#en The camera: an eye at the origin and, in front of it, a rectangle: the sensor (the book
+#en calls it the viewport), at a distance focal_length. The image is laid on that rectangle.
+#en Everything is measured in scene units; to keep it simple, here 1 unit = 1 mm.
+#en A 16 × 8 sensor at a focal length of 4: a pixel measures 2 and the numbers stay whole.
+#en The book takes a viewport 2 high (16:9) at a focal length of 1: same ratio,
+#en so same field of view and same image.
+sensor_width = 16.0
+sensor_height = 8.0
+focal_length = 4.0
+
+#fr L'image : 32 pixels de large pour que l'extrait s'exécute en une seconde (la leçon et le livre
+#fr en rendent 400) ; sa hauteur suit le format du capteur.
+#en The image: 32 pixels wide so that the snippet runs in a second (the lesson and the book render
+#en 400); its height follows the sensor's format.
+image_width = 32
+ratio = sensor_height / sensor_width
+image_height = max(1, int(image_width * ratio))
+
+eye = np.array([0.0, 0.0, 0.0])
+
+#fr Les deux bords du capteur (vers la droite, vers le bas ; le livre les appelle viewport_u
+#fr et viewport_v) et le pas d'un pixel au suivant.
+#en The two edges of the sensor (rightwards, downwards; the book calls them viewport_u
+#en and viewport_v) and the step from one pixel to the next.
+sensor_u = np.array([sensor_width, 0.0, 0.0])
+sensor_v = np.array([0.0, -sensor_height, 0.0])
+pixel_delta_u = sensor_u / image_width
+pixel_delta_v = sensor_v / image_height
+
+#fr Le centre du pixel en haut à gauche, d'où partent les deux boucles.
+#en The centre of the top-left pixel, where both loops start.
+upper_left = eye - np.array([0.0, 0.0, focal_length]) - sensor_u / 2 - sensor_v / 2
+pixel00 = upper_left + 0.5 * (pixel_delta_u + pixel_delta_v)
+
+
+#fr Le fond : le rayon ne touche rien, on lui donne quand même une couleur.
+#fr Choix arbitraire du livre : un dégradé selon la hauteur y de la direction ramenée
+#fr à la longueur 1. y va de -1 (vers le bas) à 1 (vers le haut) ; a = (y + 1) / 2 le ramène
+#fr entre 0 et 1 (un fit range). Puis a dose le mélange : (1 - a) parts de blanc, a parts de bleu.
+#en The background: the ray hits nothing, but we still give it a colour.
+#en The book's arbitrary choice: a gradient based on the height y of the direction scaled
+#en to length 1. y goes from -1 (downwards) to 1 (upwards); a = (y + 1) / 2 brings it
+#en between 0 and 1 (a fit range). Then a sets the mix: (1 - a) parts of white, a parts of blue.
+def ray_color(direction):
+    unit = direction / np.linalg.norm(direction)
+    y = unit[1]
+    a = (y + 1) / 2
+    white = np.array([1.0, 1.0, 1.0])
+    blue = np.array([0.5, 0.7, 1.0])
+    return (1 - a) * white + a * blue
+
+
+#fr Le produit scalaire, écrit à la main : les trois produits, additionnés dans l'ordre. np.dot ferait
+#fr pareil en théorie, mais arrondit parfois autrement selon la machine ; écrit ainsi, le script retrouve
+#fr exactement les nombres de l'app, même tout près d'une surface.
+#en The dot product, written by hand: the three products, added in order. np.dot would do the same
+#en in theory, but sometimes rounds differently depending on the machine; written this way, the script
+#en reproduces exactly the numbers of the app, even right next to a surface.
+def dot(u, v):
+    return u[0] * v[0] + u[1] * v[1] + u[2] * v[2]
+
+
+#fr hit_sphere ne répond plus oui ou non : il rend t, le nombre de pas jusqu'au point touché,
+#fr ou None si le rayon rate. Même équation qu'à l'étape 3, écrite avec h = direction · oc
+#fr (c'est -b / 2) : t = (h ± √(h² - a·c)) / a. On garde la plus petite solution qui est
+#fr devant l'œil, entre t_min et t_max ; sinon la plus grande (l'œil est dans la sphère) ; sinon rien.
+#en hit_sphere no longer answers yes or no: it returns t, the number of steps to the hit point,
+#en or None if the ray misses. Same equation as in step 3, written with h = direction · oc
+#en (that is -b / 2): t = (h ± √(h² - a·c)) / a. We keep the smaller solution that lies
+#en ahead of the eye, between t_min and t_max; else the larger one (the eye is inside the sphere); else nothing.
+def hit_sphere(center, radius, origin, direction, t_min, t_max):
+    oc = center - origin
+    a = dot(direction, direction)
+    h = dot(direction, oc)
+    c = dot(oc, oc) - radius * radius
+    discriminant = h * h - a * c
+    if discriminant < 0:
+        return None
+    sqrtd = np.sqrt(discriminant)
+    t = (h - sqrtd) / a
+    if t <= t_min or t_max <= t:
+        t = (h + sqrtd) / a
+        if t <= t_min or t_max <= t:
+            return None
+    return t
+
+
+#fr La normale au point touché : du centre vers le point, divisé par radius pour avoir la longueur 1
+#fr (écrit « × (1 / radius) », comme le livre : la même suite d'opérations que l'app).
+#fr Elle pointe vers l'extérieur. Si le rayon arrive de l'intérieur (face arrière), on la retourne
+#fr vers lui : la normale regarde toujours le rayon, ce qui servira pour le verre.
+#en The normal at the hit point: from the centre to the point, divided by radius to get length 1
+#en (written “× (1 / radius)”, like the book: the same sequence of operations as the app).
+#en It points outwards. If the ray comes from inside (back face), we flip it towards the ray:
+#en the normal always faces the ray, which will matter for glass.
+def normal_at(point, center, radius, direction):
+    outward = (point - center) * (1.0 / radius)
+    front_face = dot(direction, outward) < 0
+    return outward if front_face else -outward
+
+
+#fr random_double() : un réel au hasard entre 0 (compris) et 1 (exclu), différent à chaque appel.
+#fr Le livre prend rand() ; ici, un petit générateur maison (PCG), le même que l'app : chaque rayon
+#fr reçoit sa propre graine, calculée à partir du pixel et de son numéro (sample_seed), pour que
+#fr les cas pratiques et les coulisses rejouent exactement les tirages du rendu.
+#en random_double(): a real number at random between 0 (included) and 1 (excluded), different on every call.
+#en The book takes rand(); here, a small home-made generator (PCG), the same as the app: each ray
+#en gets its own seed, computed from the pixel and its number (sample_seed), so that the worked
+#en examples and the backstage replay exactly the draws of the render.
+MASK32 = 0xFFFFFFFF
+rng_state = 0
+
+
+def pcg_hash(x):
+    x = (x * 747796405 + 2891336453) & MASK32
+    word = (((x >> ((x >> 28) + 4)) ^ x) * 277803737) & MASK32
+    return (word >> 22) ^ word
+
+
+def sample_seed(pixel_index, sample_index):
+    return pcg_hash((pixel_index + pcg_hash((sample_index + pcg_hash(0)) & MASK32)) & MASK32)
+
+
+def random_double():
+    global rng_state
+    rng_state = (rng_state * 747796405 + 2891336453) & MASK32
+    word = (((rng_state >> ((rng_state >> 28) + 4)) ^ rng_state) * 277803737) & MASK32
+    return (((word >> 22) ^ word) >> 8) / 16777216.0
+
+
+#fr sample_square : un point au hasard dans le carré du pixel. random_double() - 0.5 tombe entre
+#fr -0.5 et 0.5 : un décalage en pas de pixel, 0 au centre, ±0.5 sur les bords, dans chaque sens.
+#en sample_square: a point at random inside the pixel's square. random_double() - 0.5 lands between
+#en -0.5 and 0.5: an offset in pixel steps, 0 at the centre, ±0.5 on the edges, in each direction.
+def sample_square():
+    offset_x = random_double() - 0.5
+    offset_y = random_double() - 0.5
+    return offset_x, offset_y
+
+
+#fr get_ray : un rayon du pixel (i, j), vers un point au hasard de son carré au lieu de son centre :
+#fr depuis pixel00, (i + offset_x) pas vers la droite et (j + offset_y) pas vers le bas, écrit comme
+#fr le livre (la même suite d'opérations que l'app).
+#en get_ray: a ray of pixel (i, j), towards a random point of its square instead of its centre:
+#en from pixel00, (i + offset_x) steps to the right and (j + offset_y) steps down, written like
+#en the book (the same sequence of operations as the app).
+def get_ray(i, j):
+    offset_x, offset_y = sample_square()
+    pixel_sample = pixel00 + (i + offset_x) * pixel_delta_u + (j + offset_y) * pixel_delta_v
+    return pixel_sample - eye
+
+#fr Plus de rayons par pixel qu'à l'étape 5 : les rebonds au hasard ajoutent du bruit, la moyenne
+#fr de 16 samples le calme un peu (le livre en prend 100).
+#en More rays per pixel than in step 5: the random bounces add noise, averaging 16 samples
+#en calms it a little (the book takes 100).
+samples_per_pixel = 16
+pixel_samples_scale = 1.0 / samples_per_pixel
+
+
+#fr max_depth : le nombre de rebonds qu'on s'autorise avant d'abandonner (le livre prend 50). Un rayon
+#fr coincé entre la sphère et le sol pourrait rebondir sans fin ; au bout de max_depth, il renvoie du noir.
+#en max_depth: the number of bounces we allow before giving up (the book takes 50). A ray stuck
+#en between the sphere and the ground could bounce forever; after max_depth, it returns black.
+max_depth = 10
+
+
+#fr random_unit_vector : une direction au hasard, de longueur 1, sans direction préférée. On tire un point
+#fr au hasard dans le cube de -1 à 1 ; on le garde s'il tombe dans la sphère de rayon 1 (sinon les coins
+#fr du cube seraient favorisés), puis on le ramène à la longueur 1 : multiplié par 1 / sa longueur, comme
+#fr le livre. Chaque essai consomme trois tirages.
+#en random_unit_vector: a random direction of length 1, with no preferred direction. We draw a random point
+#en in the cube from -1 to 1; we keep it if it falls inside the sphere of radius 1 (otherwise the corners
+#en of the cube would be favoured), then bring it to length 1: multiplied by 1 / its length, like
+#en the book. Each try uses three draws.
+def random_unit_vector():
+    while True:
+        p = np.array([random_double() * 2 - 1, random_double() * 2 - 1, random_double() * 2 - 1])
+        lensq = dot(p, p)
+        if 1e-160 < lensq <= 1:
+            return p * (1.0 / np.sqrt(lensq))
+
+
+
+
+#fr Chapitre 9.3, l'acné. Le point touché n'est jamais exactement sur la sphère : les nombres
+#fr flottants arrondissent, et le point tombe un cheveu au-dessus ou un cheveu en dessous. Quand il
+#fr tombe en dessous, le rayon du rebond retouche aussitôt sa propre surface, à un t minuscule :
+#fr la chaîne s'arrête là et le pixel perd sa lumière, d'où les points noirs. On ignore donc les
+#fr touches sous t_min : le livre prend 0.001, et c'est le ray bias des moteurs de production.
+#en Chapter 9.3, shadow acne. The hit point is never exactly on the sphere: floating-point numbers
+#en round, and the point lands a hair above or a hair below. When it lands below, the bounce ray
+#en immediately hits its own surface again, at a tiny t: the chain stops there and the pixel loses
+#en its light, hence the black dots. So we ignore hits below t_min: the book takes 0.001, and that
+#en is the ray bias of production renderers.
+t_min = 0.001
+
+
+#fr Chapitre 9.4, Lambert. Au lieu de tirer n'importe où dans l'hémisphère, on ajoute un vecteur
+#fr unitaire au hasard à la normale. Imagine la sphère de rayon 1 posée sur la surface, tangente au
+#fr point touché : on tire un point au hasard dessus. Vu du point touché, ces directions se serrent
+#fr autour de la normale — leur densité suit le cosinus de l'angle à la normale. La somme n'est pas
+#fr de longueur 1, et ce n'est pas grave : seule sa direction compte.
+#en Chapter 9.4, Lambert. Instead of drawing anywhere in the hemisphere, we add a random unit vector
+#en to the normal. Picture the sphere of radius 1 resting on the surface, tangent at the hit point:
+#en we draw a random point on it. Seen from the hit point, those directions gather around the
+#en normal — their density follows the cosine of the angle to the normal. The sum is not of length
+#en 1, and that is fine: only its direction matters.
+def random_on_cosine(normal):
+    return normal + random_unit_vector()
+
+# @fin
+
+
+#fr Chapitre 10.4, la réflexion miroir. On retire au vecteur d'arrivée deux fois sa part le long de
+#fr la normale : ce qui allait contre la surface repart dans l'autre sens, ce qui glissait le long
+#fr de la surface ne bouge pas. direction · normal est négatif (le rayon arrive vers la surface),
+#fr donc on ajoute bel et bien quelque chose.
+#en Chapter 10.4, mirrored reflection. We subtract from the incoming vector twice its part along the
+#en normal: what was heading into the surface leaves the other way, what was sliding along the
+#en surface does not move. direction · normal is negative (the ray arrives towards the surface),
+#en so we are really adding something.
+def reflect(direction, normal):
+    return direction - normal * (2 * dot(direction, normal))
+
+
+#fr Chapitre 10.5, le fuzz. On ramène la direction réfléchie à la longueur 1, puis on lui ajoute un
+#fr vecteur au hasard de longueur fuzz : la direction tirée tombe dans une petite sphère autour du
+#fr reflet parfait. fuzz = 0 : un miroir. fuzz = 1 : la sphère est aussi grosse que le vecteur, le
+#fr reflet part dans tous les sens. C'est pour ça qu'on ramène le reflet à la longueur 1 d'abord :
+#fr sinon le fuzz compterait plus ou moins selon la longueur du rayon.
+#en Chapter 10.5, fuzz. We bring the reflected direction to length 1, then add a random vector of
+#en length fuzz: the drawn direction falls inside a small sphere around the perfect reflection.
+#en fuzz = 0: a mirror. fuzz = 1: the sphere is as big as the vector, the reflection goes anywhere.
+#en That is why the reflection is brought to length 1 first: otherwise fuzz would count more or less
+#en depending on the length of the ray.
+def random_on_mirror(direction, normal, fuzz):
+    reflected = reflect(direction, normal)
+    return unit_vector(reflected) + random_unit_vector() * fuzz
+
+
+#fr unit_vector : le vecteur ramené à la longueur 1, écrit « × (1 / longueur) » comme le livre.
+#en unit_vector: the vector brought to length 1, written “× (1 / length)” like the book.
+def unit_vector(v):
+    return v * (1.0 / np.sqrt(dot(v, v)))
+
+
+#fr Les matériaux. Un matériau dit deux choses : la part de lumière qu'il renvoie, couleur par
+#fr couleur (albedo), et comment il tire la direction du rebond. ("matte", albedo) tire autour de la
+#fr normale (Lambert, étape 7) ; ("metal", albedo, fuzz) calcule le reflet et le brouille.
+#fr Un albedo de 0.8 renvoie 80 % du rouge, du vert et du bleu : un miroir un peu sale, comme dans
+#fr la vraie vie. Le métal doré renvoie moins de bleu que de rouge : c'est sa couleur.
+#en The materials. A material says two things: how much light it sends back, colour by colour
+#en (albedo), and how it draws the bounce direction. ("matte", albedo) draws around the normal
+#en (Lambert, step 7); ("metal", albedo, fuzz) computes the reflection and blurs it.
+#en An albedo of 0.8 sends back 80% of red, green and blue: a slightly dirty mirror, like in real
+#en life. The golden metal sends back less blue than red: that is its colour.
+grey = ("matte", np.array([0.5, 0.5, 0.5]))
+mirror = ("metal", np.array([0.8, 0.8, 0.8]), 0.0)
+gold = ("metal", np.array([0.8, 0.6, 0.2]), 0.3)
+
+
+#fr La scène de l'étape 7 (la sphère mate et le sol), plus deux sphères de métal, à gauche et à
+#fr droite, comme le livre au chapitre 10.4. Chaque sphère porte maintenant son matériau.
+#en The scene of step 7 (the matte sphere and the ground), plus two metal spheres, left and right,
+#en as in the book at chapter 10.4. Each sphere now carries its material.
+spheres = [
+    (np.array([0.0, 0.0, -10.0]), 5.0, grey),
+    (np.array([0.0, -1005.0, -10.0]), 1000.0, grey),
+    (np.array([-10.0, 0.0, -10.0]), 5.0, mirror),
+    (np.array([10.0, 0.0, -10.0]), 5.0, gold),
+]
+
+
+#fr scatter : ce que devient un rayon qui touche une surface. Il rend la part de lumière gardée et
+#fr la direction du rebond, ou None si le rayon est absorbé. Un reflet trop brouillé peut repartir
+#fr sous la surface : le livre l'absorbe plutôt que de le laisser traverser l'objet.
+#en scatter: what becomes of a ray that hits a surface. It returns the share of light kept and the
+#en bounce direction, or None if the ray is absorbed. A reflection blurred too much can leave below
+#en the surface: the book absorbs it rather than letting it go through the object.
+def scatter(material, direction, normal):
+    if material[0] == "matte":
+        return material[1], random_on_cosine(normal)
+    albedo, fuzz = material[1], material[2]
+    bounce = random_on_mirror(direction, normal, fuzz)
+    if dot(bounce, normal) <= 0:
+        return None
+    return albedo, bounce
+
+
+#fr color_seen : la récursion de l'étape 7, avec le matériau en plus. La couleur rapportée est
+#fr multipliée canal par canal par l'albedo : un métal doré teinte ce qu'il reflète.
+#en color_seen: the recursion of step 7, with the material added. The colour brought back is
+#en multiplied channel by channel by the albedo: a golden metal tints what it reflects.
+def color_seen(origin, direction, depth):
+    if depth <= 0:
+        return np.array([0.0, 0.0, 0.0])
+    closest_t = np.inf
+    closest = None
+    for center, radius, material in spheres:
+        t = hit_sphere(center, radius, origin, direction, t_min, closest_t)
+        if t is not None:
+            closest_t = t
+            closest = (center, radius, material)
+    if closest is None:
+        return ray_color(direction)
+    center, radius, material = closest
+    point = origin + closest_t * direction
+    normal = normal_at(point, center, radius, direction)
+    result = scatter(material, direction, normal)
+    if result is None:
+        return np.array([0.0, 0.0, 0.0])
+    albedo, bounce = result
+    return albedo * color_seen(point, bounce, depth - 1)
+
+
+# @reprise 7
+image = [[[0.0, 0.0, 0.0] for i in range(image_width)] for j in range(image_height)]
+for j in range(image_height):
+    for i in range(image_width):
+        pixel_color = np.array([0.0, 0.0, 0.0])
+        for s in range(samples_per_pixel):
+            rng_state = sample_seed(j * image_width + i, s)
+            direction = get_ray(i, j)
+            pixel_color += color_seen(eye, direction, max_depth)
+        pixel_color *= pixel_samples_scale
+        image[j][i] = np.clip(pixel_color, 0.0, 1.0).tolist()
+
+
+#fr Chapitre 9.5, le gamma. Les nombres de l'image sont linéaires : deux fois plus de lumière, deux
+#fr fois plus grands. L'écran, lui, attend des valeurs encodées ; écrites telles quelles, elles
+#fr paraissent bien plus sombres qu'elles ne sont. Le livre prend un gamma 2 : la racine carrée.
+#fr L'image reste linéaire en mémoire (c'est elle qu'on stockerait dans un EXR) ; seul le fichier
+#fr affichable est encodé, juste avant l'écriture.
+#en Chapter 9.5, gamma. The numbers of the image are linear: twice the light, twice the value. The
+#en screen expects encoded values; written as they are, they look far darker than they are. The
+#en book takes a gamma of 2: the square root. The image stays linear in memory (that is what we
+#en would store in an EXR); only the displayable file is encoded, just before writing. The dark
+#en values are lifted, and the screen brings them back down.
+def linear_to_gamma(x):
+    return np.sqrt(x) if x > 0 else 0.0
+
+
+#fr L'écriture du PPM de l'étape 1, avec le gamma et le clamp du livre : 256 × une valeur ramenée
+#fr sous 0.999 donne un octet de 0 à 255.
+#en The PPM writing of step 1, with the book's gamma and clamp: 256 × a value brought below 0.999
+#en gives a byte from 0 to 255.
+with open("image.ppm", "w") as f:
+    f.write(f"P3\n{image_width} {image_height}\n255\n")
+    for row in image:
+        for pixel in row:
+            f.write(" ".join(str(int(256 * min(max(linear_to_gamma(c), 0.0), 0.999))) for c in pixel) + "\n")
+
+# @fin

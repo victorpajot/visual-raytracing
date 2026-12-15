@@ -36,3 +36,5 @@ export const antialiasVisit = { done: false };
 export const diffuseVisit = { done: false };
 /** Étape 7 : la première ligne dont le sample 0 montre l'acné sans seuil. */
 export const lambertVisit = { done: false };
+/** Étape 8 : un pixel de la sphère de métal doré dont le sample 0 rebondit encore après le métal. */
+export const metalVisit = { done: false };

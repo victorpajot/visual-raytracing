@@ -1,13 +1,21 @@
 # Visual raytracing
 
 Comprendre visuellement, étape par étape, le raytracer de
-[Ray Tracing in One Weekend](https://raytracing.github.io/books/RayTracingInOneWeekend.html)
-(Peter Shirley, Trevor David Black, Steve Hollasch, v4.0.2).
+[_Ray Tracing in One Weekend_](https://raytracing.github.io/books/RayTracingInOneWeekend.html).
 
 Une web app pour les graphistes : la grille de pixels, les rayons qui partent de la caméra,
 les intersections, les rebonds, le tout synchronisé avec un vrai raytracer qui tourne dans le navigateur.
 
 Site prévu : https://raytracing.victorpajot.com
+
+## Le livre
+
+La source de ce projet, citée dans la forme demandée par ses auteurs (section « Citing This Book ») :
+
+- **Titre (série)** : [Ray Tracing in One Weekend Series](https://raytracing.github.io)
+- **Titre (tome)** : [_Ray Tracing in One Weekend_](https://raytracing.github.io/books/RayTracingInOneWeekend.html)
+- **Auteurs** : Peter Shirley, Trevor David Black, Steve Hollasch
+- **Version** : v4.0.2 du 2025-04-25
 
 ## Licence
 

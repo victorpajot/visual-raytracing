@@ -2,7 +2,8 @@
   import { steps, findStep } from '../steps/registry';
   import { LOCALES } from '../steps/types';
   import { planEntries } from '../steps/plan';
-  import { route, navigate, routeUrl, HOME, OPERATIONS } from './router.svelte';
+  import { floatsText } from '../steps/floats';
+  import { route, navigate, routeUrl, HOME, OPERATIONS, FLOATS } from './router.svelte';
   import { uiText } from './i18n.svelte';
   import { tabsOf, TAB_KEYS, type Tab } from './tabs';
   import { lesson } from './ui.svelte';
@@ -11,12 +12,17 @@
   import StepView from './StepView.svelte';
   import Home from './Home.svelte';
   import Operations from './Operations.svelte';
+  import Floats from './Floats.svelte';
 
   const step = $derived(findStep(route.stepId));
-  // La page des opérations : même en-tête qu'une leçon (menu Chapitre), sans menu Étape.
+  // Les pages hors parcours (opérations, flottants) : même en-tête qu'une leçon (menu Chapitre), sans menu Étape.
   const opsPage = $derived(route.stepId === OPERATIONS);
+  const floatsPage = $derived(route.stepId === FLOATS);
+  const extraPage = $derived(opsPage || floatsPage);
   const index = $derived(step ? steps.indexOf(step) : -1);
   const t = (k: Parameters<typeof uiText>[1]) => uiText(route.locale, k);
+  /** Le titre de la page hors parcours courante, dans le menu Chapitre. */
+  const pageLabel = $derived(floatsPage ? t('floats') : t('operations'));
   let mainEl: HTMLElement;
 
   /** Change de leçon ; on arrive sur l'onglet demandé (le premier par défaut). */
@@ -44,6 +50,7 @@
       disabled: !e.step,
     })),
     { id: OPERATIONS, label: `∑ ${t('operations')}`, hint: t('opsHint') },
+    { id: FLOATS, label: `≈ ${t('floats')}`, hint: t('floatsHint') },
   ]);
   const tabItems = $derived<MenuItem[]>(tabs.map((k, n) => ({ id: k, label: `${n + 1}. ${t(TAB_KEYS[k])}` })));
   const otherLocale = $derived(LOCALES.find((l) => l !== route.locale) ?? route.locale);
@@ -67,12 +74,18 @@
   });
 
   $effect(() => {
-    document.title = step ? `${step.texts[route.locale].title} — ${t('appTitle')}` : opsPage ? `${t('operationsTitle')} — ${t('appTitle')}` : t('appTitle');
+    document.title = step
+      ? `${step.texts[route.locale].title} — ${t('appTitle')}`
+      : opsPage
+        ? `${t('operationsTitle')} — ${t('appTitle')}`
+        : floatsPage
+          ? `${floatsText[route.locale].title} — ${t('appTitle')}`
+          : t('appTitle');
   });
 </script>
 
 <div class="shell">
-  {#if step || opsPage}
+  {#if step || extraPage}
     <!-- En-tête d'une leçon : le chapitre et l'étape, cliquables ; rien d'autre. -->
     <header class="lesson" use:swipe={{ left: () => swipeBy(1), right: () => swipeBy(-1) }}>
       <a class="home" href={routeUrl(route.locale, HOME)} onclick={goHome} aria-label={t('home')} title={t('home')}>
@@ -82,7 +95,7 @@
         </svg>
       </a>
       <div class="crumb chapter">
-        <Menu kicker={t('chapterMenu')} label={step ? step.texts[route.locale].title : t('operations')} items={chapterItems} current={route.stepId} onpick={(id) => goStep(id)} />
+        <Menu kicker={t('chapterMenu')} label={step ? step.texts[route.locale].title : pageLabel} items={chapterItems} current={route.stepId} onpick={(id) => goStep(id)} />
       </div>
       {#if step}
         <span class="sep" aria-hidden="true">›</span>
@@ -122,6 +135,8 @@
       {/key}
     {:else if opsPage}
       {#key route.locale}<Operations locale={route.locale} />{/key}
+    {:else if floatsPage}
+      {#key route.locale}<Floats locale={route.locale} />{/key}
     {:else}
       <Home locale={route.locale} />
     {/if}

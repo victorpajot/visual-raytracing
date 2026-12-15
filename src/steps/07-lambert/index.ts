@@ -87,7 +87,7 @@ export const step: StepModule = {
     fr: {
       title: 'Acné, Lambert, gamma',
       ideas: [
-        "**Un rebond peut retoucher la surface qu'il vient de quitter.** Le {{rose:point touché}} est calculé en virgule flottante, et chaque opération arrondit : il tombe un cheveu au-dessus ou en dessous de la surface, et en dessous le nouveau {{rouge:rayon}} la retrouve aussitôt. Ces touches parasites noircissent l'image par points : c'est {{terme:l'acné}}, qu'on supprime en ignorant les touches trop proches du départ.",
+        "**Un rebond peut retoucher la surface qu'il vient de quitter.** Le {{rose:point touché}} est calculé {{flottants:en virgule flottante}}, et chaque opération arrondit : il tombe un cheveu au-dessus ou en dessous de la surface, et en dessous le nouveau {{rouge:rayon}} la retrouve aussitôt. Ces touches parasites noircissent l'image par points : c'est {{terme:l'acné}}, qu'on supprime en ignorant les touches trop proches du départ.",
         '**Le rebond de {{terme:Lambert}} : les directions se serrent autour de la {{turquoise:normale}}.** Au lieu de tirer n\'importe où dans l\'hémisphère, on ajoute une direction au hasard à la {{turquoise:normale}} : le lobe devient un cosinus, la forme de toute surface mate. Les ombres s\'adoucissent et le gris paraît juste.',
         "**L'image est calculée en lumière, l'écran l'attend autrement.** Les nombres du rendu sont linéaires : deux fois plus de lumière, deux fois plus grands. L'écran, lui, attend des valeurs encodées, et sans conversion l'image paraît bien plus sombre qu'elle ne l'est : c'est le {{terme:workflow linéaire}}.",
       ],
@@ -107,7 +107,7 @@ export const step: StepModule = {
         expr: 'touche gardée si {{lime:t}} > t_min   {{rouge:rebond}} = ({{rose:P}}, random_on_cosine({{turquoise:n}}))   random_on_cosine({{turquoise:n}}) = {{turquoise:n}} + random_unit_vector()   octet = int(256 · clamp(√couleur, 0, 0.999))',
         read: "Trois corrections, une par chapitre : on ignore les touches trop proches du départ, on tire la direction du rebond autour de la {{turquoise:normale}}, et on encode la couleur juste avant de l'afficher.",
         terms: [
-          { sym: 't_min', name: 'le seuil des touches', text: "0.001 ici comme dans le livre. En dessous, la touche n'est pas un vrai contact : c'est la surface qu'on vient de quitter." },
+          { sym: 't_min', name: 'le seuil des touches', text: "0.001 ici comme dans le livre. En dessous, la touche n'est pas un vrai contact : c'est la surface qu'on vient de quitter, retrouvée à cause de {{flottants:l'arrondi des flottants}}." },
           { sym: 'random_on_cosine({{turquoise:n}})', name: 'la direction du rebond', text: "La {{turquoise:normale}} plus un vecteur unitaire au hasard. La somme n'est pas de longueur 1, et ce n'est pas grave : seule sa direction compte." },
           { sym: '√couleur', name: 'la couleur encodée', text: 'La racine carrée de chaque composante : le gamma 2 du livre. Elle éclaircit les valeurs sombres, que l’écran assombrit ensuite.' },
           { sym: 'clamp(x, 0, 0.999)', name: 'la valeur ramenée dans la plage', text: "Un octet ne va pas au-delà de 1 ; 0.999 garde le résultat sous 256." },
@@ -141,7 +141,7 @@ export const step: StepModule = {
     en: {
       title: 'Acne, Lambert, gamma',
       ideas: [
-        '**A bounce can hit again the surface it just left.** The {{rose:hit point}} is computed in floating point, and every operation rounds: it lands a hair above or below the surface, and below it the new {{rouge:ray}} finds the surface right away. These spurious hits blacken the image in dots: that is {{terme:shadow acne}}, removed by ignoring hits too close to the start.',
+        '**A bounce can hit again the surface it just left.** The {{rose:hit point}} is computed {{flottants:in floating point}}, and every operation rounds: it lands a hair above or below the surface, and below it the new {{rouge:ray}} finds the surface right away. These spurious hits blacken the image in dots: that is {{terme:shadow acne}}, removed by ignoring hits too close to the start.',
         '**The {{terme:Lambert}} bounce: directions gather around the {{turquoise:normal}}.** Instead of drawing anywhere in the hemisphere, a random direction is added to the {{turquoise:normal}}: the lobe becomes a cosine, the shape of every matte surface. Shadows soften and the grey looks right.',
         '**The image is computed in light, the screen expects something else.** The numbers of the render are linear: twice the light, twice the value. The screen expects encoded values, and without the conversion the image looks far darker than it is: that is the {{terme:linear workflow}}.',
       ],
@@ -161,7 +161,7 @@ export const step: StepModule = {
         expr: 'hit kept if {{lime:t}} > t_min   {{rouge:bounce}} = ({{rose:P}}, random_on_cosine({{turquoise:n}}))   random_on_cosine({{turquoise:n}}) = {{turquoise:n}} + random_unit_vector()   byte = int(256 · clamp(√colour, 0, 0.999))',
         read: 'Three corrections, one per chapter: hits too close to the start are ignored, the bounce direction is drawn around the {{turquoise:normal}}, and the colour is encoded just before being displayed.',
         terms: [
-          { sym: 't_min', name: 'the hit threshold', text: '0.001 here as in the book. Below it, the hit is not a real contact: it is the surface we just left.' },
+          { sym: 't_min', name: 'the hit threshold', text: '0.001 here as in the book. Below it, the hit is not a real contact: it is the surface we just left, found again because of {{flottants:floating point rounding}}.' },
           { sym: 'random_on_cosine({{turquoise:n}})', name: 'the bounce direction', text: 'The {{turquoise:normal}} plus a random unit vector. The sum is not of length 1, and that is fine: only its direction matters.' },
           { sym: '√colour', name: 'the encoded colour', text: 'The square root of each component: the book’s gamma 2. It brightens dark values, which the screen then darkens back.' },
           { sym: 'clamp(x, 0, 0.999)', name: 'the value brought into range', text: 'A byte does not go beyond 1; 0.999 keeps the result below 256.' },

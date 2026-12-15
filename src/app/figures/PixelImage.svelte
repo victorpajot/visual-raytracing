@@ -107,6 +107,20 @@
 
   const T = { fr: 'rendu…', en: 'rendering…' };
   const wait = $derived(typo(T[locale]));
+
+  /**
+   * D'où vient l'image, dit comme le bandeau de l'onglet Rendu (« GPU · 400 × 200 · 100 samples ») :
+   * le moteur qui l'a rendue et la taille vraiment rendue — en mode dégradé CPU elle est plus
+   * petite que l'image réglée. Les nombres du pas à pas, eux, viennent toujours du tracer de
+   * référence (Victor, 2026-12-15 : savoir quel moteur dessine quoi).
+   */
+  const stamp = $derived.by(() => {
+    if (!shot || !shot.url) return '';
+    const n = shot.samples;
+    // Les samples ne sont dits que s'il y en a plusieurs, comme le bandeau du Rendu.
+    const spp = shot.target > 1 ? ` · ${n} ${n > 1 ? 'samples' : 'sample'}` : '';
+    return `${shot.engine.toUpperCase()} · ${shot.width} × ${shot.height}${spp}`;
+  });
 </script>
 
 {#if grid.whole}
@@ -142,6 +156,7 @@
   {/if}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <rect class="hit" {x} {y} width={w} height={H} onclick={hit} />
+  {#if stamp}<text class="stamp" {x} y={y + H + 26}>{stamp}</text>{/if}
   <line class="guide" x1={x} y1={box.y + box.h / 2} x2={box.x} y2={box.y + box.h / 2} style:stroke={mk} />
   <line class="guide" x1={bx + Math.max(ux, 7) / 2} y1={y} x2={bx + Math.max(ux, 7) / 2} y2={box.y} style:stroke={mk} />
   <rect
@@ -165,4 +180,8 @@
   .box { fill: none; stroke: var(--texte); stroke-width: 1.5; }
   .guide { stroke: var(--texte); stroke-width: 0.75; opacity: 0.45; }
   .wait { fill: var(--sourd); font-size: 13px; dominant-baseline: middle; }
+  .stamp { fill: var(--pale); font: 500 12px var(--font-mono); }
+  @media (max-width: 800px) {
+    .stamp { font-size: 13px; }
+  }
 </style>

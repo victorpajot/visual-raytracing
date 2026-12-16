@@ -3,7 +3,7 @@
   import { LOCALES } from '../steps/types';
   import { planEntries } from '../steps/plan';
   import { floatsText } from '../steps/floats';
-  import { route, navigate, routeUrl, HOME, OPERATIONS, FLOATS } from './router.svelte';
+  import { route, navigate, routeUrl, HOME, OPERATIONS, FLOATS, OSL } from './router.svelte';
   import { uiText } from './i18n.svelte';
   import { tabsOf, TAB_KEYS, type Tab } from './tabs';
   import { lesson } from './ui.svelte';
@@ -13,16 +13,19 @@
   import Home from './Home.svelte';
   import Operations from './Operations.svelte';
   import Floats from './Floats.svelte';
+  import Osl from './Osl.svelte';
+  import { oslText } from '../steps/osl';
 
   const step = $derived(findStep(route.stepId));
   // Les pages hors parcours (opérations, flottants) : même en-tête qu'une leçon (menu Chapitre), sans menu Étape.
   const opsPage = $derived(route.stepId === OPERATIONS);
   const floatsPage = $derived(route.stepId === FLOATS);
-  const extraPage = $derived(opsPage || floatsPage);
+  const oslPage = $derived(route.stepId === OSL);
+  const extraPage = $derived(opsPage || floatsPage || oslPage);
   const index = $derived(step ? steps.indexOf(step) : -1);
   const t = (k: Parameters<typeof uiText>[1]) => uiText(route.locale, k);
   /** Le titre de la page hors parcours courante, dans le menu Chapitre. */
-  const pageLabel = $derived(floatsPage ? t('floats') : t('operations'));
+  const pageLabel = $derived(floatsPage ? t('floats') : oslPage ? t('osl') : t('operations'));
   let mainEl: HTMLElement;
 
   /** Change de leçon ; on arrive sur l'onglet demandé (le premier par défaut). */
@@ -51,6 +54,7 @@
     })),
     { id: OPERATIONS, label: `∑ ${t('operations')}`, hint: t('opsHint') },
     { id: FLOATS, label: `≈ ${t('floats')}`, hint: t('floatsHint') },
+    { id: OSL, label: `◐ ${t('osl')}`, hint: t('oslHint') },
   ]);
   const tabItems = $derived<MenuItem[]>(tabs.map((k, n) => ({ id: k, label: `${n + 1}. ${t(TAB_KEYS[k])}` })));
   const otherLocale = $derived(LOCALES.find((l) => l !== route.locale) ?? route.locale);
@@ -80,7 +84,9 @@
         ? `${t('operationsTitle')} — ${t('appTitle')}`
         : floatsPage
           ? `${floatsText[route.locale].title} — ${t('appTitle')}`
-          : t('appTitle');
+          : oslPage
+            ? `${oslText[route.locale].title} — ${t('appTitle')}`
+            : t('appTitle');
   });
 </script>
 
@@ -137,6 +143,8 @@
       {#key route.locale}<Operations locale={route.locale} />{/key}
     {:else if floatsPage}
       {#key route.locale}<Floats locale={route.locale} />{/key}
+    {:else if oslPage}
+      {#key route.locale}<Osl locale={route.locale} />{/key}
     {:else}
       <Home locale={route.locale} />
     {/if}

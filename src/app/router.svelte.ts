@@ -19,11 +19,14 @@ export const HOME = '';
 export const OPERATIONS = 'operations';
 /** Page des flottants (src/steps/floats.ts) : un « stepId » réservé lui aussi, avec une adresse par langue. */
 export const FLOATS = 'flottants';
+/** Page « OSL dans ce moteur » (src/steps/osl.ts) : même adresse dans les deux langues. */
+export const OSL = 'osl';
 /** Les pages hors parcours. Leur barre « ← Retour » ramène à la page d'où l'on vient. */
-export const EXTRA_PAGES: string[] = [OPERATIONS, FLOATS];
+export const EXTRA_PAGES: string[] = [OPERATIONS, FLOATS, OSL];
 /** Adresse d'une page hors parcours, par langue (le « stepId » reste le même des deux côtés). */
 const SLUGS: Record<string, Record<Locale, string>> = {
   [FLOATS]: { fr: 'flottants', en: 'floats' },
+  [OSL]: { fr: 'osl', en: 'osl' },
 };
 
 export function routeUrl(locale: Locale, stepId: string): string {

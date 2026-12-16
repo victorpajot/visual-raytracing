@@ -9,11 +9,17 @@
   const key = $derived(thumbKey(scene, width));
   $effect(() => useThumb(key, scene, width));
   const shot = $derived(thumbs[key]);
+  // Pendant qu'une nouvelle image se rend, on garde la précédente (pas de « rendu… » à chaque réglage).
+  let last = $state('');
+  $effect(() => {
+    if (shot?.url) last = shot.url;
+  });
+  const url = $derived(shot?.url || last);
 </script>
 
 <div class="preview" style:aspect-ratio={scene.camera.aspectRatio}>
-  {#if shot?.url}
-    <img src={shot.url} {alt} />
+  {#if url}
+    <img src={url} {alt} class:stale={!shot?.url} />
   {:else}
     <span>{waiting}</span>
   {/if}
@@ -21,6 +27,7 @@
 
 <style>
   .preview { width: 100%; background: var(--render-bg); border-radius: 6px; overflow: hidden; display: grid; place-items: center; }
-  img { width: 100%; height: 100%; display: block; image-rendering: auto; }
+  img { width: 100%; height: 100%; display: block; image-rendering: auto; transition: opacity 0.2s; }
+  img.stale { opacity: 0.6; }
   span { color: var(--encre); font-size: 0.85rem; }
 </style>

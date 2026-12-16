@@ -7,6 +7,7 @@ import type { Scene } from '../src/engine/scene';
 import { finalScene } from '../src/scenes/final';
 import { TILES_OSL, withOslTiles } from '../src/scenes/mixed';
 import { EVERYTHING_OSL } from '../bench/osl';
+import { EDITOR_PRESETS } from '../src/app/figures/osl';
 import { Rng } from '../src/engine/rng';
 import { Vec3 } from '../src/engine/vec3';
 
@@ -167,5 +168,14 @@ surface t (float k = 0.5)
       counts.add(flatten(osl.surface(sg, Object.fromEntries(osl.params.map((p) => [p.id, typeof p.default === 'number' ? p.default : Vec3.fromArray(p.default)])), opts)).length);
     }
     expect([...counts].sort()).toEqual([1, 2, 3]);
+  });
+
+  it("les sources de départ de l'éditeur se lisent, et leurs réglages sont des paramètres du shader", () => {
+    for (const p of EDITOR_PRESETS) {
+      const s = compileOsl(p.source);
+      expect(s.name).toBe(p.name);
+      for (const id of Object.keys(p.params)) expect(s.params.map((q) => q.id)).toContain(id);
+    }
+    expect(compileOsl(EDITOR_PRESETS.find((p) => p.name === 'tiles')!.source).varying).toBe(true);
   });
 });

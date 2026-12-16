@@ -13,6 +13,7 @@
   import OslChainFigure from './figures/OslChainFigure.svelte';
   import OslShadersFigure from './figures/OslShadersFigure.svelte';
   import LobeChoiceFigure from './figures/LobeChoiceFigure.svelte';
+  import OslEditorFigure from './figures/OslEditorFigure.svelte';
 
   let { locale }: { locale: Locale } = $props();
   const t = (k: UiKey) => uiText(locale, k);
@@ -60,6 +61,8 @@
             <OslShadersFigure {locale} />
           {:else if s.figure === 'lobes'}
             <LobeChoiceFigure {locale} />
+          {:else if s.figure === 'editor'}
+            <OslEditorFigure {locale} />
           {/if}
           {#if s.rows}
             <table>

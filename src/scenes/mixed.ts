@@ -23,7 +23,7 @@ export function withMatteMetal(scene: Scene, metalWeight = 0.3, fuzz = 0.1): Sce
  * une table de lobes. Sert à la parité CPU / GPU du lecteur OSL (bench ?shader=osl).
  */
 export const TILES_OSL = `surface tiles
-    [[ string help = "Tiles from P: every other tile darker, the others with a reflection" ]]
+    [[ string help = "Tiles from P" ]]
 (
     color Cs = 0.5,
     float scale = 6 [[ float min = 1, float max = 40 ]]

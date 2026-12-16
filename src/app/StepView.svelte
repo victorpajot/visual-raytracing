@@ -81,7 +81,7 @@
 
   let renderWidth = $state(0);
   let picked = $state<Pick | null>(null);
-  // Sections de l'onglet Concept repliées (clé = étape:section). Tout est ouvert au départ, sauf la
+  // Sections des onglets Idée et Formule repliées (clé = étape:section). Tout est ouvert au départ, sauf la
   // dérivation « D'où vient l'équation », un détour pour le lecteur pressé (Victor, PR 58).
   let folded = $state<Record<string, boolean>>({});
   const CLOSED_BY_DEFAULT = new Set(['f.why']);
@@ -110,7 +110,7 @@
   const tabs = $derived(tabsOf(step));
   // L'onglet courant vient de l'en-tête (menu « Étape ») ; repli sur le premier s'il n'existe pas ici.
   const tab = $derived<Tab>(tabs.includes(lesson.tab) ? lesson.tab : 'concept');
-  // Les cas pratiques ont leur propre onglet ; sans cas, la section reste vide et Concept garde tout.
+  // Les cas pratiques ont leur propre onglet ; sans cas, la section reste vide et l'onglet Idée garde tout.
   const practiceTab = $derived(tabs.includes('practice'));
   // Familles de rayons affichées dans la vue 3D. Rebonds et ciel n'existent qu'en path tracing ;
   // une leçon dit lesquels cocher d'entrée (step.backstageLayers) : sans eux, les coulisses d'une
@@ -219,65 +219,6 @@
       {:else if tx.concept}
         <div class="prose lead"><Prose text={tx.concept} /></div>
       {/if}
-      {#if tx.formulaSection}
-        {@const f = tx.formulaSection}
-        <!-- La formule clé, en grand, puis ses termes et ses opérations. -->
-        <section class="formula" class:folded={!isOpen('formula')}>
-          <h3>{@render fold('formula', t('formulaTitle'))}</h3>
-          {#if isOpen('formula')}
-          <!-- Les morceaux séparés par trois espaces passent à la ligne un par un quand la place manque. -->
-          <div class="expr">{#each f.expr.split(/ {3,}/) as part, i (i)}<span class="part"><Prose text={part} /></span>{/each}</div>
-          {#if f.read}<div class="read"><Prose text={f.read} /></div>{/if}
-          <!-- Sous-sections numérotées, chacune dans son cadre et repliable : les termes, les opérations, (d'où vient l'équation), l'exemple.
-               La dérivation vient après les termes et les opérations : on sait lire les symboles et le produit scalaire avant de la suivre (Victor, PR 54). -->
-          {@const nOps = f.ops ? 2 : 1}
-          <section class="sub" class:open={isOpen('f.terms')}>
-            {@render subHead('f.terms', 1, t('formulaTerms'))}
-            {#if isOpen('f.terms')}
-              <dl>
-                {#each f.terms as term, n (n)}
-                  <div class="term"><dt><span class="sym"><Prose text={term.sym} /></span><span class="name"><Prose text={term.name} inline /></span></dt><dd><Prose text={term.text} /></dd></div>
-                {/each}
-              </dl>
-            {/if}
-          </section>
-          {#if f.ops}
-            <section class="sub ops" class:open={isOpen('f.ops')}>
-              {@render subHead('f.ops', 2, t('formulaOps'))}
-              {#if isOpen('f.ops')}
-                <!-- Une ligne par opération : le symbole de la leçon, le nom, une phrase, et le lien vers l'entrée de la page des opérations (Victor, 2026-12-14). -->
-                <dl>
-                  {#each f.ops as ref, n (n)}
-                    {@const op = findOperation(ref.op)}
-                    {@const ot = op.texts[locale]}
-                    <div class="term"><dt><span class="sym"><Prose text={ref.sym ?? ot.sym} /></span><span class="name"><Prose text={ot.name} inline /></span></dt><dd><Prose text={ref.text ?? ot.what} /> <a class="op-link" href={opsUrl(ref.op)} onclick={(e) => goOps(e, ref.op)}>{t('operations')} ›</a></dd></div>
-                  {/each}
-                </dl>
-                <p class="ops-all"><a href={opsUrl()} onclick={(e) => goOps(e)}>{t('opsAll')} ›</a></p>
-              {/if}
-            </section>
-          {/if}
-          {#if f.derivation}
-            <section class="sub" class:open={isOpen('f.why')}>
-              {@render subHead('f.why', nOps + 1, t('formulaWhy'))}
-              {#if isOpen('f.why')}
-                <ol class="why">
-                  {#each f.derivation as line, n (n)}
-                    <li><Prose text={line.text} />{#if line.math}<div class="why-math"><Prose text={line.math} /></div>{/if}</li>
-                  {/each}
-                </ol>
-              {/if}
-            </section>
-          {/if}
-          {#if f.example}
-            <section class="sub" class:open={isOpen('f.example')}>
-              {@render subHead('f.example', nOps + (f.derivation ? 2 : 1), t('formulaExample'))}
-              {#if isOpen('f.example')}<div class="example"><Prose text={f.example} /></div>{/if}
-            </section>
-          {/if}
-          {/if}
-        </section>
-      {/if}
       {#if !practiceTab}{@render casesBlock()}{/if}
       {#if tx.formula || tx.bridge}
         <div class="extras">
@@ -289,6 +230,68 @@
           {/if}
         </div>
       {/if}
+    </section>
+    <!-- L'onglet « Formule » : la formule quitte l'onglet Idée dès que l'étape en a une (Victor, 2026-12-16). -->
+    <section class="concept formulas">
+        {#if tx.formulaSection}
+          {@const f = tx.formulaSection}
+          <!-- La formule clé, en grand, puis ses termes et ses opérations. -->
+          <section class="formula" class:folded={!isOpen('formula')}>
+            <h3>{@render fold('formula', t('formulaTitle'))}</h3>
+            {#if isOpen('formula')}
+            <!-- Les morceaux séparés par trois espaces passent à la ligne un par un quand la place manque. -->
+            <div class="expr">{#each f.expr.split(/ {3,}/) as part, i (i)}<span class="part"><Prose text={part} /></span>{/each}</div>
+            {#if f.read}<div class="read"><Prose text={f.read} /></div>{/if}
+            <!-- Sous-sections numérotées, chacune dans son cadre et repliable : les termes, les opérations, (d'où vient l'équation), l'exemple.
+                 La dérivation vient après les termes et les opérations : on sait lire les symboles et le produit scalaire avant de la suivre (Victor, PR 54). -->
+            {@const nOps = f.ops ? 2 : 1}
+            <section class="sub" class:open={isOpen('f.terms')}>
+              {@render subHead('f.terms', 1, t('formulaTerms'))}
+              {#if isOpen('f.terms')}
+                <dl>
+                  {#each f.terms as term, n (n)}
+                    <div class="term"><dt><span class="sym"><Prose text={term.sym} /></span><span class="name"><Prose text={term.name} inline /></span></dt><dd><Prose text={term.text} /></dd></div>
+                  {/each}
+                </dl>
+              {/if}
+            </section>
+            {#if f.ops}
+              <section class="sub ops" class:open={isOpen('f.ops')}>
+                {@render subHead('f.ops', 2, t('formulaOps'))}
+                {#if isOpen('f.ops')}
+                  <!-- Une ligne par opération : le symbole de la leçon, le nom, une phrase, et le lien vers l'entrée de la page des opérations (Victor, 2026-12-14). -->
+                  <dl>
+                    {#each f.ops as ref, n (n)}
+                      {@const op = findOperation(ref.op)}
+                      {@const ot = op.texts[locale]}
+                      <div class="term"><dt><span class="sym"><Prose text={ref.sym ?? ot.sym} /></span><span class="name"><Prose text={ot.name} inline /></span></dt><dd><Prose text={ref.text ?? ot.what} /> <a class="op-link" href={opsUrl(ref.op)} onclick={(e) => goOps(e, ref.op)}>{t('operations')} ›</a></dd></div>
+                    {/each}
+                  </dl>
+                  <p class="ops-all"><a href={opsUrl()} onclick={(e) => goOps(e)}>{t('opsAll')} ›</a></p>
+                {/if}
+              </section>
+            {/if}
+            {#if f.derivation}
+              <section class="sub" class:open={isOpen('f.why')}>
+                {@render subHead('f.why', nOps + 1, t('formulaWhy'))}
+                {#if isOpen('f.why')}
+                  <ol class="why">
+                    {#each f.derivation as line, n (n)}
+                      <li><Prose text={line.text} />{#if line.math}<div class="why-math"><Prose text={line.math} /></div>{/if}</li>
+                    {/each}
+                  </ol>
+                {/if}
+              </section>
+            {/if}
+            {#if f.example}
+              <section class="sub" class:open={isOpen('f.example')}>
+                {@render subHead('f.example', nOps + (f.derivation ? 2 : 1), t('formulaExample'))}
+                {#if isOpen('f.example')}<div class="example"><Prose text={f.example} /></div>{/if}
+              </section>
+            {/if}
+            {/if}
+          </section>
+        {/if}
     </section>
     <!-- L'onglet « Cas pratiques » : les cas quittent Concept dès que l'étape en a, étape 1 comprise (Victor, 2026-12-14). -->
     <section class="concept cases">
@@ -378,7 +381,7 @@
       Pied de page, rangé par nature de lien (Victor, PR 88) : 1. les onglets de la leçon,
       2. les leçons voisines (style discret), 3. le lien vers le livre, centré et en sourd.
       Chaque rang place son lien à gauche ou à droite, même quand l'autre manque.
-      Sur téléphone, les boutons d'onglet gardent le seul nom de l'onglet (« ← Concept »).
+      Sur téléphone, les boutons d'onglet gardent le seul nom de l'onglet (« ← Idée »).
     -->
     <nav class="nav">
       {#if prevTab || nextTab}
@@ -419,7 +422,8 @@
   /* Chaque onglet affiche ses éléments ; le rendu et les réglages servent à deux onglets. */
   .panels { display: grid; gap: 14px 16px; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
   .panels > * { display: none; min-width: 0; }
-  [data-tab='concept'] .concept:not(.cases),
+  [data-tab='concept'] .concept:not(.cases):not(.formulas),
+  [data-tab='formula'] .formulas,
   [data-tab='practice'] .cases,
   [data-tab='code'] .code { display: flex; grid-column: 1 / -1; }
   [data-tab='render'] .render-intro,

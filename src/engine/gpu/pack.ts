@@ -1,30 +1,76 @@
 /** Compactage de la scène en buffers pour le shader (voir les structs de pathtracer.wgsl). */
 import type { CameraGeometry } from '../camera';
 import { INTEGRATORS, type Scene } from '../scene';
-
-const MAT_TYPE = { lambertian: 0, metal: 1, dielectric: 2 } as const;
+import { CLOSURE_IDS } from '../closures';
+import { bindShader, defaultGlobals, flatten, type Lobe, type ShadingOptions } from '../shaders';
 
 /** 12 mots de 4 octets par sphère (48 octets, alignement WGSL de vec3f = 16). */
 export const SPHERE_STRIDE_WORDS = 12;
+/** 8 mots par lobe (32 octets) : poids RVB, paramètre, closure. */
+export const LOBE_STRIDE_WORDS = 8;
 export const PARAMS_BYTES = 112;
 
-export function packSpheres(scene: Scene): ArrayBuffer {
-  const buf = new ArrayBuffer(Math.max(1, scene.prims.length) * SPHERE_STRIDE_WORDS * 4);
-  const f = new Float32Array(buf);
-  const u = new Uint32Array(buf);
+/** Le paramètre unique que le WGSL lit pour chaque closure. */
+function lobeParam(l: Lobe): number {
+  const p = l.params as { fuzz?: number; eta?: number };
+  return l.id === 'reflection' ? p.fuzz! : l.id === 'dielectric' ? p.eta! : 0;
+}
+
+/**
+ * Compacte les sphères et la table des lobes. Le GPU n'exécute pas les shaders : il reçoit leur arbre
+ * Ci déjà aplati, une fois vu de face et une fois vu de dos (le verre lit backfacing pour choisir son
+ * eta). Un shader qui lirait autre chose (P, I, N) demandera de générer du WGSL : c'est la phase 2.
+ */
+export function packScene(scene: Scene): { spheres: ArrayBuffer; lobes: ArrayBuffer } {
+  const opts: ShadingOptions = { diffuse: scene.render.diffuse ?? 'lambert' };
+  const lobeList: Lobe[] = [];
+  const sets = new Map<string, { front: number; frontCount: number; back: number; backCount: number; flat: number[] }>();
+  const setFor = (path: string) => {
+    let set = sets.get(path);
+    if (set) return set;
+    const { shader, params } = bindShader(scene.materials[path]);
+    const sg = defaultGlobals();
+    const front = flatten(shader.surface(sg, params, opts));
+    const back = shader.uniform ? front : flatten(shader.surface({ ...sg, backfacing: true }, params, opts));
+    const flat = front.reduce((sum, l) => [sum[0] + l.weight.x, sum[1] + l.weight.y, sum[2] + l.weight.z], [0, 0, 0]);
+    set = { front: lobeList.length, frontCount: front.length, back: 0, backCount: back.length, flat };
+    lobeList.push(...front);
+    set.back = shader.uniform ? set.front : lobeList.length;
+    if (!shader.uniform) lobeList.push(...back);
+    sets.set(path, set);
+    return set;
+  };
+
+  const spheres = new ArrayBuffer(Math.max(1, scene.prims.length) * SPHERE_STRIDE_WORDS * 4);
+  const f = new Float32Array(spheres);
+  const u = new Uint32Array(spheres);
   scene.prims.forEach((prim, n) => {
     const o = n * SPHERE_STRIDE_WORDS;
-    const m = scene.materials[prim['material:binding']];
+    const set = setFor(prim['material:binding']);
     const [x, y, z] = prim['xformOp:translate'];
     f[o] = x;
     f[o + 1] = y;
     f[o + 2] = z;
     f[o + 3] = prim.radius;
-    if (m.type !== 'dielectric') f.set(m.albedo, o + 4);
-    f[o + 7] = m.type === 'metal' ? m.fuzz : m.type === 'dielectric' ? m.refractionIndex : 0;
-    u[o + 8] = MAT_TYPE[m.type];
+    f.set(set.flat, o + 4);
+    u[o + 7] = set.front;
+    u[o + 8] = set.frontCount;
+    u[o + 9] = set.back;
+    u[o + 10] = set.backCount;
   });
-  return buf;
+
+  const lobes = new ArrayBuffer(Math.max(1, lobeList.length) * LOBE_STRIDE_WORDS * 4);
+  const lf = new Float32Array(lobes);
+  const lu = new Uint32Array(lobes);
+  lobeList.forEach((l, k) => {
+    const o = k * LOBE_STRIDE_WORDS;
+    lf[o] = l.weight.x;
+    lf[o + 1] = l.weight.y;
+    lf[o + 2] = l.weight.z;
+    lf[o + 3] = lobeParam(l);
+    lu[o + 4] = CLOSURE_IDS.indexOf(l.id);
+  });
+  return { spheres, lobes };
 }
 
 export function packParams(

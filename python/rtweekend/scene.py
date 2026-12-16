@@ -3,19 +3,14 @@
 
 from .camera import Camera
 from .hittable import HittableList, Sphere
-from .material import Dielectric, Lambertian, Metal
+from .shading import make_shader_material
 from .rng import Rng
 from .vec3 import length, random_vec3, vec3
 
 
 def make_material(m: dict, diffuse: str = "lambert"):
-    if m["type"] == "lambertian":
-        return Lambertian(vec3(*m["albedo"]), diffuse)
-    if m["type"] == "metal":
-        return Metal(vec3(*m["albedo"]), m["fuzz"])
-    if m["type"] == "dielectric":
-        return Dielectric(m["refractionIndex"])
-    raise ValueError(f"Matériau inconnu : {m['type']}")
+    """Le matériau de la scène, passé par son shader (shading.py), comme le moteur TypeScript."""
+    return make_shader_material(m, diffuse)
 
 
 def load_scene(scene: dict):

@@ -16,7 +16,9 @@ export type Vec3Tuple = [number, number, number];
 export type Material =
   | { type: 'lambertian'; albedo: Vec3Tuple }
   | { type: 'metal'; albedo: Vec3Tuple; fuzz: number }
-  | { type: 'dielectric'; refractionIndex: number };
+  | { type: 'dielectric'; refractionIndex: number }
+  /** Un shader nommé (src/engine/shaders.ts) et ses paramètres ; les absents prennent leur valeur par défaut. */
+  | { type: 'shader'; shader: string; params: Record<string, number | Vec3Tuple> };
 
 export interface SpherePrim {
   path: string;

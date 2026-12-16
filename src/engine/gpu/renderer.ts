@@ -6,7 +6,7 @@
 import shaderSource from './pathtracer.wgsl?raw';
 import { cameraGeometry, type CameraGeometry } from '../camera';
 import type { Scene } from '../scene';
-import { packParams, packSpheres, PARAMS_BYTES } from './pack';
+import { packParams, packScene, PARAMS_BYTES } from './pack';
 
 export async function requestDevice(): Promise<GPUDevice | null> {
   if (!('gpu' in navigator)) return null;
@@ -20,6 +20,7 @@ export class GpuRenderer {
   private pipeline: GPUComputePipeline;
   private params: GPUBuffer;
   private spheres: GPUBuffer;
+  private lobes: GPUBuffer;
   private accum: GPUBuffer;
   private bindGroup: GPUBindGroup;
   samplesDone = 0;
@@ -33,9 +34,11 @@ export class GpuRenderer {
     this.pipeline = device.createComputePipeline({ layout: 'auto', compute: { module, entryPoint: 'main' } });
 
     this.params = device.createBuffer({ size: PARAMS_BYTES, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-    const sphereData = packSpheres(scene);
-    this.spheres = device.createBuffer({ size: sphereData.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
-    device.queue.writeBuffer(this.spheres, 0, sphereData);
+    const packed = packScene(scene);
+    this.spheres = device.createBuffer({ size: packed.spheres.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    device.queue.writeBuffer(this.spheres, 0, packed.spheres);
+    this.lobes = device.createBuffer({ size: packed.lobes.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    device.queue.writeBuffer(this.lobes, 0, packed.lobes);
     const pixels = this.camera.imageWidth * this.camera.imageHeight;
     this.accum = device.createBuffer({
       size: pixels * 3 * 4,
@@ -47,6 +50,7 @@ export class GpuRenderer {
         { binding: 0, resource: { buffer: this.params } },
         { binding: 1, resource: { buffer: this.spheres } },
         { binding: 2, resource: { buffer: this.accum } },
+        { binding: 3, resource: { buffer: this.lobes } },
       ],
     });
   }
@@ -83,6 +87,7 @@ export class GpuRenderer {
   destroy(): void {
     this.params.destroy();
     this.spheres.destroy();
+    this.lobes.destroy();
     this.accum.destroy();
   }
 }

@@ -9,11 +9,17 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { compileScene, traceSample } from '../src/engine/cpu/tracer';
 import { finalScene } from '../src/scenes/final';
+import { withMatteMetal } from '../src/scenes/mixed';
+import type { Scene } from '../src/engine/scene';
 
-const FILE = new URL('../fixtures/reference-pixels.json', import.meta.url);
+const base = () => finalScene({ imageWidth: 64, samplesPerPixel: 4, maxDepth: 20, seed: 0 });
+// La scène finale du livre, puis la même avec des shaders à deux lobes (matte_metal) : le choix du lobe.
+const FIXTURES = [
+  { file: new URL('../fixtures/reference-pixels.json', import.meta.url), scene: base },
+  { file: new URL('../fixtures/reference-shaders.json', import.meta.url), scene: () => withMatteMetal(base()) },
+];
 
-function compute() {
-  const scene = finalScene({ imageWidth: 64, samplesPerPixel: 4, maxDepth: 20, seed: 0 });
+function compute(scene: Scene) {
   const cs = compileScene(scene);
   const pixels: { i: number; j: number; samples: { color: number[]; segments: number; randomCalls: number }[] }[] = [];
   // Une grille régulière de 6 × 4 pixels, couvrant ciel, sol, verre, métal et diffus.
@@ -33,8 +39,8 @@ function compute() {
 }
 
 describe('valeurs de référence partagées avec Python', () => {
-  it('le moteur TS reproduit fixtures/reference-pixels.json', () => {
-    const current = compute();
+  it.each(FIXTURES)('le moteur TS reproduit $file.pathname', ({ file: FILE, scene }) => {
+    const current = compute(scene());
     if (process.env.UPDATE_REFERENCE || !existsSync(FILE)) {
       writeFileSync(FILE, JSON.stringify(current, null, 1) + '\n');
     }

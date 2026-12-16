@@ -11,17 +11,17 @@
  * c'est ce que fait l'inspecteur de pixel.
  */
 import { Rng, sampleSeed } from '../rng';
+import { dot, randomInUnitDisk, unitVector, Vec3, type Color, type Point3 } from '../vec3';
 import {
-  dot,
-  randomInUnitDisk,
-  reflect,
-  refract,
-  unitVector,
-  Vec3,
-  type Color,
-  type Point3,
-} from '../vec3';
-import { diffuse, reflection, type DiffuseVariant } from '../closures';
+  bindShader,
+  defaultGlobals,
+  flatten,
+  sampleLobes,
+  type Lobe,
+  type ParamValues,
+  type Shader,
+  type ShadingOptions,
+} from '../shaders';
 import { cameraGeometry, type CameraGeometry } from '../camera';
 import type { Material, Scene } from '../scene';
 
@@ -42,11 +42,29 @@ export interface HitRecord {
   primIndex: number;
 }
 
+/** Le matériau prêt à ombrer : son shader, les valeurs de ses paramètres, et l'arbre déjà aplati s'il ne dépend pas de l'impact. */
+export interface CompiledMaterial {
+  shader: Shader;
+  params: ParamValues;
+  /** Les lobes, aplatis une fois pour toutes quand le shader est uniforme ; null = exécuter le shader à chaque impact. */
+  lobes: Lobe[] | null;
+  /** La couleur « à plat » (chapitre 5) : la somme des poids des lobes, vus de face. */
+  flat: Color;
+}
+
 /** Sphère compilée pour le rendu : centre en Vec3 et matériau résolu. */
 interface CompiledSphere {
   center: Point3;
   radius: number;
   material: Material;
+  shading: CompiledMaterial;
+}
+
+export function compileMaterial(m: Material, opts: ShadingOptions): CompiledMaterial {
+  const { shader, params } = bindShader(m);
+  const front = flatten(shader.surface(defaultGlobals(), params, opts));
+  const flat = front.reduce((sum, l) => sum.add(l.weight), Vec3.zero);
+  return { shader, params, lobes: shader.uniform ? front : null, flat };
 }
 
 export interface CompiledScene {
@@ -56,13 +74,18 @@ export interface CompiledScene {
 }
 
 export function compileScene(scene: Scene): CompiledScene {
+  const opts: ShadingOptions = { diffuse: scene.render.diffuse ?? 'lambert' };
+  const compiled = new Map<string, CompiledMaterial>();
   return {
     scene,
     camera: cameraGeometry(scene.camera),
     spheres: scene.prims.map((p) => {
-      const material = scene.materials[p['material:binding']];
-      if (!material) throw new Error(`Matériau introuvable : ${p['material:binding']} (${p.path})`);
-      return { center: Vec3.fromArray(p['xformOp:translate']), radius: p.radius, material };
+      const path = p['material:binding'];
+      const material = scene.materials[path];
+      if (!material) throw new Error(`Matériau introuvable : ${path} (${p.path})`);
+      let shading = compiled.get(path);
+      if (!shading) compiled.set(path, (shading = compileMaterial(material, opts)));
+      return { center: Vec3.fromArray(p['xformOp:translate']), radius: p.radius, material, shading };
     }),
   };
 }
@@ -105,12 +128,7 @@ export function hitWorld(cs: CompiledScene, r: Ray, tMin: number, tMax: number):
   return { p, normal: frontFace ? outwardNormal : outwardNormal.neg(), t: closest, frontFace, primIndex: best };
 }
 
-/** Approximation de Schlick pour la réflectance (chapitre 11.4). */
-export function reflectance(cosine: number, refractionIndex: number): number {
-  let r0 = (1 - refractionIndex) / (1 + refractionIndex);
-  r0 = r0 * r0;
-  return r0 + (1 - r0) * Math.pow(1 - cosine, 5);
-}
+export { reflectance } from '../closures';
 
 export interface Scatter {
   attenuation: Color;
@@ -118,34 +136,18 @@ export interface Scatter {
 }
 
 /**
- * material::scatter pour les trois matériaux du tome 1. null = rayon absorbé.
- * Le diffus passe par la closure `diffuse` (closures.ts), avec la variante de la scène :
- * hémisphère (chapitre 9.1) ou Lambert (chapitre 9.4, le défaut) ; le métal par la closure
- * `reflection` (miroir + fuzz, chapitre 10).
+ * material::scatter, version shader : remplit les ShaderGlobals, exécute le shader (ou reprend ses lobes
+ * déjà aplatis), et laisse l'adaptateur choisir et tirer un lobe. null = rayon absorbé.
+ * L'intégrateur ne voit que le couple (atténuation, rayon diffusé), comme avec les matériaux du livre.
  */
-export function scatter(m: Material, rIn: Ray, rec: HitRecord, rng: Rng, diffuseVariant: DiffuseVariant = 'lambert'): Scatter | null {
-  switch (m.type) {
-    case 'lambertian': {
-      const s = diffuse.sample(rIn.direction, rec.normal, rng, { reflectance: Vec3.fromArray(m.albedo), variant: diffuseVariant });
-      return s && { attenuation: s.weight, scattered: { origin: rec.p, direction: s.direction } };
-    }
-    case 'metal': {
-      const s = reflection.sample(rIn.direction, rec.normal, rng, { reflectance: Vec3.fromArray(m.albedo), fuzz: m.fuzz });
-      return s && { attenuation: s.weight, scattered: { origin: rec.p, direction: s.direction } };
-    }
-    case 'dielectric': {
-      const ri = rec.frontFace ? 1 / m.refractionIndex : m.refractionIndex;
-      const unitDirection = unitVector(rIn.direction);
-      const cosTheta = Math.min(dot(unitDirection.neg(), rec.normal), 1);
-      const sinTheta = Math.sqrt(1 - cosTheta * cosTheta);
-      const cannotRefract = ri * sinTheta > 1;
-      const direction =
-        cannotRefract || reflectance(cosTheta, ri) > rng.random()
-          ? reflect(unitDirection, rec.normal)
-          : refract(unitDirection, rec.normal, ri);
-      return { attenuation: new Vec3(1, 1, 1), scattered: { origin: rec.p, direction } };
-    }
+export function scatter(m: CompiledMaterial, rIn: Ray, rec: HitRecord, rng: Rng, opts: ShadingOptions): Scatter | null {
+  let lobes = m.lobes;
+  if (!lobes) {
+    const sg = { P: rec.p, I: rIn.direction, N: rec.normal, Ng: rec.normal, backfacing: !rec.frontFace };
+    lobes = flatten(m.shader.surface(sg, m.params, opts));
   }
+  const s = sampleLobes(lobes, rIn.direction, rec.normal, rng);
+  return s && { attenuation: s.weight, scattered: { origin: rec.p, direction: s.direction } };
 }
 
 /** Couleur du fond : dégradé blanc → bleu ciel selon la composante y (chapitre 4). */
@@ -173,11 +175,6 @@ export interface SampleResult {
   randomCalls: number;
 }
 
-/** Couleur « à plat » d'un matériau (chapitre 5 : la sphère est simplement rouge). */
-function flatColor(m: Material): Color {
-  return m.type === 'dielectric' ? new Vec3(1, 1, 1) : Vec3.fromArray(m.albedo);
-}
-
 /** Intégrateurs des premiers chapitres : un seul rayon, pas de rebond. */
 function directColor(cs: CompiledScene, r: Ray, path?: PathVertex[]): Color {
   const integrator = cs.scene.render.integrator;
@@ -195,7 +192,8 @@ function directColor(cs: CompiledScene, r: Ray, path?: PathVertex[]): Color {
     event: 'absorbed',
   });
   if (integrator === 'normals') return rec.normal.add(one).scale(0.5);
-  return flatColor(cs.spheres[rec.primIndex].material);
+  // Chapitre 5 : la sphère est simplement rouge. La couleur à plat est la somme des poids de ses lobes.
+  return cs.spheres[rec.primIndex].shading.flat;
 }
 
 /** ray_color en boucle. */
@@ -203,6 +201,7 @@ export function rayColor(cs: CompiledScene, r0: Ray, maxDepth: number, rng: Rng,
   const integrator = cs.scene.render.integrator ?? 'path';
   if (integrator !== 'path') return directColor(cs, r0, path);
   const tMin = cs.scene.render.tMin;
+  const opts: ShadingOptions = { diffuse: cs.scene.render.diffuse ?? 'lambert' };
   let r = r0;
   let throughput = new Vec3(1, 1, 1);
   for (let depth = maxDepth; depth > 0; depth--) {
@@ -211,7 +210,7 @@ export function rayColor(cs: CompiledScene, r0: Ray, maxDepth: number, rng: Rng,
       path?.push({ origin: r.origin, direction: r.direction, hit: null, throughput, event: 'background' });
       return throughput.mul(background(r));
     }
-    const s = scatter(cs.spheres[rec.primIndex].material, r, rec, rng, cs.scene.render.diffuse ?? 'lambert');
+    const s = scatter(cs.spheres[rec.primIndex].shading, r, rec, rng, opts);
     path?.push({
       origin: r.origin,
       direction: r.direction,

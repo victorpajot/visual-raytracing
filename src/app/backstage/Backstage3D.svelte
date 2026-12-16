@@ -8,7 +8,7 @@
   import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   import type { Scene } from '../../engine/scene';
   import { cameraGeometry } from '../../engine/camera';
-  import { compileScene, hitWorld, traceSample } from '../../engine/cpu/tracer';
+  import { compileMaterial, compileScene, hitWorld, traceSample } from '../../engine/cpu/tracer';
   import type { Vec3 } from '../../engine/vec3';
   import type { Inspection } from '../inspector';
 
@@ -93,7 +93,9 @@
   function materialColor(scene: Scene, path: string): THREE.Color {
     const m = scene.materials[path];
     if (m.type === 'dielectric') return new THREE.Color(0.85, 0.92, 1);
-    return new THREE.Color(...m.albedo);
+    // La couleur à plat du shader (la somme des poids de ses lobes) : l'albedo pour les matériaux du livre.
+    const flat = compileMaterial(m, { diffuse: 'lambert' }).flat;
+    return new THREE.Color(flat.x, flat.y, flat.z);
   }
 
   /** Les objets, en raster simple : une sphère instanciée par prim. */
@@ -205,8 +207,7 @@
             if (hit && hit.t > 0) end = v3(hit.p);
             if (layers.normals && hit && hit.t > 0) normalArrow(cameraGroup, hit.p, hit.normal, nLen);
           } else if (hit) {
-            const m = cs.spheres[hit.primIndex].material;
-            c = m.type === 'dielectric' ? [1, 1, 1] : [...m.albedo];
+            c = cs.spheres[hit.primIndex].shading.flat.toArray();
             if (paintNormals) c = paintedNormal(hit.normal);
             // Impact devant l'œil : le rayon s'arrête sur la surface.
             if (hit.t > 0) end = v3(hit.p);

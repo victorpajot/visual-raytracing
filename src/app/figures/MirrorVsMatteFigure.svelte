@@ -61,7 +61,7 @@
     const out: Vec3[] = [];
     for (let k = 0; k < N; k++) {
       const rng = new Rng(sampleSeed(8, draw, k));
-      const s = diffuse.sample(dirIn, normal, rng, { reflectance: new Vec3(0.5, 0.5, 0.5), variant: 'lambert' });
+      const s = diffuse.sample(dirIn, normal, rng, { variant: 'lambert' });
       if (s) out.push(unitVector(s.direction));
     }
     return out;
@@ -69,7 +69,7 @@
   /** La direction du miroir : calculée, et la même à chaque fois (la closure reflection, fuzz 0). */
   const mirrorDir = $derived.by(() => {
     const rng = new Rng(sampleSeed(8, draw, 0));
-    const s = reflection.sample(dirIn, normal, rng, { reflectance: new Vec3(0.8, 0.8, 0.8), fuzz: 0 });
+    const s = reflection.sample(dirIn, normal, rng, { fuzz: 0 });
     return s ? unitVector(s.direction) : unitVector(reflect(dirIn, normal));
   });
 

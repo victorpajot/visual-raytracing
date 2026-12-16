@@ -65,9 +65,8 @@
   const normal = new Vec3(0, 1, 0);
   const rad = $derived((angle * Math.PI) / 180);
   const dirIn = $derived(new Vec3(Math.sin(rad), -Math.cos(rad), 0));
-  const albedo = new Vec3(0.5, 0.5, 0.5);
-  const dParams = $derived({ reflectance: albedo, variant: (shown === 'metal' ? 'lambert' : shown) as DiffuseVariant });
-  const rParams = $derived({ reflectance: albedo, fuzz });
+  const dParams = $derived({ variant: (shown === 'metal' ? 'lambert' : shown) as DiffuseVariant });
+  const rParams = $derived({ fuzz });
   /** La forme du lobe dans une direction (longueur 1) : 0..1. Toujours celle de la closure du moteur. */
   const lobeAt = (d: Vec3) => (metal ? reflection.lobe(dirIn, normal, d, rParams) : diffuse.lobe(dirIn, normal, d, dParams));
   /** La direction du reflet, calculée (le pic du lobe du métal). */

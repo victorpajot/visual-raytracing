@@ -2,9 +2,10 @@
   import type { Locale } from '../steps/types';
   import { typo, typoDeep } from './typo';
   import { planEntries, type PlanEntry } from '../steps/plan';
-  import { navigate, routeUrl, OPERATIONS, FLOATS } from './router.svelte';
+  import { navigate, routeUrl, OPERATIONS, FLOATS, OSL } from './router.svelte';
   import { uiText } from './i18n.svelte';
   import { floatsText } from '../steps/floats';
+  import { oslText } from '../steps/osl';
   import { BOOKS, SERIES } from '../steps/book';
 
   let { locale }: { locale: Locale } = $props();
@@ -43,6 +44,8 @@
       opsLink: 'Voir les opérations',
       floatsLead: "Une machine ne range pas 3,14, mais 3,1400001 : une fenêtre, une position dedans, et un écart minuscule qui explique l'acné des ombres, le Z-fighting et les objets qui tremblent loin de l'origine. Les leçons y renvoient dès qu'il est question d'arrondi.",
       floatsLink: 'Voir les flottants',
+      oslLead: "Dans un moteur de production, un matériau est un shader OSL qui rend des closures. Comment ce moteur suit le même découpage, à partir de Path-Tracer, présenté à l'OSL Virtual Town Hall 2026.",
+      oslLink: 'Voir la page OSL',
       citeTitle: 'Le livre',
       citeLead: 'La source de ce parcours, citée dans la forme demandée par ses auteurs :',
       citeDate: 'du',
@@ -76,6 +79,8 @@
       opsLink: 'See the operations',
       floatsLead: 'A machine does not store 3.14 but 3.1400001: a window, a position inside it, and a tiny gap that explains shadow acne, Z-fighting and objects that jitter far from the origin. The lessons link to it whenever rounding comes up.',
       floatsLink: 'See floating point',
+      oslLead: 'In a production renderer, a material is an OSL shader returning closures. How this engine follows the same split, building on Path-Tracer, presented at the OSL Virtual Town Hall 2026.',
+      oslLink: 'See the OSL page',
       citeTitle: 'The book',
       citeLead: 'The source of this course, cited in the form its authors ask for:',
       citeDate: 'of',
@@ -103,6 +108,10 @@
   function openFloats(ev: MouseEvent) {
     ev.preventDefault();
     navigate({ stepId: FLOATS });
+  }
+  function openOsl(ev: MouseEvent) {
+    ev.preventDefault();
+    navigate({ stepId: OSL });
   }
 </script>
 
@@ -173,6 +182,13 @@
     <h2>{floatsText[locale].title}</h2>
     <p class="dim">{tx.floatsLead}</p>
     <p><a class="btn" href={routeUrl(locale, FLOATS)} onclick={openFloats}>{tx.floatsLink} →</a></p>
+  </section>
+
+  <!-- La page OSL : les matériaux du moteur, écrits comme des shaders (Victor, 2026-12-16). -->
+  <section>
+    <h2>{oslText[locale].title}</h2>
+    <p class="dim">{tx.oslLead}</p>
+    <p><a class="btn" href={routeUrl(locale, OSL)} onclick={openOsl}>{tx.oslLink} →</a></p>
   </section>
 
   <!-- La citation du livre, dans la forme demandée par ses auteurs (Victor, 2026-12-15). -->

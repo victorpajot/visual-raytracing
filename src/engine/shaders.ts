@@ -104,15 +104,15 @@ const float = (p: ParamValues, id: string) => p[id] as number;
 const color = (p: ParamValues, id: string) => p[id] as Vec3;
 
 /** Les closures propres au livre, déclarées comme Path-Tracer déclare les siennes (rtiow.h). */
-export const RTWEEKEND_H = `// Closures enregistrées par le moteur (en plus de diffuse(N), standard en OSL).
-// reflection prend ici un fuzz, que la reflection(N) d'OSL n'a pas.
+export const RTWEEKEND_H = `// Closures registered by the renderer (diffuse(N) is standard OSL).
+// reflection takes a fuzz here, unlike OSL's reflection(N).
 closure color reflection(normal N, float fuzz) [[ int builtin = 1 ]];
 closure color dielectric(normal N, float eta) [[ int builtin = 1 ]];`;
 
 export const matte: Shader = {
   name: 'matte',
   osl: `surface matte
-    [[ string help = "Surface mate (Lambert)" ]]
+    [[ string help = "Matte surface (Lambert)" ]]
 (
     float Kd = 1 [[ float min = 0, float max = 1 ]],
     color Cs = 1 [[ float min = 0, float max = 1 ]]
@@ -133,7 +133,7 @@ export const metal: Shader = {
   osl: `#include "rtweekend.h"
 
 surface metal
-    [[ string help = "Métal du chapitre 10" ]]
+    [[ string help = "Metal, chapter 10" ]]
 (
     color Cs = 0.8 [[ float min = 0, float max = 1 ]],
     float fuzz = 0 [[ float min = 0, float max = 1 ]]
@@ -154,7 +154,7 @@ export const glass: Shader = {
   osl: `#include "rtweekend.h"
 
 surface glass
-    [[ string help = "Verre du chapitre 11" ]]
+    [[ string help = "Glass, chapter 11" ]]
 (
     color Cs = 1 [[ float min = 0, float max = 1 ]],
     float ior = 1.5 [[ float min = 1, float max = 3 ]]
@@ -181,7 +181,7 @@ export const matteMetal: Shader = {
   osl: `#include "rtweekend.h"
 
 surface matte_metal
-    [[ string help = "Mélange d'un diffus et d'un reflet" ]]
+    [[ string help = "Diffuse plus reflection" ]]
 (
     color Cs = 0.5 [[ float min = 0, float max = 1 ]],
     color Cm = 0.8 [[ float min = 0, float max = 1 ]],

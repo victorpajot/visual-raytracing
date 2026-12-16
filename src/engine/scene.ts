@@ -17,8 +17,11 @@ export type Material =
   | { type: 'lambertian'; albedo: Vec3Tuple }
   | { type: 'metal'; albedo: Vec3Tuple; fuzz: number }
   | { type: 'dielectric'; refractionIndex: number }
-  /** Un shader nommé (src/engine/shaders.ts) et ses paramètres ; les absents prennent leur valeur par défaut. */
-  | { type: 'shader'; shader: string; params: Record<string, number | Vec3Tuple> };
+  /**
+   * Un shader nommé (shaders.ts) et ses paramètres, les absents prenant leur valeur par défaut ; ou, si `osl` est donné, la source OSL elle-même, lue par osl/compile.ts
+   * (le nom est alors celui du `surface` de la source). La source voyage avec la scène jusqu'aux workers.
+   */
+  | { type: 'shader'; shader: string; params: Record<string, number | Vec3Tuple>; osl?: string };
 
 export interface SpherePrim {
   path: string;

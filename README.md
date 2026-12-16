@@ -50,6 +50,7 @@ npm run test:gpu   # parité CPU / GPU dans Chrome headless (WebGPU via SwiftSha
   - `scene.ts` : description de scène au vocabulaire USD (prims `Sphere`, `xformOp:translate`, `material:binding`).
   - `camera.ts` : caméra du livre (vfov, lookfrom/lookat, défocus).
   - `closures.ts` et `shaders.ts` : les matériaux à la manière d'OSL : un shader rend un arbre de closures (`Ci`), un adaptateur en tire un rebond ([docs/materials.md](docs/materials.md)).
+  - `osl/` : le lecteur d'un sous-ensemble d'OSL : la source d'un shader devient un shader du moteur, interprété sur le CPU et traduit en WGSL quand il lit P, I ou N ([docs/materials.md](docs/materials.md)).
   - `cpu/` : moteur de référence TypeScript (calqué sur le livre) et son pool de workers.
   - `gpu/` : moteur WebGPU (compute shader WGSL).
 - `src/app/` : le shell (Svelte 5) : navigation, langues FR/EN, mise en page desktop / mobile, rendu progressif.

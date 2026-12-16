@@ -91,7 +91,7 @@ const FR: OslText = {
       title: 'Pourquoi pas le vrai OSL ici',
       body: [
         "**Le vrai OSL compile chaque shader en code machine au moment du rendu, avec LLVM.** Ce compilateur ne tourne ni en WebAssembly ni en WebGPU, et OSL ne vise sur GPU que les cartes NVIDIA (CUDA, OptiX). Dans un navigateur, il faut donc reproduire nous-mêmes la partie utile.",
-        "Aujourd'hui, les shaders sont écrits en TypeScript, avec leur source OSL à côté, et le GPU reçoit l'arbre `Ci` déjà aplati en une table de lobes. La prochaine étape lira un sous-ensemble d'OSL directement dans la page, pour qu'on puisse modifier `metal.osl` et voir l'image changer.",
+        "Ce moteur lit donc lui-même un sous-ensemble d'OSL : les types, les opérateurs, if / else, les fonctions mathématiques courantes et les trois closures du livre. Sur le processeur, le shader est interprété ; sur la carte graphique, un shader qui ne dépend que de ses paramètres reste une table de lobes, et un shader qui lit `P`, `I` ou `N` est traduit en WGSL. La prochaine étape mettra un éditeur dans cette page, pour modifier `metal.osl` et voir l'image changer.",
       ],
     },
     {
@@ -164,7 +164,7 @@ const EN: OslText = {
       title: 'Why not real OSL here',
       body: [
         '**Real OSL compiles each shader to machine code at render time, with LLVM.** That compiler runs neither in WebAssembly nor in WebGPU, and on the GPU OSL only targets NVIDIA cards (CUDA, OptiX). In a browser, we have to rebuild the useful part ourselves.',
-        'Today the shaders are written in TypeScript, with their OSL source next to them, and the GPU receives the `Ci` tree already flattened into a table of lobes. The next step will read a subset of OSL right in the page, so you can edit `metal.osl` and watch the image change.',
+        'So this engine reads a subset of OSL itself: the types, operators, if / else, the usual math functions and the book\'s three closures. On the CPU the shader is interpreted; on the GPU, a shader that only depends on its parameters stays a table of lobes, and a shader that reads `P`, `I` or `N` is translated to WGSL. The next step will put an editor in this page, to edit `metal.osl` and watch the image change.',
       ],
     },
     {

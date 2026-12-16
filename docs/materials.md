@@ -50,11 +50,31 @@ impact d'un rayon    ─> ShaderGlobals              (P, I, N, Ng, backfacing)
   - `lobe(dirIn, n, dirOut, p)` : la forme du lobe (densité relative 0..1 autour de `dirOut`) ;
     c'est ce que dessinent les schémas (`LobeFigure.svelte`). Le schéma et le rendu partagent le
     code : pas de dérive entre les deux.
-- GPU (`gpu/pack.ts`, `gpu/pathtracer.wgsl`) : le WGSL n'exécute pas les shaders. Il reçoit l'arbre
-  déjà aplati en une table de lobes par matériau (poids, paramètre, id de closure), une fois vu de
-  face et une fois vu de dos, et refait le choix du lobe et le tirage. Un shader qui lirait autre
-  chose que `backfacing` (P, I, N, textures) demandera de générer du WGSL depuis le shader : c'est la
-  phase 2 (lecture d'un sous-ensemble d'OSL dans le navigateur).
+- GPU (`gpu/pack.ts`, `gpu/pathtracer.wgsl`) : un shader qui ne lit que ses paramètres (et
+  `backfacing`) n'est pas exécuté par le WGSL. Il reçoit l'arbre déjà aplati en une table de lobes
+  par matériau (poids, paramètre, id de closure), une fois vu de face et une fois vu de dos, et refait
+  le choix du lobe et le tirage. Un shader OSL qui lit P, I, N ou Ng est traduit en WGSL (voir plus bas).
+- Lecteur OSL (`src/engine/osl/`) : `compileOsl(source)` lit un sous-ensemble d'OSL et rend un
+  `Shader` du moteur. Une scène peut porter la source dans le matériau :
+  `{ type: 'shader', shader: 'tiles', osl: '…', params: { … } }` (la source voyage avec la scène
+  jusqu'aux workers).
+  - `parser.ts` : un seul `surface`, paramètres avec métadonnées (`min`, `max`, `help`), types
+    `int float color point vector normal`, locales, `= += -= *= /=`, composantes `c[0]`, `if / else`,
+    ternaire, opérateurs, `#include` et déclarations de closures ignorés. Erreurs avec ligne:colonne.
+  - `compile.ts` : vérification des types, puis traduction en fonctions JS (l'interpréteur CPU).
+    Fonctions : `abs sqrt floor ceil sin cos exp log min max pow mod clamp mix step smoothstep dot
+    cross length distance normalize backfacing`, constructeurs `color() point() vector() normal()
+    float() int()`. Closures : `diffuse(N)`, `reflection(N, fuzz)`, `dielectric(N, eta)`, avec la
+    normale N telle quelle (pas de normale modifiée). Ci s'écrit (`=`, `+=`), ne se lit pas ; pas de
+    variable closure, pas de boucle, pas de string, matrix, texture ni fonction utilisateur.
+    Les sources de `matte`, `metal`, `glass`, `matte_metal` lues ici donnent les mêmes lobes au bit
+    près que les shaders écrits à la main (`tests/osl.test.ts`).
+  - `wgsl.ts` : une fonction WGSL par shader qui lit P, I, N ou Ng. Les valeurs des paramètres de
+    chaque matériau sont dans le buffer `oslParams` (binding 4) ; chaque écriture dans Ci pousse ses
+    lobes dans un tableau privé que l'adaptateur lit comme la table. Le code généré remplace le bloc
+    `@osl-begin … @osl-end` de `pathtracer.wgsl` ; sans shader de ce genre, le WGSL est inchangé.
+    `npm run test:gpu` compare 512 impacts lobe par lobe à l'interpréteur CPU (`bench/osl.ts`) et
+    rend une scène à motif OSL (`withOslTiles`, `src/scenes/mixed.ts`) sur les deux moteurs.
 - Python (`python/rtweekend/shading.py`) : le même découpage, vérifié au bit près contre le moteur TS
   (`fixtures/reference-pixels.json` pour la scène du livre, `fixtures/reference-shaders.json` pour la
   même scène en `matte_metal`). La parité CPU / GPU (`npm run test:gpu`) couvre les deux scènes.
@@ -109,9 +129,8 @@ Vocabulaire :
 
 ## Ce que la brique n'est pas (encore)
 
-Pas de lecture de `.osl` ni de `.mtlx` (les sources OSL des shaders sont du texte de référence),
-pas de compilation OSL, pas de graphe de nœuds, pas de
-textures ni d'UV, pas de BRDF mesurées (MERL). Les paramètres d'une closure sont des nombres ou des
-couleurs constants par objet, comme dans le livre. L'explorateur de lobes (`LobeFigure`, inspiré du
+Pas d'OSL complet (seulement le sous-ensemble ci-dessus, et pas côté Python), pas de `.mtlx`, pas de
+graphe de nœuds, pas de textures ni d'UV, pas de BRDF mesurées (MERL). Les paramètres d'une closure
+sont des nombres, constants ou calculés par le shader à partir de P, I, N. L'explorateur de lobes (`LobeFigure`, inspiré du
 [BRDF Explorer de Disney](https://github.com/wdas/brdf), idées seulement : licence Ms-PL, le projet
 est en CC0) trace le lobe d'une closure et ses tirages, dans le plan d'incidence ou en 3D.

@@ -19,6 +19,7 @@ import { CLOSURES, type ClosureId, type ClosureSample, type DiffuseVariant } fro
 import type { Rng } from './rng';
 import { Vec3, type Color, type Point3 } from './vec3';
 import type { Material, Vec3Tuple } from './scene';
+import { compileOslCached } from './osl/compile';
 
 // ---- Ce que le shader reçoit ---------------------------------------------------------------
 
@@ -56,7 +57,9 @@ export interface ClosureComponent {
 export type ClosureColor =
   | ClosureComponent
   | { op: 'add'; a: ClosureColor; b: ClosureColor }
-  | { op: 'mul'; w: Color; c: ClosureColor };
+  | { op: 'mul'; w: Color; c: ClosureColor }
+  /** Aucune closure : un shader qui n'écrit pas Ci (la surface absorbe tout). */
+  | { op: 'none' };
 
 const ONE = new Vec3(1, 1, 1);
 
@@ -221,7 +224,7 @@ export function bindShader(m: Material): { shader: Shader; params: ParamValues }
           ? { ior: m.refractionIndex }
           : m.params;
   const name = m.type === 'lambertian' ? 'matte' : m.type === 'metal' ? 'metal' : m.type === 'dielectric' ? 'glass' : m.shader;
-  const shader = SHADERS[name];
+  const shader = m.type === 'shader' && m.osl !== undefined ? compileOslCached(m.osl) : SHADERS[name];
   if (!shader) throw new Error(`Shader inconnu : ${name}`);
   const params: ParamValues = {};
   for (const p of shader.params) {
@@ -257,6 +260,8 @@ export function flatten(c: ClosureColor, weight: Color = ONE, out: Lobe[] = []):
       return flatten(c.b, weight, out);
     case 'closure':
       out.push({ id: c.id, params: c.params, weight: weight.mul(c.w) });
+      return out;
+    case 'none':
       return out;
   }
 }

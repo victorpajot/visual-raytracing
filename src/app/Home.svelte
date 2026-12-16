@@ -29,7 +29,9 @@
       readBook: 'Lire le livre (en anglais)',
       howTitle: 'Comment se lit une étape',
       how: [
-        ['Concept', 'L’idée, en mots simples et avec un schéma, avant tout code.'],
+        ['Idée', 'L’idée, en mots simples et avec un schéma, avant tout code.'],
+        ['Formule', 'La même idée écrite en formule : chaque terme et chaque opération expliqués.'],
+        ['Cas pratiques', 'La formule appliquée à un pixel, ligne par ligne, avec de vrais nombres.'],
         ['Python', 'Le même concept traduit en quelques lignes de Python, au plus près des mots.'],
         ['Rendu', "L'image produite par ce code, calculée en direct ; clique sur un pixel pour l'inspecter."],
         ['Coulisses', 'La scène vue de l’extérieur : caméra, grille de pixels, rayons et rebonds.'],
@@ -60,7 +62,9 @@
       readBook: 'Read the book',
       howTitle: 'How a step works',
       how: [
-        ['Concept', 'The idea, in plain words and with a diagram, before any code.'],
+        ['Idea', 'The idea, in plain words and with a diagram, before any code.'],
+        ['Formula', 'The same idea written as a formula: every term and every operation explained.'],
+        ['Worked examples', 'The formula applied to one pixel, line by line, with real numbers.'],
         ['Python', 'The same concept translated into a few lines of Python, as close to the words as possible.'],
         ['Render', 'The image produced by that code, computed live; click a pixel to inspect it.'],
         ['Backstage', 'The scene seen from outside: camera, pixel grid, rays and bounces.'],
@@ -200,7 +204,7 @@
   .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--encre); }
   .btn.primary:hover { filter: brightness(1.08); }
 
-  .how { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .how { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .how li { display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); font-size: 0.9rem; color: var(--text-dim); }
   .how strong { color: var(--text); font-family: var(--font-display); font-size: 1rem; }
   .how-num { color: var(--accent); font: 700 0.8rem/1 var(--font-mono); }

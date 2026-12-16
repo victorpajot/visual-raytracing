@@ -86,10 +86,10 @@ export function metalWalk(cs: CompiledScene, i: number, j: number, s: number): M
       break;
     }
     const sph = cs.spheres[rec.primIndex];
-    const m = sph.material;
-    const metal = m.type === 'metal';
-    const albedo = Vec3.fromArray(m.type === 'dielectric' ? [1, 1, 1] : m.albedo);
-    const fuzz = m.type === 'metal' ? m.fuzz : 0;
+    // Le shader du matériau (matte ou metal à cette étape) : sa couleur est le poids de son unique lobe.
+    const metal = sph.shading.shader.name === 'metal';
+    const albedo = sph.shading.flat;
+    const fuzz = metal ? (sph.shading.params.fuzz as number) : 0;
     const dirIn = r.direction;
     // Les mêmes opérations, dans le même ordre que la closure : les nombres affichés sont ceux du rendu.
     const dn = dot(dirIn, rec.normal);
@@ -98,8 +98,8 @@ export function metalWalk(cs: CompiledScene, i: number, j: number, s: number): M
     const unit = metal ? unitVector(reflected) : reflected;
     const before = rng.count;
     const sample = metal
-      ? reflection.sample(dirIn, rec.normal, rng, { reflectance: albedo, fuzz })
-      : diffuse.sample(dirIn, rec.normal, rng, { reflectance: albedo, variant: render.diffuse ?? 'lambert' });
+      ? reflection.sample(dirIn, rec.normal, rng, { fuzz })
+      : diffuse.sample(dirIn, rec.normal, rng, { variant: render.diffuse ?? 'lambert' });
     void before;
     // Le vecteur tiré pour le fuzz, retrouvé par différence : out = unit + fuzz · u.
     const u = metal && sample && fuzz > 0 ? sample.direction.sub(unit).scale(1 / fuzz) : Vec3.zero;
@@ -131,7 +131,8 @@ export function metalWalk(cs: CompiledScene, i: number, j: number, s: number): M
       color = Vec3.zero;
       break;
     }
-    throughput = throughput.mul(sample.weight);
+    // Comme le shader : Ci = albedo × closure, le poids du rebond est albedo × le poids propre du lobe (1).
+    throughput = throughput.mul(albedo.mul(sample.weight));
     r = { origin: rec.p, direction: sample.direction };
   }
   return { i, j, s, dir0, bounces, end, bg, color: tup(color) };

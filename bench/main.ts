@@ -1,4 +1,5 @@
 import { finalScene } from '../src/scenes/final';
+import { withMatteMetal } from '../src/scenes/mixed';
 import { CpuRenderer } from '../src/engine/cpu/pool';
 import { GpuRenderer, requestDevice } from '../src/engine/gpu/renderer';
 import { accumToRgba } from '../src/engine/output';
@@ -26,6 +27,8 @@ function readScene(): Scene {
   if (integrator) s.render.integrator = integrator as Scene['render']['integrator'];
   if (params.get('jitter') === '0') s.render.jitter = false;
   if (params.get('tmin') === '-inf') s.render.tMin = -Infinity;
+  // ?shader=matte_metal : les surfaces mates deviennent un mélange diffus + reflet (plusieurs lobes).
+  if (params.get('shader') === 'matte_metal') return withMatteMetal(s);
   return s;
 }
 

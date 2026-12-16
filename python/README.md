@@ -1,7 +1,7 @@
 # rtweekend : le raytracer du livre en Python
 
 Le code « niveau 3 » affiché dans l'app : *Ray Tracing in One Weekend* (v4.0.2) en Python,
-écrit rayon par rayon avec la structure du livre (`vec3`, `ray`, `hittable`, `material`, `camera`).
+écrit rayon par rayon avec la structure du livre (`vec3`, `ray`, `hittable`, `camera`) ; les matériaux passent par des shaders et des closures à la manière d'OSL (`shading`), comme le moteur de l'app.
 numpy sert pour les vecteurs, Pillow pour écrire l'image.
 
 ```sh

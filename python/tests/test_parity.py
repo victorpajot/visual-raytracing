@@ -11,7 +11,10 @@ import pytest
 from rtweekend.rng import Rng, pcg_hash, sample_seed
 from rtweekend.scene import final_scene_dict, load_scene
 
-REF = json.loads((Path(__file__).resolve().parents[2] / "fixtures" / "reference-pixels.json").read_text())
+FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
+REF = json.loads((FIXTURES / "reference-pixels.json").read_text())
+# La même scène, surfaces mates remplacées par le shader matte_metal (deux lobes) : le choix du lobe.
+REF_SHADERS = json.loads((FIXTURES / "reference-shaders.json").read_text())
 
 
 def test_prng_valeurs_figees():
@@ -34,9 +37,12 @@ def test_scene_finale_identique():
         assert mine["materials"][path]["type"] == m["type"]
 
 
-@pytest.mark.parametrize("pixel", REF["pixels"], ids=lambda p: f"{p['i']}-{p['j']}")
-def test_pixels_identiques_au_moteur_ts(pixel):
-    world, cam = load_scene(REF["scene"])
+CASES = [("livre", REF, p) for p in REF["pixels"]] + [("shaders", REF_SHADERS, p) for p in REF_SHADERS["pixels"]]
+
+
+@pytest.mark.parametrize("name,ref_file,pixel", CASES, ids=lambda x: x if isinstance(x, str) else "")
+def test_pixels_identiques_au_moteur_ts(name, ref_file, pixel):
+    world, cam = load_scene(ref_file["scene"])
     for s, ref in enumerate(pixel["samples"]):
         path = []
         color = cam.sample(world, pixel["i"], pixel["j"], s, path)

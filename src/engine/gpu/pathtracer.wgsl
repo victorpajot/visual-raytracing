@@ -19,16 +19,25 @@ struct Params {
   flags: u32,
 };
 
-// 0 = lambertian, 1 = metal, 2 = dielectric. param = fuzz (metal) ou indice de réfraction (verre).
+// Le matériau d'une sphère = l'arbre Ci de son shader, déjà aplati en lobes par le CPU (gpu/pack.ts),
+// une fois vu de face et une fois vu de dos (le verre lit backfacing). flatColor = somme des poids (chapitre 5).
 struct Sphere {
   center: vec3f, radius: f32,
-  albedo: vec3f, param: f32,
-  matType: u32, _p0: u32, _p1: u32, _p2: u32,
+  flatColor: vec3f, frontStart: u32,
+  frontCount: u32, backStart: u32, backCount: u32, _p0: u32,
+};
+
+// Un lobe : une closure (0 = diffuse, 1 = reflection, 2 = dielectric, l'ordre de CLOSURE_IDS dans
+// closures.ts), son poids, et son paramètre (fuzz pour reflection, eta pour dielectric).
+struct Lobe {
+  weight: vec3f, param: f32,
+  closure: u32, _p0: u32, _p1: u32, _p2: u32,
 };
 
 @group(0) @binding(0) var<uniform> P: Params;
 @group(0) @binding(1) var<storage, read> spheres: array<Sphere>;
 @group(0) @binding(2) var<storage, read_write> accum: array<f32>;
+@group(0) @binding(3) var<storage, read> lobes: array<Lobe>;
 
 // ---- PRNG : identique à src/engine/rng.ts -------------------------------------------
 fn pcgStep(s: u32) -> u32 { return s * 747796405u + 2891336453u; }
@@ -143,9 +152,48 @@ fn directColor(ro: vec3f, rd: vec3f, integrator: u32) -> vec3f {
   let rec = hitWorld(ro, rd, P.tMin);
   if (rec.index < 0) { return background(rd); }
   if (integrator == INT_NORMALS) { return 0.5 * (rec.normal + vec3f(1.0)); }
-  let s = spheres[rec.index];
-  return select(s.albedo, vec3f(1.0), s.matType == 2u);
+  return spheres[rec.index].flatColor;
 }
+
+const CL_DIFFUSE = 0u;
+const CL_REFLECTION = 1u;
+const CL_DIELECTRIC = 2u;
+
+struct LobeSample { dir: vec3f, ok: bool };
+
+// Le tirage d'une closure, comme Closure.sample dans closures.ts. Son poids propre vaut 1 pour les trois.
+fn sampleClosure(l: Lobe, rd: vec3f, n: vec3f, state: ptr<function, u32>) -> LobeSample {
+  var out: LobeSample;
+  out.ok = true;
+  if (l.closure == CL_DIFFUSE) {
+    if ((P.flags & 16u) != 0u) {
+      // Chapitre 9.1 : un vecteur unitaire au hasard, retourné s'il part sous la surface (random_on_hemisphere).
+      let u = randomUnitVector(state);
+      out.dir = select(-u, u, dot(u, n) > 0.0);
+    } else {
+      out.dir = n + randomUnitVector(state);
+      if (nearZero(out.dir)) { out.dir = n; }
+    }
+  } else if (l.closure == CL_REFLECTION) {
+    let reflected = reflectV(rd, n);
+    out.dir = normalize(reflected) + l.param * randomUnitVector(state);
+    out.ok = dot(out.dir, n) > 0.0;
+  } else {
+    let ri = l.param;
+    let unitDirection = normalize(rd);
+    let cosTheta = min(dot(-unitDirection, n), 1.0);
+    let sinTheta = sqrt(1.0 - cosTheta * cosTheta);
+    let cannotRefract = ri * sinTheta > 1.0;
+    // Comme en TS : le tirage n'a lieu que si la réfraction est possible (évaluation court-circuitée).
+    var doReflect = cannotRefract;
+    if (!cannotRefract) { doReflect = reflectance(cosTheta, ri) > random(state); }
+    if (doReflect) { out.dir = reflectV(unitDirection, n); }
+    else { out.dir = refractV(unitDirection, n, ri); }
+  }
+  return out;
+}
+
+fn lobeAlbedo(w: vec3f) -> f32 { return max(0.0, (w.x + w.y + w.z) / 3.0); }
 
 // ray_color en boucle, comme rayColor() en TS.
 fn rayColor(ro0: vec3f, rd0: vec3f, state: ptr<function, u32>) -> vec3f {
@@ -156,36 +204,32 @@ fn rayColor(ro0: vec3f, rd0: vec3f, state: ptr<function, u32>) -> vec3f {
     let rec = hitWorld(ro, rd, P.tMin);
     if (rec.index < 0) { return throughput * background(rd); }
     let s = spheres[rec.index];
-    var dir: vec3f;
-    var attenuation: vec3f;
-    if (s.matType == 0u) {
-      if ((P.flags & 16u) != 0u) {
-        // Chapitre 9.1 : un vecteur unitaire au hasard, retourné s'il part sous la surface (random_on_hemisphere).
-        let u = randomUnitVector(state);
-        dir = select(-u, u, dot(u, rec.normal) > 0.0);
-      } else {
-        dir = rec.normal + randomUnitVector(state);
-        if (nearZero(dir)) { dir = rec.normal; }
+    let start = select(s.backStart, s.frontStart, rec.frontFace);
+    let count = select(s.backCount, s.frontCount, rec.frontFace);
+    if (count == 0u) { return vec3f(0.0); }
+    // L'adaptateur de shaders.ts (sampleLobes) : un lobe au prorata de son poids ; aucun tirage s'il est seul.
+    var chosen = 0u;
+    var probability = 1.0;
+    if (count > 1u) {
+      var total = 0.0;
+      for (var k = 0u; k < count; k++) { total += lobeAlbedo(lobes[start + k].weight); }
+      if (total <= 0.0) { return vec3f(0.0); }
+      let point = random(state) * total;
+      chosen = count - 1u;
+      var cumulative = 0.0;
+      for (var k = 0u; k < count; k++) {
+        cumulative += lobeAlbedo(lobes[start + k].weight);
+        if (point < cumulative) { chosen = k; break; }
       }
-      attenuation = s.albedo;
-    } else if (s.matType == 1u) {
-      let reflected = reflectV(rd, rec.normal);
-      dir = normalize(reflected) + s.param * randomUnitVector(state);
-      if (dot(dir, rec.normal) <= 0.0) { return vec3f(0.0); }
-      attenuation = s.albedo;
-    } else {
-      let ri = select(s.param, 1.0 / s.param, rec.frontFace);
-      let unitDirection = normalize(rd);
-      let cosTheta = min(dot(-unitDirection, rec.normal), 1.0);
-      let sinTheta = sqrt(1.0 - cosTheta * cosTheta);
-      let cannotRefract = ri * sinTheta > 1.0;
-      // Comme en TS : le tirage n'a lieu que si la réfraction est possible (évaluation court-circuitée).
-      var doReflect = cannotRefract;
-      if (!cannotRefract) { doReflect = reflectance(cosTheta, ri) > random(state); }
-      if (doReflect) { dir = reflectV(unitDirection, rec.normal); }
-      else { dir = refractV(unitDirection, rec.normal, ri); }
-      attenuation = vec3f(1.0);
+      probability = lobeAlbedo(lobes[start + chosen].weight) / total;
+      if (probability <= 0.0) { return vec3f(0.0); }
     }
+    let l = lobes[start + chosen];
+    let ls = sampleClosure(l, rd, rec.normal, state);
+    if (!ls.ok) { return vec3f(0.0); }
+    let dir = ls.dir;
+    var attenuation = l.weight;
+    if (probability != 1.0) { attenuation = attenuation * (1.0 / probability); }
     throughput *= attenuation;
     ro = rec.p;
     rd = dir;

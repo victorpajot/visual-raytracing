@@ -4,34 +4,69 @@ Objectif : garder une seule brique « matériau » dans le moteur, nommée comme
 production la nomment, pour que les leçons du tome 1 préparent la suite (lecture de graphes
 MaterialX et de shaders OSL, objectif long terme) sans réécrire le moteur.
 
-## La brique : des closures
+## La brique : des shaders qui rendent des closures
 
 Dans OSL, un shader ne calcule pas une couleur : il renvoie une **closure**, une combinaison
 pondérée de lobes (`diffuse(N)`, `microfacet(...)`, `reflection(N)`, `refraction(N, eta)`…) que
-le moteur échantillonne ensuite. Le moteur de l'app suit ce découpage dès l'étape 6 :
+le moteur échantillonne ensuite. Le moteur de l'app suit ce découpage, sur le modèle de
+[Path-Tracer](https://github.com/jinhgkim/Path-Tracer), qui branche OSL sur le raytracer du livre
+sans toucher à l'intégrateur :
 
-- `src/engine/closures.ts` : une closure = `{ id, params, sample(), lobe() }`.
-  - `id` : le nom OSL de la closure.
-  - `params` : ses paramètres, au format des réglages de l'app (`id`, `min`, `max`, `step`, `default`).
-  - `sample(dirIn, n, rng, p)` : tire une direction de rebond et le poids du rebond ; c'est ce que
-    le moteur CPU appelle (`scatter` dans `cpu/tracer.ts`).
+```text
+matériau de la scène ─> shader + paramètres       (bindShader, shaders.ts)
+impact d'un rayon    ─> ShaderGlobals              (P, I, N, Ng, backfacing)
+                     ─> le shader écrit Ci         (arbre : closures, sommes, produits)
+                     ─> flatten : liste de lobes   (poids accumulé, 8 au plus)
+                     ─> sampleLobes : un lobe au prorata de son poids, puis son tirage
+                     ─> (atténuation, rayon diffusé), le seul couple que voit l'intégrateur
+```
+
+- `src/engine/shaders.ts` : les shaders et l'adaptateur.
+  - Un shader = `{ name, osl, params, uniform, surface(sg, params, opts) }`. `surface` rend l'arbre
+    `Ci`, construit avec `closure()`, `mul()` et `add()`. `osl` garde la source OSL équivalente, à titre
+    de référence (OSL ne tourne pas dans un navigateur : il compile en code machine avec LLVM).
+  - Les shaders du tome 1, aux noms de Path-Tracer : `matte` (`Kd * Cs * diffuse(N)`),
+    `metal` (`Cs * reflection(N, fuzz)`), `glass` (`Cs * dielectric(N, eta)`, eta choisi selon
+    `backfacing()`), plus `matte_metal` (70 % diffus + 30 % reflet par défaut) pour tester le choix
+    entre plusieurs lobes.
+  - Les matériaux du livre (`lambertian`, `metal`, `dielectric`, dans `scene.ts`) restent les noms
+    des scènes : `bindShader` les traduit en `matte`, `metal`, `glass`. Une scène peut aussi nommer
+    un shader directement : `{ type: 'shader', shader: 'matte_metal', params: { … } }`.
+  - `uniform: true` = `Ci` ne dépend pas de l'impact : il est aplati une fois au chargement de la
+    scène. `glass` lit `backfacing` : il est exécuté à chaque impact.
+  - `sampleLobes` choisit un lobe au prorata de la moyenne RVB de son poids et divise le poids par la
+    probabilité du choix (estimateur sans biais). **Écart avec Path-Tracer** : avec un seul lobe,
+    aucun nombre n'est tiré pour le choix. Les matériaux du livre gardent ainsi exactement la suite
+    de tirages du livre, et les images des étapes 1 à 8 sont identiques au bit près.
+  - `evalLobes` : BSDF × cos de tout l'arbre et pdf du mélange, pour une direction donnée. Inutile
+    au tome 1 (pas de lampe), prévu pour les lampes du tome 2 et l'échantillonnage préférentiel du tome 3.
+- `src/engine/closures.ts` : une closure = `{ id, params, singular, sample(), eval(), pdf(), lobe() }`.
+  - `id` : le nom OSL de la closure (`diffuse`, `reflection`, `dielectric`).
+  - Comme en OSL, la couleur n'est pas un paramètre de la closure : c'est le poids que le shader met
+    devant. `sample(dirIn, n, rng, p)` rend la direction et le poids propre du lobe (1, 1, 1 pour les
+    trois closures du tome 1, qui tirent exactement selon leur BSDF).
+  - `eval` (BSDF × cos) et `pdf` : Lambert vaut cos/π pour les deux. Les lobes à pic (`singular` :
+    miroir, verre) rendent 0. Le fuzz a une densité, mais sans forme simple : traité comme un pic.
   - `lobe(dirIn, n, dirOut, p)` : la forme du lobe (densité relative 0..1 autour de `dirOut`) ;
     c'est ce que dessinent les schémas (`LobeFigure.svelte`). Le schéma et le rendu partagent le
     code : pas de dérive entre les deux.
-- Le WGSL (`gpu/pathtracer.wgsl`) et le Python (`python/rtweekend/material.py`) gardent un code
-  miroir, vérifié par les tests de parité (`tests/`, `python/tests/`).
-
-Les matériaux du livre (`lambertian`, `metal`, `dielectric`, dans `scene.ts`) restent les noms des
-scènes ; chacun se traduit par une closure, étape par étape, à mesure que les leçons avancent.
+- GPU (`gpu/pack.ts`, `gpu/pathtracer.wgsl`) : le WGSL n'exécute pas les shaders. Il reçoit l'arbre
+  déjà aplati en une table de lobes par matériau (poids, paramètre, id de closure), une fois vu de
+  face et une fois vu de dos, et refait le choix du lobe et le tirage. Un shader qui lirait autre
+  chose que `backfacing` (P, I, N, textures) demandera de générer du WGSL depuis le shader : c'est la
+  phase 2 (lecture d'un sous-ensemble d'OSL dans le navigateur).
+- Python (`python/rtweekend/shading.py`) : le même découpage, vérifié au bit près contre le moteur TS
+  (`fixtures/reference-pixels.json` pour la scène du livre, `fixtures/reference-shaders.json` pour la
+  même scène en `matte_metal`). La parité CPU / GPU (`npm run test:gpu`) couvre les deux scènes.
 
 ## Correspondances
 
 | Étape | Livre (chap.) | Closure du moteur | OSL | MaterialX | UsdPreviewSurface |
 | --- | --- | --- | --- | --- | --- |
-| 6 | Diffus, rebond uniforme sur l'hémisphère (9.1-9.2) | `diffuse`, variante `hemisphere` | `diffuse(N)` (lobe en cosinus : voir l'écart ci-dessous) | `oren_nayar_diffuse_bsdf` (roughness 0) | `diffuseColor` |
-| 7 | Diffus, Lambert (9.4) : `n + random_unit_vector()` | `diffuse`, variante `lambert` | `diffuse(N)` | `oren_nayar_diffuse_bsdf` (roughness 0) | `diffuseColor` |
-| 8 | Métal, `reflect` + `fuzz` (10) | `reflection` (fuzz = rayon de la sphère de tirage) | `reflection(N)` ; fuzz ≈ `microfacet("ggx", N, roughness, ...)` | `conductor_bsdf` (roughness ≈ fuzz) | `metallic` 1, `roughness` |
-| 9 | Diélectrique, `refract` + Schlick (11) | `refraction` + `reflection` pondérées par Fresnel (à venir) | `refraction(N, eta)` + `reflection(N)` × Fresnel | `dielectric_bsdf` | `opacity`, `ior` |
+| 6 | Diffus, rebond uniforme sur l'hémisphère (9.1-9.2) | `diffuse` (shader `matte`), variante `hemisphere` | `diffuse(N)` (lobe en cosinus : voir l'écart ci-dessous) | `oren_nayar_diffuse_bsdf` (roughness 0) | `diffuseColor` |
+| 7 | Diffus, Lambert (9.4) : `n + random_unit_vector()` | `diffuse` (shader `matte`), variante `lambert` | `diffuse(N)` | `oren_nayar_diffuse_bsdf` (roughness 0) | `diffuseColor` |
+| 8 | Métal, `reflect` + `fuzz` (10) | `reflection` (shader `metal`, fuzz = rayon de la sphère de tirage) | `reflection(N)` ; fuzz ≈ `microfacet("ggx", N, roughness, ...)` | `conductor_bsdf` (roughness ≈ fuzz) | `metallic` 1, `roughness` |
+| 9 | Diélectrique, `refract` + Schlick (11) | `dielectric` (shader `glass`) : réflexion ou réfraction, tirées selon Schlick (le `rtiow_dielectric` de Path-Tracer) | `refraction(N, eta)` + `reflection(N)` × Fresnel | `dielectric_bsdf` | `opacity`, `ior` |
 
 Vocabulaire :
 
@@ -74,7 +109,8 @@ Vocabulaire :
 
 ## Ce que la brique n'est pas (encore)
 
-Pas de lecture de `.osl` ni de `.mtlx`, pas de compilation OSL, pas de graphe de nœuds, pas de
+Pas de lecture de `.osl` ni de `.mtlx` (les sources OSL des shaders sont du texte de référence),
+pas de compilation OSL, pas de graphe de nœuds, pas de
 textures ni d'UV, pas de BRDF mesurées (MERL). Les paramètres d'une closure sont des nombres ou des
 couleurs constants par objet, comme dans le livre. L'explorateur de lobes (`LobeFigure`, inspiré du
 [BRDF Explorer de Disney](https://github.com/wdas/brdf), idées seulement : licence Ms-PL, le projet

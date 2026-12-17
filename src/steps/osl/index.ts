@@ -89,7 +89,7 @@ export const step: StepModule = {
   renderFigure: 'oslEditor',
   requires: ['diffuse', 'metal'],
   python: { file: 'python/etapes/osl_shaders.py', source: python },
-  ideaFigures: { 0: 'oslShaderCall', 1: 'oslBsdf', 2: 'oslClosure', 3: 'oslNetwork', 4: 'oslRenderers', 5: 'oslMaterialX' },
+  ideaFigures: { 0: 'oslShaderCall', 1: 'oslBsdf', 2: 'oslClosure', 3: 'oslNetwork', 4: 'oslRenderers', 5: 'oslMaterialX', 6: 'oslLinks' },
   formulaFigure: 'lobeChoice',
   texts: {
     fr: {
@@ -101,6 +101,7 @@ export const step: StepModule = {
         "**Un réseau de nodes calcule les arguments des closures : OSL le compile en une seule fonction.** Une texture donne le poids, un bump la {{turquoise:normale}}, une map la rugosité ; sans OSL, le moteur appelle ces nodes l'un après l'autre à chaque point touché, et le réseau ne s'ouvre que dans ce moteur. Avec OSL, le réseau entier est fusionné, simplifié puis traduit en code machine une seule fois au chargement : chaque point touché ne coûte plus qu'un appel, qui rend des closures aux arguments déjà calculés.",
         "**Pourquoi tout le monde l'utilise : un langage ouvert, que lisent la plupart des moteurs.** Né chez Sony Pictures Imageworks et porté par l'Academy Software Foundation, il est lu par Arnold, V-Ray, Cycles, Redshift ou 3Delight, et par RenderMan pour ses patterns. Un nouveau node s'écrit en quelques lignes d'OSL au lieu d'un plugin C++ par moteur, et les studios partagent leurs bibliothèques.",
         "**OSL et MaterialX : un langage qu'on exécute, un format qu'on échange.** MaterialX décrit un matériau comme un graphe de nœuds standard, enregistré dans un fichier `.mtlx`, sans rien exécuter. Pour le rendre, des générateurs le traduisent en OSL pour un moteur offline, en GLSL ou MSL pour le temps réel, ou en MDL.",
+        "**Pour aller plus loin : les ressources officielles.** Le site et la documentation d'OSL, la liste des closures standard, un cours d'écriture de shaders, et les pages de MaterialX et d'OpenPBR.",
       ],
       formulaSection: {
         expr: 'Ci = Σ wₖ · closureₖ   pₖ = moyenne(wₖ) / Σ moyenne(wᵢ)   atténuation = wₖ / pₖ',
@@ -153,6 +154,7 @@ export const step: StepModule = {
         "**A node network computes the closures' arguments: OSL compiles it into a single function.** A texture gives the weight, a bump the {{turquoise:normal}}, a map the roughness; without OSL, the renderer calls these nodes one after the other at every hit point, and the network only opens in that renderer. With OSL, the whole network is fused, simplified, then translated to machine code only once at load time: each hit point costs a single call, which returns closures whose arguments are already computed.",
         "**Why everyone uses it: an open language that most renderers read.** Born at Sony Pictures Imageworks and carried by the Academy Software Foundation, it is read by Arnold, V-Ray, Cycles, Redshift or 3Delight, and by RenderMan for its patterns. A new node is a few lines of OSL instead of a C++ plugin per renderer, and studios share their libraries.",
         "**OSL and MaterialX: a language you run, a format you exchange.** MaterialX describes a material as a graph of standard nodes, saved in a `.mtlx` file, without running anything. To render it, generators translate it into OSL for an offline renderer, into GLSL or MSL for real time, or into MDL.",
+        "**To go further: the official resources.** OSL's site and documentation, the list of standard closures, a shader-writing course, and the MaterialX and OpenPBR pages.",
       ],
       formulaSection: {
         expr: 'Ci = Σ wₖ · closureₖ   pₖ = mean(wₖ) / Σ mean(wᵢ)   attenuation = wₖ / pₖ',

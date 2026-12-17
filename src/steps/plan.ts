@@ -147,7 +147,7 @@ export function resolvePlan(modules: StepModule[] = steps): PlanEntry[] {
     const ready = modules.find((s) => s.order === p.order && !s.draft);
     if (ready) return { ...p, n: i + 1, status: 'ready', step: ready };
     const vol = Math.floor(p.order / 100);
-    const preview = modules.find((s) => s.draft && s.book.volume === vol && s.book.chapter === firstChapter(p));
+    const preview = modules.find((s) => s.draft && s.book?.volume === vol && s.book?.chapter === firstChapter(p));
     if (preview) return { ...p, n: i + 1, status: 'preview', step: preview };
     return { ...p, n: i + 1, status: 'soon' };
   });

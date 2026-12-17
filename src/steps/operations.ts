@@ -441,6 +441,50 @@ export const operations = [
       },
     },
   },
+  {
+    id: 'weighted_sum',
+    group: 'vector',
+    texts: {
+      fr: {
+        sym: 'Σ wₖ · xₖ',
+        name: 'la somme pondérée',
+        what: 'Chaque terme est multiplié par son poids, puis tout est additionné ; pour des couleurs, canal par canal.',
+        rule: 'Σ wₖ · xₖ = w_0 · x_0 + w_1 · x_1 + … + w_N−1 · x_N−1',
+        example: 'w_0 = 0.7, x_0 = [0.5, 0.5, 0.5] ; w_1 = 0.3, x_1 = [0.8, 0.8, 0.8]\n\n0.7 · [0.5, 0.5, 0.5] = [0.35, 0.35, 0.35]\n\n0.3 · [0.8, 0.8, 0.8] = [0.24, 0.24, 0.24]\n\nsomme = [0.59, 0.59, 0.59]',
+        prod: "C'est la forme de `Ci` en OSL (`0.7 * diffuse(N) + 0.3 * reflection(N)`), d'un layer de shaders, ou d'un Merge plus en Nuke avec des mix. Quand les poids font 1 à eux tous, c'est un mélange (mix) de plus de deux termes.",
+      },
+      en: {
+        sym: 'Σ wₖ · xₖ',
+        name: 'the weighted sum',
+        what: 'Each term is multiplied by its weight, then everything is added up; for colours, channel by channel.',
+        rule: 'Σ wₖ · xₖ = w_0 · x_0 + w_1 · x_1 + … + w_N−1 · x_N−1',
+        example: 'w_0 = 0.7, x_0 = [0.5, 0.5, 0.5]; w_1 = 0.3, x_1 = [0.8, 0.8, 0.8]\n\n0.7 · [0.5, 0.5, 0.5] = [0.35, 0.35, 0.35]\n\n0.3 · [0.8, 0.8, 0.8] = [0.24, 0.24, 0.24]\n\nsum = [0.59, 0.59, 0.59]',
+        prod: 'This is the shape of `Ci` in OSL (`0.7 * diffuse(N) + 0.3 * reflection(N)`), of a shader layer stack, or of a plus Merge in Nuke with mix sliders. When the weights add up to 1, it is a mix of more than two terms.',
+      },
+    },
+  },
+  {
+    id: 'weighted_pick',
+    group: 'number',
+    texts: {
+      fr: {
+        sym: 'pₖ, wₖ / pₖ',
+        name: 'tirer au prorata du poids',
+        what: "Choisit un élément au hasard, avec une chance proportionnelle à son poids, puis divise son poids par cette chance : en moyenne, chacun compte exactement pour son poids.",
+        rule: 'pₖ = wₖ / Σ wᵢ   point = random() · Σ wᵢ   k = premier élément dont le cumul dépasse point   valeur = wₖ / pₖ',
+        example: 'w_0 = 0.35, w_1 = 0.24, total = 0.59\n\np_0 = 0.35 / 0.59 = 0.5932 ; p_1 = 0.4068\n\nrandom() = 0.7, point = 0.7 · 0.59 = 0.413\n\ncumul : 0.35 (pas encore), puis 0.59 > 0.413 : k = 1\n\nvaleur = w_1 / p_1 = 0.24 / 0.4068 = 0.59',
+        prod: "C'est le « lobe sampling » ou « BSDF sampling » des moteurs de production (Arnold, RenderMan, Cycles) : un seul lobe suivi par rayon, divisé par sa probabilité. Le même tirage sert à choisir une lampe parmi plusieurs (light sampling).",
+      },
+      en: {
+        sym: 'pₖ, wₖ / pₖ',
+        name: 'draw in proportion to the weight',
+        what: 'Picks an element at random, with a chance proportional to its weight, then divides its weight by that chance: on average, each one counts exactly for its weight.',
+        rule: 'pₖ = wₖ / Σ wᵢ   point = random() · Σ wᵢ   k = first element whose running sum exceeds point   value = wₖ / pₖ',
+        example: 'w_0 = 0.35, w_1 = 0.24, total = 0.59\n\np_0 = 0.35 / 0.59 = 0.5932; p_1 = 0.4068\n\nrandom() = 0.7, point = 0.7 · 0.59 = 0.413\n\nrunning sum: 0.35 (not yet), then 0.59 > 0.413: k = 1\n\nvalue = w_1 / p_1 = 0.24 / 0.4068 = 0.59',
+        prod: 'This is the “lobe sampling” or “BSDF sampling” of production renderers (Arnold, RenderMan, Cycles): one lobe followed per ray, divided by its probability. The same draw picks one light among several (light sampling).',
+      },
+    },
+  },
 ] as const satisfies readonly Operation[];
 
 export type OpId = (typeof operations)[number]['id'];

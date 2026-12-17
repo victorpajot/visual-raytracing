@@ -5,7 +5,7 @@
   import { navigate, routeUrl, OPERATIONS, FLOATS, OSL } from './router.svelte';
   import { uiText } from './i18n.svelte';
   import { floatsText } from '../steps/floats';
-  import { oslText } from '../steps/osl';
+  import { findStep } from '../steps/registry';
   import { BOOKS, SERIES } from '../steps/book';
 
   let { locale }: { locale: Locale } = $props();
@@ -45,7 +45,7 @@
       floatsLead: "Une machine ne range pas 3,14, mais 3,1400001 : une fenêtre, une position dedans, et un écart minuscule qui explique l'acné des ombres, le Z-fighting et les objets qui tremblent loin de l'origine. Les leçons y renvoient dès qu'il est question d'arrondi.",
       floatsLink: 'Voir les flottants',
       oslLead: "Dans un moteur de production, un matériau est un shader OSL qui rend des closures. Comment ce moteur suit le même découpage, à partir de Path-Tracer, présenté à l'OSL Virtual Town Hall 2026.",
-      oslLink: 'Voir la page OSL',
+      oslLink: 'Ouvrir la leçon bonus',
       citeTitle: 'Le livre',
       citeLead: 'La source de ce parcours, citée dans la forme demandée par ses auteurs :',
       citeDate: 'du',
@@ -80,7 +80,7 @@
       floatsLead: 'A machine does not store 3.14 but 3.1400001: a window, a position inside it, and a tiny gap that explains shadow acne, Z-fighting and objects that jitter far from the origin. The lessons link to it whenever rounding comes up.',
       floatsLink: 'See floating point',
       oslLead: 'In a production renderer, a material is an OSL shader returning closures. How this engine follows the same split, building on Path-Tracer, presented at the OSL Virtual Town Hall 2026.',
-      oslLink: 'See the OSL page',
+      oslLink: 'Open the bonus lesson',
       citeTitle: 'The book',
       citeLead: 'The source of this course, cited in the form its authors ask for:',
       citeDate: 'of',
@@ -184,9 +184,9 @@
     <p><a class="btn" href={routeUrl(locale, FLOATS)} onclick={openFloats}>{tx.floatsLink} →</a></p>
   </section>
 
-  <!-- La page OSL : les matériaux du moteur, écrits comme des shaders (Victor, 2026-12-16). -->
+  <!-- La leçon bonus OSL : les matériaux du moteur, écrits comme des shaders (Victor, 2026-12-16 ; leçon le 2026-12-17). -->
   <section>
-    <h2>{oslText[locale].title}</h2>
+    <h2>{findStep(OSL)?.texts[locale].title}</h2>
     <p class="dim">{tx.oslLead}</p>
     <p><a class="btn" href={routeUrl(locale, OSL)} onclick={openOsl}>{tx.oslLink} →</a></p>
   </section>

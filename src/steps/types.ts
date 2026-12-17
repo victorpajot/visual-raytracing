@@ -81,7 +81,7 @@ export interface BackstageOptions {
 export type EngineFeature = 'diffuse' | 'metal' | 'dielectric' | 'defocus' | 'positionableCamera';
 
 /** Schémas disponibles (composants de src/app/figures). */
-export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal' | 'sphereBasics' | 'rayT' | 'sphereHit' | 'normalBasics' | 'normalPaint' | 'closestHit' | 'aliasEdge' | 'sampleSquare' | 'convergence' | 'lobe' | 'randomWalk' | 'maxDepth' | 'acneBall' | 'lobeCosine' | 'gammaBar' | 'mirrorBounce' | 'reflectVector' | 'lobeMetal';
+export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal' | 'sphereBasics' | 'rayT' | 'sphereHit' | 'normalBasics' | 'normalPaint' | 'closestHit' | 'aliasEdge' | 'sampleSquare' | 'convergence' | 'lobe' | 'randomWalk' | 'maxDepth' | 'acneBall' | 'lobeCosine' | 'gammaBar' | 'mirrorBounce' | 'reflectVector' | 'lobeMetal' | 'oslShaders' | 'oslChain' | 'lobeChoice';
 
 export interface FormulaSection {
   /** La formule telle qu'affichée, en police mono. */
@@ -109,7 +109,7 @@ export interface PracticeCase {
   /** La formule, affichée telle quelle sous le texte. */
   formula?: string;
   /** Calcul détaillé, pas à pas, avec les réglages courants (composant de src/app/figures). */
-  worked?: 'rayPixel00' | 'background' | 'sphereHit' | 'normalAt' | 'normalPaint' | 'closest' | 'samples' | 'mean' | 'bounce' | 'walk' | 'acne' | 'cosine' | 'gamma' | 'mirror' | 'fuzz';
+  worked?: 'rayPixel00' | 'background' | 'sphereHit' | 'normalAt' | 'normalPaint' | 'closest' | 'samples' | 'mean' | 'bounce' | 'walk' | 'acne' | 'cosine' | 'gamma' | 'mirror' | 'fuzz' | 'oslMix' | 'oslGlass' | 'oslTiles';
 }
 
 export interface StepTexts {
@@ -153,7 +153,17 @@ export interface StepModule {
   id: string;
   /** Position dans le parcours (tome * 100 + rang). */
   order: number;
-  book: BookRef;
+  /** Le chapitre du livre ; absent pour une leçon bonus, qui ne vient pas du livre. */
+  book?: BookRef;
+  /**
+   * Leçon bonus, hors parcours (Victor, 2026-12-17) : même gabarit qu'une étape, mais pas de numéro, pas de
+   * leçon précédente ni suivante, et absente du sommaire. Elle est listée avec les pages hors parcours.
+   */
+  bonus?: boolean;
+  /** Remplace le rendu de l'onglet Rendu par un schéma (ex. l'éditeur OSL, qui rend lui-même son image). */
+  renderFigure?: 'oslEditor';
+  /** Ajoute à l'onglet Coulisses un schéma ou un tableau ; avec `backstage: 'none'`, l'onglet n'a que lui. */
+  backstageFigure?: 'oslNotes';
   params: ParamDef[];
   /** La scène, fonction pure des paramètres. */
   scene: (values: ParamValues) => Scene;

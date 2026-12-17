@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { backLabel as backLabelFor } from './back';
   /**
    * La page des nombres à virgule flottante (src/steps/floats.ts) : une page hors parcours, sur le gabarit de
    * la page des opérations — sommaire en pastilles, sections encadrées, barre de retour collée en bas.
@@ -7,23 +8,17 @@
   import type { Locale } from '../steps/types';
   import { typoDeep } from './typo';
   import { floatsText, floatsAnchor } from '../steps/floats';
-  import { planEntries } from '../steps/plan';
   import { navigate, routeUrl, cameFrom, HOME } from './router.svelte';
-  import { uiText, type UiKey } from './i18n.svelte';
   import Prose from './Prose.svelte';
   import FloatWindowFigure from './figures/FloatWindowFigure.svelte';
 
   let { locale }: { locale: Locale } = $props();
-  const t = (k: UiKey) => uiText(locale, k);
   const tx = $derived(typoDeep(floatsText[locale]));
 
   // « ← Retour » : la page d'où l'on vient (la leçon, sinon l'accueil), dans une barre collée en bas
   // de l'écran, comme sur la page des opérations (Victor, 2026-12-14).
   const from = $derived(cameFrom.stepId ?? HOME);
-  const fromEntry = $derived(planEntries.find((e) => e.step?.id === from));
-  const backLabel = $derived(
-    fromEntry?.step ? `${t('backTo')}${t('colon')} ${fromEntry.n}. ${fromEntry.step.texts[locale].title}` : t('home'),
-  );
+  const backLabel = $derived(backLabelFor(from, locale));
   function goBack(ev: MouseEvent) {
     ev.preventDefault();
     navigate({ stepId: from });

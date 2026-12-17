@@ -21,6 +21,6 @@ export function hasFormula(step: StepModule): boolean {
 
 export function tabsOf(step: StepModule): Tab[] {
   return (['concept', 'formula', 'practice', 'code', 'render', 'backstage'] as Tab[]).filter(
-    (k) => (k !== 'formula' || hasFormula(step)) && (k !== 'practice' || hasCases(step)) && (k !== 'code' || !!step.python) && (k !== 'backstage' || step.backstage !== 'none'),
+    (k) => (k !== 'formula' || hasFormula(step)) && (k !== 'practice' || hasCases(step)) && (k !== 'code' || !!step.python) && (k !== 'backstage' || step.backstage !== 'none' || !!step.backstageFigure),
   );
 }

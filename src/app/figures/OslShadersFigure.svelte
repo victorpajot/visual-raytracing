@@ -53,7 +53,7 @@
   pre.header { margin-top: 6px; color: var(--sourd); font-size: 0.76rem; }
   .file { margin: 8px 0 0; font-size: 0.78rem; color: var(--pale); }
   @media (max-width: 800px) {
-    .pair { grid-template-columns: 1fr; }
+    .pair { grid-template-columns: minmax(0, 1fr); }
     .image { order: -1; }
     pre { font-size: 0.76rem; }
   }

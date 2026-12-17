@@ -55,7 +55,7 @@ npm run test:gpu   # parité CPU / GPU dans Chrome headless (WebGPU via SwiftSha
   - `gpu/` : moteur WebGPU (compute shader WGSL).
 - `src/app/` : le shell (Svelte 5) : navigation, langues FR/EN, mise en page desktop / mobile, rendu progressif.
 - `src/app/backstage/` : vue coulisses 3D (Three.js, chargée à la demande) et panneau de l'inspecteur de pixel.
-- `src/steps/` : une étape = un dossier `src/steps/<id>/index.ts` (contrat dans `types.ts`), découvert automatiquement.
+- `src/steps/` : une étape = un dossier `src/steps/<id>/index.ts` (contrat dans `types.ts`), découvert automatiquement. Une leçon `bonus: true` (ex. `osl/`, « OSL dans ce moteur ») a le même gabarit mais reste hors du parcours : pas de numéro, pas de leçon voisine, un retour vers la leçon d'où l'on vient.
 - `src/scenes/` : scènes du livre.
 - `python/` : le même raytracer en Python (numpy), code affiché dans l'app, vérifié en CI contre le moteur TS.
 - `fixtures/` : valeurs de référence partagées entre TS et Python.

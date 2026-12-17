@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { steps } from '../src/steps/registry';
+import { lessons as steps } from '../src/steps/registry';
 import { LOCALES } from '../src/steps/types';
 import { operations as declared, findOperation, type Operation } from '../src/steps/operations';
 

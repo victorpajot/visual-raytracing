@@ -1,5 +1,5 @@
 /**
- * Leçon bonus OSL, onglet Idée : les schémas en chaîne (FlowFigure) des puces « une couleur, une closure »,
+ * Leçon bonus OSL, onglet Idée : les schémas en chaîne (FlowFigure) des puces « closure »,
  * « un réseau de nodes », « pourquoi tout le monde l'utilise » et « OSL et MaterialX ». Faits vérifiés dans le README d'OSL
  * (JIT LLVM, « 25 % faster than the equivalent shaders hand-crafted in C », moteurs qui le lisent) et
  * dans la documentation de MaterialX (générateurs OSL, GLSL, MSL, MDL).
@@ -77,45 +77,10 @@ export const CHECKER_OSL = `surface checker
     Ci = Cs * diffuse(N);
 }`;
 
-/** Ce qu'on branche dans l'entrée d'un shader (puces 2 et 3), et ce qui se passe sans ou avec OSL. */
-export type InputKind = 'color' | 'network';
-export type InputMode = 'native' | 'osl';
+/** Le réseau de nodes (puce « un réseau de nodes ») : ce qui se passe sans ou avec OSL. */
+export type NetworkMode = 'native' | 'osl';
 
-const INPUT_FR: Record<InputKind, Record<InputMode, Flow>> = {
-  color: {
-    native: {
-      phases: [
-        {
-          label: 'à chaque point touché',
-          nodes: [
-            { title: 'base_color = rouge', sub: 'une valeur tapée dans le logiciel', tone: 'or' },
-            { title: 'matériau du moteur', sub: 'son code C++ lit la couleur ; la closure est dedans, on ne la voit pas', tone: 'pale' },
-            { title: 'rebond', sub: 'le moteur envoie le {{rouge:rayon}} suivant', tone: 'rouge' },
-          ],
-        },
-      ],
-    },
-    osl: {
-      phases: [
-        {
-          label: 'une fois, au chargement de la scène',
-          nodes: [
-            { title: 'Cs = rouge', sub: 'un paramètre du shader', tone: 'or' },
-            { title: 'optimisation', sub: 'la couleur ne change jamais : elle est écrite en dur', tone: 'ciel' },
-          ],
-        },
-        {
-          label: 'à chaque point touché',
-          nodes: [
-            { title: 'Ci = Cs × diffuse(N)', sub: 'la closure, pondérée par le rouge', tone: 'rouge' },
-            { title: 'closure du moteur', sub: 'le moteur envoie le {{rouge:rayon}} suivant', tone: 'pale' },
-          ],
-        },
-      ],
-      caption: 'Même image, même coût : sur une couleur seule, OSL ne gagne rien, il rend la closure visible.',
-    },
-  },
-  network: {
+const NETWORK_FR: Record<NetworkMode, Flow> = {
     native: {
       phases: [
         {
@@ -150,44 +115,9 @@ const INPUT_FR: Record<InputKind, Record<InputMode, Flow>> = {
       badge: 'Le projet OSL mesure ses réseaux environ 25 % plus rapides que les mêmes shaders écrits à la main en C.',
       caption: 'Le même fichier .osl tourne dans tous les moteurs qui lisent OSL.',
     },
-  },
 };
 
-const INPUT_EN: Record<InputKind, Record<InputMode, Flow>> = {
-  color: {
-    native: {
-      phases: [
-        {
-          label: 'at every hit point',
-          nodes: [
-            { title: 'base_color = red', sub: 'a value typed in the software', tone: 'or' },
-            { title: 'renderer material', sub: 'its C++ code reads the colour; the closure is inside, you do not see it', tone: 'pale' },
-            { title: 'bounce', sub: 'the renderer sends the next {{rouge:ray}}', tone: 'rouge' },
-          ],
-        },
-      ],
-    },
-    osl: {
-      phases: [
-        {
-          label: 'once, when the scene loads',
-          nodes: [
-            { title: 'Cs = red', sub: 'a shader parameter', tone: 'or' },
-            { title: 'optimization', sub: 'the colour never changes: it is written in', tone: 'ciel' },
-          ],
-        },
-        {
-          label: 'at every hit point',
-          nodes: [
-            { title: 'Ci = Cs × diffuse(N)', sub: 'the closure, weighted by the red', tone: 'rouge' },
-            { title: 'renderer closure', sub: 'the renderer sends the next {{rouge:ray}}', tone: 'pale' },
-          ],
-        },
-      ],
-      caption: 'Same image, same cost: on a lone colour OSL gains nothing, it makes the closure visible.',
-    },
-  },
-  network: {
+const NETWORK_EN: Record<NetworkMode, Flow> = {
     native: {
       phases: [
         {
@@ -222,7 +152,50 @@ const INPUT_EN: Record<InputKind, Record<InputMode, Flow>> = {
       badge: 'The OSL project measures its networks about 25% faster than the same shaders hand-written in C.',
       caption: 'The same .osl file runs in every renderer that reads OSL.',
     },
-  },
 };
 
-export const inputFlows: Record<Locale, Record<InputKind, Record<InputMode, Flow>>> = { fr: INPUT_FR, en: INPUT_EN };
+export const networkFlows: Record<Locale, Record<NetworkMode, Flow>> = { fr: NETWORK_FR, en: NETWORK_EN };
+
+/** Puce closure : ce que fait le moteur à chaque point touché, une fois le shader exécuté. */
+export const closureSteps: Record<Locale, Flow> = {
+  fr: {
+    phases: [
+      {
+        label: 'à chaque point touché',
+        nodes: [
+          { title: '1. le shader', sub: 'tourne une fois : patterns, poids, {{turquoise:normale}} ; rend Ci', tone: 'or' },
+          { title: '2. la liste des lobes', sub: 'Ci aplati : diffus × poids, reflet × poids…', tone: 'pale' },
+          { title: '3. le tirage', sub: 'un lobe au prorata des poids ; un poids nul n’est jamais tiré', tone: 'ciel' },
+          { title: '4. la BSDF du lobe', sub: 'le code du moteur tire la direction du {{rouge:rayon}} suivant', tone: 'rouge' },
+        ],
+      },
+      {
+        label: 'avec une lampe (pas dans ces leçons)',
+        nodes: [
+          { title: '5. chaque lobe répond', sub: 'combien de la lumière de la lampe repart vers le {{rouge:rayon}} : un cosinus pour Lambert, presque rien pour un miroir hors de l’axe', tone: 'pale' },
+        ],
+      },
+    ],
+    caption: 'Le coûteux, le réseau de patterns, ne tourne qu’une fois par point. Les BSDF sont de petites fonctions du moteur, qu’il peut appeler autant de fois qu’il veut.',
+  },
+  en: {
+    phases: [
+      {
+        label: 'at every hit point',
+        nodes: [
+          { title: '1. the shader', sub: 'runs once: patterns, weights, {{turquoise:normal}}; returns Ci', tone: 'or' },
+          { title: '2. the list of lobes', sub: 'Ci flattened: diffuse × weight, reflection × weight…', tone: 'pale' },
+          { title: '3. the draw', sub: 'one lobe in proportion to the weights; a zero weight is never drawn', tone: 'ciel' },
+          { title: '4. the lobe’s BSDF', sub: 'the renderer’s code draws the direction of the next {{rouge:ray}}', tone: 'rouge' },
+        ],
+      },
+      {
+        label: 'with a lamp (not in these lessons)',
+        nodes: [
+          { title: '5. every lobe answers', sub: 'how much of the lamp’s light leaves towards the {{rouge:ray}}: a cosine for Lambert, almost nothing for a mirror off its axis', tone: 'pale' },
+        ],
+      },
+    ],
+    caption: 'The expensive part, the pattern network, runs only once per point. BSDFs are small renderer functions it can call as many times as it likes.',
+  },
+};

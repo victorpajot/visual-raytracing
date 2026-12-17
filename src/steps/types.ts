@@ -81,7 +81,7 @@ export interface BackstageOptions {
 export type EngineFeature = 'diffuse' | 'metal' | 'dielectric' | 'defocus' | 'positionableCamera';
 
 /** Schémas disponibles (composants de src/app/figures). */
-export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal' | 'sphereBasics' | 'rayT' | 'sphereHit' | 'normalBasics' | 'normalPaint' | 'closestHit' | 'aliasEdge' | 'sampleSquare' | 'convergence' | 'lobe' | 'randomWalk' | 'maxDepth' | 'acneBall' | 'lobeCosine' | 'gammaBar' | 'mirrorBounce' | 'reflectVector' | 'lobeMetal' | 'oslShaders' | 'oslChain' | 'lobeChoice';
+export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal' | 'sphereBasics' | 'rayT' | 'sphereHit' | 'normalBasics' | 'normalPaint' | 'closestHit' | 'aliasEdge' | 'sampleSquare' | 'convergence' | 'lobe' | 'randomWalk' | 'maxDepth' | 'acneBall' | 'lobeCosine' | 'gammaBar' | 'mirrorBounce' | 'reflectVector' | 'lobeMetal' | 'oslShaders' | 'lobeChoice' | 'oslShaderCall' | 'oslPattern' | 'oslCompile' | 'oslRenderers' | 'oslMaterialX';
 
 export interface FormulaSection {
   /** La formule telle qu'affichée, en police mono. */
@@ -200,6 +200,8 @@ export interface StepModule {
   bookValues?: ParamValues;
   /** Réglages prédéfinis affichés à côté de « Valeurs du livre » (libellé neutre, ex. « 8 × 8 »). */
   presets?: { label: string | Record<Locale, string>; values: ParamValues }[];
+  /** Schéma placé dans « La formule », sous sa lecture (leçon OSL : le choix du lobe). */
+  formulaFigure?: Figure;
   /** Schémas de « L'idée », par index de puce : chacun s'affiche sous la puce qu'il illustre. */
   ideaFigures?: Record<number, Figure>;
   /** Étape provisoire, absente du parcours final. */

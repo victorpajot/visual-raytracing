@@ -44,7 +44,10 @@
   import MirrorFigure from './figures/MirrorFigure.svelte';
   import MetalCase from './figures/MetalCase.svelte';
   import OslShadersFigure from './figures/OslShadersFigure.svelte';
-  import OslChainFigure from './figures/OslChainFigure.svelte';
+  import OslShaderCallFigure from './figures/OslShaderCallFigure.svelte';
+  import OslPatternFigure from './figures/OslPatternFigure.svelte';
+  import FlowFigure from './figures/FlowFigure.svelte';
+  import { ideaFlows } from './figures/oslIdea';
   import LobeChoiceFigure from './figures/LobeChoiceFigure.svelte';
   import OslEditorFigure from './figures/OslEditorFigure.svelte';
   import OslCase from './figures/OslCase.svelte';
@@ -166,7 +169,7 @@
 {/snippet}
 
 {#snippet figure(fig: Figure)}
-  {#if fig === 'pixelGrid'}<PixelGrid {locale} />{:else if fig === 'rayThroughPixel'}<RayThroughPixel {locale} />{:else if fig === 'focal'}<FocalFigure {locale} />{:else if fig === 'sphereBasics'}<SphereBasicsFigure {locale} />{:else if fig === 'rayT'}<RayTFigure {locale} />{:else if fig === 'sphereHit'}<SphereHitFigure {locale} />{:else if fig === 'normalBasics'}<NormalBasicsFigure {locale} />{:else if fig === 'normalPaint'}<NormalPaintFigure {locale} />{:else if fig === 'closestHit'}<ClosestHitFigure {locale} />{:else if fig === 'aliasEdge'}<AliasEdgeFigure {locale} />{:else if fig === 'sampleSquare'}<SampleSquareFigure {locale} />{:else if fig === 'convergence'}<ConvergenceFigure {locale} />{:else if fig === 'lobe'}<LobeFigure {locale} />{:else if fig === 'randomWalk'}<WalkFigure {locale} mode="walk" />{:else if fig === 'maxDepth'}<WalkFigure {locale} mode="depth" />{:else if fig === 'acneBall'}<AcneFigure {locale} />{:else if fig === 'lobeCosine'}<LobeFigure {locale} material="lambert" />{:else if fig === 'gammaBar'}<GammaBarFigure {locale} />{:else if fig === 'mirrorBounce'}<MirrorVsMatteFigure {locale} />{:else if fig === 'reflectVector'}<MirrorFigure {locale} />{:else if fig === 'lobeMetal'}<LobeFigure {locale} material="metal" />{:else if fig === 'oslShaders'}<OslShadersFigure {locale} />{:else if fig === 'oslChain'}<OslChainFigure {locale} />{:else if fig === 'lobeChoice'}<LobeChoiceFigure {locale} />{/if}
+  {#if fig === 'pixelGrid'}<PixelGrid {locale} />{:else if fig === 'rayThroughPixel'}<RayThroughPixel {locale} />{:else if fig === 'focal'}<FocalFigure {locale} />{:else if fig === 'sphereBasics'}<SphereBasicsFigure {locale} />{:else if fig === 'rayT'}<RayTFigure {locale} />{:else if fig === 'sphereHit'}<SphereHitFigure {locale} />{:else if fig === 'normalBasics'}<NormalBasicsFigure {locale} />{:else if fig === 'normalPaint'}<NormalPaintFigure {locale} />{:else if fig === 'closestHit'}<ClosestHitFigure {locale} />{:else if fig === 'aliasEdge'}<AliasEdgeFigure {locale} />{:else if fig === 'sampleSquare'}<SampleSquareFigure {locale} />{:else if fig === 'convergence'}<ConvergenceFigure {locale} />{:else if fig === 'lobe'}<LobeFigure {locale} />{:else if fig === 'randomWalk'}<WalkFigure {locale} mode="walk" />{:else if fig === 'maxDepth'}<WalkFigure {locale} mode="depth" />{:else if fig === 'acneBall'}<AcneFigure {locale} />{:else if fig === 'lobeCosine'}<LobeFigure {locale} material="lambert" />{:else if fig === 'gammaBar'}<GammaBarFigure {locale} />{:else if fig === 'mirrorBounce'}<MirrorVsMatteFigure {locale} />{:else if fig === 'reflectVector'}<MirrorFigure {locale} />{:else if fig === 'lobeMetal'}<LobeFigure {locale} material="metal" />{:else if fig === 'oslShaders'}<OslShadersFigure {locale} />{:else if fig === 'oslShaderCall'}<OslShaderCallFigure {locale} />{:else if fig === 'oslPattern'}<OslPatternFigure {locale} />{:else if fig === 'oslCompile'}<FlowFigure flow={ideaFlows[locale].compile} />{:else if fig === 'oslRenderers'}<FlowFigure flow={ideaFlows[locale].renderers} />{:else if fig === 'oslMaterialX'}<FlowFigure flow={ideaFlows[locale].materialx} />{:else if fig === 'lobeChoice'}<LobeChoiceFigure {locale} />{/if}
 {/snippet}
 
 {#snippet fold(key: string, label: string)}
@@ -251,6 +254,7 @@
             <!-- Les morceaux séparés par trois espaces passent à la ligne un par un quand la place manque. -->
             <div class="expr">{#each f.expr.split(/ {3,}/) as part, i (i)}<span class="part"><Prose text={part} /></span>{/each}</div>
             {#if f.read}<div class="read"><Prose text={f.read} /></div>{/if}
+            {#if step.formulaFigure}<div class="idea-fig">{@render figure(step.formulaFigure)}</div>{/if}
             <!-- Sous-sections numérotées, chacune dans son cadre et repliable : les termes, les opérations, (d'où vient l'équation), l'exemple.
                  La dérivation vient après les termes et les opérations : on sait lire les symboles et le produit scalaire avant de la suivre (Victor, PR 54). -->
             {@const nOps = f.ops ? 2 : 1}

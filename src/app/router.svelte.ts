@@ -19,7 +19,7 @@ export const HOME = '';
 export const OPERATIONS = 'operations';
 /** Page des flottants (src/steps/floats.ts) : un « stepId » réservé lui aussi, avec une adresse par langue. */
 export const FLOATS = 'flottants';
-/** La leçon bonus « OSL dans ce moteur » (src/steps/osl/) : une leçon, avec la même adresse dans les deux langues. */
+/** La leçon bonus « Les shaders OSL » (src/steps/osl/) : une leçon, avec la même adresse dans les deux langues. */
 export const OSL = 'osl';
 /** Les pages hors parcours. Leur barre « ← Retour » ramène à la page d'où l'on vient. */
 export const EXTRA_PAGES: string[] = [OPERATIONS, FLOATS];

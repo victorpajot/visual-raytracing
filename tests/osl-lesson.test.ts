@@ -6,6 +6,8 @@ import { tabsOf } from '../src/app/tabs';
 import { compiled, oslWalk, pickOslPixel, PART_PRIM, type OslPart } from '../src/app/figures/oslCase';
 import { traceSample } from '../src/engine/cpu/tracer';
 import { PRIM } from '../src/steps/osl/index';
+import { compileOsl } from '../src/engine/osl/compile';
+import { CHECKER_OSL } from '../src/app/figures/oslIdea';
 
 const step = findStep('osl')!;
 
@@ -20,7 +22,8 @@ describe('leçon bonus OSL', () => {
   it('a ses textes dans les deux langues, un libellé par réglage et une scène valide', () => {
     for (const l of LOCALES) {
       const tx = step.texts[l];
-      expect(tx.ideas).toHaveLength(3);
+      expect(tx.ideas).toHaveLength(6);
+      expect(tx.ideas!.join(' ').replace(/3Delight/g, ''), l).not.toMatch(/\d/);
       expect(tx.cases).toHaveLength(3);
       for (const p of step.params) expect(tx.params[p.id], `${l}.${p.id}`).toBeTruthy();
     }
@@ -41,6 +44,10 @@ describe('leçon bonus OSL', () => {
       }
     });
   }
+
+  it('le damier du schéma « patterns, puis surface » est lu par le moteur', () => {
+    expect(compileOsl(CHECKER_OSL).params.map((p) => p.id)).toEqual(['A', 'B', 'scale']);
+  });
 
   it('le verre rend eta = 1 / ior en entrant et ior en sortant', () => {
     const cs = compiled(defaultValues(step));

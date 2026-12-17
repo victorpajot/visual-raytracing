@@ -23,7 +23,7 @@ export interface OslSection {
   /** Les paragraphes, rendus par Prose. */
   body: string[];
   /** Le schéma placé après le premier paragraphe. */
-  figure?: 'chain' | 'shaders' | 'lobes';
+  figure?: 'chain' | 'shaders' | 'lobes' | 'editor';
   rows?: OslRow[];
   heads?: [string, string, string];
 }
@@ -91,7 +91,16 @@ const FR: OslText = {
       title: 'Pourquoi pas le vrai OSL ici',
       body: [
         "**Le vrai OSL compile chaque shader en code machine au moment du rendu, avec LLVM.** Ce compilateur ne tourne ni en WebAssembly ni en WebGPU, et OSL ne vise sur GPU que les cartes NVIDIA (CUDA, OptiX). Dans un navigateur, il faut donc reproduire nous-mêmes la partie utile.",
-        "Ce moteur lit donc lui-même un sous-ensemble d'OSL : les types, les opérateurs, if / else, les fonctions mathématiques courantes et les trois closures du livre. Sur le processeur, le shader est interprété ; sur la carte graphique, un shader qui ne dépend que de ses paramètres reste une table de lobes, et un shader qui lit `P`, `I` ou `N` est traduit en WGSL. La prochaine étape mettra un éditeur dans cette page, pour modifier `metal.osl` et voir l'image changer.",
+        "Ce moteur lit donc lui-même un sous-ensemble d'OSL : les types, les opérateurs, if / else, les fonctions mathématiques courantes et les trois closures du livre. Sur le processeur, le shader est interprété ; sur la carte graphique, un shader qui ne dépend que de ses paramètres reste une table de lobes, et un shader qui lit `P`, `I` ou `N` est traduit en WGSL.",
+      ],
+    },
+    {
+      id: 'editeur',
+      title: 'Écrire un shader',
+      figure: 'editor',
+      body: [
+        "**Le code ci-dessous est lu par le moteur à chaque frappe, et l'image est rendue avec lui.** Change le `fuzz`, remplace `reflection` par `diffuse`, ou ouvre `tiles.osl`, un motif qui lit `P`. Chaque paramètre devient un réglage, borné par ses métadonnées `min` et `max`.",
+        "Une erreur s'affiche avec sa ligne et sa colonne, comme avec `oslc`, et l'image garde le dernier shader lu sans erreur. Ne sont pas lus : les boucles, les fonctions écrites dans le shader, les textures et la normale modifiée.",
       ],
     },
     {
@@ -164,7 +173,16 @@ const EN: OslText = {
       title: 'Why not real OSL here',
       body: [
         '**Real OSL compiles each shader to machine code at render time, with LLVM.** That compiler runs neither in WebAssembly nor in WebGPU, and on the GPU OSL only targets NVIDIA cards (CUDA, OptiX). In a browser, we have to rebuild the useful part ourselves.',
-        'So this engine reads a subset of OSL itself: the types, operators, if / else, the usual math functions and the book\'s three closures. On the CPU the shader is interpreted; on the GPU, a shader that only depends on its parameters stays a table of lobes, and a shader that reads `P`, `I` or `N` is translated to WGSL. The next step will put an editor in this page, to edit `metal.osl` and watch the image change.',
+        'So this engine reads a subset of OSL itself: the types, operators, if / else, the usual math functions and the book\'s three closures. On the CPU the shader is interpreted; on the GPU, a shader that only depends on its parameters stays a table of lobes, and a shader that reads `P`, `I` or `N` is translated to WGSL.',
+      ],
+    },
+    {
+      id: 'editeur',
+      title: 'Write a shader',
+      figure: 'editor',
+      body: [
+        '**The engine reads the code below at every keystroke, and the image is rendered with it.** Change the `fuzz`, replace `reflection` with `diffuse`, or open `tiles.osl`, a pattern that reads `P`. Each parameter becomes a control, bounded by its `min` and `max` metadata.',
+        'An error shows its line and column, as with `oslc`, and the image keeps the last shader read without errors. Not read: loops, functions written in the shader, textures and modified normals.',
       ],
     },
     {

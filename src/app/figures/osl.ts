@@ -3,7 +3,8 @@
  * du choix du lobe, faits avec le code du moteur (shaders.ts) pour que le schéma et le rendu disent la même chose.
  */
 import { sphere, type Material, type Scene } from '../../engine/scene';
-import { bindShader, defaultGlobals, flatten, sampleLobes, matteMetal } from '../../engine/shaders';
+import { bindShader, defaultGlobals, flatten, sampleLobes, matteMetal, SHADERS } from '../../engine/shaders';
+import { TILES_OSL } from '../../scenes/mixed';
 import { Rng, sampleSeed } from '../../engine/rng';
 import { Vec3 } from '../../engine/vec3';
 
@@ -39,6 +40,14 @@ export const GALLERY: { shader: 'matte' | 'metal' | 'glass'; material: Material 
   { shader: 'matte', material: { type: 'shader', shader: 'matte', params: { Cs: [0.1, 0.2, 0.5] } } },
   { shader: 'metal', material: { type: 'shader', shader: 'metal', params: { Cs: [0.8, 0.6, 0.2], fuzz: 0.2 } } },
   { shader: 'glass', material: { type: 'shader', shader: 'glass', params: { ior: 1.5 } } },
+];
+
+/** Les sources de départ de l'éditeur : les trois shaders du livre, et un motif qui lit P. */
+export const EDITOR_PRESETS: { name: string; source: string; params: Record<string, number | [number, number, number]> }[] = [
+  { name: 'matte', source: SHADERS.matte.osl, params: { Cs: [0.1, 0.2, 0.5] } },
+  { name: 'metal', source: SHADERS.metal.osl, params: { Cs: [0.8, 0.6, 0.2], fuzz: 0.2 } },
+  { name: 'glass', source: SHADERS.glass.osl, params: { ior: 1.5 } },
+  { name: 'tiles', source: TILES_OSL, params: { Cs: [0.1, 0.2, 0.5], scale: 8 } },
 ];
 
 export const MIX_CS: [number, number, number] = [0.5, 0.5, 0.5];

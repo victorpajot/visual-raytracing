@@ -24,7 +24,10 @@ struct Params {
 struct Sphere {
   center: vec3f, radius: f32,
   flatColor: vec3f, frontStart: u32,
-  frontCount: u32, backStart: u32, backCount: u32, _p0: u32,
+  frontCount: u32, backStart: u32, backCount: u32,
+  // 0 = lire la table ; k > 0 = exécuter le shader OSL généré n° k (il lit P, I ou N : voir osl/wgsl.ts),
+  // avec ses paramètres lus dans oslParams à partir de frontStart.
+  shaderFn: u32,
 };
 
 // Un lobe : une closure (0 = diffuse, 1 = reflection, 2 = dielectric, l'ordre de CLOSURE_IDS dans
@@ -193,6 +196,11 @@ fn sampleClosure(l: Lobe, rd: vec3f, n: vec3f, state: ptr<function, u32>) -> Lob
   return out;
 }
 
+// @osl-begin : remplacé par le code généré (osl/wgsl.ts) quand un shader de la scène lit P, I ou N.
+fn lobeAt(start: u32, k: u32) -> Lobe { return lobes[start + k]; }
+fn shadeVarying(fnId: u32, base: u32, p: vec3f, i: vec3f, n: vec3f, backfacing: bool) -> u32 { return 0u; }
+// @osl-end
+
 fn lobeAlbedo(w: vec3f) -> f32 { return max(0.0, (w.x + w.y + w.z) / 3.0); }
 
 // ray_color en boucle, comme rayColor() en TS.
@@ -204,27 +212,31 @@ fn rayColor(ro0: vec3f, rd0: vec3f, state: ptr<function, u32>) -> vec3f {
     let rec = hitWorld(ro, rd, P.tMin);
     if (rec.index < 0) { return throughput * background(rd); }
     let s = spheres[rec.index];
-    let start = select(s.backStart, s.frontStart, rec.frontFace);
-    let count = select(s.backCount, s.frontCount, rec.frontFace);
+    var start = select(s.backStart, s.frontStart, rec.frontFace);
+    var count = select(s.backCount, s.frontCount, rec.frontFace);
+    if (s.shaderFn != 0u) {
+      start = 0xFFFFFFFFu;
+      count = shadeVarying(s.shaderFn, s.frontStart, rec.p, rd, rec.normal, !rec.frontFace);
+    }
     if (count == 0u) { return vec3f(0.0); }
     // L'adaptateur de shaders.ts (sampleLobes) : un lobe au prorata de son poids ; aucun tirage s'il est seul.
     var chosen = 0u;
     var probability = 1.0;
     if (count > 1u) {
       var total = 0.0;
-      for (var k = 0u; k < count; k++) { total += lobeAlbedo(lobes[start + k].weight); }
+      for (var k = 0u; k < count; k++) { total += lobeAlbedo(lobeAt(start, k).weight); }
       if (total <= 0.0) { return vec3f(0.0); }
       let point = random(state) * total;
       chosen = count - 1u;
       var cumulative = 0.0;
       for (var k = 0u; k < count; k++) {
-        cumulative += lobeAlbedo(lobes[start + k].weight);
+        cumulative += lobeAlbedo(lobeAt(start, k).weight);
         if (point < cumulative) { chosen = k; break; }
       }
-      probability = lobeAlbedo(lobes[start + chosen].weight) / total;
+      probability = lobeAlbedo(lobeAt(start, chosen).weight) / total;
       if (probability <= 0.0) { return vec3f(0.0); }
     }
-    let l = lobes[start + chosen];
+    let l = lobeAt(start, chosen);
     let ls = sampleClosure(l, rd, rec.normal, state);
     if (!ls.ok) { return vec3f(0.0); }
     let dir = ls.dir;

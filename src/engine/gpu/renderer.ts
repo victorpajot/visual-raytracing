@@ -8,6 +8,14 @@ import { cameraGeometry, type CameraGeometry } from '../camera';
 import type { Scene } from '../scene';
 import { packParams, packScene, PARAMS_BYTES } from './pack';
 
+/** Le source du path tracer, avec le code des shaders OSL qui lisent P, I ou N à la place du bloc @osl. */
+export function withOsl(generated: string | null): string {
+  if (!generated) return shaderSource;
+  const begin = shaderSource.indexOf('// @osl-begin');
+  const end = shaderSource.indexOf('// @osl-end');
+  return shaderSource.slice(0, begin) + generated + '\n' + shaderSource.slice(end + '// @osl-end'.length);
+}
+
 export async function requestDevice(): Promise<GPUDevice | null> {
   if (!('gpu' in navigator)) return null;
   const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
@@ -21,6 +29,7 @@ export class GpuRenderer {
   private params: GPUBuffer;
   private spheres: GPUBuffer;
   private lobes: GPUBuffer;
+  private oslParams: GPUBuffer | null = null;
   private accum: GPUBuffer;
   private bindGroup: GPUBindGroup;
   samplesDone = 0;
@@ -30,15 +39,19 @@ export class GpuRenderer {
     private scene: Scene,
   ) {
     this.camera = cameraGeometry(scene.camera);
-    const module = device.createShaderModule({ code: shaderSource });
+    const packed = packScene(scene);
+    const module = device.createShaderModule({ code: withOsl(packed.wgsl) });
     this.pipeline = device.createComputePipeline({ layout: 'auto', compute: { module, entryPoint: 'main' } });
 
     this.params = device.createBuffer({ size: PARAMS_BYTES, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-    const packed = packScene(scene);
     this.spheres = device.createBuffer({ size: packed.spheres.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
     device.queue.writeBuffer(this.spheres, 0, packed.spheres);
     this.lobes = device.createBuffer({ size: packed.lobes.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
     device.queue.writeBuffer(this.lobes, 0, packed.lobes);
+    if (packed.oslParams) {
+      this.oslParams = device.createBuffer({ size: packed.oslParams.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+      device.queue.writeBuffer(this.oslParams, 0, packed.oslParams);
+    }
     const pixels = this.camera.imageWidth * this.camera.imageHeight;
     this.accum = device.createBuffer({
       size: pixels * 3 * 4,
@@ -51,6 +64,8 @@ export class GpuRenderer {
         { binding: 1, resource: { buffer: this.spheres } },
         { binding: 2, resource: { buffer: this.accum } },
         { binding: 3, resource: { buffer: this.lobes } },
+        // Les paramètres des shaders OSL exécutés à chaque impact (binding absent du WGSL sinon).
+        ...(this.oslParams ? [{ binding: 4, resource: { buffer: this.oslParams } }] : []),
       ],
     });
   }
@@ -88,6 +103,7 @@ export class GpuRenderer {
     this.params.destroy();
     this.spheres.destroy();
     this.lobes.destroy();
+    this.oslParams?.destroy();
     this.accum.destroy();
   }
 }

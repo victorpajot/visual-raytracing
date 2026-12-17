@@ -3,6 +3,8 @@ import type { CameraGeometry } from '../camera';
 import { INTEGRATORS, type Scene } from '../scene';
 import { CLOSURE_IDS } from '../closures';
 import { bindShader, defaultGlobals, flatten, type Lobe, type ShadingOptions } from '../shaders';
+import type { OslShader } from '../osl/compile';
+import { packParamValues, shaderWgsl, varyingWgsl } from '../osl/wgsl';
 
 /** 12 mots de 4 octets par sphère (48 octets, alignement WGSL de vec3f = 16). */
 export const SPHERE_STRIDE_WORDS = 12;
@@ -17,26 +19,43 @@ function lobeParam(l: Lobe): number {
 }
 
 /**
- * Compacte les sphères et la table des lobes. Le GPU n'exécute pas les shaders : il reçoit leur arbre
- * Ci déjà aplati, une fois vu de face et une fois vu de dos (le verre lit backfacing pour choisir son
- * eta). Un shader qui lirait autre chose (P, I, N) demandera de générer du WGSL : c'est la phase 2.
+ * Compacte les sphères et la table des lobes. Le GPU n'exécute pas les shaders qui ne dépendent que de
+ * leurs paramètres : il reçoit leur arbre Ci déjà aplati, une fois vu de face et une fois vu de dos (le
+ * verre lit backfacing pour choisir son eta). Un shader OSL qui lit P, I ou N est, lui, traduit en WGSL
+ * (osl/wgsl.ts) : `wgsl` contient alors le code à insérer dans pathtracer.wgsl, sinon null.
  */
-export function packScene(scene: Scene): { spheres: ArrayBuffer; lobes: ArrayBuffer } {
+export function packScene(scene: Scene): { spheres: ArrayBuffer; lobes: ArrayBuffer; wgsl: string | null; oslParams: Float32Array | null } {
   const opts: ShadingOptions = { diffuse: scene.render.diffuse ?? 'lambert' };
   const lobeList: Lobe[] = [];
-  const sets = new Map<string, { front: number; frontCount: number; back: number; backCount: number; flat: number[] }>();
+  const fns: string[] = [];
+  const fnOf = new Map<OslShader, number>();
+  const oslParams: number[] = [];
+  const sets = new Map<string, { front: number; frontCount: number; back: number; backCount: number; flat: number[]; fn: number }>();
   const setFor = (path: string) => {
     let set = sets.get(path);
     if (set) return set;
     const { shader, params } = bindShader(scene.materials[path]);
     const sg = defaultGlobals();
     const front = flatten(shader.surface(sg, params, opts));
-    const back = shader.uniform ? front : flatten(shader.surface({ ...sg, backfacing: true }, params, opts));
     const flat = front.reduce((sum, l) => [sum[0] + l.weight.x, sum[1] + l.weight.y, sum[2] + l.weight.z], [0, 0, 0]);
-    set = { front: lobeList.length, frontCount: front.length, back: 0, backCount: back.length, flat };
-    lobeList.push(...front);
-    set.back = shader.uniform ? set.front : lobeList.length;
-    if (!shader.uniform) lobeList.push(...back);
+    if ((shader as OslShader).varying) {
+      // Une fonction WGSL par shader, et les valeurs de chaque matériau dans oslParams (frontStart = où elles commencent).
+      const osl = shader as OslShader;
+      let fn = fnOf.get(osl);
+      if (!fn) {
+        fns.push(shaderWgsl(osl, `osl_${fns.length + 1}`));
+        fn = fns.length;
+        fnOf.set(osl, fn);
+      }
+      set = { front: oslParams.length, frontCount: 0, back: 0, backCount: 0, flat, fn };
+      packParamValues(osl, params, oslParams);
+    } else {
+      const back = shader.uniform ? front : flatten(shader.surface({ ...sg, backfacing: true }, params, opts));
+      set = { front: lobeList.length, frontCount: front.length, back: 0, backCount: back.length, flat, fn: 0 };
+      lobeList.push(...front);
+      set.back = shader.uniform ? set.front : lobeList.length;
+      if (!shader.uniform) lobeList.push(...back);
+    }
     sets.set(path, set);
     return set;
   };
@@ -57,6 +76,7 @@ export function packScene(scene: Scene): { spheres: ArrayBuffer; lobes: ArrayBuf
     u[o + 8] = set.frontCount;
     u[o + 9] = set.back;
     u[o + 10] = set.backCount;
+    u[o + 11] = set.fn;
   });
 
   const lobes = new ArrayBuffer(Math.max(1, lobeList.length) * LOBE_STRIDE_WORDS * 4);
@@ -70,7 +90,13 @@ export function packScene(scene: Scene): { spheres: ArrayBuffer; lobes: ArrayBuf
     lf[o + 3] = lobeParam(l);
     lu[o + 4] = CLOSURE_IDS.indexOf(l.id);
   });
-  return { spheres, lobes };
+  const varying = fns.length > 0;
+  return {
+    spheres,
+    lobes,
+    wgsl: varying ? varyingWgsl(fns) : null,
+    oslParams: varying ? new Float32Array(oslParams.length ? oslParams : [0]) : null,
+  };
 }
 
 export function packParams(

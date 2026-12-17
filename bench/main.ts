@@ -1,9 +1,10 @@
 import { finalScene } from '../src/scenes/final';
-import { withMatteMetal } from '../src/scenes/mixed';
+import { withMatteMetal, withOslTiles } from '../src/scenes/mixed';
 import { CpuRenderer } from '../src/engine/cpu/pool';
 import { GpuRenderer, requestDevice } from '../src/engine/gpu/renderer';
 import { accumToRgba } from '../src/engine/output';
 import { compareImages, type ParityReport } from './parity';
+import { oslCodegenCheck } from './osl';
 import type { Scene } from '../src/engine/scene';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -29,6 +30,8 @@ function readScene(): Scene {
   if (params.get('tmin') === '-inf') s.render.tMin = -Infinity;
   // ?shader=matte_metal : les surfaces mates deviennent un mélange diffus + reflet (plusieurs lobes).
   if (params.get('shader') === 'matte_metal') return withMatteMetal(s);
+  // ?shader=osl : un motif OSL qui lit P et I, exécuté en WGSL généré sur le GPU.
+  if (params.get('shader') === 'osl') return withOslTiles(s);
   return s;
 }
 
@@ -132,7 +135,7 @@ buttons[0].onclick = () => guard(() => renderGpu(readScene()));
 buttons[1].onclick = () => guard(() => renderCpu(readScene()));
 buttons[2].onclick = () => guard(() => parity(readScene()));
 
-// Mode automatique pour la CI : ?auto=parity
+// Mode automatique pour la CI : ?auto=parity (ou osl : le WGSL généré par le lecteur OSL, voir osl.ts)
 declare global {
   interface Window {
     __benchResult?: unknown;
@@ -142,6 +145,10 @@ const auto = params.get('auto');
 if (auto) {
   const run = async (): Promise<unknown> => {
     const scene = readScene();
+    if (auto === 'osl') {
+      const dev = await device();
+      return dev ? oslCodegenCheck(dev) : { error: 'no-webgpu' };
+    }
     if (auto === 'parity') {
       const rep = await parity(scene);
       return rep ? { ...rep, diffRgba: undefined } : { error: 'no-webgpu' };

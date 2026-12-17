@@ -5,6 +5,7 @@
  *   npm run test:gpu                       (paramètres par défaut)
  *   CHROME_PATH=/chemin/chrome npm run test:gpu
  *   PARITY_WIDTH=320 PARITY_SPP=16 npm run test:gpu
+ *   PARITY_ONLY=osl npm run test:gpu      (une seule passe)
  */
 import { createServer } from 'vite';
 import { chromium } from 'playwright-core';
@@ -40,16 +41,22 @@ const browser = await chromium.launch({
 let failed = false;
 
 // Le path tracing complet, puis les intégrateurs des premiers chapitres (un seul rayon, sans jitter).
-const runs = [
+const allRuns = [
   { label: 'path', query: '', spp },
   // Les surfaces mates deviennent un shader à deux lobes (70 % diffus, 30 % reflet) : le choix du lobe.
   { label: 'matte_metal', query: '&shader=matte_metal', spp },
+  // Un motif OSL qui lit P et I : le GPU exécute le WGSL généré par le lecteur OSL.
+  { label: 'osl', query: '&shader=osl', spp },
   { label: 'normals', query: '&integrator=normals&jitter=0' },
   { label: 'flat', query: '&integrator=flat&jitter=0' },
   { label: 'flat t<0', query: '&integrator=flat&jitter=0&tmin=-inf' },
   { label: 'gradient', query: '&integrator=gradient' },
   { label: 'random', query: '&integrator=random' },
 ];
+
+// PARITY_ONLY=osl,path : ne lancer que ces passes.
+const only = process.env.PARITY_ONLY?.split(',');
+const runs = only ? allRuns.filter((r) => only.includes(r.label)) : allRuns;
 
 for (const run of runs) try {
   const page = await browser.newPage();
@@ -76,6 +83,27 @@ for (const run of runs) try {
   console.error(e);
   failed = true;
 }
+// Le WGSL généré par le lecteur OSL, comparé lobe par lobe à l'interpréteur CPU (bench/osl.ts).
+if (!only || only.includes('osl-wgsl')) try {
+  const page = await browser.newPage();
+  page.on('pageerror', (e) => process.stdout.write(`[page error] ${e}\n`));
+  await page.goto(`http://127.0.0.1:${port}/bench.html?auto=osl`);
+  await page.waitForFunction(() => window.__benchResult !== undefined, null, { timeout: 5 * 60_000 });
+  const r = await page.evaluate(() => window.__benchResult);
+  if (r.error) throw new Error(r.error);
+  const ok = r.bad === 0;
+  console.log(`\nWGSL généré par le lecteur OSL — ${r.cases} impacts comparés à l'interpréteur CPU`);
+  console.log(`${ok ? '✓' : '✗'} lobes identiques (float32) : ${r.cases - r.bad}/${r.cases}, écart relatif max ${r.maxRel.toExponential(2)}`);
+  if (!ok) {
+    console.log(`  ${r.firstBad}`);
+    failed = true;
+  }
+  await page.close();
+} catch (e) {
+  console.error(e);
+  failed = true;
+}
+
 await browser.close();
 await server.close();
 process.exit(failed ? 1 : 0);

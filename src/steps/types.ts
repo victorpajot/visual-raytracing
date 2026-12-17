@@ -81,7 +81,7 @@ export interface BackstageOptions {
 export type EngineFeature = 'diffuse' | 'metal' | 'dielectric' | 'defocus' | 'positionableCamera';
 
 /** Schémas disponibles (composants de src/app/figures). */
-export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal' | 'sphereBasics' | 'rayT' | 'sphereHit' | 'normalBasics' | 'normalPaint' | 'closestHit' | 'aliasEdge' | 'sampleSquare' | 'convergence' | 'lobe' | 'randomWalk' | 'maxDepth' | 'acneBall' | 'lobeCosine' | 'gammaBar' | 'mirrorBounce' | 'reflectVector' | 'lobeMetal' | 'lobeChoice' | 'oslShaderCall' | 'oslColor' | 'oslNetwork' | 'oslRenderers' | 'oslMaterialX';
+export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal' | 'sphereBasics' | 'rayT' | 'sphereHit' | 'normalBasics' | 'normalPaint' | 'closestHit' | 'aliasEdge' | 'sampleSquare' | 'convergence' | 'lobe' | 'randomWalk' | 'maxDepth' | 'acneBall' | 'lobeCosine' | 'gammaBar' | 'mirrorBounce' | 'reflectVector' | 'lobeMetal' | 'lobeChoice' | 'oslShaderCall' | 'oslBsdf' | 'oslClosure' | 'oslNetwork' | 'oslRenderers' | 'oslMaterialX';
 
 export interface FormulaSection {
   /** La formule telle qu'affichée, en police mono. */

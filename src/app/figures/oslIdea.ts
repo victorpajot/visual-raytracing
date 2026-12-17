@@ -164,7 +164,7 @@ export const closureSteps: Record<Locale, Flow> = {
         label: 'à chaque point touché',
         nodes: [
           { title: '1. le shader', sub: 'tourne une fois : patterns, poids, {{turquoise:normale}} ; rend Ci', tone: 'or' },
-          { title: '2. la liste des lobes', sub: 'Ci aplati : les lobes du tableau, sans ceux de poids nul', tone: 'pale' },
+          { title: '2. la liste des lobes', sub: 'Ci aplati : oren_nayar_diffuse_bsdf, dielectric_bsdf, conductor_bsdf… sans ceux de poids nul', tone: 'pale' },
           { title: '3. le tirage', sub: 'un lobe au prorata des poids ; un poids nul n’est jamais tiré', tone: 'ciel' },
           { title: '4. la BSDF du lobe', sub: 'le code du moteur tire la direction du {{rouge:rayon}} suivant', tone: 'rouge' },
         ],
@@ -184,7 +184,7 @@ export const closureSteps: Record<Locale, Flow> = {
         label: 'at every hit point',
         nodes: [
           { title: '1. the shader', sub: 'runs once: patterns, weights, {{turquoise:normal}}; returns Ci', tone: 'or' },
-          { title: '2. the list of lobes', sub: 'Ci flattened: the lobes of the table, minus the zero-weight ones', tone: 'pale' },
+          { title: '2. the list of lobes', sub: 'Ci flattened: oren_nayar_diffuse_bsdf, dielectric_bsdf, conductor_bsdf… minus the zero-weight ones', tone: 'pale' },
           { title: '3. the draw', sub: 'one lobe in proportion to the weights; a zero weight is never drawn', tone: 'ciel' },
           { title: '4. the lobe’s BSDF', sub: 'the renderer’s code draws the direction of the next {{rouge:ray}}', tone: 'rouge' },
         ],

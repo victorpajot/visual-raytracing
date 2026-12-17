@@ -21,14 +21,16 @@
       physSub: 'standard_surface ou OpenPBR rend une somme : Ci = Σ poids × closure. Chaque couche du matériau est un lobe.',
       cols: ['couche', 'closure', 'poids'],
       rows: [
-        ['diffus', 'diffuse(N)', '(1 − metalness) × base_color'],
-        ['reflet vernis', 'microfacet(N, roughness)', 'specular × specular_color'],
-        ['métal', 'microfacet(N, roughness)', 'metalness × base_color'],
-        ['coat', 'microfacet(N_coat, coat_roughness)', 'coat'],
-        ['transmission', 'refraction(N, ior)', 'transmission'],
-        ['émission', 'emission()', 'emission_color'],
+        ['diffus', 'oren_nayar_diffuse_bsdf(N, base_color, diffuse_roughness)', '(1 − metalness) × base'],
+        ['subsurface', 'subsurface_bssrdf(N, subsurface_color, radius, anisotropy)', 'subsurface'],
+        ['reflet vernis', 'dielectric_bsdf(N, specular_color, roughness, ior)', 'specular'],
+        ['métal', 'conductor_bsdf(N, roughness, ior, extinction)', 'metalness'],
+        ['transmission', 'dielectric_bsdf(N, transmission_color, roughness, ior)', 'transmission'],
+        ['sheen', 'sheen_bsdf(N, sheen_color, sheen_roughness)', 'sheen'],
+        ['coat', 'dielectric_bsdf(coat_normal, coat_color, coat_roughness, coat_ior)', 'coat'],
+        ['émission', 'uniform_edf(emission_color)', 'emission'],
       ],
-      physNote: "Poids simplifiés. Les noms sont ceux des BSDF du moteur : OSL en standardise une partie (diffuse, microfacet, refraction, emission…), chaque moteur peut en ajouter. Un poids nul retire le lobe de la liste.",
+      physNote: "Les closures standard d'OSL depuis la version 1.12 (celles de MaterialX), arguments abrégés et poids simplifiés. Le métal tire sa couleur de base_color, convertie en ior et extinction ; le coat est posé sur le reste avec layer(). Un moteur peut fournir d'autres closures, et un poids nul retire le lobe de la liste.",
     },
     en: {
       pick: 'Material', lambert: 'Lambert', metal: 'Metal',
@@ -39,14 +41,16 @@
       physSub: 'standard_surface or OpenPBR returns a sum: Ci = Σ weight × closure. Each layer of the material is a lobe.',
       cols: ['layer', 'closure', 'weight'],
       rows: [
-        ['diffuse', 'diffuse(N)', '(1 − metalness) × base_color'],
-        ['specular', 'microfacet(N, roughness)', 'specular × specular_color'],
-        ['metal', 'microfacet(N, roughness)', 'metalness × base_color'],
-        ['coat', 'microfacet(N_coat, coat_roughness)', 'coat'],
-        ['transmission', 'refraction(N, ior)', 'transmission'],
-        ['emission', 'emission()', 'emission_color'],
+        ['diffuse', 'oren_nayar_diffuse_bsdf(N, base_color, diffuse_roughness)', '(1 − metalness) × base'],
+        ['subsurface', 'subsurface_bssrdf(N, subsurface_color, radius, anisotropy)', 'subsurface'],
+        ['specular', 'dielectric_bsdf(N, specular_color, roughness, ior)', 'specular'],
+        ['metal', 'conductor_bsdf(N, roughness, ior, extinction)', 'metalness'],
+        ['transmission', 'dielectric_bsdf(N, transmission_color, roughness, ior)', 'transmission'],
+        ['sheen', 'sheen_bsdf(N, sheen_color, sheen_roughness)', 'sheen'],
+        ['coat', 'dielectric_bsdf(coat_normal, coat_color, coat_roughness, coat_ior)', 'coat'],
+        ['emission', 'uniform_edf(emission_color)', 'emission'],
       ],
-      physNote: 'Simplified weights. The names are those of the renderer’s BSDFs: OSL standardises some of them (diffuse, microfacet, refraction, emission…), each renderer can add its own. A zero weight removes the lobe from the list.',
+      physNote: "OSL's standard closures since version 1.12 (the MaterialX ones), arguments shortened and weights simplified. The metal takes its colour from base_color, converted into ior and extinction; the coat is laid over the rest with layer(). A renderer may provide other closures, and a zero weight removes the lobe from the list.",
     },
   };
   const tx = $derived(typoDeep(L[locale]));
@@ -131,7 +135,7 @@
   .arrow::after { content: ''; position: absolute; right: -1px; top: -4px; border: 5px solid transparent; border-left: 7px solid var(--pale); border-right: none; }
   .phys { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); }
   .tbl { display: flex; flex-direction: column; margin: 4px 0; font-size: 0.82rem; }
-  .tr { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) minmax(0, 1fr); gap: 4px 10px; padding: 5px 0; border-top: 1px solid var(--border); align-items: baseline; }
+  .tr { display: grid; grid-template-columns: 7rem minmax(0, 2fr) minmax(0, 1fr); gap: 4px 10px; padding: 5px 0; border-top: 1px solid var(--border); align-items: baseline; }
   .tr.head { border-top: none; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--pale); }
   .tr code { font-size: 0.78rem; font-weight: 600; overflow-wrap: anywhere; }
   .legend { margin: 0; font-size: 0.82rem; color: var(--text-dim); }

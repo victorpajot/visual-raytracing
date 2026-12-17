@@ -73,7 +73,7 @@
   .node.turquoise { --c: var(--turquoise); }
   .node.pale { --c: var(--pale); }
   .t { font: 600 0.86rem/1.3 var(--font-mono); color: var(--text); }
-  .s { font-size: 0.8rem; line-height: 1.35; color: var(--sourd); }
+  .s { font-size: 0.8rem; line-height: 1.35; color: var(--sourd); overflow-wrap: anywhere; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); font-size: 0.85rem; color: var(--text); }
   .badge { margin: 0; align-self: flex-start; padding: 6px 12px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--or) 60%, transparent); color: var(--or); font-size: 0.88rem; }

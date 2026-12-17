@@ -3,8 +3,9 @@
   import { LOCALES } from '../steps/types';
   import { planEntries } from '../steps/plan';
   import { floatsText } from '../steps/floats';
-  import { route, navigate, routeUrl, HOME, OPERATIONS, FLOATS, OSL } from './router.svelte';
+  import { route, navigate, routeUrl, cameFrom, HOME, OPERATIONS, FLOATS, OSL } from './router.svelte';
   import { uiText } from './i18n.svelte';
+  import { backLabel as backLabelFor } from './back';
   import { tabsOf, TAB_KEYS, type Tab } from './tabs';
   import { lesson } from './ui.svelte';
   import { swipe } from './swipe';
@@ -13,20 +14,20 @@
   import Home from './Home.svelte';
   import Operations from './Operations.svelte';
   import Floats from './Floats.svelte';
-  import Osl from './Osl.svelte';
-  import { oslText } from '../steps/osl';
 
   const step = $derived(findStep(route.stepId));
   // Les pages hors parcours (opérations, flottants) : même en-tête qu'une leçon (menu Chapitre), sans menu Étape.
   const opsPage = $derived(route.stepId === OPERATIONS);
   const floatsPage = $derived(route.stepId === FLOATS);
-  const oslPage = $derived(route.stepId === OSL);
-  const extraPage = $derived(opsPage || floatsPage || oslPage);
+  const extraPage = $derived(opsPage || floatsPage);
+  // Une leçon bonus (OSL) n'est pas dans le parcours : index -1, ni précédente ni suivante.
   const index = $derived(step ? steps.indexOf(step) : -1);
   const t = (k: Parameters<typeof uiText>[1]) => uiText(route.locale, k);
   /** Le titre de la page hors parcours courante, dans le menu Chapitre. */
-  const pageLabel = $derived(floatsPage ? t('floats') : oslPage ? t('osl') : t('operations'));
+  const pageLabel = $derived(floatsPage ? t('floats') : t('operations'));
   let mainEl: HTMLElement;
+  /** Leçon bonus : « ← Retour » ramène à la leçon d'où l'on vient (sinon l'accueil), comme les pages hors parcours. */
+  const backLabel = $derived(backLabelFor(cameFrom.bonusFrom, route.locale));
 
   /** Change de leçon ; on arrive sur l'onglet demandé (le premier par défaut). */
   function goStep(stepId: string, tab: Tab = 'concept') {
@@ -64,6 +65,7 @@
     if (!step) return;
     const k = tabs.indexOf(lesson.tab) + d;
     if (k >= 0 && k < tabs.length) goTab(tabs[k]);
+    else if (index < 0) return;
     else if (d > 0 && index < steps.length - 1) goStep(steps[index + 1].id);
     else if (d < 0 && index > 0) {
       const prev = steps[index - 1];
@@ -84,9 +86,7 @@
         ? `${t('operationsTitle')} — ${t('appTitle')}`
         : floatsPage
           ? `${floatsText[route.locale].title} — ${t('appTitle')}`
-          : oslPage
-            ? `${oslText[route.locale].title} — ${t('appTitle')}`
-            : t('appTitle');
+          : t('appTitle');
   });
 </script>
 
@@ -137,14 +137,20 @@
   <main bind:this={mainEl}>
     {#if step}
       {#key step.id}
-        <StepView {step} locale={route.locale} onNextStep={index < steps.length - 1 ? () => goStep(steps[index + 1].id) : undefined} onPrevStep={index > 0 ? () => goStep(steps[index - 1].id) : undefined} onTab={goTab} />
+        <StepView
+          {step}
+          locale={route.locale}
+          onNextStep={index >= 0 && index < steps.length - 1 ? () => goStep(steps[index + 1].id) : undefined}
+          onPrevStep={index > 0 ? () => goStep(steps[index - 1].id) : undefined}
+          onBack={step.bonus ? () => goStep(cameFrom.bonusFrom ?? HOME) : undefined}
+          backLabel={step.bonus ? backLabel : undefined}
+          onTab={goTab}
+        />
       {/key}
     {:else if opsPage}
       {#key route.locale}<Operations locale={route.locale} />{/key}
     {:else if floatsPage}
       {#key route.locale}<Floats locale={route.locale} />{/key}
-    {:else if oslPage}
-      {#key route.locale}<Osl locale={route.locale} />{/key}
     {:else}
       <Home locale={route.locale} />
     {/if}

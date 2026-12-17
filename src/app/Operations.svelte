@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { backLabel as backLabelFor } from './back';
   /**
    * La page des opérations : toutes celles du parcours (src/steps/operations.ts), par famille, chacune avec
    * ce qu'elle fait, sa règle, un exemple chiffré, le mot de production et les leçons qui l'emploient.
@@ -8,6 +9,7 @@
   import { typo, typoDeep } from './typo';
   import { operations, opAnchor, type Operation, type OpGroup } from '../steps/operations';
   import { planEntries, type PlanEntry } from '../steps/plan';
+  import { bonusLessons } from '../steps/registry';
   import { navigate, routeUrl, cameFrom, HOME } from './router.svelte';
   import { uiText, type UiKey } from './i18n.svelte';
   import Prose from './Prose.svelte';
@@ -27,6 +29,10 @@
       (e) => e.step && (e.step.texts[locale].formulaSection?.ops?.some((r) => r.op === op.id) || op.usedIn?.includes(e.step.id)),
     );
   }
+  /** Les leçons bonus qui citent l'opération (OSL), après celles du parcours. */
+  function usedByBonus(op: Operation) {
+    return bonusLessons.filter((s) => s.texts[locale].formulaSection?.ops?.some((r) => r.op === op.id));
+  }
   function open(ev: MouseEvent, e: PlanEntry) {
     if (!e.step) return;
     ev.preventDefault();
@@ -36,8 +42,7 @@
   // « ← Retour » : la page d'où l'on vient (la leçon, sur l'onglet qu'on y avait ; sinon l'accueil), dans une barre
   // collée en bas de l'écran, visible où qu'on soit dans la page (Victor, 2026-12-14), comme le panneau Réglages des leçons.
   const from = $derived(cameFrom.stepId ?? HOME);
-  const fromEntry = $derived(planEntries.find((e) => e.step?.id === from));
-  const backLabel = $derived(fromEntry?.step ? `${t('backTo')}${t('colon')} ${fromEntry.n}. ${fromEntry.step.texts[locale].title}` : t('home'));
+  const backLabel = $derived(backLabelFor(from, locale));
   function goBack(ev: MouseEvent) {
     ev.preventDefault();
     navigate({ stepId: from });
@@ -89,6 +94,9 @@
               <dd class="used">
                 {#each usedBy(op) as e (e.order)}
                   <a href={routeUrl(locale, e.step!.id)} onclick={(ev) => open(ev, e)}>{e.n}. {e.step!.texts[locale].title}</a>
+                {/each}
+                {#each usedByBonus(op) as b (b.id)}
+                  <a href={routeUrl(locale, b.id)} onclick={(ev) => { ev.preventDefault(); navigate({ stepId: b.id }); }}>◐ {b.texts[locale].title}</a>
                 {/each}
               </dd>
             </div>

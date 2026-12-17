@@ -15,6 +15,7 @@
   import { lesson } from './ui.svelte';
   import RenderView from './RenderView.svelte';
   import SettingsDrawer from './SettingsDrawer.svelte';
+  import { visibleParams } from './Controls.svelte';
   import CodeView from './CodeView.svelte';
   import Prose from './Prose.svelte';
   import PixelGrid from './figures/PixelGrid.svelte';
@@ -42,6 +43,12 @@
   import MirrorVsMatteFigure from './figures/MirrorVsMatteFigure.svelte';
   import MirrorFigure from './figures/MirrorFigure.svelte';
   import MetalCase from './figures/MetalCase.svelte';
+  import OslShadersFigure from './figures/OslShadersFigure.svelte';
+  import OslChainFigure from './figures/OslChainFigure.svelte';
+  import LobeChoiceFigure from './figures/LobeChoiceFigure.svelte';
+  import OslEditorFigure from './figures/OslEditorFigure.svelte';
+  import OslCase from './figures/OslCase.svelte';
+  import OslNotes from './figures/OslNotes.svelte';
   // Three.js chargé à la demande : la page s'affiche sans attendre la vue 3D.
   const backstage3d = import('./backstage/Backstage3D.svelte');
   import InspectorPanel from './backstage/InspectorPanel.svelte';
@@ -56,13 +63,15 @@
     locale,
     onNextStep,
     onPrevStep,
+    onBack,
+    backLabel,
     onTab,
-  }: { step: StepModule; locale: Locale; onNextStep?: () => void; onPrevStep?: () => void; onTab: (tab: Tab) => void } = $props();
+  }: { step: StepModule; locale: Locale; onNextStep?: () => void; onPrevStep?: () => void; onBack?: () => void; backLabel?: string; onTab: (tab: Tab) => void } = $props();
   const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
   // Les textes de la leçon passent par Prose (qui applique la typo française sans toucher au `code`) ;
   // les titres et libellés rendus en texte nu la reçoivent ici.
   const tx = $derived(typoDeep(step.texts[locale]));
-  const bookUrl = $derived(bookVolumeUrl(step.book.volume) + (step.book.anchor ? '#' + step.book.anchor : ''));
+  const bookUrl = $derived(step.book ? bookVolumeUrl(step.book.volume) + (step.book.anchor ? '#' + step.book.anchor : '') : '');
 
   // Valeurs initiales seulement : la vue est recréée à chaque changement d'étape ({#key} dans App).
   // svelte-ignore state_referenced_locally
@@ -157,7 +166,7 @@
 {/snippet}
 
 {#snippet figure(fig: Figure)}
-  {#if fig === 'pixelGrid'}<PixelGrid {locale} />{:else if fig === 'rayThroughPixel'}<RayThroughPixel {locale} />{:else if fig === 'focal'}<FocalFigure {locale} />{:else if fig === 'sphereBasics'}<SphereBasicsFigure {locale} />{:else if fig === 'rayT'}<RayTFigure {locale} />{:else if fig === 'sphereHit'}<SphereHitFigure {locale} />{:else if fig === 'normalBasics'}<NormalBasicsFigure {locale} />{:else if fig === 'normalPaint'}<NormalPaintFigure {locale} />{:else if fig === 'closestHit'}<ClosestHitFigure {locale} />{:else if fig === 'aliasEdge'}<AliasEdgeFigure {locale} />{:else if fig === 'sampleSquare'}<SampleSquareFigure {locale} />{:else if fig === 'convergence'}<ConvergenceFigure {locale} />{:else if fig === 'lobe'}<LobeFigure {locale} />{:else if fig === 'randomWalk'}<WalkFigure {locale} mode="walk" />{:else if fig === 'maxDepth'}<WalkFigure {locale} mode="depth" />{:else if fig === 'acneBall'}<AcneFigure {locale} />{:else if fig === 'lobeCosine'}<LobeFigure {locale} material="lambert" />{:else if fig === 'gammaBar'}<GammaBarFigure {locale} />{:else if fig === 'mirrorBounce'}<MirrorVsMatteFigure {locale} />{:else if fig === 'reflectVector'}<MirrorFigure {locale} />{:else if fig === 'lobeMetal'}<LobeFigure {locale} material="metal" />{/if}
+  {#if fig === 'pixelGrid'}<PixelGrid {locale} />{:else if fig === 'rayThroughPixel'}<RayThroughPixel {locale} />{:else if fig === 'focal'}<FocalFigure {locale} />{:else if fig === 'sphereBasics'}<SphereBasicsFigure {locale} />{:else if fig === 'rayT'}<RayTFigure {locale} />{:else if fig === 'sphereHit'}<SphereHitFigure {locale} />{:else if fig === 'normalBasics'}<NormalBasicsFigure {locale} />{:else if fig === 'normalPaint'}<NormalPaintFigure {locale} />{:else if fig === 'closestHit'}<ClosestHitFigure {locale} />{:else if fig === 'aliasEdge'}<AliasEdgeFigure {locale} />{:else if fig === 'sampleSquare'}<SampleSquareFigure {locale} />{:else if fig === 'convergence'}<ConvergenceFigure {locale} />{:else if fig === 'lobe'}<LobeFigure {locale} />{:else if fig === 'randomWalk'}<WalkFigure {locale} mode="walk" />{:else if fig === 'maxDepth'}<WalkFigure {locale} mode="depth" />{:else if fig === 'acneBall'}<AcneFigure {locale} />{:else if fig === 'lobeCosine'}<LobeFigure {locale} material="lambert" />{:else if fig === 'gammaBar'}<GammaBarFigure {locale} />{:else if fig === 'mirrorBounce'}<MirrorVsMatteFigure {locale} />{:else if fig === 'reflectVector'}<MirrorFigure {locale} />{:else if fig === 'lobeMetal'}<LobeFigure {locale} material="metal" />{:else if fig === 'oslShaders'}<OslShadersFigure {locale} />{:else if fig === 'oslChain'}<OslChainFigure {locale} />{:else if fig === 'lobeChoice'}<LobeChoiceFigure {locale} />{/if}
 {/snippet}
 
 {#snippet fold(key: string, label: string)}
@@ -177,7 +186,7 @@
         {#if isOpen(`case${n}`)}
         {#if c.text}<Prose text={c.text} />{/if}
         {#if c.formula}<pre class="case-formula">{c.formula}</pre>{/if}
-        {#if c.worked === 'rayPixel00'}<RayPixel00 {locale} {values} />{:else if c.worked === 'background'}<RayPixel00 {locale} {values} only="color" />{:else if c.worked === 'sphereHit'}<SphereHit {locale} {values} />{:else if c.worked === 'normalAt'}<NormalCase {locale} {values} part="normal" />{:else if c.worked === 'normalPaint'}<NormalCase {locale} {values} part="paint" />{:else if c.worked === 'closest'}<NormalCase {locale} {values} part="closest" />{:else if c.worked === 'samples'}<AntialiasCase {locale} {values} part="samples" />{:else if c.worked === 'mean'}<AntialiasCase {locale} {values} part="mean" />{:else if c.worked === 'bounce'}<DiffuseCase {locale} {values} part="bounce" />{:else if c.worked === 'walk'}<DiffuseCase {locale} {values} part="walk" />{:else if c.worked === 'acne'}<LambertCase {locale} bind:values part="acne" />{:else if c.worked === 'cosine'}<LambertCase {locale} bind:values part="cosine" />{:else if c.worked === 'gamma'}<LambertCase {locale} bind:values part="gamma" />{:else if c.worked === 'mirror'}<MetalCase {locale} bind:values part="mirror" />{:else if c.worked === 'fuzz'}<MetalCase {locale} bind:values part="fuzz" />{/if}
+        {#if c.worked === 'rayPixel00'}<RayPixel00 {locale} {values} />{:else if c.worked === 'background'}<RayPixel00 {locale} {values} only="color" />{:else if c.worked === 'sphereHit'}<SphereHit {locale} {values} />{:else if c.worked === 'normalAt'}<NormalCase {locale} {values} part="normal" />{:else if c.worked === 'normalPaint'}<NormalCase {locale} {values} part="paint" />{:else if c.worked === 'closest'}<NormalCase {locale} {values} part="closest" />{:else if c.worked === 'samples'}<AntialiasCase {locale} {values} part="samples" />{:else if c.worked === 'mean'}<AntialiasCase {locale} {values} part="mean" />{:else if c.worked === 'bounce'}<DiffuseCase {locale} {values} part="bounce" />{:else if c.worked === 'walk'}<DiffuseCase {locale} {values} part="walk" />{:else if c.worked === 'acne'}<LambertCase {locale} bind:values part="acne" />{:else if c.worked === 'cosine'}<LambertCase {locale} bind:values part="cosine" />{:else if c.worked === 'gamma'}<LambertCase {locale} bind:values part="gamma" />{:else if c.worked === 'mirror'}<MetalCase {locale} bind:values part="mirror" />{:else if c.worked === 'fuzz'}<MetalCase {locale} bind:values part="fuzz" />{:else if c.worked === 'oslMix'}<OslCase {locale} bind:values part="mix" />{:else if c.worked === 'oslGlass'}<OslCase {locale} bind:values part="glass" />{:else if c.worked === 'oslTiles'}<OslCase {locale} bind:values part="tiles" />{/if}
         {#if step.cases?.[n]}
           {#if activeCase === n}
             <p class="case-on">✓ {t('caseShown')}</p>
@@ -306,9 +315,17 @@
       </section>
     {/if}
 
-    <div class="intro render-intro">{#if caseLabel}<p class="case-note">{caseLabel}</p>{/if}{#if tx.render}<div class="prose"><Prose text={tx.render} /></div>{/if}</div>
-    <div class="intro backstage-intro">{#if tx.backstage}<div class="prose"><Prose text={tx.backstage} /></div>{/if}</div>
+    <div class="intro render-intro">
+      {#if caseLabel}<p class="case-note">{caseLabel}</p>{/if}{#if tx.render}<div class="prose"><Prose text={tx.render} /></div>{/if}
+      <!-- Une leçon peut remplacer le rendu par un schéma qui rend lui-même son image (l'éditeur OSL). -->
+      {#if step.renderFigure === 'oslEditor' && tab === 'render'}<div class="render-fig"><OslEditorFigure {locale} /></div>{/if}
+    </div>
+    <div class="intro backstage-intro">
+      {#if tx.backstage}<div class="prose"><Prose text={tx.backstage} /></div>{/if}
+      {#if step.backstageFigure === 'oslNotes' && backstageOpened}<div class="render-fig"><OslNotes {locale} /></div>{/if}
+    </div>
 
+    {#if !step.renderFigure}
     <div class="render-box" style:aspect-ratio={aspect}>
       <RenderView
         {scene}
@@ -322,6 +339,7 @@
         }}
       />
     </div>
+    {/if}
     {#if picked && tab === 'render'}
       <div class="side">
         <div class="pixel-card">
@@ -394,6 +412,12 @@
           {/if}
         </div>
       {/if}
+      {#if onBack && backLabel}
+        <!-- Leçon bonus, hors parcours : pas de voisines, un retour vers la leçon d'où l'on vient. -->
+        <div class="row steps">
+          <button class="step-link left" onclick={onBack}>←&nbsp;{backLabel}</button>
+        </div>
+      {/if}
       {#if onPrevStep || onNextStep}
         <div class="row steps">
           {#if onPrevStep}
@@ -404,18 +428,22 @@
           {/if}
         </div>
       {/if}
+      {#if step.book}
       <p class="kicker">
         <a href={bookUrl} target="_blank" rel="noopener">{t('book')}{t('colon')} {#if step.book.chapterTo}{t('chapters')} {step.book.chapter} {t('and')} {step.book.chapterTo}{:else}{t('chapter')} {step.book.chapter}{/if}</a>
         (v{step.book.version})
       </p>
+      {/if}
     </nav>
   </div>
 
-  <SettingsDrawer {step} {locale} {tab} bind:values />
+  <!-- Pas de panneau Réglages sur un onglet qui n'a aucun réglage (leçon OSL : ils ne servent qu'aux cas pratiques). -->
+  {#if visibleParams(step, tab).length}<SettingsDrawer {step} {locale} {tab} bind:values />{/if}
 </article>
 
 <style>
   .step { width: 100%; max-width: 1080px; margin: 0 auto; padding: 24px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+  .render-fig { margin-top: 18px; }
   .kicker { margin: 0; color: var(--text-dim); font-size: 0.85rem; letter-spacing: 0.02em; text-align: center; }
 
 

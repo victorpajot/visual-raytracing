@@ -38,3 +38,12 @@ export const diffuseVisit = { done: false };
 export const lambertVisit = { done: false };
 /** Étape 8 : un pixel de la sphère de métal doré dont le sample 0 rebondit encore après le métal. */
 export const metalVisit = { done: false };
+/**
+ * Leçon bonus OSL : chaque cas suit sa propre sphère (verre, mat + métal, carreaux), donc son propre pixel,
+ * choisi à la première visite (done) et ramené au même endroit quand la largeur change (width).
+ */
+export const oslPicks = $state({
+  mix: { i: 0, j: 0, done: false, width: 0 },
+  glass: { i: 0, j: 0, done: false, width: 0 },
+  tiles: { i: 0, j: 0, done: false, width: 0 },
+});

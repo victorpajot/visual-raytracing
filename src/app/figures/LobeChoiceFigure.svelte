@@ -90,7 +90,7 @@
 <style>
   .lobes { margin: 0; }
   .pair { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; align-items: start; }
-  .data { display: flex; flex-direction: column; gap: 10px; }
+  .data { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .formula { display: block; padding: 10px 12px; background: var(--surface-2); border-radius: 6px; font: 600 0.82rem/1.5 var(--font-mono); }
   .formula span { white-space: nowrap; }
   .slider { display: grid; grid-template-columns: auto 1fr 3.5em; gap: 10px; align-items: center; font-size: 0.88rem; color: var(--sourd); }
@@ -104,7 +104,8 @@
   .mean { margin: 0; color: var(--sourd); font-size: 0.88rem; }
   .mean strong { color: var(--text); font-family: var(--font-mono); }
   @media (max-width: 800px) {
-    .pair { grid-template-columns: 1fr; }
+    .pair { grid-template-columns: minmax(0, 1fr); }
     th, td { padding: 5px 4px; }
+    td { word-break: break-word; }
   }
 </style>

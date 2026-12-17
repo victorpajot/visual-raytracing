@@ -23,7 +23,7 @@ describe('leçon bonus OSL', () => {
     for (const l of LOCALES) {
       const tx = step.texts[l];
       expect(tx.ideas).toHaveLength(6);
-      expect(tx.ideas!.join(' ').replace(/3Delight/g, ''), l).not.toMatch(/\d/);
+      expect(tx.ideas!.join(' ').replace(/3Delight/g, '').replace(/\{\{lecon:[^}]*\}\}/g, ''), l).not.toMatch(/\d/);
       expect(tx.cases).toHaveLength(3);
       for (const p of step.params) expect(tx.params[p.id], `${l}.${p.id}`).toBeTruthy();
     }

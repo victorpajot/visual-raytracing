@@ -17,12 +17,36 @@
       lessons: 'Dans les leçons : un matériau', lessonsSub: 'la couleur et la BSDF rangées ensemble',
       osl: 'En OSL : une closure', oslSub: 'le shader calcule le poids, la BSDF reste dans le moteur',
       weight: 'le poids : la couleur (albedo)', code: 'la BSDF : le code du moteur',
+      physTitle: 'Un shader physique : une liste de lobes',
+      physSub: 'standard_surface ou OpenPBR rend une somme : Ci = Σ poids × closure. Chaque couche du matériau est un lobe.',
+      cols: ['couche', 'closure', 'poids'],
+      rows: [
+        ['diffus', 'diffuse(N)', '(1 − metalness) × base_color'],
+        ['reflet vernis', 'microfacet(N, roughness)', 'specular × specular_color'],
+        ['métal', 'microfacet(N, roughness)', 'metalness × base_color'],
+        ['coat', 'microfacet(N_coat, coat_roughness)', 'coat'],
+        ['transmission', 'refraction(N, ior)', 'transmission'],
+        ['émission', 'emission()', 'emission_color'],
+      ],
+      physNote: "Poids simplifiés. Les noms sont ceux des BSDF du moteur : OSL en standardise une partie (diffuse, microfacet, refraction, emission…), chaque moteur peut en ajouter. Un poids nul retire le lobe de la liste.",
     },
     en: {
       pick: 'Material', lambert: 'Lambert', metal: 'Metal',
       lessons: 'In the lessons: a material', lessonsSub: 'the colour and the BSDF stored together',
       osl: 'In OSL: a closure', oslSub: 'the shader computes the weight, the BSDF stays in the renderer',
       weight: 'the weight: the colour (albedo)', code: 'the BSDF: the renderer’s code',
+      physTitle: 'A physical shader: a list of lobes',
+      physSub: 'standard_surface or OpenPBR returns a sum: Ci = Σ weight × closure. Each layer of the material is a lobe.',
+      cols: ['layer', 'closure', 'weight'],
+      rows: [
+        ['diffuse', 'diffuse(N)', '(1 − metalness) × base_color'],
+        ['specular', 'microfacet(N, roughness)', 'specular × specular_color'],
+        ['metal', 'microfacet(N, roughness)', 'metalness × base_color'],
+        ['coat', 'microfacet(N_coat, coat_roughness)', 'coat'],
+        ['transmission', 'refraction(N, ior)', 'transmission'],
+        ['emission', 'emission()', 'emission_color'],
+      ],
+      physNote: 'Simplified weights. The names are those of the renderer’s BSDFs: OSL standardises some of them (diffuse, microfacet, refraction, emission…), each renderer can add its own. A zero weight removes the lobe from the list.',
     },
   };
   const tx = $derived(typoDeep(L[locale]));
@@ -33,7 +57,8 @@
       lessons: [
         [['grey = ("matte", ', ''], ['albedo', 'w'], [')', '']],
         [['# scatter', '']],
-        [['return ', ''], ['albedo', 'w'], [', ', ''], ['random_on_cosine(normal)', 'b']],
+        [['return ', ''], ['albedo', 'w'], [', ', ''], ['random_on_cosine(', 'b']],
+        [['    ', ''], ['normal)', 'b']],
       ],
       osl: [[['Ci = ', ''], ['albedo', 'w'], [' * ', ''], ['diffuse(N)', 'b'], [';', '']]],
     },
@@ -74,6 +99,18 @@
   </div>
   <p class="legend"><span class="w">■</span> {tx.weight} &nbsp; <span class="b">■</span> {tx.code}</p>
 
+  <div class="phys">
+    <span class="t">{tx.physTitle}</span>
+    <span class="s">{tx.physSub}</span>
+    <div class="tbl" role="table">
+      <div class="tr head" role="row">{#each tx.cols as c (c)}<span role="columnheader">{c}</span>{/each}</div>
+      {#each tx.rows as r (r[0])}
+        <div class="tr" role="row"><span role="cell">{r[0]}</span><span role="cell"><code class="b">{r[1]}</code></span><span role="cell"><code class="w">{r[2]}</code></span></div>
+      {/each}
+    </div>
+    <span class="s">{tx.physNote}</span>
+  </div>
+
   <FlowFigure flow={closureSteps[locale]} />
 </figure>
 
@@ -92,9 +129,16 @@
   .b { color: var(--ciel); font-weight: 700; }
   .arrow { align-self: center; width: 22px; height: 2px; background: var(--pale); position: relative; }
   .arrow::after { content: ''; position: absolute; right: -1px; top: -4px; border: 5px solid transparent; border-left: 7px solid var(--pale); border-right: none; }
+  .phys { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); }
+  .tbl { display: flex; flex-direction: column; margin: 4px 0; font-size: 0.82rem; }
+  .tr { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) minmax(0, 1fr); gap: 4px 10px; padding: 5px 0; border-top: 1px solid var(--border); align-items: baseline; }
+  .tr.head { border-top: none; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--pale); }
+  .tr code { font-size: 0.78rem; font-weight: 600; overflow-wrap: anywhere; }
   .legend { margin: 0; font-size: 0.82rem; color: var(--text-dim); }
   @media (max-width: 800px) { .seg button { min-height: 44px; } }
   @media (max-width: 600px) {
+    .tr { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .tr.head { display: none; }
     .pair { grid-template-columns: minmax(0, 1fr); }
     .arrow { width: 2px; height: 16px; margin-left: 24px; align-self: flex-start; }
     .arrow::after { right: auto; left: -4px; top: auto; bottom: -1px; border: 5px solid transparent; border-top: 7px solid var(--pale); border-bottom: none; }

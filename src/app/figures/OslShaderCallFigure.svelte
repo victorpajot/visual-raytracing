@@ -11,12 +11,12 @@
   let { locale }: { locale: Locale } = $props();
   const L = {
     fr: {
-      eye: 'œil', shader: 'shader', ins: ['P  position', 'N  normale', 'u, v  UV', 'I  direction du rayon'], out: '→ la surface en ce point',
-      caption: "Le {{rouge:rayon}} touche la sphère en {{rose:P}} ; le moteur passe au shader ce qu'il sait de ce point.",
+      eye: 'œil', shader: 'shader', inLabel: 'reçoit du moteur', ins: ['P  position', 'N  normale', 'u, v  UV', 'I  direction du rayon'], outLabel: 'rend au moteur', out: ['Ci  la surface en ce point'],
+      caption: "Le {{rouge:rayon}} touche la sphère en {{rose:P}} : le moteur appelle le shader avec ce qu'il sait de ce point, et le shader lui rend Ci.",
     },
     en: {
-      eye: 'eye', shader: 'shader', ins: ['P  position', 'N  normal', 'u, v  UV', 'I  ray direction'], out: '→ the surface at this point',
-      caption: 'The {{rouge:ray}} hits the sphere at {{rose:P}}; the renderer hands the shader what it knows about that point.',
+      eye: 'eye', shader: 'shader', inLabel: 'receives from the renderer', ins: ['P  position', 'N  normal', 'u, v  UV', 'I  ray direction'], outLabel: 'returns to the renderer', out: ['Ci  the surface at this point'],
+      caption: 'The {{rouge:ray}} hits the sphere at {{rose:P}}: the renderer calls the shader with what it knows about that point, and the shader returns Ci.',
     },
   };
   const tx = $derived(typoDeep(L[locale]));
@@ -33,7 +33,6 @@
     <defs>
       <marker id="call-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--turquoise)" /></marker>
       <marker id="call-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--rouge)" /></marker>
-      <marker id="call-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--pale)" /></marker>
     </defs>
     <circle class="sphere" cx={C.x} cy={C.y} r={C.r} />
     <circle class="eye" cx={E.x} cy={E.y} r="7" />
@@ -43,12 +42,13 @@
     <text class="lbl turquoise" x={N.x - 6} y={N.y - 8} text-anchor="end">N</text>
     <circle class="p" cx={P.x} cy={P.y} r="6" />
     <text class="lbl rose" x={P.x + 12} y={P.y - 4}>P</text>
-    <path class="link" d="M{P.x + 8} {P.y + 2} C 300 60, 330 50, 352 50" marker-end="url(#call-p)" />
   </svg>
   <div class="box">
     <p class="title">{tx.shader}</p>
+    <p class="sec">{tx.inLabel}</p>
     <ul>{#each tx.ins as l, k (k)}<li><code>{l.split('  ')[0]}</code> {l.split('  ')[1]}</li>{/each}</ul>
-    <p class="out">{tx.out}</p>
+    <p class="sec">{tx.outLabel}</p>
+    <ul class="out">{#each tx.out as l, k (k)}<li><code>{l.split('  ')[0]}</code> {l.split('  ')[1]}</li>{/each}</ul>
   </div>
   </div>
   <figcaption><Prose text={tx.caption} inline /></figcaption>
@@ -62,15 +62,15 @@
   .ray { stroke: var(--rouge); stroke-width: 2.5; }
   .nrm { stroke: var(--turquoise); stroke-width: 2.5; }
   .p { fill: var(--rose); }
-  .link { fill: none; stroke: var(--pale); stroke-width: 1.5; stroke-dasharray: 5 4; }
   .pair { display: flex; align-items: center; gap: 4px; }
   .pair svg { flex: 1 1 56%; min-width: 0; }
   .box { flex: 1 1 44%; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); border: 1px solid color-mix(in srgb, var(--or) 60%, transparent); }
   .box p { margin: 0; }
   .title { font: 700 1rem var(--font-mono); color: var(--or); }
-  ul { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.88rem; color: var(--sourd); }
+  ul { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.88rem; color: var(--sourd); }
   ul code { font: 600 0.85rem var(--font-mono); color: var(--text); margin-right: 6px; }
-  .out { font-size: 0.85rem; color: var(--sourd); }
+  .sec { margin-top: 8px !important; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--pale); }
+  ul.out code { color: var(--rouge-texte); }
   .lbl { font: 700 16px var(--font-display); }
   .or { fill: var(--or); }
   .rose { fill: var(--rose); }

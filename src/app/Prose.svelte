@@ -4,6 +4,7 @@
    * liens au format [texte](https://…), **gras**, et les jetons de couleur {{or:œil}}, {{ciel:capteur}},
    * {{rouge:rayon}}, {{violet:centre}}, {{vert:rayon}}, {{orange:oc}}, {{rose:P}}, {{turquoise:n}}, {{lime:t}} (le code couleur des concepts,
    * le même que dans les schémas), aussi dans le gras.
+   * {{lecon:id:texte}} : un lien vers une leçon (id d'étape), dans l'app.
    * {{livre:…}} (ou {{note:…}}, même rendu) : une note sur le livre, cachée derrière un astérisque cliquable pour alléger la lecture (Victor, PR 56).
    * {{terme:…}} : le mot que la leçon nomme (l'acné, Lambert…), surligné — les couleurs sont prises par les
    * variables, donc un terme se marque autrement (Victor, 2026-12-15).
@@ -21,8 +22,9 @@
     | { kind: 'note'; id: number; text: string }
     | { kind: 'term'; text: string }
     | { kind: 'page'; text: string }
+    | { kind: 'lesson'; text: string; id: string }
     | { kind: 'link'; text: string; href: string };
-  const INLINE = /`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|\*\*([^*]+)\*\*|\{\{(or|ciel|rouge|violet|vert|orange|rose|turquoise|lime):([^}]+)\}\}|\{\{(?:livre|note):([^}]+)\}\}|\{\{terme:([^}]+)\}\}|\{\{flottants:([^}]+)\}\}/g;
+  const INLINE = /`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|\*\*([^*]+)\*\*|\{\{(or|ciel|rouge|violet|vert|orange|rose|turquoise|lime):([^}]+)\}\}|\{\{(?:livre|note):([^}]+)\}\}|\{\{terme:([^}]+)\}\}|\{\{flottants:([^}]+)\}\}|\{\{lecon:([a-z0-9-]+):([^}]+)\}\}/g;
 
   // Notes dépliées (par numéro d'apparition dans le texte) ; tout est replié au départ.
   let openNotes = $state<Record<number, boolean>>({});
@@ -46,7 +48,9 @@
                   ? { kind: 'term', text: typo(m[8]) }
                   : m[9] !== undefined
                     ? { kind: 'page', text: typo(m[9]) }
-                    : { kind: 'link', text: typo(m[2]), href: m[3] },
+                    : m[10] !== undefined
+                      ? { kind: 'lesson', id: m[10], text: typo(m[11]) }
+                      : { kind: 'link', text: typo(m[2]), href: m[3] },
       );
       last = m.index + m[0].length;
     }
@@ -60,7 +64,7 @@
 </script>
 
 {#snippet run(parts: Part[])}
-  {#each parts as part, k (k)}{#if part.kind === 'code'}<code>{part.text}</code>{:else if part.kind === 'strong'}<strong>{@render run(part.parts)}</strong>{:else if part.kind === 'color'}<span class="k {part.color}">{part.text}</span>{:else if part.kind === 'note'}<span class="note"><span class="note-mark" role="button" tabindex="0" aria-label="Note" aria-expanded={!!openNotes[part.id]} onclick={() => (openNotes[part.id] = !openNotes[part.id])} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNotes[part.id] = !openNotes[part.id]; } }}>*</span>{#if openNotes[part.id]}<span class="note-text">{part.text}</span>{/if}</span>{:else if part.kind === 'term'}<span class="term">{part.text}</span>{:else if part.kind === 'page'}<a class="page" href={routeUrl(route.locale, FLOATS)} onclick={(e) => { e.preventDefault(); navigate({ stepId: FLOATS }); }}>{part.text}</a>{:else if part.kind === 'link'}<a href={part.href} target="_blank" rel="noopener">{part.text}</a>{:else}{part.text}{/if}{/each}
+  {#each parts as part, k (k)}{#if part.kind === 'code'}<code>{part.text}</code>{:else if part.kind === 'strong'}<strong>{@render run(part.parts)}</strong>{:else if part.kind === 'color'}<span class="k {part.color}">{part.text}</span>{:else if part.kind === 'note'}<span class="note"><span class="note-mark" role="button" tabindex="0" aria-label="Note" aria-expanded={!!openNotes[part.id]} onclick={() => (openNotes[part.id] = !openNotes[part.id])} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNotes[part.id] = !openNotes[part.id]; } }}>*</span>{#if openNotes[part.id]}<span class="note-text">{part.text}</span>{/if}</span>{:else if part.kind === 'term'}<span class="term">{part.text}</span>{:else if part.kind === 'page'}<a class="page" href={routeUrl(route.locale, FLOATS)} onclick={(e) => { e.preventDefault(); navigate({ stepId: FLOATS }); }}>{part.text}</a>{:else if part.kind === 'lesson'}<a class="page" href={routeUrl(route.locale, part.id)} onclick={(e) => { e.preventDefault(); navigate({ stepId: part.id }); }}>{part.text}</a>{:else if part.kind === 'link'}<a href={part.href} target="_blank" rel="noopener">{part.text}</a>{:else}{part.text}{/if}{/each}
 {/snippet}
 
 {#each paragraphs as parts, n (n)}

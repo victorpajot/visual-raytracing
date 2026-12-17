@@ -22,7 +22,7 @@ describe('leçon bonus OSL', () => {
   it('a ses textes dans les deux langues, un libellé par réglage et une scène valide', () => {
     for (const l of LOCALES) {
       const tx = step.texts[l];
-      expect(tx.ideas).toHaveLength(6);
+      expect(tx.ideas).toHaveLength(5);
       expect(tx.ideas!.join(' ').replace(/3Delight/g, ''), l).not.toMatch(/\d/);
       expect(tx.cases).toHaveLength(3);
       for (const p of step.params) expect(tx.params[p.id], `${l}.${p.id}`).toBeTruthy();

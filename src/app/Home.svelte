@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Locale } from '../steps/types';
   import { typo, typoDeep } from './typo';
-  import { planEntries, type PlanEntry } from '../steps/plan';
+  import { planByVolume, planEntries, type PlanEntry } from '../steps/plan';
   import { navigate, routeUrl, OPERATIONS, FLOATS, OSL } from './router.svelte';
   import { uiText } from './i18n.svelte';
   import { floatsText } from '../steps/floats';
@@ -13,18 +13,18 @@
 
   const REPO_URL = 'https://github.com/victorpajot/visual-raytracing';
   // La citation du livre dans la forme que ses auteurs demandent (chapitre « Citing This Book ») :
-  // titre de la série, titre du tome, auteurs, version et date, les deux liens. Les données des trois
-  // tomes vivent dans src/steps/book.ts ; le parcours suit le tome 1 (Victor, 2026-12-15).
-  const CITATION = BOOKS[1];
-  const BOOK_URL = CITATION.url;
+  // titre de la série, titre du tome, auteurs, version et date, les deux liens. Une ligne par tome que suit
+  // le parcours ; leurs données vivent dans src/steps/book.ts (Victor, 2026-12-15).
+  const CITATIONS = planByVolume.map((g) => BOOKS[g.volume]);
+  const BOOK_URL = BOOKS[1].url;
 
   const text = {
     fr: {
       kicker: 'Ray Tracing in One Weekend, en images',
       title: 'Le ray tracing, rayon par rayon',
       lead: [
-        "Le livre <em>Ray Tracing in One Weekend</em> (Peter Shirley, Trevor David Black, Steve Hollasch) construit un raytracer complet en un week-end : de la première image jusqu'à une scène de sphères en matière diffuse, en métal et en verre.",
-        "Cette app suit le livre étape par étape, avec un vrai raytracer qui tourne dans ton navigateur, sur ordinateur comme sur téléphone. Elle s'adresse aux graphistes : tu règles des samples, des AOV et des IOR tous les jours, voici ce qu'il y a derrière.",
+        "Le livre <em>Ray Tracing in One Weekend</em> (Peter Shirley, Trevor David Black, Steve Hollasch) construit un raytracer complet en un week-end : de la première image jusqu'à une scène de sphères en matière diffuse, en métal et en verre. Le deuxième tome, <em>The Next Week</em>, y ajoute le mouvement, les textures, les lampes et les volumes.",
+        "Cette app suit les livres étape par étape, avec un vrai raytracer qui tourne dans ton navigateur, sur ordinateur comme sur téléphone. Elle s'adresse aux graphistes : tu règles des samples, des AOV et des IOR tous les jours, voici ce qu'il y a derrière.",
       ],
       start: 'Commencer : étape 1',
       readBook: 'Lire le livre (en anglais)',
@@ -38,7 +38,9 @@
         ['Coulisses', 'La scène vue de l’extérieur : caméra, grille de pixels, rayons et rebonds.'],
       ],
       tocTitle: 'Sommaire',
-      tocLead: '12 étapes pour les 14 chapitres du tome 1. Les étapes grisées arrivent bientôt.',
+      tocLead: 'Une leçon par chapitre ou presque, dans l’ordre des livres.',
+      tocSoon: 'Les leçons grisées arrivent bientôt.',
+      volume: 'Tome',
       chapters: 'chap.',
       opsLead: 'Produit scalaire, fit range, mélange… toutes les opérations du parcours, en une page, avec un exemple chiffré et le mot employé en production. Chaque leçon y renvoie.',
       opsLink: 'Voir les opérations',
@@ -46,8 +48,8 @@
       floatsLink: 'Voir les flottants',
       oslLead: "Leçon bonus : ce qu'est un shader, pourquoi la production a adopté OSL, ce que sont les patterns et les closures, et la différence avec MaterialX.",
       oslLink: 'Ouvrir la leçon bonus',
-      citeTitle: 'Le livre',
-      citeLead: 'La source de ce parcours, citée dans la forme demandée par ses auteurs :',
+      citeTitle: 'Les livres',
+      citeLead: 'Les sources de ce parcours, citées dans la forme demandée par leurs auteurs :',
       citeDate: 'du',
       footer:
         "Projet open source, dans le domaine public (CC0) comme le livre. Code sur <a href=\"" +
@@ -58,8 +60,8 @@
       kicker: 'Ray Tracing in One Weekend, in pictures',
       title: 'Ray tracing, one ray at a time',
       lead: [
-        'The book <em>Ray Tracing in One Weekend</em> (Peter Shirley, Trevor David Black, Steve Hollasch) builds a complete ray tracer over a weekend: from the very first image to a scene of diffuse, metal and glass spheres.',
-        'This app follows the book step by step, with a real ray tracer running in your browser, on desktop and on phone. It is made for CG artists: you tweak samples, AOVs and IORs every day, here is what lies underneath.',
+        'The book <em>Ray Tracing in One Weekend</em> (Peter Shirley, Trevor David Black, Steve Hollasch) builds a complete ray tracer over a weekend: from the very first image to a scene of diffuse, metal and glass spheres. The second volume, <em>The Next Week</em>, adds motion, textures, lights and volumes.',
+        'This app follows the books step by step, with a real ray tracer running in your browser, on desktop and on phone. It is made for CG artists: you tweak samples, AOVs and IORs every day, here is what lies underneath.',
       ],
       start: 'Start: step 1',
       readBook: 'Read the book',
@@ -73,7 +75,9 @@
         ['Backstage', 'The scene seen from outside: camera, pixel grid, rays and bounces.'],
       ],
       tocTitle: 'Contents',
-      tocLead: '12 steps covering the 14 chapters of volume 1. Greyed-out steps are coming soon.',
+      tocLead: 'About one lesson per chapter, in the order of the books.',
+      tocSoon: 'Greyed-out lessons are coming soon.',
+      volume: 'Volume',
       chapters: 'ch.',
       opsLead: 'Dot product, fit range, mix… every operation of the course, on one page, with a worked number and the word used in production. Each lesson links to it.',
       opsLink: 'See the operations',
@@ -81,8 +85,8 @@
       floatsLink: 'See floating point',
       oslLead: 'Bonus lesson: what a shader is, why production adopted OSL, what patterns and closures are, and how it differs from MaterialX.',
       oslLink: 'Open the bonus lesson',
-      citeTitle: 'The book',
-      citeLead: 'The source of this course, cited in the form its authors ask for:',
+      citeTitle: 'The books',
+      citeLead: 'The sources of this course, cited in the form their authors ask for:',
       citeDate: 'of',
       footer:
         'Open source project, in the public domain (CC0) like the book. Code on <a href="' + REPO_URL + '">GitHub</a>.',
@@ -142,9 +146,11 @@
 
   <section>
     <h2>{tx.tocTitle}</h2>
-    <p class="dim">{tx.tocLead}</p>
+    <p class="dim">{tx.tocLead}{#if planEntries.some((e) => e.status === 'soon')}{' '}{tx.tocSoon}{/if}</p>
+    {#each planByVolume as g (g.volume)}
+    <h3>{tx.volume} {g.volume} <span class="vol">{BOOKS[g.volume].title}</span></h3>
     <ol class="toc">
-      {#each planEntries as e (e.order)}
+      {#each g.entries as e (e.order)}
         <li>
           {#if e.step}
             <a class="card" class:preview={e.status === 'preview'} href={routeUrl(locale, e.step.id)} onclick={(ev) => open(ev, e)}>
@@ -168,6 +174,7 @@
         </li>
       {/each}
     </ol>
+    {/each}
   </section>
 
   <!-- La page des opérations : le lexique de tout le parcours (Victor, 2026-12-14). -->
@@ -195,11 +202,13 @@
   <section class="cite">
     <h2>{tx.citeTitle}</h2>
     <p class="dim">{tx.citeLead}</p>
-    <p class="citation">
-      <a href={SERIES.url} target="_blank" rel="noopener">{SERIES.title}</a>{t('colon')}
-      <a href={CITATION.url} target="_blank" rel="noopener"><cite>{CITATION.title}</cite></a>,
-      {CITATION.authors}, {CITATION.version} {tx.citeDate} {CITATION.date}.
-    </p>
+    {#each CITATIONS as c (c.volume)}
+      <p class="citation">
+        <a href={SERIES.url} target="_blank" rel="noopener">{SERIES.title}</a>{t('colon')}
+        <a href={c.url} target="_blank" rel="noopener"><cite>{c.title}</cite></a>,
+        {c.authors}, {c.version} {tx.citeDate} {c.date}.
+      </p>
+    {/each}
   </section>
 
   <!-- eslint-disable-next-line svelte/no-at-html-tags -- texte statique -->
@@ -211,6 +220,8 @@
   .kicker { color: var(--accent); font: 700 0.8rem/1 var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; margin: 0 0 12px; }
   h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 20px; }
   h2 { font-size: 1.4rem; margin: 40px 0 12px; }
+  h3 { font-size: 1.1rem; margin: 28px 0 0; }
+  .vol { margin-left: 8px; color: var(--text-dim); font-weight: 400; font-size: 0.95rem; }
   .lead { color: var(--text); font-size: 1.05rem; max-width: 68ch; margin: 0 0 12px; }
   .lead :global(em) { color: var(--accent); font-style: normal; }
   .dim { color: var(--text-dim); }
@@ -238,7 +249,7 @@
   .badge { margin-left: 8px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); font: 400 0.7rem/1.4 var(--font); font-style: normal; color: var(--text-dim); vertical-align: middle; white-space: nowrap; }
   .preview .badge { border-color: var(--ciel); color: var(--ciel); }
 
-  .citation { margin: 0; max-width: 68ch; color: var(--text); font-size: 0.95rem; line-height: 1.7; }
+  .citation { margin: 0 0 8px; max-width: 68ch; color: var(--text); font-size: 0.95rem; line-height: 1.7; }
   .citation a { color: var(--link); text-decoration: none; }
   .citation a:hover { text-decoration: underline; }
   .citation cite { font-style: italic; }

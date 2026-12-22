@@ -2,7 +2,7 @@
  * La marche d'un sample, rebond par rebond, rejouée avec les fonctions du moteur de référence
  * (mêmes graines, mêmes tirages que le rendu) : la matière première des cas pratiques des étapes 9 à 12.
  */
-import { background, getRay, hitWorld, scatter, traceSample, type CompiledScene } from '../../engine/cpu/tracer';
+import { background, centerAt, getRay, hitWorld, scatter, traceSample, type CompiledScene } from '../../engine/cpu/tracer';
 import { linearToGamma } from '../../engine/output';
 import { Rng, sampleSeed } from '../../engine/rng';
 import { Vec3, dot } from '../../engine/vec3';
@@ -40,6 +40,8 @@ export interface Walk {
   /** Le rayon de caméra : son origine (l'œil, ou un point du disque de défocus) et sa direction. */
   origin: V;
   dir: V;
+  /** L'instant du sample (tome 2, chapitre 2) ; 0 sans obturateur. */
+  time: number;
   bounces: Bounce[];
   end: 'background' | 'absorbed' | 'maxDepth';
   /** La couleur du fond atteint, s'il y en a un. */
@@ -53,7 +55,7 @@ export function walkOf(cs: CompiledScene, i: number, j: number, s: number): Walk
   const rng = new Rng(sampleSeed(render.seed, j * cs.camera.imageWidth + i, s));
   const opts = { diffuse: render.diffuse ?? 'lambert' } as const;
   let r = getRay(cs.camera, i, j, rng, render.jitter !== false);
-  const head = { i, j, s, origin: tup(r.origin), dir: tup(r.direction) };
+  const head = { i, j, s, origin: tup(r.origin), dir: tup(r.direction), time: r.time ?? 0 };
   const bounces: Bounce[] = [];
   let throughput = new Vec3(1, 1, 1);
   for (let depth = render.maxDepth; depth > 0; depth--) {
@@ -73,7 +75,7 @@ export function walkOf(cs: CompiledScene, i: number, j: number, s: number): Walk
       kind: sph.shading.shader.name,
       t: rec.t,
       p: tup(rec.p),
-      center: tup(sph.center),
+      center: tup(centerAt(sph, head.time)),
       radius: sph.radius,
       normal: tup(rec.normal),
       frontFace: rec.frontFace,

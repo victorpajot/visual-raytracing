@@ -17,7 +17,13 @@ struct Params {
   // bits 0-2 : intégrateur (0 gradient, 1 background, 2 flat, 3 normals, 4 path, 5 random) ; bit 3 : pas de jitter ;
   // bit 4 : rebond diffus « hémisphère » (chapitre 9.1) au lieu de Lambert (chapitre 9.4).
   flags: u32,
+  // L'obturateur (tome 2, chapitre 2), lu seulement si HAS_MOTION.
+  shutterOpen: f32, shutterClose: f32, _pad0: u32, _pad1: u32,
 };
+
+// Les blocs du tome 2, activés par gpu/renderer.ts selon la scène. Ce sont des constantes : quand un bloc
+// ne sert pas, le compilateur le retire, et les scènes du tome 1 gardent leur vitesse.
+const HAS_MOTION: bool = false;
 
 // Le matériau d'une sphère = l'arbre Ci de son shader, déjà aplati en lobes par le CPU (gpu/pack.ts),
 // une fois vu de face et une fois vu de dos (le verre lit backfacing). flatColor = somme des poids (chapitre 5).
@@ -41,6 +47,8 @@ struct Lobe {
 @group(0) @binding(1) var<storage, read> spheres: array<Sphere>;
 @group(0) @binding(2) var<storage, read_write> accum: array<f32>;
 @group(0) @binding(3) var<storage, read> lobes: array<Lobe>;
+// Le binding 4 est celui des paramètres OSL (osl/wgsl.ts). Un vec4f par objet : son déplacement entre les instants 0 et 1.
+@group(0) @binding(5) var<storage, read> ext: array<vec4f>;
 
 // ---- PRNG : identique à src/engine/rng.ts -------------------------------------------
 fn pcgStep(s: u32) -> u32 { return s * 747796405u + 2891336453u; }
@@ -96,8 +104,8 @@ fn refractV(uv: vec3f, n: vec3f, etaiOverEtat: f32) -> vec3f {
 struct Hit { p: vec3f, normal: vec3f, t: f32, frontFace: bool, index: i32 };
 
 // Renvoie t, ou tMax si pas d'intersection dans (tMin, tMax). t peut être négatif si tMin l'est (chapitre 5).
-fn hitSphereT(s: Sphere, ro: vec3f, rd: vec3f, tMin: f32, tMax: f32) -> f32 {
-  let oc = s.center - ro;
+fn hitSphereT(s: Sphere, center: vec3f, ro: vec3f, rd: vec3f, tMin: f32, tMax: f32) -> f32 {
+  let oc = center - ro;
   let a = dot(rd, rd);
   let h = dot(rd, oc);
   let c = dot(oc, oc) - s.radius * s.radius;
@@ -112,11 +120,17 @@ fn hitSphereT(s: Sphere, ro: vec3f, rd: vec3f, tMin: f32, tMax: f32) -> f32 {
   return root;
 }
 
-fn hitWorld(ro: vec3f, rd: vec3f, tMin: f32) -> Hit {
+// centerAt() en TS : le centre de la sphère à l'instant du rayon.
+fn centerAt(i: u32, time: f32) -> vec3f {
+  if (HAS_MOTION) { return spheres[i].center + time * ext[i].xyz; }
+  return spheres[i].center;
+}
+
+fn hitWorld(ro: vec3f, rd: vec3f, time: f32, tMin: f32) -> Hit {
   var closest = 3.4e38;
   var best = -1;
   for (var i = 0u; i < P.sphereCount; i++) {
-    let t = hitSphereT(spheres[i], ro, rd, tMin, closest);
+    let t = hitSphereT(spheres[i], centerAt(i, time), ro, rd, tMin, closest);
     if (t < closest) { closest = t; best = i32(i); }
   }
   var hit: Hit;
@@ -125,7 +139,7 @@ fn hitWorld(ro: vec3f, rd: vec3f, tMin: f32) -> Hit {
   let s = spheres[best];
   hit.t = closest;
   hit.p = ro + closest * rd;
-  let outward = (hit.p - s.center) / s.radius;
+  let outward = (hit.p - centerAt(u32(best), time)) / s.radius;
   hit.frontFace = dot(rd, outward) < 0.0;
   hit.normal = select(-outward, outward, hit.frontFace);
   return hit;
@@ -150,9 +164,9 @@ const INT_PATH = 4u;
 const INT_RANDOM = 5u;
 
 // Intégrateurs des premiers chapitres (directColor() en TS) : un seul rayon, pas de rebond.
-fn directColor(ro: vec3f, rd: vec3f, integrator: u32) -> vec3f {
+fn directColor(ro: vec3f, rd: vec3f, time: f32, integrator: u32) -> vec3f {
   if (integrator == INT_BACKGROUND) { return background(rd); }
-  let rec = hitWorld(ro, rd, P.tMin);
+  let rec = hitWorld(ro, rd, time, P.tMin);
   if (rec.index < 0) { return background(rd); }
   if (integrator == INT_NORMALS) { return 0.5 * (rec.normal + vec3f(1.0)); }
   return spheres[rec.index].flatColor;
@@ -204,12 +218,12 @@ fn shadeVarying(fnId: u32, base: u32, p: vec3f, i: vec3f, n: vec3f, backfacing: 
 fn lobeAlbedo(w: vec3f) -> f32 { return max(0.0, (w.x + w.y + w.z) / 3.0); }
 
 // ray_color en boucle, comme rayColor() en TS.
-fn rayColor(ro0: vec3f, rd0: vec3f, state: ptr<function, u32>) -> vec3f {
+fn rayColor(ro0: vec3f, rd0: vec3f, time: f32, state: ptr<function, u32>) -> vec3f {
   var ro = ro0;
   var rd = rd0;
   var throughput = vec3f(1.0);
   for (var depth = P.maxDepth; depth > 0u; depth--) {
-    let rec = hitWorld(ro, rd, P.tMin);
+    let rec = hitWorld(ro, rd, time, P.tMin);
     if (rec.index < 0) { return throughput * background(rd); }
     let s = spheres[rec.index];
     var start = select(s.backStart, s.frontStart, rec.frontFace);
@@ -284,8 +298,10 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
       let p = randomInUnitDisk(&state);
       origin = P.center + p.x * P.defocusU + p.y * P.defocusV;
     }
-    if (integrator == INT_PATH) { sum += rayColor(origin, pixelSample - origin, &state); }
-    else { sum += directColor(origin, pixelSample - origin, integrator); }
+    var time = 0.0;
+    if (HAS_MOTION) { time = P.shutterOpen + (P.shutterClose - P.shutterOpen) * random(&state); }
+    if (integrator == INT_PATH) { sum += rayColor(origin, pixelSample - origin, time, &state); }
+    else { sum += directColor(origin, pixelSample - origin, time, integrator); }
   }
   let o = 3u * pixelIndex;
   accum[o] += sum.x;

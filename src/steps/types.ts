@@ -80,10 +80,12 @@ export interface BackstageOptions {
 }
 
 /** Fonctionnalités moteur requises (verrouille les réglages des étapes suivantes). */
-export type EngineFeature = 'diffuse' | 'metal' | 'dielectric' | 'defocus' | 'positionableCamera';
+export type EngineFeature = 'diffuse' | 'metal' | 'dielectric' | 'defocus' | 'positionableCamera' | 'motionBlur';
 
 /** Schémas disponibles (composants de src/app/figures). */
-export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal' | 'sphereBasics' | 'rayT' | 'sphereHit' | 'normalBasics' | 'normalPaint' | 'closestHit' | 'aliasEdge' | 'sampleSquare' | 'convergence' | 'lobe' | 'randomWalk' | 'maxDepth' | 'acneBall' | 'lobeCosine' | 'gammaBar' | 'metalLight' | 'mirrorBounce' | 'reflectVector' | 'lobeMetal' | 'glassLight' | 'refractEnter' | 'refractExit' | 'fresnel' | 'cameraAim' | 'cameraUp' | 'cameraAxes' | 'fov' | 'dofLens' | 'dofDisk' | 'dofImage' | 'finalTour' | 'finalMap' | 'finalDepth' | 'lobeChoice' | 'oslShaderCall' | 'oslBsdf' | 'oslClosure' | 'oslNetwork' | 'oslLinks' | 'oslRenderers' | 'oslMaterialX';
+export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal' | 'sphereBasics' | 'rayT' | 'sphereHit' | 'normalBasics' | 'normalPaint' | 'closestHit' | 'aliasEdge' | 'sampleSquare' | 'convergence' | 'lobe' | 'randomWalk' | 'maxDepth' | 'acneBall' | 'lobeCosine' | 'gammaBar' | 'metalLight' | 'mirrorBounce' | 'reflectVector' | 'lobeMetal' | 'glassLight' | 'refractEnter' | 'refractExit' | 'fresnel' | 'cameraAim' | 'cameraUp' | 'cameraAxes' | 'fov' | 'dofLens' | 'dofDisk' | 'dofImage' | 'finalTour' | 'finalMap' | 'finalDepth' | 'lobeChoice' | 'oslShaderCall' | 'oslBsdf' | 'oslClosure' | 'oslNetwork' | 'oslLinks' | 'oslRenderers' | 'oslMaterialX' | Tome2Figure;
+/** Tome 2 : voir src/app/figures/extra.ts. */
+type Tome2Figure = 'motionExpose' | 'motionInstant' | 'motionImage';
 
 export interface FormulaSection {
   /** La formule telle qu'affichée, en police mono. */
@@ -103,6 +105,9 @@ export interface FormulaSection {
   derivation?: { text: string; math?: string }[];
 }
 
+/** Les cas pratiques chiffrés (composants de src/app/figures ; ceux du tome 2 sont dans figures/extra.ts). */
+export type WorkedCase = 'rayPixel00' | 'background' | 'sphereHit' | 'normalAt' | 'normalPaint' | 'closest' | 'samples' | 'mean' | 'bounce' | 'walk' | 'acne' | 'cosine' | 'gamma' | 'mirror' | 'fuzz' | 'glassCross' | 'glassShare' | 'cameraBuild' | 'cameraRay' | 'defocusRays' | 'defocusBlur' | 'finalPath' | 'finalCost' | 'oslMix' | 'oslGlass' | 'oslTiles' | 'motionInstant' | 'motionLength';
+
 export interface PracticeCase {
   /** Titre court (ex. « Un dégradé »). */
   title: string;
@@ -111,7 +116,7 @@ export interface PracticeCase {
   /** La formule, affichée telle quelle sous le texte. */
   formula?: string;
   /** Calcul détaillé, pas à pas, avec les réglages courants (composant de src/app/figures). */
-  worked?: 'rayPixel00' | 'background' | 'sphereHit' | 'normalAt' | 'normalPaint' | 'closest' | 'samples' | 'mean' | 'bounce' | 'walk' | 'acne' | 'cosine' | 'gamma' | 'mirror' | 'fuzz' | 'glassCross' | 'glassShare' | 'cameraBuild' | 'cameraRay' | 'defocusRays' | 'defocusBlur' | 'finalPath' | 'finalCost' | 'oslMix' | 'oslGlass' | 'oslTiles';
+  worked?: WorkedCase;
 }
 
 export interface StepTexts {

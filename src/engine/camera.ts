@@ -25,6 +25,8 @@ export interface CameraGeometry {
   defocusAngle: number;
   defocusDiskU: Vec3;
   defocusDiskV: Vec3;
+  /** L'ouverture de l'obturateur, [début, fin] ; null = pas de flou de mouvement. */
+  shutter: [number, number] | null;
 }
 
 export function degreesToRadians(deg: number): number {
@@ -74,5 +76,6 @@ export function cameraGeometry(p: CameraParams): CameraGeometry {
     defocusAngle: p.defocusAngle,
     defocusDiskU: u.scale(defocusRadius),
     defocusDiskV: v.scale(defocusRadius),
+    shutter: p.shutterClose === undefined ? null : [p.shutterOpen ?? 0, p.shutterClose],
   };
 }

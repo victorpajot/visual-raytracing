@@ -1,7 +1,7 @@
 <script lang="ts">
   import { steps, findStep } from '../steps/registry';
   import { LOCALES } from '../steps/types';
-  import { planEntries } from '../steps/plan';
+  import { planByVolume } from '../steps/plan';
   import { floatsText } from '../steps/floats';
   import { route, navigate, routeUrl, cameFrom, HOME, OPERATIONS, FLOATS, OSL } from './router.svelte';
   import { uiText } from './i18n.svelte';
@@ -47,12 +47,16 @@
   const tabs = $derived(step ? tabsOf(step) : []);
   const chapterItems = $derived<MenuItem[]>([
     { id: HOME, label: `⌂ ${t('home')}` },
-    ...planEntries.map((e) => ({
-      id: e.step?.id ?? `soon-${e.order}`,
-      label: `${e.n}. ${e.status === 'ready' && e.step ? e.step.texts[route.locale].title : e.title[route.locale]}`,
-      hint: e.status === 'preview' ? t('previewBadge') : e.status === 'soon' ? t('soon') : undefined,
-      disabled: !e.step,
-    })),
+    ...planByVolume.flatMap((g) => [
+      { id: `volume-${g.volume}`, label: `${t('volume')} ${g.volume}`, heading: true },
+      ...g.entries.map((e) => ({
+        id: e.step?.id ?? `soon-${e.order}`,
+        label: `${e.n}. ${e.status === 'ready' && e.step ? e.step.texts[route.locale].title : e.title[route.locale]}`,
+        hint: e.status === 'preview' ? t('previewBadge') : e.status === 'soon' ? t('soon') : undefined,
+        disabled: !e.step,
+      })),
+    ]),
+    { id: 'extra', label: t('reference'), heading: true },
     { id: OPERATIONS, label: `∑ ${t('operations')}`, hint: t('opsHint') },
     { id: FLOATS, label: `≈ ${t('floats')}`, hint: t('floatsHint') },
     { id: OSL, label: `◐ ${t('osl')}`, hint: t('oslHint') },

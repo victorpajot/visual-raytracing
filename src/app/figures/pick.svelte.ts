@@ -46,6 +46,8 @@ export const cameraVisit = { done: false };
 export const defocusVisit = { done: false };
 /** Étape 12 : un pixel dont le sample 0 passe par plusieurs matériaux avant le ciel. */
 export const finalVisit = { done: false };
+/** Étape 13 : un pixel que la sphère en mouvement ne couvre qu'une partie du temps. */
+export const motionVisit = { done: false };
 /**
  * Leçon bonus OSL : chaque cas suit sa propre sphère (verre, mat + métal, carreaux), donc son propre pixel,
  * choisi à la première visite (done) et ramené au même endroit quand la largeur change (width).

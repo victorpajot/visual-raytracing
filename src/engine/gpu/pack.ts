@@ -10,7 +10,9 @@ import { packParamValues, shaderWgsl, varyingWgsl } from '../osl/wgsl';
 export const SPHERE_STRIDE_WORDS = 12;
 /** 8 mots par lobe (32 octets) : poids RVB, paramètre, closure. */
 export const LOBE_STRIDE_WORDS = 8;
-export const PARAMS_BYTES = 112;
+export const PARAMS_BYTES = 128;
+/** Un vec4f par objet dans le buffer `ext` : le déplacement d'une sphère en mouvement (xyz). */
+export const EXT_STRIDE_WORDS = 4;
 
 /** Le paramètre unique que le WGSL lit pour chaque closure. */
 function lobeParam(l: Lobe): number {
@@ -24,7 +26,21 @@ function lobeParam(l: Lobe): number {
  * verre lit backfacing pour choisir son eta). Un shader OSL qui lit P, I ou N est, lui, traduit en WGSL
  * (osl/wgsl.ts) : `wgsl` contient alors le code à insérer dans pathtracer.wgsl, sinon null.
  */
-export function packScene(scene: Scene): { spheres: ArrayBuffer; lobes: ArrayBuffer; wgsl: string | null; oslParams: Float32Array | null } {
+export interface PackedScene {
+  spheres: ArrayBuffer;
+  lobes: ArrayBuffer;
+  /** Ce que les leçons du tome 2 ajoutent aux objets. Un seul vec4f, inutilisé, pour une scène du tome 1. */
+  ext: Float32Array;
+  /** Les blocs du shader dont la scène a besoin (constantes HAS_… de pathtracer.wgsl). */
+  features: Feature[];
+  wgsl: string | null;
+  oslParams: Float32Array | null;
+}
+
+/** Les constantes HAS_… de pathtracer.wgsl. Une scène qui n'en demande aucune garde le shader du tome 1, sans test de plus. */
+export type Feature = 'MOTION';
+
+export function packScene(scene: Scene): PackedScene {
   const opts: ShadingOptions = { diffuse: scene.render.diffuse ?? 'lambert' };
   const lobeList: Lobe[] = [];
   const fns: string[] = [];
@@ -79,6 +95,15 @@ export function packScene(scene: Scene): { spheres: ArrayBuffer; lobes: ArrayBuf
     u[o + 11] = set.fn;
   });
 
+  const moving = scene.camera.shutterClose !== undefined;
+  const ext = new Float32Array(Math.max(1, moving ? scene.prims.length : 0) * EXT_STRIDE_WORDS);
+  if (moving)
+    scene.prims.forEach((prim, n) => {
+      const a = prim['xformOp:translate'];
+      const b = prim['xformOp:translate:end'] ?? a;
+      ext.set([b[0] - a[0], b[1] - a[1], b[2] - a[2]], n * EXT_STRIDE_WORDS);
+    });
+
   const lobes = new ArrayBuffer(Math.max(1, lobeList.length) * LOBE_STRIDE_WORDS * 4);
   const lf = new Float32Array(lobes);
   const lu = new Uint32Array(lobes);
@@ -94,6 +119,8 @@ export function packScene(scene: Scene): { spheres: ArrayBuffer; lobes: ArrayBuf
   return {
     spheres,
     lobes,
+    ext,
+    features: moving ? ['MOTION'] : [],
     wgsl: varying ? varyingWgsl(fns) : null,
     oslParams: varying ? new Float32Array(oslParams.length ? oslParams : [0]) : null,
   };
@@ -129,5 +156,6 @@ export function packParams(
   f[25] = scene.render.tMin;
   u[26] = scene.prims.length;
   u[27] = INTEGRATORS.indexOf(scene.render.integrator ?? 'path') | (scene.render.jitter === false ? 8 : 0) | (scene.render.diffuse === 'hemisphere' ? 16 : 0);
+  if (cam.shutter) f.set(cam.shutter, 28);
   return buf;
 }

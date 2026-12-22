@@ -6,7 +6,7 @@
 import shaderSource from './pathtracer.wgsl?raw';
 import { cameraGeometry, type CameraGeometry } from '../camera';
 import type { Scene } from '../scene';
-import { packParams, packScene, PARAMS_BYTES } from './pack';
+import { packParams, packScene, PARAMS_BYTES, type Feature } from './pack';
 
 /** Le source du path tracer, avec le code des shaders OSL qui lisent P, I ou N à la place du bloc @osl. */
 export function withOsl(generated: string | null): string {
@@ -14,6 +14,11 @@ export function withOsl(generated: string | null): string {
   const begin = shaderSource.indexOf('// @osl-begin');
   const end = shaderSource.indexOf('// @osl-end');
   return shaderSource.slice(0, begin) + generated + '\n' + shaderSource.slice(end + '// @osl-end'.length);
+}
+
+/** Allume les blocs du tome 2 dont la scène a besoin (constantes HAS_… de pathtracer.wgsl). */
+export function withFeatures(code: string, features: Feature[]): string {
+  return features.reduce((src, f) => src.replace(`const HAS_${f}: bool = false;`, `const HAS_${f}: bool = true;`), code);
 }
 
 export async function requestDevice(): Promise<GPUDevice | null> {
@@ -29,6 +34,7 @@ export class GpuRenderer {
   private params: GPUBuffer;
   private spheres: GPUBuffer;
   private lobes: GPUBuffer;
+  private ext: GPUBuffer;
   private oslParams: GPUBuffer | null = null;
   private accum: GPUBuffer;
   private bindGroup: GPUBindGroup;
@@ -40,7 +46,7 @@ export class GpuRenderer {
   ) {
     this.camera = cameraGeometry(scene.camera);
     const packed = packScene(scene);
-    const module = device.createShaderModule({ code: withOsl(packed.wgsl) });
+    const module = device.createShaderModule({ code: withFeatures(withOsl(packed.wgsl), packed.features) });
     this.pipeline = device.createComputePipeline({ layout: 'auto', compute: { module, entryPoint: 'main' } });
 
     this.params = device.createBuffer({ size: PARAMS_BYTES, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
@@ -48,6 +54,8 @@ export class GpuRenderer {
     device.queue.writeBuffer(this.spheres, 0, packed.spheres);
     this.lobes = device.createBuffer({ size: packed.lobes.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
     device.queue.writeBuffer(this.lobes, 0, packed.lobes);
+    this.ext = device.createBuffer({ size: packed.ext.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    device.queue.writeBuffer(this.ext, 0, packed.ext as Float32Array<ArrayBuffer>);
     if (packed.oslParams) {
       this.oslParams = device.createBuffer({ size: packed.oslParams.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
       device.queue.writeBuffer(this.oslParams, 0, packed.oslParams);
@@ -64,6 +72,7 @@ export class GpuRenderer {
         { binding: 1, resource: { buffer: this.spheres } },
         { binding: 2, resource: { buffer: this.accum } },
         { binding: 3, resource: { buffer: this.lobes } },
+        { binding: 5, resource: { buffer: this.ext } },
         // Les paramètres des shaders OSL exécutés à chaque impact (binding absent du WGSL sinon).
         ...(this.oslParams ? [{ binding: 4, resource: { buffer: this.oslParams } }] : []),
       ],
@@ -103,6 +112,7 @@ export class GpuRenderer {
     this.params.destroy();
     this.spheres.destroy();
     this.lobes.destroy();
+    this.ext.destroy();
     this.oslParams?.destroy();
     this.accum.destroy();
   }

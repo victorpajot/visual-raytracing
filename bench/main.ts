@@ -5,6 +5,8 @@ import { GpuRenderer, requestDevice } from '../src/engine/gpu/renderer';
 import { accumToRgba } from '../src/engine/output';
 import { compareImages, type ParityReport } from './parity';
 import { oslCodegenCheck } from './osl';
+import { findStep } from '../src/steps/registry';
+import { defaultValues } from '../src/steps/types';
 import type { Scene } from '../src/engine/scene';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -22,6 +24,13 @@ for (const k of ['width', 'spp', 'depth', 'seed']) {
 
 function readScene(): Scene {
   const num = (id: string) => Number($<HTMLInputElement>(id).value);
+  // ?step=mouvement : la scène d'une leçon, à la taille demandée (&values=clé:valeur,… pour ses réglages).
+  const lesson = params.get('step');
+  if (lesson) {
+    const step = findStep(lesson)!;
+    const extra = Object.fromEntries((params.get('values') ?? '').split(',').filter(Boolean).map((kv) => { const [k, v] = kv.split(':'); return [k, Number.isNaN(Number(v)) ? v : Number(v)]; }));
+    return step.scene({ ...defaultValues(step), width: num('width'), spp: num('spp'), depth: num('depth'), ...extra });
+  }
   const s = finalScene({ imageWidth: num('width'), samplesPerPixel: num('spp'), maxDepth: num('depth'), seed: num('seed') });
   // ?integrator=normals|flat|background|gradient pour tester les intégrateurs des premiers chapitres.
   const integrator = params.get('integrator');

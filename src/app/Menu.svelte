@@ -1,6 +1,6 @@
 <script lang="ts">
   /** Menu déroulant de l'en-tête : un intitulé (« Chapitre », « Étape »), la valeur courante, et la liste au clic. */
-  export type MenuItem = { id: string; label: string; hint?: string; disabled?: boolean };
+  export type MenuItem = { id: string; label: string; hint?: string; disabled?: boolean; /** Un intertitre (le tome), pas un choix. */ heading?: boolean };
   let {
     kicker,
     label,
@@ -36,11 +36,13 @@
   {#if open}
     <ul role="listbox" aria-label={kicker} class:right={align === 'right'}>
       {#each items as it (it.id)}
+        {#if it.heading}<li class="heading" role="presentation">{it.label}</li>{:else}
         <li>
           <button role="option" aria-selected={it.id === current} class:current={it.id === current} disabled={it.disabled} onclick={() => { open = false; onpick(it.id); }}>
             {it.label}{#if it.hint}<em>{it.hint}</em>{/if}
           </button>
         </li>
+        {/if}
       {/each}
     </ul>
   {/if}
@@ -59,6 +61,7 @@
   li button:hover:not(:disabled) { background: var(--cadre-2); }
   li button.current { color: var(--accent); background: var(--cadre-2); }
   li button:disabled { color: var(--text-dim); opacity: 0.55; cursor: default; }
+  .heading { padding: 10px 10px 4px; color: var(--or); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
   li em { color: var(--text-dim); font-style: normal; font-size: 0.8rem; white-space: nowrap; }
   @media (max-width: 800px) {
     .label { font-size: 0.95rem; }

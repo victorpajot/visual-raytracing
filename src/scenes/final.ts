@@ -5,7 +5,7 @@
  */
 import { Rng } from '../engine/rng';
 import { Vec3 } from '../engine/vec3';
-import { sphere, type Material, type Scene, type SpherePrim } from '../engine/scene';
+import { sphere, type Material, type Scene, type SpherePrim, type Vec3Tuple } from '../engine/scene';
 
 export interface FinalSceneOptions {
   imageWidth?: number;
@@ -14,6 +14,8 @@ export interface FinalSceneOptions {
   seed?: number;
   /** Graine de placement des petites sphères (distincte de la graine de rendu). */
   layoutSeed?: number;
+  /** Tome 2, chapitre 2 : les petites sphères mates montent pendant la prise de vue, d'une hauteur tirée entre 0 et 0.5. */
+  bouncing?: boolean;
 }
 
 export function finalScene(opts: FinalSceneOptions = {}): Scene {
@@ -33,10 +35,12 @@ export function finalScene(opts: FinalSceneOptions = {}): Scene {
 
       const name = `s_${a + 11}_${b + 11}`;
       const look = `/World/Looks/${name}`;
+      let end: Vec3Tuple | undefined;
       if (chooseMat < 0.8) {
         // diffus : albedo = color::random() * color::random()
         const albedo = Vec3.random(rng).mul(Vec3.random(rng));
         materials[look] = { type: 'lambertian', albedo: albedo.toArray() };
+        if (opts.bouncing) end = center.add(new Vec3(0, rng.range(0, 0.5), 0)).toArray();
       } else if (chooseMat < 0.95) {
         const albedo = Vec3.random(rng, 0.5, 1);
         const fuzz = rng.range(0, 0.5);
@@ -44,7 +48,7 @@ export function finalScene(opts: FinalSceneOptions = {}): Scene {
       } else {
         materials[look] = { type: 'dielectric', refractionIndex: 1.5 };
       }
-      prims.push(sphere(`/World/${name}`, center.toArray(), 0.2, look));
+      prims.push(sphere(`/World/${name}`, center.toArray(), 0.2, look, end));
     }
   }
 

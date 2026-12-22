@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * Étape 8, idée 2 : la formule du reflet, dessinée. Le {{rouge:rayon}} arrivé en {{rose:P}} est reposé
+   * Étape 8, idée 3 : la formule du reflet, dessinée. Le {{rouge:rayon}} arrivé en {{rose:P}} est reposé
    * en {{rose:P}} (en pointillé), puis on lui retire deux fois sa part le long de la {{turquoise:normale}} :
    * le bout glisse jusqu'au reflet. Le curseur fait varier l'angle d'arrivée ; les nombres sont ceux de
    * `reflect` du moteur (engine/vec3.ts), pour une direction d'arrivée de longueur 1.

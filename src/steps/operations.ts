@@ -771,6 +771,28 @@ export const operations = [
       },
     },
   },
+  {
+    id: 'rotate_y',
+    group: 'vector',
+    texts: {
+      fr: {
+        sym: 'rotate_y(p, angle)',
+        name: 'la rotation autour de y',
+        what: "Fait tourner un point ou un vecteur autour de l'axe vertical : x et z se mélangent, y ne change pas.",
+        rule: 'x′ = cos(angle) · x + sin(angle) · z   y′ = y   z′ = −sin(angle) · x + cos(angle) · z',
+        example: 'p = [2, 1, 0], angle = 90°\n\ncos(90°) = 0, sin(90°) = 1\n\nx′ = 0 · 2 + 1 · 0 = 0\n\nz′ = −1 · 2 + 0 · 0 = −2\n\nrotate_y(p, 90°) = [0, 1, −2]',
+        prod: "Le Rotate Y de Maya ou de Houdini, `xformOp:rotateY` en USD. Une matrice de transformation contient ces mêmes cosinus et sinus. La longueur du vecteur ne change pas, et l'angle opposé défait la rotation.",
+      },
+      en: {
+        sym: 'rotate_y(p, angle)',
+        name: 'the rotation around y',
+        what: 'Turns a point or a vector around the vertical axis: x and z mix, y does not change.',
+        rule: 'x′ = cos(angle) · x + sin(angle) · z   y′ = y   z′ = −sin(angle) · x + cos(angle) · z',
+        example: 'p = [2, 1, 0], angle = 90°\n\ncos(90°) = 0, sin(90°) = 1\n\nx′ = 0 · 2 + 1 · 0 = 0\n\nz′ = −1 · 2 + 0 · 0 = −2\n\nrotate_y(p, 90°) = [0, 1, −2]',
+        prod: 'The Rotate Y of Maya or Houdini, `xformOp:rotateY` in USD. A transform matrix holds these same cosines and sines. The length of the vector does not change, and the opposite angle undoes the rotation.',
+      },
+    },
+  },
 ] as const satisfies readonly Operation[];
 
 export type OpId = (typeof operations)[number]['id'];

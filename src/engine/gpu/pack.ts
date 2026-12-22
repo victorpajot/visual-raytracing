@@ -2,7 +2,7 @@
 import type { CameraGeometry } from '../camera';
 import { INTEGRATORS, NOISE_KINDS, QUAD_SHAPES, type Scene } from '../scene';
 import { buildBvh } from '../bvh';
-import { compileQuad, primBox } from '../cpu/tracer';
+import { compileBox, compileQuad, primBox } from '../cpu/tracer';
 import { cross } from '../vec3';
 import { CLOSURE_IDS } from '../closures';
 import { bindShader, defaultGlobals, flatten, type Lobe, type ShadingOptions } from '../shaders';
@@ -24,6 +24,8 @@ const TEXTURE_VECS = 3;
 const TEXTURE_TYPES = ['checker', 'image', 'noise'];
 /** Quatre vec4u par quad : normale et D ; coin ; les deux vecteurs qui donnent alpha et beta. */
 const QUAD_VECS = 4;
+/** Trois vec4u par boîte : min et cosinus ; max et sinus ; translation. */
+const BOX_VECS = 3;
 /** Trois vec4u par nœud de l'arbre : min + skip, max + premier objet, second objet. */
 const BVH_NODE_VECS = 3;
 
@@ -130,7 +132,9 @@ export function packScene(scene: Scene): PackedScene {
   const objectVecs = shaped ? 2 * objects : moving || textured.length ? objects : 0;
   const quadStart = objectVecs + nodes.length * BVH_NODE_VECS;
   const quads = scene.prims.flatMap((p, n) => (p.type === 'Quad' ? [{ n, q: compileQuad(p) }] : []));
-  const textureStart = quadStart + quads.length * QUAD_VECS;
+  const boxStart = quadStart + quads.length * QUAD_VECS;
+  const boxes = scene.prims.flatMap((p, n) => (p.type === 'Box' ? [{ n, b: compileBox(p) }] : []));
+  const textureStart = boxStart + boxes.length * BOX_VECS;
   const noiseStart = textureStart + textured.length * TEXTURE_VECS;
   const noisy = textured.some((path) => textureOf(scene, path)!.type === 'noise');
   const imageStart = (noiseStart + (noisy ? NOISE_VECS : 0)) * 4;
@@ -156,6 +160,12 @@ export function packScene(scene: Scene): PackedScene {
     // alpha = w · (p × v) = p · (v × w), et beta = w · (u × p) = p · (w × u) : un seul produit scalaire par rayon.
     extF.set(cross(q.v, q.w).toArray(), slot * 4 + 8);
     extF.set(cross(q.w, q.u).toArray(), slot * 4 + 12);
+  });
+  boxes.forEach(({ n, b }, k) => {
+    const slot = boxStart + k * BOX_VECS;
+    ext[(objects + n) * 4] = 2;
+    ext[(objects + n) * 4 + 1] = slot;
+    extF.set([...b.min.toArray(), b.cos, ...b.max.toArray(), b.sin, ...b.translate.toArray()], slot * 4);
   });
   textured.forEach((path, k) => {
     const t = textureOf(scene, path)!;

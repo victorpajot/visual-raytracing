@@ -58,8 +58,8 @@ struct Lobe {
 @group(0) @binding(3) var<storage, read> lobes: array<Lobe>;
 // Le binding 4 est celui des paramètres OSL (osl/wgsl.ts). Ce que le tome 2 ajoute aux scènes (gpu/pack.ts) :
 // d'abord un vec4u par objet, son déplacement entre les instants 0 et 1 et la place de sa texture (0 = aucune) ;
-// si la scène a d'autres formes que des sphères, un second vec4u par objet : sa forme (0 = sphère, 1 = quad), où
-// sont ses données, et son test intérieur ; puis l'arbre de boîtes, trois vec4u par nœud ; puis les quads, quatre vec4u chacun ; puis les textures, trois vec4u chacune, et les pixels de l'image.
+// si la scène a d'autres formes que des sphères, un second vec4u par objet : sa forme (0 = sphère, 1 = quad, 2 = boîte), où
+// sont ses données, et son test intérieur ; puis l'arbre de boîtes, trois vec4u par nœud ; puis les quads, quatre vec4u chacun ; puis les boîtes, trois vec4u ; puis les textures, trois vec4u chacune, et les pixels de l'image.
 @group(0) @binding(5) var<storage, read> ext: array<vec4u>;
 
 // ---- textures : identiques à src/engine/textures.ts -----------------------------------
@@ -220,9 +220,50 @@ fn hitQuadT(slot: u32, shape: u32, ro: vec3f, rd: vec3f, tMin: f32, tMax: f32) -
   if (t <= tMin || tMax <= t) { return tMax; }
   return select(tMax, t, isInterior(shape, quadCoords(slot, ro + t * rd)));
 }
+// Une instance (hitBoxPrim() en TS). Dans ext : min et cosinus ; max et sinus ; translation.
+fn rotateToObject(slot: u32, v: vec3f) -> vec3f {
+  let c = bitcast<f32>(ext[slot].w);
+  let s = bitcast<f32>(ext[slot + 1u].w);
+  return vec3f(c * v.x - s * v.z, v.y, s * v.x + c * v.z);
+}
+struct BoxSpan { t0: vec3f, t1: vec3f, dir: vec3f, enter: f32, exit: f32 };
+fn boxSpan(slot: u32, ro: vec3f, rd: vec3f) -> BoxSpan {
+  let o = rotateToObject(slot, ro - bitcast<vec3f>(ext[slot + 2u].xyz));
+  var out: BoxSpan;
+  out.dir = rotateToObject(slot, rd);
+  let a = (bitcast<vec3f>(ext[slot].xyz) - o) / out.dir;
+  let b = (bitcast<vec3f>(ext[slot + 1u].xyz) - o) / out.dir;
+  out.t0 = min(a, b);
+  out.t1 = max(a, b);
+  out.enter = max(out.t0.x, max(out.t0.y, out.t0.z));
+  out.exit = min(out.t1.x, min(out.t1.y, out.t1.z));
+  return out;
+}
+fn hitBoxT(slot: u32, ro: vec3f, rd: vec3f, tMin: f32, tMax: f32) -> f32 {
+  let s = boxSpan(slot, ro, rd);
+  if (s.enter >= s.exit) { return tMax; }
+  if (tMin < s.enter && s.enter < tMax) { return s.enter; }
+  if (tMin < s.exit && s.exit < tMax) { return s.exit; }
+  return tMax;
+}
+fn boxNormal(slot: u32, ro: vec3f, rd: vec3f, t: f32) -> vec3f {
+  let s = boxSpan(slot, ro, rd);
+  let entering = t == s.enter;
+  let ts = select(s.t1, s.t0, entering);
+  // L'axe de la face touchée : le premier dont le t est celui du point.
+  var axis = vec3f(0.0, 0.0, 1.0);
+  if (ts.x == t) { axis = vec3f(1.0, 0.0, 0.0); }
+  else if (ts.y == t) { axis = vec3f(0.0, 1.0, 0.0); }
+  let n = axis * sign(dot(s.dir, axis)) * select(1.0, -1.0, entering);
+  let c = bitcast<f32>(ext[slot].w);
+  let sn = bitcast<f32>(ext[slot + 1u].w);
+  return vec3f(c * n.x + sn * n.z, n.y, -sn * n.x + c * n.z);
+}
+
 fn hitObjectT(i: u32, ro: vec3f, rd: vec3f, time: f32, tMin: f32, tMax: f32) -> f32 {
   if (HAS_SHAPE) {
     let shape = ext[P.sphereCount + i];
+    if (shape.x == 2u) { return hitBoxT(shape.y, ro, rd, tMin, tMax); }
     if (shape.x == 1u) { return hitQuadT(shape.y, shape.z, ro, rd, tMin, tMax); }
   }
   return hitSphereT(spheres[i], centerAt(i, time), ro, rd, tMin, tMax);
@@ -281,6 +322,7 @@ fn hitWorld(ro: vec3f, rd: vec3f, time: f32, tMin: f32) -> Hit {
   var outward = (hit.p - centerAt(u32(best), time)) / s.radius;
   if (HAS_SHAPE) {
     let shape = ext[P.sphereCount + u32(best)];
+    if (shape.x == 2u) { outward = boxNormal(shape.y, ro, rd, closest); }
     if (shape.x == 1u) { outward = bitcast<vec3f>(ext[shape.y].xyz); }
   }
   hit.frontFace = dot(rd, outward) < 0.0;

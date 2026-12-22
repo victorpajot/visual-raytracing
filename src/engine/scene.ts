@@ -80,7 +80,22 @@ export interface QuadPrim {
   'material:binding': string;
 }
 
-export type Prim = SpherePrim | QuadPrim;
+/**
+ * Une boîte (tome 2, chapitre 8), donnée par deux coins opposés dans son propre repère, puis placée dans la scène
+ * par une rotation et une translation : l'instance du livre. Comme en USD, la rotation s'applique d'abord.
+ */
+export interface BoxPrim {
+  path: string;
+  type: 'Box';
+  min: Vec3Tuple;
+  max: Vec3Tuple;
+  /** L'angle autour de l'axe y, en degrés. */
+  'xformOp:rotateY'?: number;
+  'xformOp:translate'?: Vec3Tuple;
+  'material:binding': string;
+}
+
+export type Prim = SpherePrim | QuadPrim | BoxPrim;
 
 export const isSphere = (p: Prim): p is SpherePrim => p.type === 'Sphere';
 
@@ -166,4 +181,9 @@ export function sphere(path: string, center: Vec3Tuple, radius: number, material
 
 export function quad(path: string, corner: Vec3Tuple, u: Vec3Tuple, v: Vec3Tuple, material: string, shape?: QuadShape): QuadPrim {
   return { path, type: 'Quad', corner, u, v, ...(shape && shape !== 'quad' ? { shape } : {}), 'material:binding': material };
+}
+
+/** box() du livre, avec sa transformation : `rotateY` en degrés, puis `translate`. */
+export function box(path: string, min: Vec3Tuple, max: Vec3Tuple, material: string, xform: { rotateY?: number; translate?: Vec3Tuple } = {}): BoxPrim {
+  return { path, type: 'Box', min, max, 'xformOp:rotateY': xform.rotateY ?? 0, 'xformOp:translate': xform.translate ?? [0, 0, 0], 'material:binding': material };
 }

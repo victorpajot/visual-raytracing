@@ -58,6 +58,7 @@ const allRuns = [
   { label: 'quads disques', query: '&step=quads&values=shape:disk', spp },
   { label: 'lampes', query: '&step=lampes', spp },
   { label: 'lampes marbre', query: '&step=lampes&values=scene:two', spp },
+  { label: 'instances', query: '&step=instances', spp },
   { label: 'normals', query: '&integrator=normals&jitter=0' },
   { label: 'flat', query: '&integrator=flat&jitter=0' },
   { label: 'flat t<0', query: '&integrator=flat&jitter=0&tmin=-inf' },

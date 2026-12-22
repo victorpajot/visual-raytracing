@@ -174,6 +174,16 @@
         new THREE.Mesh(g, look(inward ? THREE.BackSide : THREE.FrontSide, { transparent: true, opacity: lit ? 0.6 : 0.14, depthWrite: false })),
       );
     }
+    // Les boîtes, avec la transformation de leur instance.
+    for (const p of scene.prims) {
+      if (p.type !== 'Box') continue;
+      const [w, h, d] = [0, 1, 2].map((k) => p.max[k] - p.min[k]);
+      const g = new THREE.BoxGeometry(w, h, d).translate(p.min[0] + w / 2, p.min[1] + h / 2, p.min[2] + d / 2);
+      const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: materialColor(scene, p['material:binding']), roughness: 0.9 }));
+      mesh.rotation.y = ((p['xformOp:rotateY'] ?? 0) * Math.PI) / 180;
+      mesh.position.set(...(p['xformOp:translate'] ?? [0, 0, 0]));
+      sceneGroup.add(mesh);
+    }
     const big = spheres.filter((p) => p.radius > 100);
     // Une sphère à texture a son propre maillage : la texture, évaluée une fois pour toutes sur sa surface.
     const painted = spheres.filter((p) => p.radius <= 100 && textureAt(scene, p['material:binding']));
@@ -291,7 +301,7 @@
       const pos: number[] = [];
       const col: number[] = [];
       // Longueur dessinée des rayons sans impact : un peu au-delà du viewport et des objets.
-      const far = Math.max(0, ...cs.objects.filter((o) => o.quad || o.radius <= 100).map((o) => o.center.length() + o.radius));
+      const far = Math.max(0, ...cs.objects.filter((o) => o.quad || o.box || o.radius <= 100).map((o) => o.center.length() + o.radius));
       const reach = Math.max(1.6, (1.15 * far) / scene.camera.focusDist);
       const escape = Math.max(0.8, 0.2 * far);
       for (let b = 0; b < rows; b++) {

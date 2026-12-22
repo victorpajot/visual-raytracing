@@ -1,5 +1,5 @@
 /** Ce que partagent les scènes du tome 2 : la caméra du livre, décrite avec un capteur comme dans les leçons. */
-import { quad, sphere, type CameraParams, type Material, type Prim, type RenderSettings, type Scene, type Texture, type Vec3Tuple } from '../engine/scene';
+import { box, quad, sphere, type CameraParams, type Material, type Prim, type RenderSettings, type Scene, type Texture, type Vec3Tuple } from '../engine/scene';
 import type { ParamValues } from '../steps/types';
 
 export interface BookCamera {
@@ -76,4 +76,13 @@ export function cornellBox(v: ParamValues, { lampSize = 1, prims = [], materials
       ...prims,
     ],
   };
+}
+
+/** Les deux blocs du chapitre 8 : la même boîte au départ, droite et posée à l'origine, puis tournée et déplacée. */
+export const BLOCKS = {
+  tall: { min: [0, 0, 0] as Vec3Tuple, max: [165, 330, 165] as Vec3Tuple, rotateY: 15, translate: [265, 0, 295] as Vec3Tuple },
+  small: { min: [0, 0, 0] as Vec3Tuple, max: [165, 165, 165] as Vec3Tuple, rotateY: -18, translate: [130, 0, 65] as Vec3Tuple },
+};
+export function blocks(angles: { tall: number; small: number }): Prim[] {
+  return (['tall', 'small'] as const).map((k) => box(`/World/${k}_block`, BLOCKS[k].min, BLOCKS[k].max, LOOK.white, { rotateY: angles[k], translate: BLOCKS[k].translate }));
 }

@@ -58,6 +58,8 @@ export const noiseVisit = { done: false };
 export const quadVisit = { done: false };
 /** Étape 18 : un pixel dont le sample 0 passe par un mur de couleur puis touche la lampe. */
 export const lampVisit = { done: false };
+/** Étape 19 : un pixel sur la face avant du grand bloc. */
+export const instanceVisit = { done: false };
 /**
  * Leçon bonus OSL : chaque cas suit sa propre sphère (verre, mat + métal, carreaux), donc son propre pixel,
  * choisi à la première visite (done) et ramené au même endroit quand la largeur change (width).

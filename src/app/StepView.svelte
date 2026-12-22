@@ -44,6 +44,9 @@
   import MirrorVsMatteFigure from './figures/MirrorVsMatteFigure.svelte';
   import MirrorFigure from './figures/MirrorFigure.svelte';
   import MetalCase from './figures/MetalCase.svelte';
+  import GlassLightFigure from './figures/GlassLightFigure.svelte';
+  import RefractFigure from './figures/RefractFigure.svelte';
+  import GlassCase from './figures/GlassCase.svelte';
   import OslShaderCallFigure from './figures/OslShaderCallFigure.svelte';
   import OslBsdfFigure from './figures/OslBsdfFigure.svelte';
   import OslClosureFigure from './figures/OslClosureFigure.svelte';
@@ -83,6 +86,7 @@
   // svelte-ignore state_referenced_locally
   let values = $state<ParamValues>(defaultValues(step));
   const scene = $derived(step.scene(values));
+  const sectionScene = $derived(step.sectionScene?.(values) ?? scene);
   const options = $derived(step.backstageOptions?.(values) ?? {});
   const python = $derived(pythonFor(step, values));
   // Cas pratique actif : le premier dont les réglages correspondent aux valeurs courantes.
@@ -172,7 +176,7 @@
 {/snippet}
 
 {#snippet figure(fig: Figure)}
-  {#if fig === 'pixelGrid'}<PixelGrid {locale} />{:else if fig === 'rayThroughPixel'}<RayThroughPixel {locale} />{:else if fig === 'focal'}<FocalFigure {locale} />{:else if fig === 'sphereBasics'}<SphereBasicsFigure {locale} />{:else if fig === 'rayT'}<RayTFigure {locale} />{:else if fig === 'sphereHit'}<SphereHitFigure {locale} />{:else if fig === 'normalBasics'}<NormalBasicsFigure {locale} />{:else if fig === 'normalPaint'}<NormalPaintFigure {locale} />{:else if fig === 'closestHit'}<ClosestHitFigure {locale} />{:else if fig === 'aliasEdge'}<AliasEdgeFigure {locale} />{:else if fig === 'sampleSquare'}<SampleSquareFigure {locale} />{:else if fig === 'convergence'}<ConvergenceFigure {locale} />{:else if fig === 'lobe'}<LobeFigure {locale} />{:else if fig === 'randomWalk'}<WalkFigure {locale} mode="walk" />{:else if fig === 'maxDepth'}<WalkFigure {locale} mode="depth" />{:else if fig === 'acneBall'}<AcneFigure {locale} />{:else if fig === 'lobeCosine'}<LobeFigure {locale} material="lambert" />{:else if fig === 'gammaBar'}<GammaBarFigure {locale} />{:else if fig === 'metalLight'}<MetalLightFigure {locale} />{:else if fig === 'mirrorBounce'}<MirrorVsMatteFigure {locale} />{:else if fig === 'reflectVector'}<MirrorFigure {locale} />{:else if fig === 'lobeMetal'}<LobeFigure {locale} material="metal" />{:else if fig === 'oslShaderCall'}<OslShaderCallFigure {locale} />{:else if fig === 'oslBsdf'}<OslBsdfFigure {locale} />{:else if fig === 'oslClosure'}<OslClosureFigure {locale} />{:else if fig === 'oslNetwork'}<OslNetworkFigure {locale} />{:else if fig === 'oslLinks'}<OslLinksFigure {locale} />{:else if fig === 'oslRenderers'}<FlowFigure flow={ideaFlows[locale].renderers} />{:else if fig === 'oslMaterialX'}<FlowFigure flow={ideaFlows[locale].materialx} />{:else if fig === 'lobeChoice'}<LobeChoiceFigure {locale} />{/if}
+  {#if fig === 'pixelGrid'}<PixelGrid {locale} />{:else if fig === 'rayThroughPixel'}<RayThroughPixel {locale} />{:else if fig === 'focal'}<FocalFigure {locale} />{:else if fig === 'sphereBasics'}<SphereBasicsFigure {locale} />{:else if fig === 'rayT'}<RayTFigure {locale} />{:else if fig === 'sphereHit'}<SphereHitFigure {locale} />{:else if fig === 'normalBasics'}<NormalBasicsFigure {locale} />{:else if fig === 'normalPaint'}<NormalPaintFigure {locale} />{:else if fig === 'closestHit'}<ClosestHitFigure {locale} />{:else if fig === 'aliasEdge'}<AliasEdgeFigure {locale} />{:else if fig === 'sampleSquare'}<SampleSquareFigure {locale} />{:else if fig === 'convergence'}<ConvergenceFigure {locale} />{:else if fig === 'lobe'}<LobeFigure {locale} />{:else if fig === 'randomWalk'}<WalkFigure {locale} mode="walk" />{:else if fig === 'maxDepth'}<WalkFigure {locale} mode="depth" />{:else if fig === 'acneBall'}<AcneFigure {locale} />{:else if fig === 'lobeCosine'}<LobeFigure {locale} material="lambert" />{:else if fig === 'gammaBar'}<GammaBarFigure {locale} />{:else if fig === 'metalLight'}<MetalLightFigure {locale} />{:else if fig === 'mirrorBounce'}<MirrorVsMatteFigure {locale} />{:else if fig === 'reflectVector'}<MirrorFigure {locale} />{:else if fig === 'lobeMetal'}<LobeFigure {locale} material="metal" />{:else if fig === 'glassLight'}<GlassLightFigure {locale} />{:else if fig === 'refractEnter'}<RefractFigure {locale} mode="enter" />{:else if fig === 'refractExit'}<RefractFigure {locale} mode="exit" />{:else if fig === 'fresnel'}<RefractFigure {locale} mode="fresnel" />{:else if fig === 'oslShaderCall'}<OslShaderCallFigure {locale} />{:else if fig === 'oslBsdf'}<OslBsdfFigure {locale} />{:else if fig === 'oslClosure'}<OslClosureFigure {locale} />{:else if fig === 'oslNetwork'}<OslNetworkFigure {locale} />{:else if fig === 'oslLinks'}<OslLinksFigure {locale} />{:else if fig === 'oslRenderers'}<FlowFigure flow={ideaFlows[locale].renderers} />{:else if fig === 'oslMaterialX'}<FlowFigure flow={ideaFlows[locale].materialx} />{:else if fig === 'lobeChoice'}<LobeChoiceFigure {locale} />{/if}
 {/snippet}
 
 {#snippet fold(key: string, label: string)}
@@ -192,7 +196,7 @@
         {#if isOpen(`case${n}`)}
         {#if c.text}<Prose text={c.text} />{/if}
         {#if c.formula}<pre class="case-formula">{c.formula}</pre>{/if}
-        {#if c.worked === 'rayPixel00'}<RayPixel00 {locale} {values} />{:else if c.worked === 'background'}<RayPixel00 {locale} {values} only="color" />{:else if c.worked === 'sphereHit'}<SphereHit {locale} {values} />{:else if c.worked === 'normalAt'}<NormalCase {locale} {values} part="normal" />{:else if c.worked === 'normalPaint'}<NormalCase {locale} {values} part="paint" />{:else if c.worked === 'closest'}<NormalCase {locale} {values} part="closest" />{:else if c.worked === 'samples'}<AntialiasCase {locale} {values} part="samples" />{:else if c.worked === 'mean'}<AntialiasCase {locale} {values} part="mean" />{:else if c.worked === 'bounce'}<DiffuseCase {locale} {values} part="bounce" />{:else if c.worked === 'walk'}<DiffuseCase {locale} {values} part="walk" />{:else if c.worked === 'acne'}<LambertCase {locale} bind:values part="acne" />{:else if c.worked === 'cosine'}<LambertCase {locale} bind:values part="cosine" />{:else if c.worked === 'gamma'}<LambertCase {locale} bind:values part="gamma" />{:else if c.worked === 'mirror'}<MetalCase {locale} bind:values part="mirror" />{:else if c.worked === 'fuzz'}<MetalCase {locale} bind:values part="fuzz" />{:else if c.worked === 'oslMix'}<OslCase {locale} bind:values part="mix" />{:else if c.worked === 'oslGlass'}<OslCase {locale} bind:values part="glass" />{:else if c.worked === 'oslTiles'}<OslCase {locale} bind:values part="tiles" />{/if}
+        {#if c.worked === 'rayPixel00'}<RayPixel00 {locale} {values} />{:else if c.worked === 'background'}<RayPixel00 {locale} {values} only="color" />{:else if c.worked === 'sphereHit'}<SphereHit {locale} {values} />{:else if c.worked === 'normalAt'}<NormalCase {locale} {values} part="normal" />{:else if c.worked === 'normalPaint'}<NormalCase {locale} {values} part="paint" />{:else if c.worked === 'closest'}<NormalCase {locale} {values} part="closest" />{:else if c.worked === 'samples'}<AntialiasCase {locale} {values} part="samples" />{:else if c.worked === 'mean'}<AntialiasCase {locale} {values} part="mean" />{:else if c.worked === 'bounce'}<DiffuseCase {locale} {values} part="bounce" />{:else if c.worked === 'walk'}<DiffuseCase {locale} {values} part="walk" />{:else if c.worked === 'acne'}<LambertCase {locale} bind:values part="acne" />{:else if c.worked === 'cosine'}<LambertCase {locale} bind:values part="cosine" />{:else if c.worked === 'gamma'}<LambertCase {locale} bind:values part="gamma" />{:else if c.worked === 'mirror'}<MetalCase {locale} bind:values part="mirror" />{:else if c.worked === 'fuzz'}<MetalCase {locale} bind:values part="fuzz" />{:else if c.worked === 'glassCross'}<GlassCase {locale} bind:values part="cross" />{:else if c.worked === 'glassShare'}<GlassCase {locale} bind:values part="share" />{:else if c.worked === 'oslMix'}<OslCase {locale} bind:values part="mix" />{:else if c.worked === 'oslGlass'}<OslCase {locale} bind:values part="glass" />{:else if c.worked === 'oslTiles'}<OslCase {locale} bind:values part="tiles" />{/if}
         {#if step.cases?.[n]}
           {#if activeCase === n}
             <p class="case-on">✓ {t('caseShown')}</p>
@@ -379,7 +383,7 @@
               </div>
             {/if}
           {:else if step.backstage === 'section2d'}
-            <Section2D {scene} angle={options.sectionRayAngle ?? 0} {locale} />
+            <Section2D scene={sectionScene} angle={options.sectionRayAngle ?? 0} {locale} />
           {:else if step.backstage === 'ppm'}
             <PpmView {scene} selected={picked} />
           {/if}
@@ -387,7 +391,7 @@
       </div>
       {#if step.backstageExtra === 'section2d'}
         <div class="stage extra">
-          {#if backstageOpened}<Section2D {scene} angle={options.sectionRayAngle ?? 0} {locale} />{/if}
+          {#if backstageOpened}<Section2D scene={sectionScene} angle={options.sectionRayAngle ?? 0} {locale} />{/if}
         </div>
       {/if}
       <!-- L'inspecteur de chemins ; l'aide « voir ses rayons » n'a pas de sens à l'étape 1 (PPM, pas de rayon). -->

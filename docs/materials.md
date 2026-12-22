@@ -125,7 +125,10 @@ Vocabulaire :
 - **Pas de Fresnel sur le métal (10)** : le livre renvoie `albedo` quel que soit l'angle. Un
   conducteur réel réfléchit presque tout en incidence rasante (Fresnel avec les indices n et k) ;
   `conductor_bsdf` de MaterialX le fait, `reflection(N)` d'OSL non.
-- **Schlick (11)** : approximation de Fresnel, la même que `dielectric_bsdf` à ior donné.
+- **Schlick (11)** : approximation de Fresnel. `dielectric_bsdf` calcule le Fresnel exact. Le livre applique
+  Schlick aussi à la sortie du verre, avec le cosinus de l'angle intérieur : la part reflétée y est
+  sous-estimée juste avant l'angle critique, puis passe d'un coup à 1 (réflexion totale). La closure
+  `dielectric` du moteur garde ce comportement, pour rendre l'image du livre.
 
 ## Ce que la brique n'est pas (encore)
 

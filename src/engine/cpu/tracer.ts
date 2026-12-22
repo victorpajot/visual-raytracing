@@ -24,6 +24,7 @@ import {
 } from '../shaders';
 import { cameraGeometry, type CameraGeometry } from '../camera';
 import { buildBvh, hitBox, unionBox, type Aabb, type BvhNode } from '../bvh';
+import { compileTexture, sphereUv, type TextureFn } from '../textures';
 import type { Material, Scene, SpherePrim } from '../scene';
 
 export interface Ray {
@@ -43,6 +44,9 @@ export interface HitRecord {
   t: number;
   frontFace: boolean;
   primIndex: number;
+  /** Les coordonnées de texture, calculées seulement quand le matériau en a une. */
+  u?: number;
+  v?: number;
 }
 
 /** Le matériau prêt à ombrer : son shader, les valeurs de ses paramètres, et l'arbre déjà aplati s'il ne dépend pas de l'impact. */
@@ -53,6 +57,8 @@ export interface CompiledMaterial {
   lobes: Lobe[] | null;
   /** La couleur « à plat » (chapitre 5) : la somme des poids des lobes, vus de face. */
   flat: Color;
+  /** La texture qui multiplie le poids des lobes ; null = une couleur constante. */
+  texture: TextureFn | null;
 }
 
 /** Sphère compilée pour le rendu : centre en Vec3 et matériau résolu. */
@@ -69,7 +75,7 @@ export function compileMaterial(m: Material, opts: ShadingOptions): CompiledMate
   const { shader, params } = bindShader(m);
   const front = flatten(shader.surface(defaultGlobals(), params, opts));
   const flat = front.reduce((sum, l) => sum.add(l.weight), Vec3.zero);
-  return { shader, params, lobes: shader.uniform ? front : null, flat };
+  return { shader, params, lobes: shader.uniform ? front : null, flat, texture: 'texture' in m && m.texture ? compileTexture(m.texture) : null };
 }
 
 export interface CompiledScene {
@@ -176,7 +182,9 @@ export function hitWorld(cs: CompiledScene, r: Ray, tMin: number, tMax: number):
   const p = rayAt(r, closest);
   const outwardNormal = p.sub(centerAt(s, r.time)).div(s.radius);
   const frontFace = dot(r.direction, outwardNormal) < 0;
-  return { p, normal: frontFace ? outwardNormal : outwardNormal.neg(), t: closest, frontFace, primIndex: best };
+  const rec: HitRecord = { p, normal: frontFace ? outwardNormal : outwardNormal.neg(), t: closest, frontFace, primIndex: best };
+  if (s.shading.texture) Object.assign(rec, sphereUv(outwardNormal));
+  return rec;
 }
 
 export { reflectance } from '../closures';
@@ -198,7 +206,9 @@ export function scatter(m: CompiledMaterial, rIn: Ray, rec: HitRecord, rng: Rng,
     lobes = flatten(m.shader.surface(sg, m.params, opts));
   }
   const s = sampleLobes(lobes, rIn.direction, rec.normal, rng);
-  return s && { attenuation: s.weight, scattered: { origin: rec.p, direction: s.direction, time: rIn.time } };
+  if (!s) return null;
+  const attenuation = m.texture ? s.weight.mul(m.texture(rec.u!, rec.v!, rec.p)) : s.weight;
+  return { attenuation, scattered: { origin: rec.p, direction: s.direction, time: rIn.time } };
 }
 
 /** Couleur du fond : dégradé blanc → bleu ciel selon la composante y (chapitre 4). */

@@ -50,6 +50,7 @@ const allRuns = [
   // Tome 2 : la scène de chaque leçon qui ajoute quelque chose au moteur.
   { label: 'mouvement', query: '&step=mouvement', spp },
   { label: 'bvh', query: '&step=bvh', spp },
+  { label: 'textures', query: '&step=textures', spp },
   { label: 'normals', query: '&integrator=normals&jitter=0' },
   { label: 'flat', query: '&integrator=flat&jitter=0' },
   { label: 'flat t<0', query: '&integrator=flat&jitter=0&tmin=-inf' },

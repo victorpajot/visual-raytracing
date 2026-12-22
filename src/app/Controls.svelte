@@ -40,7 +40,7 @@
         <input type="checkbox" checked={!!values[p.id]} onchange={(e) => (values[p.id] = e.currentTarget.checked)} />
       {:else}
         <select bind:value={values[p.id]}>
-          {#each p.options as o (o)}<option value={o}>{o}</option>{/each}
+          {#each p.options as o (o)}<option value={o}>{labels[`${p.id}.${o}`] ?? o}</option>{/each}
         </select>
       {/if}
     </label>
@@ -62,6 +62,7 @@
   .controls { display: flex; flex-direction: column; gap: 10px; }
   label { display: grid; grid-template-columns: 9rem 1fr 3.5rem; align-items: center; gap: 8px; font-size: 0.85rem; }
   label.primary .name { color: var(--accent); font-weight: 600; }
+  select { grid-column: 2 / -1; font: inherit; min-height: 34px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
   output { font-family: var(--font-mono); text-align: right; }
   input[type='range'] { width: 100%; accent-color: var(--accent); min-height: 32px; }
   .presets { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -70,6 +71,7 @@
   @media (max-width: 800px) {
     label { grid-template-columns: 1fr 3.5rem; }
     label .name { grid-column: 1 / -1; }
+    select { grid-column: 1 / -1; min-height: 44px; }
     input[type='range'] { min-height: 44px; }
   }
 </style>

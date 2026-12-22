@@ -15,7 +15,7 @@
   // parenthèses (« (mm) », pas « (z) »), trois au plus : « Focale 4 · Largeur du capteur 16 · … ».
   const summary = $derived.by(() => {
     const shown = visibleParams(step, tab).filter((p) => p.kind !== 'toggle' || values[p.id]);
-    const items = shown.map((p) => `${(labels[p.id] ?? p.id).replace(/\s*\([^)]{2,}\)/, '')} ${p.kind === 'toggle' ? '✓' : values[p.id]}`);
+    const items = shown.map((p) => `${(labels[p.id] ?? p.id).replace(/\s*\([^)]{2,}\)/, '')} ${p.kind === 'toggle' ? '✓' : (labels[`${p.id}.${values[p.id]}`] ?? values[p.id])}`);
     return items.length > 3 ? [...items.slice(0, 3), '…'].join(' · ') : items.join(' · ');
   });
 </script>

@@ -27,6 +27,7 @@ struct Params {
 // ne sert pas, le compilateur le retire, et les scènes du tome 1 gardent leur vitesse.
 const HAS_MOTION: bool = false;
 const HAS_BVH: bool = false;
+const HAS_TEXTURE: bool = false;
 
 // Le matériau d'une sphère = l'arbre Ci de son shader, déjà aplati en lobes par le CPU (gpu/pack.ts),
 // une fois vu de face et une fois vu de dos (le verre lit backfacing). flatColor = somme des poids (chapitre 5).
@@ -51,8 +52,34 @@ struct Lobe {
 @group(0) @binding(2) var<storage, read_write> accum: array<f32>;
 @group(0) @binding(3) var<storage, read> lobes: array<Lobe>;
 // Le binding 4 est celui des paramètres OSL (osl/wgsl.ts). Ce que le tome 2 ajoute aux scènes (gpu/pack.ts) :
-// d'abord un vec4u par objet, son déplacement entre les instants 0 et 1 ; puis l'arbre de boîtes, trois vec4u par nœud.
+// d'abord un vec4u par objet, son déplacement entre les instants 0 et 1 et la place de sa texture (0 = aucune) ;
+// puis l'arbre de boîtes, trois vec4u par nœud ; puis les textures, trois vec4u chacune, et les pixels de l'image.
 @group(0) @binding(5) var<storage, read> ext: array<vec4u>;
+
+// ---- textures : identiques à src/engine/textures.ts -----------------------------------
+const PI = 3.14159265358979;
+fn sphereUv(n: vec3f) -> vec2f {
+  let theta = acos(clamp(-n.y, -1.0, 1.0));
+  let phi = atan2(-n.z, n.x) + PI;
+  return vec2f(phi / (2.0 * PI), theta / PI);
+}
+// `slot` = où commence la texture dans ext.
+fn textureValue(slot: u32, uv: vec2f, p: vec3f) -> vec3f {
+  let a = ext[slot];
+  let b = ext[slot + 1u];
+  if (a.x == 0u) {
+    let cell = vec3i(floor(bitcast<f32>(a.y) * p));
+    if (((cell.x + cell.y + cell.z) & 1) == 0) { return bitcast<vec3f>(b.xyz); }
+    return bitcast<vec3f>(ext[slot + 2u].xyz);
+  }
+  let size = vec2u(a.w, b.w);
+  let i = min(size.x - 1u, u32(uv.x * f32(size.x)));
+  let j = min(size.y - 1u, u32((1.0 - uv.y) * f32(size.y)));
+  let at = a.z + j * size.x + i;
+  let c = ext[at >> 2u][at & 3u];
+  let encoded = vec3f(vec3u(c, c >> 8u, c >> 16u) & vec3u(255u)) / 255.0;
+  return encoded * encoded;
+}
 
 // ---- PRNG : identique à src/engine/rng.ts -------------------------------------------
 fn pcgStep(s: u32) -> u32 { return s * 747796405u + 2891336453u; }
@@ -291,6 +318,10 @@ fn rayColor(ro0: vec3f, rd0: vec3f, time: f32, state: ptr<function, u32>) -> vec
     let dir = ls.dir;
     var attenuation = l.weight;
     if (probability != 1.0) { attenuation = attenuation * (1.0 / probability); }
+    if (HAS_TEXTURE) {
+      let slot = ext[rec.index].w;
+      if (slot != 0u) { attenuation *= textureValue(slot, sphereUv(select(-rec.normal, rec.normal, rec.frontFace)), rec.p); }
+    }
     throughput *= attenuation;
     ro = rec.p;
     rd = dir;

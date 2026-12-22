@@ -7,12 +7,13 @@
   import * as THREE from 'three';
   import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   import type { Scene } from '../../engine/scene';
+  import { compileTexture } from '../../engine/textures';
+  import { Vec3 } from '../../engine/vec3';
   import { cameraGeometry } from '../../engine/camera';
   import { buildBvh } from '../../engine/bvh';
   import { compileMaterial, compileScene, getRay, hitWorld, primBox, traceSample } from '../../engine/cpu/tracer';
   import { Rng, sampleSeed } from '../../engine/rng';
-  import type { Vec3 } from '../../engine/vec3';
-  import type { Inspection } from '../inspector';
+    import type { Inspection } from '../inspector';
 
   let {
     scene,
@@ -93,7 +94,10 @@
     g.traverse((o) => {
       const m = o as THREE.Mesh;
       m.geometry?.dispose();
-      (Array.isArray(m.material) ? m.material : m.material ? [m.material] : []).forEach((mat) => mat.dispose());
+      (Array.isArray(m.material) ? m.material : m.material ? [m.material] : []).forEach((mat) => {
+        (mat as THREE.MeshStandardMaterial).map?.dispose();
+        mat.dispose();
+      });
     });
     g.clear();
   }
@@ -106,13 +110,42 @@
     return new THREE.Color(flat.x, flat.y, flat.z);
   }
 
+  function textureAt(scene: Scene, path: string) {
+    const m = scene.materials[path];
+    return 'texture' in m ? m.texture : undefined;
+  }
+  /** La texture d'une sphère, calculée sur une grille (u, v) : la SphereGeometry de Three.js a les mêmes coordonnées que le livre. */
+  function bakeTexture(scene: Scene, p: Scene['prims'][number]): THREE.DataTexture {
+    const W = 512, H = 256, data = new Uint8Array(W * H * 4).fill(255);
+    const value = compileTexture(textureAt(scene, p['material:binding'])!), c = Vec3.fromArray(p['xformOp:translate']);
+    for (let j = 0; j < H; j++)
+      for (let i = 0; i < W; i++) {
+        const u = (i + 0.5) / W, v = (j + 0.5) / H, th = v * Math.PI, ph = u * 2 * Math.PI;
+        const n = new Vec3(-Math.cos(ph) * Math.sin(th), -Math.cos(th), Math.sin(ph) * Math.sin(th));
+        const [r, g, b] = value(u, v, c.add(n.scale(p.radius))).toArray();
+        data.set([r, g, b].map((x) => 255 * Math.sqrt(x)), 4 * (j * W + i));
+      }
+    const map = new THREE.DataTexture(data, W, H);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.minFilter = map.magFilter = THREE.LinearFilter;
+    map.needsUpdate = true;
+    return map;
+  }
+
   /** Les objets, en raster simple : une sphère instanciée par prim. */
   function buildScene(scene: Scene) {
     disposeGroup(sceneGroup);
     const geo = new THREE.SphereGeometry(1, 32, 16);
     const mat = new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0 });
     const big = scene.prims.filter((p) => p.radius > 100);
-    const small = scene.prims.filter((p) => p.radius <= 100);
+    // Une sphère à texture a son propre maillage : la texture, évaluée une fois pour toutes sur sa surface.
+    const painted = scene.prims.filter((p) => p.radius <= 100 && textureAt(scene, p['material:binding']));
+    const small = scene.prims.filter((p) => p.radius <= 100 && !painted.includes(p));
+    for (const p of painted) {
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(p.radius, 64, 32), new THREE.MeshStandardMaterial({ map: bakeTexture(scene, p), roughness: 0.8 }));
+      ball.position.set(...p['xformOp:translate']);
+      sceneGroup.add(ball);
+    }
     const inst = new THREE.InstancedMesh(geo, mat, small.length);
     const m4 = new THREE.Matrix4();
     small.forEach((p, k) => {

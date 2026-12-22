@@ -21,6 +21,8 @@ struct Params {
   shutterOpen: f32, shutterClose: f32,
   // L'arbre de boîtes dans ext (tome 2, chapitre 3), lu seulement si HAS_BVH.
   bvhStart: u32, bvhCount: u32,
+  // Le fond uni (tome 2, chapitre 7), lu seulement si HAS_BACKGROUND.
+  backgroundColor: vec3f, _pad: f32,
 };
 
 // Les blocs du tome 2, activés par gpu/renderer.ts selon la scène. Ce sont des constantes : quand un bloc
@@ -29,6 +31,8 @@ const HAS_MOTION: bool = false;
 const HAS_BVH: bool = false;
 const HAS_TEXTURE: bool = false;
 const HAS_SHAPE: bool = false;
+const HAS_LIGHT: bool = false;
+const HAS_BACKGROUND: bool = false;
 
 // Le matériau d'une sphère = l'arbre Ci de son shader, déjà aplati en lobes par le CPU (gpu/pack.ts),
 // une fois vu de face et une fois vu de dos (le verre lit backfacing). flatColor = somme des poids (chapitre 5).
@@ -41,7 +45,7 @@ struct Sphere {
   shaderFn: u32,
 };
 
-// Un lobe : une closure (0 = diffuse, 1 = reflection, 2 = dielectric, l'ordre de CLOSURE_IDS dans
+// Un lobe : une closure (0 = diffuse, 1 = reflection, 2 = dielectric, 3 = emission, l'ordre de CLOSURE_IDS dans
 // closures.ts), son poids, et son paramètre (fuzz pour reflection, eta pour dielectric).
 struct Lobe {
   weight: vec3f, param: f32,
@@ -291,6 +295,7 @@ fn reflectance(cosine: f32, ri: f32) -> f32 {
 }
 
 fn background(rd: vec3f) -> vec3f {
+  if (HAS_BACKGROUND) { return P.backgroundColor; }
   let u = normalize(rd);
   let a = 0.5 * (u.y + 1.0);
   return (1.0 - a) * vec3f(1.0) + a * vec3f(0.5, 0.7, 1.0);
@@ -314,6 +319,7 @@ fn directColor(ro: vec3f, rd: vec3f, time: f32, integrator: u32) -> vec3f {
 const CL_DIFFUSE = 0u;
 const CL_REFLECTION = 1u;
 const CL_DIELECTRIC = 2u;
+const CL_EMISSION = 3u;
 
 struct LobeSample { dir: vec3f, ok: bool };
 
@@ -390,11 +396,13 @@ fn rayColor(ro0: vec3f, rd0: vec3f, time: f32, state: ptr<function, u32>) -> vec
       if (probability <= 0.0) { return vec3f(0.0); }
     }
     let l = lobeAt(start, chosen);
+    var attenuation = l.weight;
+    if (probability != 1.0) { attenuation = attenuation * (1.0 / probability); }
+    // Une lampe termine le chemin et lui donne sa lumière.
+    if (HAS_LIGHT && l.closure == CL_EMISSION) { return throughput * attenuation; }
     let ls = sampleClosure(l, rd, rec.normal, state);
     if (!ls.ok) { return vec3f(0.0); }
     let dir = ls.dir;
-    var attenuation = l.weight;
-    if (probability != 1.0) { attenuation = attenuation * (1.0 / probability); }
     if (HAS_TEXTURE) {
       let slot = ext[rec.index].w;
       if (slot != 0u) {

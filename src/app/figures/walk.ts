@@ -2,7 +2,7 @@
  * La marche d'un sample, rebond par rebond, rejouée avec les fonctions du moteur de référence
  * (mêmes graines, mêmes tirages que le rendu) : la matière première des cas pratiques des étapes 9 à 12.
  */
-import { background, centerAt, getRay, hitWorld, scatter, traceSample, type CompiledScene } from '../../engine/cpu/tracer';
+import { backgroundOf, centerAt, getRay, hitWorld, scatter, traceSample, type CompiledScene } from '../../engine/cpu/tracer';
 import { linearToGamma } from '../../engine/output';
 import { Rng, sampleSeed } from '../../engine/rng';
 import { Vec3, dot } from '../../engine/vec3';
@@ -43,7 +43,8 @@ export interface Walk {
   /** L'instant du sample (tome 2, chapitre 2) ; 0 sans obturateur. */
   time: number;
   bounces: Bounce[];
-  end: 'background' | 'absorbed' | 'maxDepth';
+  /** 'light' : le dernier rebond est la lampe, son atténuation est la lumière émise. */
+  end: 'background' | 'light' | 'absorbed' | 'maxDepth';
   /** La couleur du fond atteint, s'il y en a un. */
   bg: V | null;
   color: V;
@@ -61,7 +62,7 @@ export function walkOf(cs: CompiledScene, i: number, j: number, s: number): Walk
   for (let depth = render.maxDepth; depth > 0; depth--) {
     const rec = hitWorld(cs, r, render.tMin, Infinity);
     if (!rec) {
-      const b = background(r);
+      const b = backgroundOf(cs.scene, r);
       return { ...head, bounces, end: 'background', bg: tup(b), color: tup(throughput.mul(b)) };
     }
     const sph = cs.objects[rec.primIndex];
@@ -81,10 +82,11 @@ export function walkOf(cs: CompiledScene, i: number, j: number, s: number): Walk
       frontFace: rec.frontFace,
       nextRandom,
       attenuation: sc && tup(sc.attenuation),
-      out: sc && tup(sc.scattered.direction),
+      out: sc && !sc.emits ? tup(sc.scattered.direction) : null,
     });
     if (!sc) return { ...head, bounces, end: 'absorbed', bg: null, color: [0, 0, 0] };
     throughput = throughput.mul(sc.attenuation);
+    if (sc.emits) return { ...head, bounces, end: 'light', bg: null, color: tup(throughput) };
     r = sc.scattered;
   }
   return { ...head, bounces, end: 'maxDepth', bg: null, color: [0, 0, 0] };

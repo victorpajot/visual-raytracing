@@ -1,5 +1,5 @@
 /** Ce que partagent les scènes du tome 2 : la caméra du livre, décrite avec un capteur comme dans les leçons. */
-import { sphere, type CameraParams, type RenderSettings, type Scene, type Texture, type Vec3Tuple } from '../engine/scene';
+import { quad, sphere, type CameraParams, type Material, type Prim, type RenderSettings, type Scene, type Texture, type Vec3Tuple } from '../engine/scene';
 import type { ParamValues } from '../steps/types';
 
 export interface BookCamera {
@@ -8,10 +8,12 @@ export interface BookCamera {
   vfov: number;
   /** Le format du capteur, en mm : 16 × 9, ou 9 × 9 pour les images carrées. */
   sensorWidth?: number;
+  /** Où l'image est posée : sans défocus, elle ne change pas le rendu, seulement la vue des coulisses. */
+  focusDist?: number;
 }
 const SENSOR_HEIGHT = 9;
 
-export function bookCamera(v: ParamValues, { lookfrom, lookat, vfov, sensorWidth = 16 }: BookCamera): CameraParams {
+export function bookCamera(v: ParamValues, { lookfrom, lookat, vfov, sensorWidth = 16, focusDist = 10 }: BookCamera): CameraParams {
   return {
     aspectRatio: sensorWidth / SENSOR_HEIGHT,
     imageWidth: Number(v.width),
@@ -22,7 +24,7 @@ export function bookCamera(v: ParamValues, { lookfrom, lookat, vfov, sensorWidth
     lookat,
     vup: [0, 1, 0],
     defocusAngle: 0,
-    focusDist: 10,
+    focusDist,
   };
 }
 
@@ -50,3 +52,28 @@ export const FIVE_QUADS: { name: string; corner: Vec3Tuple; u: Vec3Tuple; v: Vec
   { name: 'upper_orange', corner: [-2, 3, 1], u: [4, 0, 0], v: [0, 0, 4], color: [1, 0.5, 0] },
   { name: 'lower_teal', corner: [-2, -3, 5], u: [4, 0, 0], v: [0, 0, -4], color: [0.2, 0.8, 0.8] },
 ];
+
+const LOOK = { red: '/World/Looks/red', white: '/World/Looks/white', green: '/World/Looks/green', light: '/World/Looks/light' };
+const matte = (albedo: Vec3Tuple): Material => ({ type: 'lambertian', albedo });
+
+/**
+ * La Cornell box des chapitres 7 à 9 : cinq murs, une lampe au plafond, un fond noir. `lampSize` agrandit la lampe
+ * autour de son centre et divise sa lumière d'autant : la pièce reçoit la même quantité de lumière.
+ */
+export function cornellBox(v: ParamValues, { lampSize = 1, prims = [], materials = {} }: { lampSize?: number; prims?: Prim[]; materials?: Record<string, Material> } = {}): Scene {
+  const e = 15 / (lampSize * lampSize), w = 130 * lampSize, d = 105 * lampSize;
+  return {
+    camera: bookCamera(v, { lookfrom: [278, 278, -800], lookat: [278, 278, 0], vfov: 40, sensorWidth: 9, focusDist: 800 }),
+    render: { ...bookRender(v), background: [0, 0, 0] },
+    materials: { [LOOK.red]: matte([0.65, 0.05, 0.05]), [LOOK.white]: matte([0.73, 0.73, 0.73]), [LOOK.green]: matte([0.12, 0.45, 0.15]), [LOOK.light]: { type: 'light', emit: [e, e, e] }, ...materials },
+    prims: [
+      quad('/World/green_wall', [555, 0, 0], [0, 555, 0], [0, 0, 555], LOOK.green),
+      quad('/World/red_wall', [0, 0, 0], [0, 555, 0], [0, 0, 555], LOOK.red),
+      quad('/World/lamp', [278 + w / 2, 554, 279.5 + d / 2], [-w, 0, 0], [0, 0, -d], LOOK.light),
+      quad('/World/floor', [0, 0, 0], [555, 0, 0], [0, 0, 555], LOOK.white),
+      quad('/World/ceiling', [555, 555, 555], [-555, 0, 0], [0, 0, -555], LOOK.white),
+      quad('/World/back_wall', [0, 0, 555], [555, 0, 0], [0, 555, 0], LOOK.white),
+      ...prims,
+    ],
+  };
+}

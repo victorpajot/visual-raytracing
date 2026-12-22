@@ -264,6 +264,8 @@ export { reflectance } from '../closures';
 export interface Scatter {
   attenuation: Color;
   scattered: Ray;
+  /** Le lobe tiré est une émission : l'atténuation est la lumière de la lampe, et le chemin s'arrête là. */
+  emits?: boolean;
 }
 
 /**
@@ -280,6 +282,7 @@ export function scatter(m: CompiledMaterial, rIn: Ray, rec: HitRecord, rng: Rng,
   const s = sampleLobes(lobes, rIn.direction, rec.normal, rng);
   if (!s) return null;
   const attenuation = m.texture ? s.weight.mul(m.texture(rec.u!, rec.v!, rec.p)) : s.weight;
+  if (lobes[s.lobe].id === 'emission') return { attenuation, scattered: rIn, emits: true };
   return { attenuation, scattered: { origin: rec.p, direction: s.direction, time: rIn.time } };
 }
 
@@ -290,6 +293,12 @@ export function background(r: Ray): Color {
   return new Vec3(1, 1, 1).scale(1 - a).add(new Vec3(0.5, 0.7, 1).scale(a));
 }
 
+/** Le fond d'une scène : sa couleur unie si elle en a une, sinon le ciel. */
+export function backgroundOf(scene: Scene, r: Ray): Color {
+  const uniform = scene.render.background;
+  return uniform ? Vec3.fromArray(uniform) : background(r);
+}
+
 /** Un segment de chemin, enregistré pour l'inspecteur de pixel et la vue coulisses. */
 export interface PathVertex {
   origin: Point3;
@@ -298,8 +307,8 @@ export interface PathVertex {
   hit: { t: number; p: Point3; normal: Vec3; frontFace: boolean; primIndex: number } | null;
   /** Atténuation cumulée avant ce segment. */
   throughput: Color;
-  /** Issue : rebond, fond atteint, absorbé par le matériau, ou profondeur max atteinte. */
-  event: 'scatter' | 'background' | 'absorbed' | 'maxDepth';
+  /** Issue : rebond, lampe touchée, fond atteint, absorbé par le matériau, ou profondeur max atteinte. */
+  event: 'scatter' | 'light' | 'background' | 'absorbed' | 'maxDepth';
 }
 
 export interface SampleResult {
@@ -315,7 +324,7 @@ function directColor(cs: CompiledScene, r: Ray, path?: PathVertex[]): Color {
   const one = new Vec3(1, 1, 1);
   if (!rec) {
     path?.push({ origin: r.origin, direction: r.direction, hit: null, throughput: one, event: 'background' });
-    return background(r);
+    return backgroundOf(cs.scene, r);
   }
   path?.push({
     origin: r.origin,
@@ -341,7 +350,7 @@ export function rayColor(cs: CompiledScene, r0: Ray, maxDepth: number, rng: Rng,
     const rec = hitWorld(cs, r, tMin, Infinity);
     if (!rec) {
       path?.push({ origin: r.origin, direction: r.direction, hit: null, throughput, event: 'background' });
-      return throughput.mul(background(r));
+      return throughput.mul(backgroundOf(cs.scene, r));
     }
     const s = scatter(cs.objects[rec.primIndex].shading, r, rec, rng, opts);
     path?.push({
@@ -349,10 +358,12 @@ export function rayColor(cs: CompiledScene, r0: Ray, maxDepth: number, rng: Rng,
       direction: r.direction,
       hit: { t: rec.t, p: rec.p, normal: rec.normal, frontFace: rec.frontFace, primIndex: rec.primIndex },
       throughput,
-      event: s ? (depth === 1 ? 'maxDepth' : 'scatter') : 'absorbed',
+      event: s?.emits ? 'light' : s ? (depth === 1 ? 'maxDepth' : 'scatter') : 'absorbed',
     });
     if (!s) return Vec3.zero;
     throughput = throughput.mul(s.attenuation);
+    // color_from_emission : la lampe termine le chemin, et lui donne sa lumière.
+    if (s.emits) return throughput;
     r = s.scattered;
   }
   return Vec3.zero;

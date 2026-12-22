@@ -442,6 +442,50 @@ export const operations = [
     },
   },
   {
+    id: 'refract',
+    group: 'vector',
+    texts: {
+      fr: {
+        sym: 'refract(v, {{turquoise:n}}, ratio)',
+        name: 'la réfraction, au passage d’une surface',
+        what: 'Donne la direction du {{rouge:rayon}} de l’autre côté : sa part le long de la surface est multipliée par le rapport des indices, le reste suit la {{turquoise:normale}}.',
+        rule: 'out_perp = ratio · (v + cos θ · n)   out_parallel = −√(1 − |out_perp|²) · n   refract = out_perp + out_parallel   (v et n de longueur 1)',
+        example: 'v = [0.6, −0.8, 0], n = [0, 1, 0], ratio = 1 / 1.5 = 0.6667\n\ncos θ = −v · n = 0.8\n\nout_perp = 0.6667 · [0.6, −0.8 + 0.8, 0] = [0.4, 0, 0]\n\nout_parallel = −√(1 − 0.16) · n = [0, −0.9165, 0]\n\nrefract = [0.4, −0.9165, 0] : le rayon se redresse vers la normale',
+        prod: "`refract()` en GLSL et en VEX, la closure `refraction(N, eta)` d'OSL. L'indice, c'est l'IOR des shaders : 1.33 pour l'eau, 1.5 pour le verre, 2.4 pour le diamant.",
+      },
+      en: {
+        sym: 'refract(v, {{turquoise:n}}, ratio)',
+        name: 'refraction, when crossing a surface',
+        what: 'Gives the direction of the {{rouge:ray}} on the other side: its part along the surface is multiplied by the ratio of the indices, the rest follows the {{turquoise:normal}}.',
+        rule: 'out_perp = ratio · (v + cos θ · n)   out_parallel = −√(1 − |out_perp|²) · n   refract = out_perp + out_parallel   (v and n of length 1)',
+        example: 'v = [0.6, −0.8, 0], n = [0, 1, 0], ratio = 1 / 1.5 = 0.6667\n\ncos θ = −v · n = 0.8\n\nout_perp = 0.6667 · [0.6, −0.8 + 0.8, 0] = [0.4, 0, 0]\n\nout_parallel = −√(1 − 0.16) · n = [0, −0.9165, 0]\n\nrefract = [0.4, −0.9165, 0]: the ray straightens towards the normal',
+        prod: '`refract()` in GLSL and VEX, OSL’s `refraction(N, eta)` closure. The index is the IOR of your shaders: 1.33 for water, 1.5 for glass, 2.4 for diamond.',
+      },
+    },
+  },
+  {
+    id: 'reflectance',
+    group: 'number',
+    texts: {
+      fr: {
+        sym: 'reflectance(cos θ, ratio)',
+        name: 'la part reflétée (Schlick)',
+        what: "La part de lumière qu'une surface transparente reflète : faible de face, elle monte jusqu'à 1 quand le {{rouge:rayon}} arrive à ras.",
+        rule: 'r0 = ((1 − ratio) / (1 + ratio))²   reflectance = r0 + (1 − r0) · (1 − cos θ)⁵',
+        example: 'ratio = 1 / 1.5 → r0 = (0.3333 / 1.667)² = 0.04\n\nde face, cos θ = 1 : 0.04 + 0.96 · 0⁵ = 0.04, soit 4 %\n\nà 60°, cos θ = 0.5 : 0.04 + 0.96 · 0.5⁵ = 0.07\n\nà ras, cos θ = 0 : 0.04 + 0.96 = 1',
+        prod: "C'est le Fresnel des shaders. Schlick remplace les équations exactes par une puissance 5, suffisante pour le verre vu de l'extérieur ; Arnold, RenderMan et MaterialX (`dielectric_bsdf`) calculent le Fresnel exact.",
+      },
+      en: {
+        sym: 'reflectance(cos θ, ratio)',
+        name: 'the share reflected (Schlick)',
+        what: 'The share of light a transparent surface reflects: low head on, it climbs to 1 when the {{rouge:ray}} comes in at a grazing angle.',
+        rule: 'r0 = ((1 − ratio) / (1 + ratio))²   reflectance = r0 + (1 − r0) · (1 − cos θ)⁵',
+        example: 'ratio = 1 / 1.5 → r0 = (0.3333 / 1.667)² = 0.04\n\nhead on, cos θ = 1: 0.04 + 0.96 · 0⁵ = 0.04, that is 4%\n\nat 60°, cos θ = 0.5: 0.04 + 0.96 · 0.5⁵ = 0.07\n\ngrazing, cos θ = 0: 0.04 + 0.96 = 1',
+        prod: 'This is the Fresnel of your shaders. Schlick replaces the exact equations with a power of 5, good enough for glass seen from outside; Arnold, RenderMan and MaterialX (`dielectric_bsdf`) compute the exact Fresnel.',
+      },
+    },
+  },
+  {
     id: 'weighted_sum',
     group: 'vector',
     texts: {

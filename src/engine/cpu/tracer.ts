@@ -25,7 +25,7 @@ import {
 import { cameraGeometry, type CameraGeometry } from '../camera';
 import { buildBvh, hitBox, unionBox, type Aabb, type BvhNode } from '../bvh';
 import { compileTexture, sphereUv, type TextureFn } from '../textures';
-import type { Material, Prim, QuadPrim, QuadShape, Scene } from '../scene';
+import type { BoxPrim, Material, Prim, QuadPrim, QuadShape, Scene } from '../scene';
 
 export interface Ray {
   origin: Point3;
@@ -74,6 +74,15 @@ export interface CompiledQuad {
   shape: QuadShape;
 }
 
+/** Une boîte et sa transformation, prêtes à servir (rotate_y et translate, chapitre 8). */
+export interface CompiledBox {
+  min: Point3;
+  max: Point3;
+  cos: number;
+  sin: number;
+  translate: Vec3;
+}
+
 /** Un objet compilé pour le rendu : sa forme en Vec3 et son matériau résolu. */
 export interface CompiledObject {
   /** Pour une sphère, son centre et son rayon ; pour une autre forme, ceux de la boule qui la contient (schémas). */
@@ -81,8 +90,9 @@ export interface CompiledObject {
   /** Le déplacement entre l'instant 0 et l'instant 1 ; null = la sphère ne bouge pas. */
   motion: Vec3 | null;
   radius: number;
-  /** null = une sphère. */
+  /** Les données d'un quad ou d'une boîte ; les deux à null = une sphère. */
   quad: CompiledQuad | null;
+  box: CompiledBox | null;
   material: Material;
   shading: CompiledMaterial;
 }
@@ -119,6 +129,11 @@ export function primBox(p: Prim): Aabb {
     const at = (c: Point3): Aabb => ({ min: c, max: c });
     return padded([Q.add(u), Q.add(v), Q.add(u).add(v)].reduce((b, c) => unionBox(b, at(c)), at(Q)));
   }
+  if (p.type === 'Box') {
+    const b = compileBox(p);
+    const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => toWorld(b, new Vec3((k & 1 ? b.max : b.min).x, (k & 2 ? b.max : b.min).y, (k & 4 ? b.max : b.min).z)));
+    return padded(corners.map((c): Aabb => ({ min: c, max: c })).reduce(unionBox));
+  }
   const r = new Vec3(p.radius, p.radius, p.radius);
   const at = (c: readonly number[]): Aabb => ({ min: Vec3.fromArray(c).sub(r), max: Vec3.fromArray(c).add(r) });
   const box = at(p['xformOp:translate']);
@@ -132,6 +147,18 @@ export function compileQuad(p: QuadPrim): CompiledQuad {
   const normal = unitVector(n);
   return { Q, u, v, normal, D: dot(normal, Q), w: n.div(dot(n, n)), shape: p.shape ?? 'quad' };
 }
+
+export function compileBox(p: BoxPrim): CompiledBox {
+  const radians = ((p['xformOp:rotateY'] ?? 0) * Math.PI) / 180;
+  return { min: Vec3.fromArray(p.min), max: Vec3.fromArray(p.max), cos: Math.cos(radians), sin: Math.sin(radians), translate: Vec3.fromArray(p['xformOp:translate'] ?? [0, 0, 0]) };
+}
+
+/** Tourner un vecteur autour de y, du repère de l'objet vers celui du monde ; et dans l'autre sens, avec l'angle opposé. */
+export const rotateToWorld = (b: CompiledBox, v: Vec3): Vec3 => new Vec3(b.cos * v.x + b.sin * v.z, v.y, -b.sin * v.x + b.cos * v.z);
+export const rotateToObject = (b: CompiledBox, v: Vec3): Vec3 => new Vec3(b.cos * v.x - b.sin * v.z, v.y, b.sin * v.x + b.cos * v.z);
+/** Un point : la translation compte aussi. */
+export const toWorld = (b: CompiledBox, p: Point3): Point3 => rotateToWorld(b, p).add(b.translate);
+export const toObject = (b: CompiledBox, p: Point3): Point3 => rotateToObject(b, p.sub(b.translate));
 
 export function compileScene(scene: Scene): CompiledScene {
   const opts: ShadingOptions = { diffuse: scene.render.diffuse ?? 'lambert' };
@@ -149,11 +176,15 @@ export function compileScene(scene: Scene): CompiledScene {
       if (p.type === 'Quad') {
         const q = compileQuad(p), half = q.u.add(q.v).scale(0.5);
         const radius = Math.max(half.length(), q.u.sub(q.v).length() / 2);
-        return { center: q.Q.add(half), motion: null, radius, quad: q, material, shading };
+        return { center: q.Q.add(half), motion: null, radius, quad: q, box: null, material, shading };
+      }
+      if (p.type === 'Box') {
+        const b = compileBox(p);
+        return { center: toWorld(b, b.min.add(b.max).scale(0.5)), motion: null, radius: b.max.sub(b.min).length() / 2, quad: null, box: b, material, shading };
       }
       const center = Vec3.fromArray(p['xformOp:translate']);
       const end = p['xformOp:translate:end'];
-      return { center, motion: end ? Vec3.fromArray(end).sub(center) : null, radius: p.radius, quad: null, material, shading };
+      return { center, motion: end ? Vec3.fromArray(end).sub(center) : null, radius: p.radius, quad: null, box: null, material, shading };
     }),
   };
 }
@@ -206,7 +237,40 @@ export function quadCoords(q: CompiledQuad, P: Point3): [number, number] {
   return [dot(q.w, cross(p, q.v)), dot(q.w, cross(q.u, p))];
 }
 
+/**
+ * Entre quels t un rayon, déjà dans le repère de la boîte, se trouve entre ses faces : le test de l'étape 14, qui
+ * retient en plus l'axe de la face d'entrée et celui de la face de sortie. null = il passe à côté.
+ */
+export function boxSpan(b: CompiledBox, origin: Point3, direction: Vec3): { enter: number; exit: number; axisIn: number; axisOut: number } | null {
+  let enter = -Infinity, exit = Infinity, axisIn = 0, axisOut = 0;
+  const o = origin.toArray(), d = direction.toArray(), lo = b.min.toArray(), hi = b.max.toArray();
+  for (let k = 0; k < 3; k++) {
+    const t0 = (lo[k] - o[k]) / d[k], t1 = (hi[k] - o[k]) / d[k];
+    if (Math.min(t0, t1) > enter) [enter, axisIn] = [Math.min(t0, t1), k];
+    if (Math.max(t0, t1) < exit) [exit, axisOut] = [Math.max(t0, t1), k];
+  }
+  return enter < exit ? { enter, exit, axisIn, axisOut } : null;
+}
+
+/** Une instance (chapitre 8) : on amène le rayon dans le repère de l'objet, où la boîte est droite. Le t ne change pas. */
+function hitBoxPrim(b: CompiledBox, r: Ray, tMin: number, tMax: number): { t: number } | null {
+  const s = boxSpan(b, toObject(b, r.origin), rotateToObject(b, r.direction));
+  if (!s) return null;
+  if (tMin < s.enter && s.enter < tMax) return { t: s.enter };
+  return tMin < s.exit && s.exit < tMax ? { t: s.exit } : null;
+}
+
+/** La normale sortante au t touché, ramenée dans le monde. */
+export function boxNormal(b: CompiledBox, r: Ray, t: number): Vec3 {
+  const d = rotateToObject(b, r.direction), s = boxSpan(b, toObject(b, r.origin), d)!;
+  const entering = t === s.enter, axis = entering ? s.axisIn : s.axisOut;
+  const n: [number, number, number] = [0, 0, 0];
+  n[axis] = d.toArray()[axis] > 0 === entering ? -1 : 1;
+  return rotateToWorld(b, Vec3.fromArray(n));
+}
+
 function hitObject(s: CompiledObject, r: Ray, tMin: number, tMax: number): { t: number } | null {
+  if (s.box) return hitBoxPrim(s.box, r, tMin, tMax);
   return s.quad ? hitQuad(s.quad, r, tMin, tMax) : hitSphere(s, r, tMin, tMax);
 }
 
@@ -249,7 +313,7 @@ export function hitWorld(cs: CompiledScene, r: Ray, tMin: number, tMax: number):
   if (best < 0) return null;
   const s = cs.objects[best];
   const p = rayAt(r, closest);
-  const outwardNormal = s.quad ? s.quad.normal : p.sub(centerAt(s, r.time)).div(s.radius);
+  const outwardNormal = s.quad ? s.quad.normal : s.box ? boxNormal(s.box, r, closest) : p.sub(centerAt(s, r.time)).div(s.radius);
   const frontFace = dot(r.direction, outwardNormal) < 0;
   const rec: HitRecord = { p, normal: frontFace ? outwardNormal : outwardNormal.neg(), t: closest, frontFace, primIndex: best };
   if (s.shading.texture) {

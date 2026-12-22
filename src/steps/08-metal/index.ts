@@ -89,14 +89,15 @@ export const step: StepModule = {
   backstageOptions: (v) => ({ raysPercent: Number(v.rays), sectionRayAngle: Number(v.rayAngle) }),
   requires: ['diffuse', 'metal'],
   python: { file: 'python/etapes/08_metal.py', source: python },
-  ideaFigures: { 0: 'mirrorBounce', 1: 'reflectVector', 2: 'lobeMetal' },
+  ideaFigures: { 0: 'metalLight', 1: 'mirrorBounce', 2: 'reflectVector', 3: 'lobeMetal' },
   texts: {
     fr: {
       title: 'Métal',
       ideas: [
-        "**Un {{terme:miroir}} ne tire pas sa direction au hasard : il la calcule.** Une surface mate renvoie le {{rouge:rayon}} n'importe où au-dessus d'elle ; un miroir le renvoie dans une seule direction, celle qui fait le même angle avec la {{turquoise:normale}}, de l'autre côté. C'est la différence entre une surface qui oublie d'où venait la lumière et une qui s'en souvient.",
+        "**La lumière ne pénètre pas en profondeur dans un métal : elle est renvoyée dès la surface.** Dans une matière mate, une grande partie de la lumière entre, est déviée de grain en grain, puis ressort dans n'importe quelle direction : c'est ce que le rebond au hasard imitait. Un métal est rempli {{terme:d'électrons libres}} qui renvoient presque toute la lumière, et le peu qui passe est absorbé aussitôt, sans jamais ressortir.",
+        "**Il ne reste que le reflet : une seule direction, qui se calcule.** Rien ne ressort de la matière, donc un métal n'a pas de diffus et il n'y a plus rien à tirer au hasard. Si sa surface est parfaitement lisse, c'est un {{terme:miroir}} : le {{rouge:rayon}} repart avec le même angle par rapport à la {{turquoise:normale}}, de l'autre côté.",
         "**La formule retire au {{rouge:rayon}} deux fois sa part le long de la {{turquoise:normale}}.** Ce qui fonçait vers la surface repart dans l'autre sens, ce qui glissait le long de la surface ne bouge pas. Une soustraction et un produit scalaire suffisent.",
-        "**Le {{terme:fuzz}} brouille cette direction, et le reflet devient flou.** Au lieu de partir exactement dans le reflet, le {{rouge:rayon}} part quelque part dans une petite sphère autour de lui. Plus elle est grosse, plus le métal paraît brossé : c'est l'ancêtre du réglage de rugosité.",
+        "**Le {{terme:fuzz}} brouille cette direction, et le reflet devient flou.** Un métal dépoli renvoie toujours la lumière dès la surface, mais cette surface est faite de reliefs microscopiques, et chacun la renvoie de son côté. Le fuzz imite ce désordre : le {{rouge:rayon}} part quelque part dans une petite sphère autour du reflet, et plus elle est grosse, plus le métal paraît dépoli.",
       ],
       cases: [
         { title: 'Le rebond miroir', text: 'Le {{rouge:rayon}} du pixel choisi touche une sphère de métal : sa direction de sortie se calcule en trois opérations, sans aucun tirage.', worked: 'mirror' },
@@ -106,9 +107,9 @@ export const step: StepModule = {
       render:
         "Deux sphères de métal encadrent la sphère mate : à gauche un miroir net, à droite un métal doré dont tu règles le fuzz. Monte le fuzz et regarde le reflet se brouiller, puis se salir : au-delà de 0,5, beaucoup de rayons repartent sous la surface et sont absorbés, la sphère s'assombrit.{{livre:Images 14 et 15 du chapitre 10 : les sphères de métal, puis les mêmes avec un reflet flou.}}",
       backstage:
-        "La même vue qu'aux étapes 6 et 7. Clique un pixel sur une sphère de métal : son chemin repart en ligne droite, sans dispersion, et rebondit souvent plusieurs fois entre les sphères avant d'atteindre le {{ciel:ciel}}.\n\nMonte le fuzz et les chemins du métal doré se mettent à diverger comme ceux d'une surface mate : c'est bien le même mécanisme, seulement resserré autour d'une direction.\n\nLa coupe, en bas, passe par le plan vertical de la caméra : les deux sphères de métal sont de part et d'autre, elle ne les traverse pas et ne les dessine donc pas. Un rebond qui part vers elles sort du plan et passe en pointillé ; c'est la vue 3D qui le montre en entier.",
+        "La même vue qu'aux étapes 6 et 7. Clique un pixel sur une sphère de métal : son chemin repart en ligne droite, sans dispersion, et rebondit souvent plusieurs fois entre les sphères avant d'atteindre le {{ciel:ciel}}.\n\nMonte le fuzz et les chemins du métal doré se mettent à diverger. La direction est de nouveau tirée au hasard, mais pour une autre raison que sur la sphère mate : ici on imite le relief de la surface, pas un passage dans la matière.\n\nLa coupe, en bas, passe par le plan vertical de la caméra : les deux sphères de métal sont de part et d'autre, elle ne les traverse pas et ne les dessine donc pas. Un rebond qui part vers elles sort du plan et passe en pointillé ; c'est la vue 3D qui le montre en entier.",
       bridge:
-        "En production, le fuzz s'appelle la rugosité (roughness), mais la ressemblance s'arrête là : un moteur moderne ne tire pas dans une petite sphère, il échantillonne une distribution de microfacettes (GGX), ce qui donne ce reflet qui s'étire sur les bords. Un métal y est décrit par un albedo et une rugosité, parfois par ses indices n et k. En OSL, c'est la closure `reflection(N)` pour le miroir et `microfacet(\"ggx\", …)` pour un métal rugueux ; en MaterialX, `standard_surface` avec `metalness` à 1 et `specular_roughness`. Les correspondances sont tenues à jour dans docs/materials.md du dépôt.",
+        "En production, le fuzz s'appelle la rugosité (roughness), mais la ressemblance s'arrête là : un moteur moderne ne tire pas dans une petite sphère, il échantillonne une distribution de microfacettes (GGX), ce qui donne ce reflet qui s'étire sur les bords. Un métal y est décrit par un albedo et une rugosité, parfois par ses indices n et k. En OSL, c'est la closure `reflection(N)` pour le miroir et `microfacet(\"ggx\", …)` pour un métal rugueux ; en MaterialX, `standard_surface` avec `metalness` à 1, qui coupe le diffus, et `specular_roughness`. Les correspondances sont tenues à jour dans docs/materials.md du dépôt.",
       formulaSection: {
         expr: 'reflect({{rouge:direction}}, {{turquoise:n}}) = {{rouge:direction}} − 2 · ({{rouge:direction}} · {{turquoise:n}}) · {{turquoise:n}}   {{rouge:rebond}} = ({{rose:P}}, unit(reflect) + fuzz · random_unit_vector())   couleur = albedo × couleur rapportée',
         read: "La direction de sortie est calculée à partir de celle d'arrivée, brouillée par le fuzz, et la couleur du métal teinte ce qu'il reflète.",
@@ -116,7 +117,7 @@ export const step: StepModule = {
           { sym: '{{rouge:direction}} · {{turquoise:n}}', name: 'la part le long de la normale', text: "Négative : le {{rouge:rayon}} arrive vers la surface. C'est cette part qu'il faut retourner." },
           { sym: 'reflect', name: 'la direction du reflet', text: 'La direction de sortie, exacte : même angle avec la {{turquoise:normale}}, de l’autre côté.' },
           { sym: 'fuzz', name: 'le flou du reflet', text: 'Le rayon de la petite sphère où l’on tire la direction finale. 0 : un miroir. 1 : la sphère est aussi grosse que le vecteur.' },
-          { sym: 'albedo', name: 'la couleur du métal', text: 'La part de lumière renvoyée, canal par canal. Un métal doré renvoie moins de bleu que de rouge.' },
+          { sym: 'albedo', name: 'la couleur du métal', text: "La part de lumière renvoyée, canal par canal. Sans diffus, la couleur d'un métal est celle de son reflet : l'or absorbe une part du bleu, donc tout ce qu'il reflète jaunit." },
         ],
         ops: [{ op: 'reflect' }, { op: 'dot', sym: '{{rouge:direction}} · {{turquoise:n}}' }],
         derivation: [
@@ -141,9 +142,10 @@ export const step: StepModule = {
     en: {
       title: 'Metal',
       ideas: [
-        '**A {{terme:mirror}} does not draw its direction at random: it computes it.** A matte surface sends the {{rouge:ray}} anywhere above it; a mirror sends it in a single direction, the one making the same angle with the {{turquoise:normal}}, on the other side. That is the difference between a surface that forgets where the light came from and one that remembers.',
+        '**Light does not travel deep into a metal: it is sent back right at the surface.** In a matte material, much of the light goes in, is deflected from grain to grain, then comes back out in any direction: that is what the random bounce was imitating. A metal is full of {{terme:free electrons}} that send almost all the light back, and the little that gets through is absorbed at once, never to come out again.',
+        '**Only the reflection is left: a single direction, which can be computed.** Nothing comes back out of the material, so a metal has no diffuse and there is nothing left to draw at random. If its surface is perfectly smooth, it is a {{terme:mirror}}: the {{rouge:ray}} leaves at the same angle to the {{turquoise:normal}}, on the other side.',
         '**The formula subtracts from the {{rouge:ray}} twice its part along the {{turquoise:normal}}.** What was heading into the surface leaves the other way, what was sliding along the surface does not move. One subtraction and one dot product are enough.',
-        '**{{terme:Fuzz}} blurs that direction, and the reflection turns soft.** Instead of leaving exactly along the reflection, the {{rouge:ray}} leaves somewhere inside a small sphere around it. The bigger that sphere, the more brushed the metal looks: this is the ancestor of the roughness setting.',
+        '**{{terme:Fuzz}} blurs that direction, and the reflection turns soft.** A frosted metal still sends light back right at the surface, but that surface is made of microscopic bumps, and each one sends it its own way. Fuzz imitates that disorder: the {{rouge:ray}} leaves somewhere inside a small sphere around the reflection, and the bigger that sphere, the more frosted the metal looks.',
       ],
       cases: [
         { title: 'The mirror bounce', text: 'The {{rouge:ray}} of the chosen pixel hits a metal sphere: its outgoing direction takes three operations, with no draw at all.', worked: 'mirror' },
@@ -153,9 +155,9 @@ export const step: StepModule = {
       render:
         'Two metal spheres frame the matte one: on the left a clean mirror, on the right a golden metal whose fuzz you control. Raise the fuzz and watch the reflection blur, then dirty: past 0.5, many rays leave below the surface and are absorbed, and the sphere darkens.{{livre:Images 14 and 15 of chapter 10: the metal spheres, then the same with a fuzzy reflection.}}',
       backstage:
-        'The same view as in steps 6 and 7. Click a pixel on a metal sphere: its path leaves in a straight line, with no spread, and often bounces several times between the spheres before reaching the {{ciel:sky}}.\n\nRaise the fuzz and the paths of the golden metal start to diverge like those of a matte surface: it is the same mechanism, only tightened around one direction.\n\nThe section at the bottom lies in the vertical plane of the camera: the two metal spheres sit on either side of it, so the plane does not cut them and does not draw them. A bounce heading their way leaves the plane and turns dashed; the 3D view above is where you see it whole.',
+        'The same view as in steps 6 and 7. Click a pixel on a metal sphere: its path leaves in a straight line, with no spread, and often bounces several times between the spheres before reaching the {{ciel:sky}}.\n\nRaise the fuzz and the paths of the golden metal start to diverge. The direction is drawn at random again, but for another reason than on the matte sphere: here it imitates the relief of the surface, not a trip through the material.\n\nThe section at the bottom lies in the vertical plane of the camera: the two metal spheres sit on either side of it, so the plane does not cut them and does not draw them. A bounce heading their way leaves the plane and turns dashed; the 3D view above is where you see it whole.',
       bridge:
-        'In production, fuzz is called roughness, but the resemblance stops there: a modern renderer does not draw inside a small sphere, it samples a microfacet distribution (GGX), which gives that reflection stretched at grazing angles. A metal there is described by an albedo and a roughness, sometimes by its n and k indices. In OSL it is the `reflection(N)` closure for a mirror and `microfacet("ggx", …)` for a rough metal; in MaterialX, `standard_surface` with `metalness` at 1 and `specular_roughness`. The correspondences are kept up to date in docs/materials.md in the repository.',
+        'In production, fuzz is called roughness, but the resemblance stops there: a modern renderer does not draw inside a small sphere, it samples a microfacet distribution (GGX), which gives that reflection stretched at grazing angles. A metal there is described by an albedo and a roughness, sometimes by its n and k indices. In OSL it is the `reflection(N)` closure for a mirror and `microfacet("ggx", …)` for a rough metal; in MaterialX, `standard_surface` with `metalness` at 1, which switches the diffuse off, and `specular_roughness`. The correspondences are kept up to date in docs/materials.md in the repository.',
       formulaSection: {
         expr: 'reflect({{rouge:direction}}, {{turquoise:n}}) = {{rouge:direction}} − 2 · ({{rouge:direction}} · {{turquoise:n}}) · {{turquoise:n}}   {{rouge:bounce}} = ({{rose:P}}, unit(reflect) + fuzz · random_unit_vector())   colour = albedo × colour brought back',
         read: 'The outgoing direction is computed from the incoming one, blurred by fuzz, and the colour of the metal tints what it reflects.',
@@ -163,7 +165,7 @@ export const step: StepModule = {
           { sym: '{{rouge:direction}} · {{turquoise:n}}', name: 'the part along the normal', text: 'Negative: the {{rouge:ray}} arrives towards the surface. That is the part to flip.' },
           { sym: 'reflect', name: 'the reflected direction', text: 'The outgoing direction, exactly: same angle with the {{turquoise:normal}}, on the other side.' },
           { sym: 'fuzz', name: 'the blur of the reflection', text: 'The radius of the small sphere where the final direction is drawn. 0: a mirror. 1: the sphere is as big as the vector.' },
-          { sym: 'albedo', name: 'the colour of the metal', text: 'The share of light sent back, channel by channel. A golden metal sends back less blue than red.' },
+          { sym: 'albedo', name: 'the colour of the metal', text: 'The share of light sent back, channel by channel. With no diffuse, the colour of a metal is that of its reflection: gold absorbs part of the blue, so everything it reflects turns yellow.' },
         ],
         ops: [{ op: 'reflect' }, { op: 'dot', sym: '{{rouge:direction}} · {{turquoise:n}}' }],
         derivation: [

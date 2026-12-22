@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * Étape 8, idée 1 : le même {{rouge:rayon}} arrive sur deux surfaces, côte à côte. À gauche une surface
+   * Étape 8, idée 2 : le même {{rouge:rayon}} arrive sur deux surfaces, côte à côte. À gauche une surface
    * mate : la closure `diffuse` tire N directions au hasard. À droite un miroir : la closure `reflection`
    * en calcule UNE seule, qui fait le même angle avec la {{turquoise:normale}}, de l'autre côté. Les deux
    * panneaux appellent le code du moteur (engine/closures.ts), pas un dessin approché.

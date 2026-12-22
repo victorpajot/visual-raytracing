@@ -11,6 +11,9 @@ import BvhFigure from './BvhFigure.svelte';
 import BvhSlabFigure from './BvhSlabFigure.svelte';
 import BvhHeatFigure from './BvhHeatFigure.svelte';
 import BvhCase from './BvhCase.svelte';
+import TextureChoiceFigure from './TextureChoiceFigure.svelte';
+import TextureFigure from './TextureFigure.svelte';
+import TextureCase from './TextureCase.svelte';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- chaque schéma a ses propres props en plus de `locale`
 type AnyFigure = Component<any>;
@@ -24,6 +27,9 @@ export const FIGURES: Partial<Record<Figure, { is: AnyFigure; props?: Record<str
   bvhTree: { is: BvhFigure, props: { mode: 'tree' } },
   bvhHeat: { is: BvhHeatFigure },
   bvhSlab: { is: BvhSlabFigure },
+  texChoice: { is: TextureChoiceFigure },
+  texSolid: { is: TextureFigure, props: { mode: 'solid' } },
+  texUv: { is: TextureFigure, props: { mode: 'uv' } },
 };
 
 export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> = {
@@ -31,4 +37,6 @@ export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> =
   motionLength: { is: MotionCase as AnyCase, part: 'length' },
   bvhSlabs: { is: BvhCase as AnyCase, part: 'slabs' },
   bvhCount: { is: BvhCase as AnyCase, part: 'count' },
+  texUv: { is: TextureCase as AnyCase, part: 'uv' },
+  texChecker: { is: TextureCase as AnyCase, part: 'checker' },
 };

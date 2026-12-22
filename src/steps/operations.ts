@@ -639,6 +639,94 @@ export const operations = [
       },
     },
   },
+  {
+    id: 'floor',
+    group: 'number',
+    texts: {
+      fr: {
+        sym: 'floor(x)',
+        name: "l'entier juste en dessous",
+        what: "Le plus grand entier qui ne dépasse pas x. Il dit dans quelle case de largeur 1 on se trouve.",
+        rule: 'floor(x) = le plus grand entier ≤ x',
+        example: 'floor(2.7) = 2\n\nfloor(−0.3) = −1\n\nint(−0.3) = 0 : la troncature, elle, se rapproche de zéro',
+        prod: '`floor(x)` en VEX et en OSL, `np.floor(x)` en numpy. La base de tout motif qui se répète : damier, carrelage, grille de bruit.',
+      },
+      en: {
+        sym: 'floor(x)',
+        name: 'the integer just below',
+        what: 'The largest integer that does not exceed x. It tells which cell of width 1 we are in.',
+        rule: 'floor(x) = the largest integer ≤ x',
+        example: 'floor(2.7) = 2\n\nfloor(−0.3) = −1\n\nint(−0.3) = 0: truncation, on the other hand, moves towards zero',
+        prod: '`floor(x)` in VEX and OSL, `np.floor(x)` in numpy. The base of any repeating pattern: checker, tiles, noise grid.',
+      },
+    },
+  },
+  {
+    id: 'modulo',
+    group: 'number',
+    texts: {
+      fr: {
+        sym: 'a mod b',
+        name: 'le reste de la division',
+        what: "Ce qui reste de a une fois qu'on en a retiré b autant de fois que possible. Avec b = 2, il dit si un entier est pair (0) ou impair (1).",
+        rule: 'a mod b = a − b · floor(a / b)',
+        example: '7 mod 2 = 7 − 2 · 3 = 1\n\n8 mod 2 = 8 − 2 · 4 = 0\n\n−3 mod 2 = −3 − 2 · (−2) = 1',
+        prod: "`a % b` en Python et en VEX, `mod(a, b)` en OSL. En C et en JavaScript, `%` garde le signe de a : −3 % 2 y vaut −1. Dans Houdini, `@ptnum % 2` choisit un point sur deux.",
+      },
+      en: {
+        sym: 'a mod b',
+        name: 'the remainder of the division',
+        what: 'What is left of a once b has been removed as many times as possible. With b = 2, it tells whether an integer is even (0) or odd (1).',
+        rule: 'a mod b = a − b · floor(a / b)',
+        example: '7 mod 2 = 7 − 2 · 3 = 1\n\n8 mod 2 = 8 − 2 · 4 = 0\n\n−3 mod 2 = −3 − 2 · (−2) = 1',
+        prod: '`a % b` in Python and VEX, `mod(a, b)` in OSL. In C and JavaScript, `%` keeps the sign of a: −3 % 2 is −1 there. In Houdini, `@ptnum % 2` picks every other point.',
+      },
+    },
+  },
+  {
+    id: 'acos',
+    group: 'number',
+    texts: {
+      fr: {
+        sym: 'acos(x)',
+        name: "l'angle dont le cosinus vaut x",
+        what: "L'inverse du cosinus : un nombre entre −1 et 1 → un angle entre 0 et π (0° et 180°).",
+        rule: 'acos(cos θ) = θ, pour θ entre 0 et π',
+        example: 'acos(1) = 0\n\nacos(0) = π / 2 = 1.571, soit 90°\n\nacos(−1) = π = 3.142, soit 180°',
+        prod: "`acos(dot(a, b))` donne l'angle entre deux vecteurs de longueur 1, en radians ; × 180 / π pour des degrés.",
+      },
+      en: {
+        sym: 'acos(x)',
+        name: 'the angle whose cosine is x',
+        what: 'The inverse of the cosine: a number between −1 and 1 → an angle between 0 and π (0° and 180°).',
+        rule: 'acos(cos θ) = θ, for θ between 0 and π',
+        example: 'acos(1) = 0\n\nacos(0) = π / 2 = 1.571, that is 90°\n\nacos(−1) = π = 3.142, that is 180°',
+        prod: '`acos(dot(a, b))` gives the angle between two vectors of length 1, in radians; × 180 / π for degrees.',
+      },
+    },
+  },
+  {
+    id: 'atan2',
+    group: 'number',
+    texts: {
+      fr: {
+        sym: 'atan2(y, x)',
+        name: "l'angle d'une direction dans un plan",
+        what: "L'angle du vecteur [x, y] autour de l'origine, entre −π et π. Il regarde les signes de x et de y, donc il distingue les quatre quarts du cercle.",
+        rule: 'atan2(sin φ, cos φ) = φ',
+        example: 'atan2(0, 1) = 0\n\natan2(1, 0) = π / 2 = 1.571, soit 90°\n\natan2(0, −1) = π = 3.142, soit 180°\n\natan2(−1, 0) = −1.571, soit −90°',
+        prod: "`atan2(y, x)` en VEX, en OSL et dans le module `math` de Python, toujours y en premier. C'est lui qui passe d'une direction à une colonne d'une HDRI latlong.",
+      },
+      en: {
+        sym: 'atan2(y, x)',
+        name: 'the angle of a direction in a plane',
+        what: 'The angle of the vector [x, y] around the origin, between −π and π. It looks at the signs of x and y, so it tells the four quarters of the circle apart.',
+        rule: 'atan2(sin φ, cos φ) = φ',
+        example: 'atan2(0, 1) = 0\n\natan2(1, 0) = π / 2 = 1.571, that is 90°\n\natan2(0, −1) = π = 3.142, that is 180°\n\natan2(−1, 0) = −1.571, that is −90°',
+        prod: '`atan2(y, x)` in VEX, in OSL and in the `math` module of Python, always y first. It is what goes from a direction to a column of a latlong HDRI.',
+      },
+    },
+  },
 ] as const satisfies readonly Operation[];
 
 export type OpId = (typeof operations)[number]['id'];

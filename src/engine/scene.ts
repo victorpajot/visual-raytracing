@@ -13,8 +13,16 @@
 
 export type Vec3Tuple = [number, number, number];
 
+/** Une couleur qui dépend de l'endroit touché (tome 2, chapitre 4 ; voir textures.ts). */
+export type Texture =
+  /** Un damier dans l'espace : des cubes de côté `scale`, d'une couleur puis de l'autre. */
+  | { type: 'checker'; scale: number; even: Vec3Tuple; odd: Vec3Tuple }
+  /** Une image plaquée par les coordonnées (u, v). La seule image fournie est la carte de la Terre. */
+  | { type: 'image'; image: 'earth' };
+
 export type Material =
-  | { type: 'lambertian'; albedo: Vec3Tuple }
+  /** `texture`, si elle est donnée, multiplie l'albedo au point touché. */
+  | { type: 'lambertian'; albedo: Vec3Tuple; texture?: Texture }
   | { type: 'metal'; albedo: Vec3Tuple; fuzz: number }
   | { type: 'dielectric'; refractionIndex: number }
   /**

@@ -133,7 +133,8 @@ Vocabulaire :
 ## Ce que la brique n'est pas (encore)
 
 Pas d'OSL complet (seulement le sous-ensemble ci-dessus, et pas côté Python), pas de `.mtlx`, pas de
-graphe de nœuds, pas de textures ni d'UV, pas de BRDF mesurées (MERL). Les paramètres d'une closure
+graphe de nœuds, pas de BRDF mesurées (MERL). Les textures du tome 2 (`src/engine/textures.ts` : damier, image, évaluées en CPU et en WGSL) multiplient le poids
+des lobes d'un matériau `lambertian` ; elles ne sont pas encore accessibles depuis un shader OSL. Les paramètres d'une closure
 sont des nombres, constants ou calculés par le shader à partir de P, I, N. L'explorateur de lobes (`LobeFigure`, inspiré du
 [BRDF Explorer de Disney](https://github.com/wdas/brdf), idées seulement : licence Ms-PL, le projet
 est en CC0) trace le lobe d'une closure et ses tirages, dans le plan d'incidence ou en 3D.

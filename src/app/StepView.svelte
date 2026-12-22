@@ -148,6 +148,7 @@
   // leçon sur les rebonds ne montreraient aucun rebond.
   let layers = $state({ camera: true, bounces: false, sky: false, normals: false });
   const hasPaths = $derived((scene.render.integrator ?? 'path') === 'path');
+  const hasLamp = $derived(Object.values(scene.materials).some((m) => m.type === 'light'));
   let layersFor = '';
   $effect(() => {
     if (layersFor === step.id) return;
@@ -165,7 +166,7 @@
       ...(hasPaths
         ? [
             { k: 'bounces' as const, color: '#ffa94d', label: t('layerBounces') },
-            { k: 'sky' as const, color: '#8fd3ff', label: t('layerSky') },
+            { k: 'sky' as const, color: '#8fd3ff', label: t(hasLamp ? 'layerLamp' : 'layerSky') },
           ]
         : []),
     ],
@@ -384,14 +385,14 @@
         {#if backstageOpened}
           {#if step.backstage === '3d'}
             {#await backstage3d then { default: Backstage3D }}
-              <Backstage3D {scene} {inspection} {renderWidth} raysPercent={options.raysPercent ?? 0} frameLookat={options.frameLookat} boxes={options.boxes} {layers} />
+              <Backstage3D {scene} {inspection} {renderWidth} raysPercent={options.raysPercent ?? 0} frameLookat={options.frameLookat} frameScene={options.frameScene} boxes={options.boxes} {layers} />
             {/await}
             {#if options.raysPercent}
               <div class="layers" role="group" aria-label={t('layersLabel')}>
                 {#each layerDefs as l (l.k)}
                   <label><input type="checkbox" bind:checked={layers[l.k]} /><i style:background={l.color}></i>{l.label}</label>
                 {/each}
-                {#if hasPaths && layers.sky}<p>{t('skyNote')}</p>{/if}
+                {#if hasPaths && layers.sky}<p>{t(hasLamp ? 'lampNote' : 'skyNote')}</p>{/if}
               </div>
             {/if}
           {:else if step.backstage === 'section2d'}

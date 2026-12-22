@@ -7,6 +7,7 @@
  * Cs, puis pose ce poids devant la closure. Les shaders de shaders.ts, écrits à la main, donnent ainsi
  * les mêmes nombres au bit près que leur source OSL lue ici (tests/osl.test.ts).
  */
+import type { ClosureId } from '../closures';
 import { add, closure, mul, type ClosureColor, type ParamValues, type Shader, type ShaderGlobals, type ShaderParam, type ShadingOptions } from '../shaders';
 import { Vec3, cross, dot } from '../vec3';
 import type { Vec3Tuple } from '../scene';
@@ -28,10 +29,11 @@ export interface Slot {
 }
 
 /** Les closures du moteur, avec le nom de leur seul paramètre (en plus de la normale). */
-export const OSL_CLOSURES: Record<string, { id: 'diffuse' | 'reflection' | 'dielectric'; param?: string }> = {
+export const OSL_CLOSURES: Record<string, { id: ClosureId; param?: string }> = {
   diffuse: { id: 'diffuse' },
   reflection: { id: 'reflection', param: 'fuzz' },
   dielectric: { id: 'dielectric', param: 'eta' },
+  emission: { id: 'emission' },
 };
 
 /** Fonctions reconnues (en plus des constructeurs color/point/vector/normal/float/int et des closures). */
@@ -165,6 +167,11 @@ export function check(prog: Program): Typed {
       if (n < min || n > max) throw new OslError(`${e.name}() attend ${min === max ? min : `${min} à ${max}`} argument${max > 1 ? 's' : ''}, pas ${n}`, e.pos);
     };
     const cl = OSL_CLOSURES[e.name];
+    if (cl?.id === 'emission') {
+      // La seule closure sans normale : une lampe émet de toute sa surface.
+      arity(0);
+      return 'closure';
+    }
     if (cl) {
       arity(cl.param ? 2 : 1);
       const first = e.args[0];
@@ -483,6 +490,7 @@ function build(typed: Typed, opts: { current: ShadingOptions }): Built {
   const call = (e: Extract<Expr, { k: 'call' }>): Fn => {
     const cl = OSL_CLOSURES[e.name];
     if (cl) {
+      if (cl.id === 'emission') return () => closure('emission', {});
       if (cl.id === 'diffuse') return () => closure('diffuse', { variant: opts.current.diffuse });
       const fp = expr(e.args[1]);
       if (cl.id === 'reflection') return (env) => closure('reflection', { fuzz: fp(env) as number });

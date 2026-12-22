@@ -211,7 +211,22 @@ surface matte_metal
   },
 };
 
-export const SHADERS: Record<string, Shader> = { matte, metal, glass, matte_metal: matteMetal };
+export const light: Shader = {
+  name: 'light',
+  osl: `surface light
+    [[ string help = "Light, book 2, chapter 7" ]]
+(
+    color Le = 4 [[ float min = 0, float max = 100 ]]
+)
+{
+    Ci = Le * emission();
+}`,
+  params: [{ id: 'Le', type: 'color', default: [4, 4, 4], min: 0, max: 100, help: 'Lumière émise (peut dépasser 1)' }],
+  uniform: true,
+  surface: (_sg, p) => mul(color(p, 'Le'), closure('emission', {})),
+};
+
+export const SHADERS: Record<string, Shader> = { matte, metal, glass, matte_metal: matteMetal, light };
 
 /** Le shader d'un matériau de la scène, avec ses paramètres résolus (défauts compris). */
 export function bindShader(m: Material): { shader: Shader; params: ParamValues } {
@@ -222,8 +237,10 @@ export function bindShader(m: Material): { shader: Shader; params: ParamValues }
         ? { Cs: m.albedo, fuzz: m.fuzz }
         : m.type === 'dielectric'
           ? { ior: m.refractionIndex }
-          : m.params;
-  const name = m.type === 'lambertian' ? 'matte' : m.type === 'metal' ? 'metal' : m.type === 'dielectric' ? 'glass' : m.shader;
+          : m.type === 'light'
+            ? { Le: m.emit }
+            : m.params;
+  const name = m.type === 'lambertian' ? 'matte' : m.type === 'metal' ? 'metal' : m.type === 'dielectric' ? 'glass' : m.type === 'light' ? 'light' : m.shader;
   const shader = m.type === 'shader' && m.osl !== undefined ? compileOslCached(m.osl) : SHADERS[name];
   if (!shader) throw new Error(`Shader inconnu : ${name}`);
   const params: ParamValues = {};

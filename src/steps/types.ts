@@ -75,6 +75,8 @@ export interface BackstageOptions {
   raysPercent?: number;
   /** Vue 3D centrée près du point visé et reculée, pour une scène qui s'étend loin autour (étape 12). */
   frameLookat?: boolean;
+  /** Vue 3D des coulisses centrée entre la caméra et le milieu des objets (une pièce). */
+  frameScene?: boolean;
   /** Vue 3D : les boîtes des premiers étages du BVH (étape 14). */
   boxes?: boolean;
   /** Coupe 2D : angle vertical (degrés) du rayon étudié. */
@@ -82,12 +84,12 @@ export interface BackstageOptions {
 }
 
 /** Fonctionnalités moteur requises (verrouille les réglages des étapes suivantes). */
-export type EngineFeature = 'diffuse' | 'metal' | 'dielectric' | 'defocus' | 'positionableCamera' | 'motionBlur' | 'bvh' | 'textures' | 'noise' | 'quads';
+export type EngineFeature = 'diffuse' | 'metal' | 'dielectric' | 'defocus' | 'positionableCamera' | 'motionBlur' | 'bvh' | 'textures' | 'noise' | 'quads' | 'lights';
 
 /** Schémas disponibles (composants de src/app/figures). */
 export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal' | 'sphereBasics' | 'rayT' | 'sphereHit' | 'normalBasics' | 'normalPaint' | 'closestHit' | 'aliasEdge' | 'sampleSquare' | 'convergence' | 'lobe' | 'randomWalk' | 'maxDepth' | 'acneBall' | 'lobeCosine' | 'gammaBar' | 'metalLight' | 'mirrorBounce' | 'reflectVector' | 'lobeMetal' | 'glassLight' | 'refractEnter' | 'refractExit' | 'fresnel' | 'cameraAim' | 'cameraUp' | 'cameraAxes' | 'fov' | 'dofLens' | 'dofDisk' | 'dofImage' | 'finalTour' | 'finalMap' | 'finalDepth' | 'lobeChoice' | 'oslShaderCall' | 'oslBsdf' | 'oslClosure' | 'oslNetwork' | 'oslLinks' | 'oslRenderers' | 'oslMaterialX' | Tome2Figure;
 /** Tome 2 : voir src/app/figures/extra.ts. */
-type Tome2Figure = 'motionExpose' | 'motionInstant' | 'motionImage' | 'bvhBox' | 'bvhTree' | 'bvhHeat' | 'bvhSlab' | 'texChoice' | 'texSolid' | 'texUv' | 'noiseField' | 'noiseCell' | 'noiseOctaves' | 'noiseMarble' | 'quadSides' | 'quadPlane' | 'quadCoords';
+type Tome2Figure = 'motionExpose' | 'motionInstant' | 'motionImage' | 'bvhBox' | 'bvhTree' | 'bvhHeat' | 'bvhSlab' | 'texChoice' | 'texSolid' | 'texUv' | 'noiseField' | 'noiseCell' | 'noiseOctaves' | 'noiseMarble' | 'quadSides' | 'quadPlane' | 'quadCoords' | 'lampEmit' | 'lampWalk' | 'lampSize' | 'lampDepth';
 
 export interface FormulaSection {
   /** La formule telle qu'affichée, en police mono. */
@@ -108,7 +110,7 @@ export interface FormulaSection {
 }
 
 /** Les cas pratiques chiffrés (composants de src/app/figures ; ceux du tome 2 sont dans figures/extra.ts). */
-export type WorkedCase = 'rayPixel00' | 'background' | 'sphereHit' | 'normalAt' | 'normalPaint' | 'closest' | 'samples' | 'mean' | 'bounce' | 'walk' | 'acne' | 'cosine' | 'gamma' | 'mirror' | 'fuzz' | 'glassCross' | 'glassShare' | 'cameraBuild' | 'cameraRay' | 'defocusRays' | 'defocusBlur' | 'finalPath' | 'finalCost' | 'oslMix' | 'oslGlass' | 'oslTiles' | 'motionInstant' | 'motionLength' | 'bvhSlabs' | 'bvhCount' | 'texUv' | 'texChecker' | 'noiseCorners' | 'noiseMarble' | 'quadPlane' | 'quadInside';
+export type WorkedCase = 'rayPixel00' | 'background' | 'sphereHit' | 'normalAt' | 'normalPaint' | 'closest' | 'samples' | 'mean' | 'bounce' | 'walk' | 'acne' | 'cosine' | 'gamma' | 'mirror' | 'fuzz' | 'glassCross' | 'glassShare' | 'cameraBuild' | 'cameraRay' | 'defocusRays' | 'defocusBlur' | 'finalPath' | 'finalCost' | 'oslMix' | 'oslGlass' | 'oslTiles' | 'motionInstant' | 'motionLength' | 'bvhSlabs' | 'bvhCount' | 'texUv' | 'texChecker' | 'noiseCorners' | 'noiseMarble' | 'quadPlane' | 'quadInside' | 'lampPath' | 'lampMean';
 
 export interface PracticeCase {
   /** Titre court (ex. « Un dégradé »). */

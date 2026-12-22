@@ -16,7 +16,8 @@
  *  - étape 6 : diffuse, variante « hémisphère » (chapitre 9.1 : une direction uniforme du côté de la normale) ;
  *  - étape 7 : diffuse, variante « lambert » (chapitre 9.4 : normale + vecteur unitaire au hasard, lobe en cosinus) ;
  *  - étape 8 : reflection, le miroir du chapitre 10, brouillé par le fuzz (chapitre 10.5) ;
- *  - étape 9 : dielectric, le verre du chapitre 11 (réflexion ou réfraction, au hasard selon Schlick).
+ *  - étape 9 : dielectric, le verre du chapitre 11 (réflexion ou réfraction, au hasard selon Schlick) ;
+ *  - étape 18 : emission, la surface d'une lampe (tome 2, chapitre 7) : elle ne renvoie rien, le chemin s'arrête.
  *
  * Le WGSL (gpu/pathtracer.wgsl) et le Python (rtweekend/shading.py) gardent leur code miroir, tenus
  * par les tests de parité. Correspondance avec OSL et MaterialX : docs/materials.md.
@@ -28,7 +29,7 @@ import { Vec3, dot, randomUnitVector, reflect, refract, unitVector, type Color }
 export type DiffuseVariant = 'hemisphere' | 'lambert';
 
 /** Le nom de chaque closure, comme dans un shader OSL. L'ordre fixe le code passé au GPU : ajouter à la fin. */
-export const CLOSURE_IDS = ['diffuse', 'reflection', 'dielectric'] as const;
+export const CLOSURE_IDS = ['diffuse', 'reflection', 'dielectric', 'emission'] as const;
 export type ClosureId = (typeof CLOSURE_IDS)[number];
 
 /** Un paramètre de closure, au format des réglages de l'app (id, bornes, défaut). */
@@ -205,5 +206,19 @@ export const dielectric: Closure<DielectricParams> = {
   },
 };
 
+/**
+ * emission() : la matière produit de la lumière au lieu d'en renvoyer. Le poids que le shader met devant est
+ * la lumière émise, et l'intégrateur arrête le chemin (scatter() dans cpu/tracer.ts). Aucun tirage.
+ */
+export const emission: Closure<object> = {
+  id: 'emission',
+  params: [],
+  singular: true,
+  sample: (_dirIn, n) => ({ direction: n, weight: ONE }),
+  eval: () => BLACK,
+  pdf: () => 0,
+  lobe: (_dirIn, n, dirOut) => (dot(dirOut, n) > 0 ? 1 : 0),
+};
+
 /** Les closures par nom, pour l'adaptateur (shaders.ts) et la table de lobes du GPU. */
-export const CLOSURES = { diffuse, reflection, dielectric } as const;
+export const CLOSURES = { diffuse, reflection, dielectric, emission } as const;

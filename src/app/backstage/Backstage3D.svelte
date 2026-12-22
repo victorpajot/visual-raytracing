@@ -11,7 +11,7 @@
   import { Vec3 } from '../../engine/vec3';
   import { cameraGeometry } from '../../engine/camera';
   import { buildBvh } from '../../engine/bvh';
-  import { compileMaterial, compileScene, getRay, hitWorld, primBox, traceSample } from '../../engine/cpu/tracer';
+  import { compileMaterial, compileQuad, compileScene, getRay, hitWorld, primBox, traceSample } from '../../engine/cpu/tracer';
   import { Rng, sampleSeed } from '../../engine/rng';
     import type { Inspection } from '../inspector';
 
@@ -21,6 +21,7 @@
     renderWidth,
     raysPercent = 0,
     frameLookat = false,
+    frameScene = false,
     boxes = false,
     layers = { camera: true, bounces: false, sky: false, normals: false },
   }: {
@@ -31,6 +32,8 @@
     raysPercent?: number;
     /** Centre la vue sur le point visé, et la recule : une scène qui s'étend loin autour (étape 12). */
     frameLookat?: boolean;
+    /** Centre la vue entre la caméra et le milieu des objets : une pièce, derrière le point visé (étape 18). */
+    frameScene?: boolean;
     /** Dessine les boîtes des premiers étages du BVH. */
     boxes?: boolean;
     /** Familles de rayons affichées : caméra, rebonds (GI), segments qui atteignent le ciel, normales aux points touchés. */
@@ -107,7 +110,9 @@
     if (m.type === 'dielectric') return new THREE.Color(0.85, 0.92, 1);
     // La couleur à plat du shader (la somme des poids de ses lobes) : l'albedo pour les matériaux du livre.
     const flat = compileMaterial(m, { diffuse: 'lambert' }).flat;
-    return new THREE.Color(flat.x, flat.y, flat.z);
+    // Une lampe dépasse 1 : sa couleur, ramenée sous 1.
+    const k = 1 / Math.max(1, flat.x, flat.y, flat.z);
+    return new THREE.Color(flat.x * k, flat.y * k, flat.z * k);
   }
 
   function textureAt(scene: Scene, path: string) {
@@ -132,12 +137,20 @@
     return map;
   }
 
+  function sceneCentre(scene: Scene): Vec3 {
+    const boxes = scene.prims.filter((p) => !(isSphere(p) && p.radius > 100)).map(primBox);
+    return boxes.length ? boxes.map((b) => b.min.add(b.max).scale(0.5 / boxes.length)).reduce((a, b) => a.add(b)) : Vec3.zero;
+  }
+
   /** Les objets, en raster simple : une sphère instanciée par prim. */
   function buildScene(scene: Scene) {
     disposeGroup(sceneGroup);
     const geo = new THREE.SphereGeometry(1, 32, 16);
     const mat = new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0 });
     const spheres = scene.prims.filter(isSphere);
+    // Le centre de la scène : la face d'un quad tournée vers lui est pleine, l'autre transparente. On voit ainsi
+    // l'intérieur d'une pièce sans que ses murs le cachent.
+    const centre = sceneCentre(scene);
     // Les quads (ou triangles, ou disques) : leur contour, visible des deux côtés.
     for (const p of scene.prims) {
       if (p.type !== 'Quad') continue;
@@ -150,7 +163,16 @@
       g.setAttribute('position', new THREE.Float32BufferAttribute(outline.flatMap(([a, b]) => at(a, b)), 3));
       g.setIndex(outline.slice(2).flatMap((_, k) => [0, k + 1, k + 2]));
       g.computeVertexNormals();
-      sceneGroup.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: materialColor(scene, p['material:binding']), roughness: 0.9, side: THREE.DoubleSide })));
+      const q = compileQuad(p), inward = q.normal.x * centre.x + q.normal.y * centre.y + q.normal.z * centre.z >= q.D;
+      const lit = scene.materials[p['material:binding']].type === 'light';
+      const look = (side: THREE.Side, extra: object) => {
+        const color = materialColor(scene, p['material:binding']);
+        return lit ? new THREE.MeshBasicMaterial({ color, side, ...extra }) : new THREE.MeshStandardMaterial({ color, roughness: 0.9, side, ...extra });
+      };
+      sceneGroup.add(
+        new THREE.Mesh(g, look(inward ? THREE.FrontSide : THREE.BackSide, {})),
+        new THREE.Mesh(g, look(inward ? THREE.BackSide : THREE.FrontSide, { transparent: true, opacity: lit ? 0.6 : 0.14, depthWrite: false })),
+      );
     }
     const big = spheres.filter((p) => p.radius > 100);
     // Une sphère à texture a son propre maillage : la texture, évaluée une fois pour toutes sur sa surface.
@@ -269,7 +291,7 @@
       const pos: number[] = [];
       const col: number[] = [];
       // Longueur dessinée des rayons sans impact : un peu au-delà du viewport et des objets.
-      const far = Math.max(0, ...cs.objects.filter((o) => o.radius <= 100).map((o) => o.center.length() + o.radius));
+      const far = Math.max(0, ...cs.objects.filter((o) => o.quad || o.radius <= 100).map((o) => o.center.length() + o.radius));
       const reach = Math.max(1.6, (1.15 * far) / scene.camera.focusDist);
       const escape = Math.max(0.8, 0.2 * far);
       for (let b = 0; b < rows; b++) {
@@ -316,9 +338,10 @@
               const a = v3(seg.origin);
               const dl = v3(seg.direction).normalize();
               const b = seg.hit ? v3(seg.hit.p) : a.clone().addScaledVector(dl, escape);
-              const show = seg.hit ? layers.bounces : layers.sky;
-              if (!show) return;
-              const cc = seg.hit ? BOUNCE : SKY;
+              // La lumière : le ciel, ou une lampe.
+              const light = !seg.hit || seg.event === 'light';
+              if (!(light ? layers.sky : layers.bounces)) return;
+              const cc = light ? SKY : BOUNCE;
               pos.push(a.x, a.y, a.z, b.x, b.y, b.z);
               col.push(...cc, ...cc);
             });
@@ -374,7 +397,8 @@
     const bounceMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(...(BOUNCE as [number, number, number])) });
     const skyMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(...(SKY as [number, number, number])) });
     const positions: number[] = [];
-    const escape = 6; // longueur dessinée d'un rayon qui part dans le fond
+    // Longueur dessinée d'un rayon qui part dans le fond, à l'échelle de la scène.
+    const escape = 6 * Math.max(1, v3(cam.center).distanceTo(new THREE.Vector3(...scene.camera.lookat)) / 40);
     const paintNormals = scene.render.integrator === 'normals';
     const nLen = normalLength(scene) * 1.4;
     let tubes = 0;
@@ -383,7 +407,7 @@
       let n = -1;
       for (const seg of s.path) {
         n++;
-        const tubeMat = isPath ? (n === 0 ? redMat : seg.hit ? bounceMat : skyMat) : sampleMat;
+        const tubeMat = isPath ? (n === 0 ? redMat : seg.hit && seg.event !== 'light' ? bounceMat : skyMat) : sampleMat;
         const a = seg.origin;
         const d = seg.direction;
         const len = Math.hypot(d.x, d.y, d.z);
@@ -418,12 +442,16 @@
   function frame() {
     const cam = cameraGeometry(scene.camera);
     const from = v3(cam.center);
-    const to = new THREE.Vector3(...scene.camera.lookat);
-    const mid = from.clone().lerp(to, frameLookat ? 0.85 : 0.5);
-    const size = Math.max(scene.camera.focusDist, from.distanceTo(to), cam.viewportWidth) * (frameLookat ? 2.1 : 1.8);
+    const to = frameScene ? v3(sceneCentre(scene)) : new THREE.Vector3(...scene.camera.lookat);
+    const mid = from.clone().lerp(to, frameScene ? 0.6 : frameLookat ? 0.85 : 0.5);
+    const size = Math.max(scene.camera.focusDist, from.distanceTo(to), cam.viewportWidth) * (frameScene ? 1.5 : frameLookat ? 2.1 : 1.8);
     const offset = v3(cam.u).multiplyScalar(1.1).add(v3(cam.v).multiplyScalar(0.7)).add(v3(cam.w).multiplyScalar(0.5));
     camera3.position.copy(mid).addScaledVector(offset.normalize(), size);
     controls.target.copy(mid);
+    // Une scène de plusieurs centaines d'unités (la Cornell box) recule le plan arrière d'autant.
+    camera3.far = Math.max(500, size * 5);
+    camera3.near = camera3.far / 10000;
+    camera3.updateProjectionMatrix();
   }
 
   $effect(() => {

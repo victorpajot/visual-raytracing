@@ -15,7 +15,7 @@ import { packParamValues, shaderWgsl, varyingWgsl } from '../osl/wgsl';
 export const SPHERE_STRIDE_WORDS = 12;
 /** 8 mots par lobe (32 octets) : poids RVB, paramètre, closure. */
 export const LOBE_STRIDE_WORDS = 8;
-export const PARAMS_BYTES = 128;
+export const PARAMS_BYTES = 144;
 /** Quatre mots par objet au début du buffer `ext` : le déplacement d'une sphère en mouvement (xyz), puis où est sa texture. */
 export const EXT_STRIDE_WORDS = 4;
 /** Trois vec4u par texture : type, paramètre, début et largeur de l'image (ou début des tables et type du bruit) ; couleur 1 et hauteur de l'image ; couleur 2. */
@@ -56,7 +56,7 @@ export interface PackedScene {
 }
 
 /** Les constantes HAS_… de pathtracer.wgsl. Une scène qui n'en demande aucune garde le shader du tome 1, sans test de plus. */
-export type Feature = 'MOTION' | 'BVH' | 'TEXTURE' | 'SHAPE';
+export type Feature = 'MOTION' | 'BVH' | 'TEXTURE' | 'SHAPE' | 'LIGHT' | 'BACKGROUND';
 
 function textureOf(scene: Scene, path: string) {
   const m = scene.materials[path];
@@ -202,12 +202,14 @@ export function packScene(scene: Scene): PackedScene {
     lu[o + 4] = CLOSURE_IDS.indexOf(l.id);
   });
   const varying = fns.length > 0;
+  // Un shader OSL traduit en WGSL peut appeler emission() : dans le doute, le bloc reste.
+  const lights = varying || lobeList.some((l) => l.id === 'emission');
   return {
     spheres,
     lobes,
     ext,
     bvh: { start: objectVecs, count: nodes.length },
-    features: [...(moving ? (['MOTION'] as const) : []), ...(nodes.length ? (['BVH'] as const) : []), ...(textured.length ? (['TEXTURE'] as const) : []), ...(shaped ? (['SHAPE'] as const) : [])],
+    features: [...(moving ? (['MOTION'] as const) : []), ...(nodes.length ? (['BVH'] as const) : []), ...(textured.length ? (['TEXTURE'] as const) : []), ...(shaped ? (['SHAPE'] as const) : []), ...(lights ? (['LIGHT'] as const) : []), ...(scene.render.background ? (['BACKGROUND'] as const) : [])],
     wgsl: varying ? varyingWgsl(fns) : null,
     oslParams: varying ? new Float32Array(oslParams.length ? oslParams : [0]) : null,
   };
@@ -247,5 +249,6 @@ export function packParams(
   if (cam.shutter) f.set(cam.shutter, 28);
   u[30] = bvh.start;
   u[31] = bvh.count;
+  f.set(scene.render.background ?? [0, 0, 0], 32);
   return buf;
 }

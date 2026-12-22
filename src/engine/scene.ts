@@ -35,6 +35,8 @@ export type Material =
   | { type: 'lambertian'; albedo: Vec3Tuple; texture?: Texture }
   | { type: 'metal'; albedo: Vec3Tuple; fuzz: number }
   | { type: 'dielectric'; refractionIndex: number }
+  /** Une lampe (tome 2, chapitre 7) : une surface qui émet cette lumière, et ne renvoie rien. Elle peut dépasser 1. */
+  | { type: 'light'; emit: Vec3Tuple }
   /**
    * Un shader nommé (shaders.ts) et ses paramètres, les absents prenant leur valeur par défaut ; ou, si `osl` est donné, la source OSL elle-même, lue par osl/compile.ts
    * (le nom est alors celui du `surface` de la source). La source voyage avec la scène jusqu'aux workers.
@@ -147,6 +149,8 @@ export interface RenderSettings {
    * de boîtes (tome 2, chapitre 3). L'image est la même. Par défaut 'list'.
    */
   accel?: 'list' | 'bvh';
+  /** Une couleur de fond unie (tome 2, chapitre 7) ; absente = le dégradé du ciel du tome 1. */
+  background?: Vec3Tuple;
 }
 
 export interface Scene {

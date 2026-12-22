@@ -87,6 +87,7 @@ impact d'un rayon    ─> ShaderGlobals              (P, I, N, Ng, backfacing)
 | 7 | Diffus, Lambert (9.4) : `n + random_unit_vector()` | `diffuse` (shader `matte`), variante `lambert` | `diffuse(N)` | `oren_nayar_diffuse_bsdf` (roughness 0) | `diffuseColor` |
 | 8 | Métal, `reflect` + `fuzz` (10) | `reflection` (shader `metal`, fuzz = rayon de la sphère de tirage) | `reflection(N)` ; fuzz ≈ `microfacet("ggx", N, roughness, ...)` | `conductor_bsdf` (roughness ≈ fuzz) | `metallic` 1, `roughness` |
 | 9 | Diélectrique, `refract` + Schlick (11) | `dielectric` (shader `glass`) : réflexion ou réfraction, tirées selon Schlick (le `rtiow_dielectric` de Path-Tracer) | `refraction(N, eta)` + `reflection(N)` × Fresnel | `dielectric_bsdf` | `opacity`, `ior` |
+| 18 | Lampe, `emitted()` (tome 2, chap. 7) | `emission` (shader `light`) : aucun tirage, l'intégrateur arrête le chemin et lui donne le poids du lobe | `Le * emission()` | `uniform_edf` | `emissiveColor` |
 
 Vocabulaire :
 
@@ -133,7 +134,7 @@ Vocabulaire :
 ## Ce que la brique n'est pas (encore)
 
 Pas d'OSL complet (seulement le sous-ensemble ci-dessus, et pas côté Python), pas de `.mtlx`, pas de
-graphe de nœuds, pas de BRDF mesurées (MERL). Les textures du tome 2 (`src/engine/textures.ts` : damier, image, évaluées en CPU et en WGSL) multiplient le poids
+graphe de nœuds, pas de BRDF mesurées (MERL). Les textures du tome 2 (`src/engine/textures.ts` : damier, image, bruit de Perlin, évaluées en CPU et en WGSL) multiplient le poids
 des lobes d'un matériau `lambertian` ; elles ne sont pas encore accessibles depuis un shader OSL. Les paramètres d'une closure
 sont des nombres, constants ou calculés par le shader à partir de P, I, N. L'explorateur de lobes (`LobeFigure`, inspiré du
 [BRDF Explorer de Disney](https://github.com/wdas/brdf), idées seulement : licence Ms-PL, le projet

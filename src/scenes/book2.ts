@@ -41,3 +41,12 @@ export function ballOnGround(v: ParamValues, ground: Texture | null, ball: Textu
     prims: [sphere('/World/ground', [0, -1000, 0], 1000, '/World/Looks/ground'), sphere('/World/ball', [0, 2, 0], 2, '/World/Looks/ball')],
   };
 }
+
+/** Les cinq quads du chapitre 6, chacun de sa couleur, tournés vers un centre vide. */
+export const FIVE_QUADS: { name: string; corner: Vec3Tuple; u: Vec3Tuple; v: Vec3Tuple; color: Vec3Tuple }[] = [
+  { name: 'left_red', corner: [-3, -2, 5], u: [0, 0, -4], v: [0, 4, 0], color: [1, 0.2, 0.2] },
+  { name: 'back_green', corner: [-2, -2, 0], u: [4, 0, 0], v: [0, 4, 0], color: [0.2, 1, 0.2] },
+  { name: 'right_blue', corner: [3, -2, 1], u: [0, 0, 4], v: [0, 4, 0], color: [0.2, 0.2, 1] },
+  { name: 'upper_orange', corner: [-2, 3, 1], u: [4, 0, 0], v: [0, 0, 4], color: [1, 0.5, 0] },
+  { name: 'lower_teal', corner: [-2, -3, 5], u: [4, 0, 0], v: [0, 0, -4], color: [0.2, 0.8, 0.8] },
+];

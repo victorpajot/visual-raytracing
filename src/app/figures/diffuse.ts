@@ -134,7 +134,7 @@ export function walkSample(cs: CompiledScene, i: number, j: number, s: number, t
       const factor = Math.pow(REFLECTANCE, bounces.length);
       return { s, r1, r2, dir0, bounces, end: 'background', lastDir: tup(ray.direction), sky, factor, color: [sky[0] * factor, sky[1] * factor, sky[2] * factor] };
     }
-    const sp = cs.spheres[rec.primIndex];
+    const sp = cs.objects[rec.primIndex];
     const outward = rec.p.sub(sp.center).div(sp.radius);
     const { tries, u } = unitVectorTries(rng);
     const dotUN = dot(u, rec.normal);

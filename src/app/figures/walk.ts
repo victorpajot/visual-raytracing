@@ -64,7 +64,7 @@ export function walkOf(cs: CompiledScene, i: number, j: number, s: number): Walk
       const b = background(r);
       return { ...head, bounces, end: 'background', bg: tup(b), color: tup(throughput.mul(b)) };
     }
-    const sph = cs.spheres[rec.primIndex];
+    const sph = cs.objects[rec.primIndex];
     const nextRandom = new Rng(rng.state).random();
     const sc = scatter(sph.shading, r, rec, rng, opts);
     bounces.push({

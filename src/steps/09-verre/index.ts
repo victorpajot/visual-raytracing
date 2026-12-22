@@ -48,6 +48,7 @@ function sectionScene(v: ParamValues): Scene {
     ...s,
     camera: { ...s.camera, focalLength: sensor, focusDist: sensor },
     prims: s.prims.map((p) => {
+      if (p.type !== 'Sphere') return p;
       const [x, y, z] = p['xformOp:translate'];
       const rx = x * cos - z * sin;
       return { ...p, 'xformOp:translate': [Math.abs(rx) < 1e-9 ? 0 : rx, y, x * sin + z * cos] };

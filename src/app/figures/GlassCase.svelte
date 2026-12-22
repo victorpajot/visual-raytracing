@@ -89,8 +89,8 @@
   };
   const tx = $derived(T[locale]);
 
-  const balls = $derived<VecItem[]>(cs.spheres.filter((s) => s.radius < 100).map((s) => ({ kind: 'ball', c: [s.center.x, s.center.y, s.center.z] as V, r: s.radius, cls: s.material.type === 'dielectric' ? ('ciel' as Cls) : ('texte' as Cls) })));
-  const allBalls = $derived(cs.spheres.filter((s) => s.radius < 100).flatMap((s) => ballFit([s.center.x, s.center.y, s.center.z], s.radius)));
+  const balls = $derived<VecItem[]>(cs.objects.filter((s) => s.radius < 100).map((s) => ({ kind: 'ball', c: [s.center.x, s.center.y, s.center.z] as V, r: s.radius, cls: s.material.type === 'dielectric' ? ('ciel' as Cls) : ('texte' as Cls) })));
+  const allBalls = $derived(cs.objects.filter((s) => s.radius < 100).flatMap((s) => ballFit([s.center.x, s.center.y, s.center.z], s.radius)));
   const suffix = (k: number) => (k ? '_1' : '');
 
   /** Le point touché, vu de près : la normale, le rayon qui arrive, et ce qu'on y ajoute. */

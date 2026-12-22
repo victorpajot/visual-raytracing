@@ -85,7 +85,7 @@ export function metalWalk(cs: CompiledScene, i: number, j: number, s: number): M
       color = throughput.mul(b);
       break;
     }
-    const sph = cs.spheres[rec.primIndex];
+    const sph = cs.objects[rec.primIndex];
     // Le shader du matériau (matte ou metal à cette étape) : sa couleur est le poids de son unique lobe.
     const metal = sph.shading.shader.name === 'metal';
     const albedo = sph.shading.flat;
@@ -178,7 +178,7 @@ export function firstMetal(w: MetalWalk): MetalBounce | null {
  */
 export function pickMetalPixel(cs: CompiledScene): { i: number; j: number } {
   const { imageWidth: w, imageHeight: h } = cs.camera;
-  const gold = cs.spheres.length - 1;
+  const gold = cs.objects.length - 1;
   let best: { i: number; j: number } | null = null;
   for (let j = Math.round(h * 0.3); j < Math.round(h * 0.7); j++) {
     for (let i = Math.round(w * 0.55); i < w; i++) {

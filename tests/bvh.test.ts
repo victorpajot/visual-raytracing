@@ -9,7 +9,7 @@ describe('BVH (tome 2, chapitre 3)', () => {
 
   it('chaque objet est dans une feuille, une seule fois, et sa boîte tient dans celle du nœud', () => {
     const seen = tree.bvh!.flatMap((n) => n.objects ?? []).sort((a, b) => a - b);
-    expect(seen).toEqual(tree.spheres.map((_, k) => k));
+    expect(seen).toEqual(tree.objects.map((_, k) => k));
     expect(list.bvh).toBeNull();
   });
 

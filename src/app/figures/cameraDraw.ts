@@ -10,7 +10,7 @@ export const CAMERA_VIEW: Rot = { yaw: 0.2, pitch: 0.35 };
 
 /** Les sphères de la scène, sans le sol. */
 export function ballsOf(cs: CompiledScene): { items: VecItem[]; fit: V[] } {
-  const small = cs.spheres.filter((s) => s.radius < 100);
+  const small = cs.objects.filter((s) => s.radius < 100);
   return {
     items: small.map((s) => ({ kind: 'ball', c: tup(s.center), r: s.radius, cls: (s.material.type === 'dielectric' ? 'ciel' : 'texte') as Cls })),
     fit: small.flatMap((s) => ballFit(tup(s.center), s.radius)),

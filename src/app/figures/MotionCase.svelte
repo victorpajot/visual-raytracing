@@ -64,7 +64,7 @@
     const seen = new Map<number, number>();
     for (let s = 0; s < N; s++) {
       const { prim } = first(c, a, b, s);
-      if (prim >= 0 && c.spheres[prim].motion) seen.set(prim, (seen.get(prim) ?? 0) + 1);
+      if (prim >= 0 && c.objects[prim].motion) seen.set(prim, (seen.get(prim) ?? 0) + 1);
     }
     let best = -1, hits = 0;
     for (const [p, k] of seen) if (k > hits) { best = p; hits = k; }
@@ -78,9 +78,9 @@
       for (let a = 2; a < 62; a++) {
         const i = Math.floor((a * W) / 64), j = Math.floor((b * H) / 36);
         const p0 = first(c, i, j, 0).prim;
-        if (p0 < 0 || !c.spheres[p0].motion || first(c, i, j, 1).prim === p0) continue;
+        if (p0 < 0 || !c.objects[p0].motion || first(c, i, j, 1).prim === p0) continue;
         const { best: m, hits } = mover(c, i, j, 16);
-        const cost = m === p0 ? Math.abs(hits - 8) - 3 * c.spheres[m].motion!.length() : Infinity;
+        const cost = m === p0 ? Math.abs(hits - 8) - 3 * c.objects[m].motion!.length() : Infinity;
         if (cost < low) { low = cost; best = { i, j }; }
       }
     return best;
@@ -100,7 +100,7 @@
 
   const steps = $derived.by<CaseStep[]>(() => {
     if (seen.best < 0) return [];
-    const s = tx.steps, ball = cs.spheres[seen.best], R = ball.radius;
+    const s = tx.steps, ball = cs.objects[seen.best], R = ball.radius;
     const motion = tup(ball.motion!), c1 = tup(ball.center), c2 = add(c1, motion);
     const close = cs.scene.camera.shutterClose!;
     const line = (k: number, rows: CaseStep['rows'], scene?: CaseStep['scene']): CaseStep => ({ title: s[k][0], text: s[k][1], rows, scene });

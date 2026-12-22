@@ -5,6 +5,7 @@
    * Les mêmes onglets sur téléphone et sur desktop. Le rendu reste visible en vignette dans les
    * coulisses (on y clique un pixel pour l'inspecter), et les réglages restent sous la main.
    */
+  import { isSphere } from '../engine/scene';
   import { pythonFor, startValues, type Figure, type Locale, type ParamValues, type StepModule } from '../steps/types';
   import { typoDeep } from './typo';
   import { findOperation, opAnchor, type OpId } from '../steps/operations';
@@ -409,7 +410,7 @@
       {#if inspection || step.backstage !== 'ppm'}
         <div class="inspector">
           {#if inspection}
-            <InspectorPanel {inspection} displayed={picked && picked.samples <= MAX_INSPECTED ? picked.displayed : null} {locale} simple={simpleInspector} oneRay={!hasPaths} kinds={scene.prims.map((p) => (p.radius > 100 ? 'ground' : 'sphere'))} />
+            <InspectorPanel {inspection} displayed={picked && picked.samples <= MAX_INSPECTED ? picked.displayed : null} {locale} simple={simpleInspector} oneRay={!hasPaths} kinds={scene.prims.map((p) => (isSphere(p) && p.radius > 100 ? 'ground' : 'sphere'))} />
           {:else}
             <p class="hint">{t('pickHint')}</p>
           {/if}

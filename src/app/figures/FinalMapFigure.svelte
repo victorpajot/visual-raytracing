@@ -2,6 +2,7 @@
   /** Étape 12, idée 2 : le plan de la scène, vu de dessus. Un autre tirage donne une autre scène. */
   import type { Locale } from '../../steps/types';
   import { finalScene } from '../../scenes/final';
+  import { isSphere } from '../../engine/scene';
   import { linearToGamma } from '../../engine/output';
   import { typoDeep } from '../typo';
   import { plainText } from '../proseText';
@@ -23,7 +24,7 @@
   let seed = $state(1);
   const balls = $derived.by(() => {
     const s = finalScene({ layoutSeed: seed });
-    return s.prims.slice(1).map((p) => {
+    return s.prims.filter(isSphere).slice(1).map((p) => {
       const m = s.materials[p['material:binding']];
       const [x, , z] = p['xformOp:translate'];
       const fill = 'albedo' in m ? cssColor(m.albedo.map(linearToGamma) as V) : 'none';

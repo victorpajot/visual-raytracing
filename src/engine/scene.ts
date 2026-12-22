@@ -55,6 +55,33 @@ export interface SpherePrim {
   'material:binding': string;
 }
 
+/**
+ * Les formes plates qui ne diffèrent que par le test intérieur (fin du chapitre 6) : le parallélogramme entier,
+ * la moitié du côté de Q, le disque inscrit. L'ordre fixe le code passé au GPU : ajouter à la fin.
+ */
+export const QUAD_SHAPES = ['quad', 'triangle', 'disk'] as const;
+export type QuadShape = (typeof QUAD_SHAPES)[number];
+
+/**
+ * Un parallélogramme (tome 2, chapitre 6) : un coin et les deux côtés qui en partent. USD n'a pas de prim
+ * équivalente : ce serait un UsdGeomMesh d'une seule face.
+ */
+export interface QuadPrim {
+  path: string;
+  type: 'Quad';
+  /** Le coin Q du livre. */
+  corner: Vec3Tuple;
+  u: Vec3Tuple;
+  v: Vec3Tuple;
+  /** Ce que l'on garde du parallélogramme. Par défaut, tout. */
+  shape?: QuadShape;
+  'material:binding': string;
+}
+
+export type Prim = SpherePrim | QuadPrim;
+
+export const isSphere = (p: Prim): p is SpherePrim => p.type === 'Sphere';
+
 /** Paramètres de caméra tels que le livre les expose (chapitre 12 et 13). */
 export interface CameraParams {
   aspectRatio: number;
@@ -126,9 +153,13 @@ export interface Scene {
   camera: CameraParams;
   render: RenderSettings;
   materials: Record<string, Material>;
-  prims: SpherePrim[];
+  prims: Prim[];
 }
 
 export function sphere(path: string, center: Vec3Tuple, radius: number, material: string, end?: Vec3Tuple): SpherePrim {
   return { path, type: 'Sphere', radius, 'xformOp:translate': center, ...(end ? { 'xformOp:translate:end': end } : {}), 'material:binding': material };
+}
+
+export function quad(path: string, corner: Vec3Tuple, u: Vec3Tuple, v: Vec3Tuple, material: string, shape?: QuadShape): QuadPrim {
+  return { path, type: 'Quad', corner, u, v, ...(shape && shape !== 'quad' ? { shape } : {}), 'material:binding': material };
 }

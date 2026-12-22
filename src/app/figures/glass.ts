@@ -41,7 +41,7 @@ export interface GlassHit {
 
 /** L'indice relatif d'une sphère de verre : celui de sa matière, divisé par celui du milieu autour. */
 export function indexOf(cs: CompiledScene, prim: number): number {
-  const m = cs.spheres[prim].material;
+  const m = cs.objects[prim].material;
   return m.type === 'dielectric' ? m.refractionIndex : 1;
 }
 
@@ -82,7 +82,7 @@ export function glassHits(cs: CompiledScene, w: Walk): { first: GlassHit | null;
  */
 export function pickGlassPixel(cs: CompiledScene): { i: number; j: number } {
   const { imageWidth: w, imageHeight: h } = cs.camera;
-  const glass = cs.spheres.findIndex((s) => s.material.type === 'dielectric');
+  const glass = cs.objects.findIndex((s) => s.material.type === 'dielectric');
   for (let j = Math.round(h * 0.28); j < Math.round(h * 0.7); j++) {
     for (let i = 0; i < Math.round(w * 0.5); i++) {
       const walk = walkOf(cs, i, j, 0);

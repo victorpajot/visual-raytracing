@@ -1,8 +1,9 @@
 /** Compactage de la scène en buffers pour le shader (voir les structs de pathtracer.wgsl). */
 import type { CameraGeometry } from '../camera';
-import { INTEGRATORS, NOISE_KINDS, type Scene } from '../scene';
+import { INTEGRATORS, NOISE_KINDS, QUAD_SHAPES, type Scene } from '../scene';
 import { buildBvh } from '../bvh';
-import { primBox } from '../cpu/tracer';
+import { compileQuad, primBox } from '../cpu/tracer';
+import { cross } from '../vec3';
 import { CLOSURE_IDS } from '../closures';
 import { bindShader, defaultGlobals, flatten, type Lobe, type ShadingOptions } from '../shaders';
 import { NOISE_VECS, packNoise } from '../perlin';
@@ -21,6 +22,8 @@ export const EXT_STRIDE_WORDS = 4;
 const TEXTURE_VECS = 3;
 /** L'ordre fixe le code lu par textureValue() dans pathtracer.wgsl. */
 const TEXTURE_TYPES = ['checker', 'image', 'noise'];
+/** Quatre vec4u par quad : normale et D ; coin ; les deux vecteurs qui donnent alpha et beta. */
+const QUAD_VECS = 4;
 /** Trois vec4u par nœud de l'arbre : min + skip, max + premier objet, second objet. */
 const BVH_NODE_VECS = 3;
 
@@ -53,7 +56,7 @@ export interface PackedScene {
 }
 
 /** Les constantes HAS_… de pathtracer.wgsl. Une scène qui n'en demande aucune garde le shader du tome 1, sans test de plus. */
-export type Feature = 'MOTION' | 'BVH' | 'TEXTURE';
+export type Feature = 'MOTION' | 'BVH' | 'TEXTURE' | 'SHAPE';
 
 function textureOf(scene: Scene, path: string) {
   const m = scene.materials[path];
@@ -105,11 +108,10 @@ export function packScene(scene: Scene): PackedScene {
   scene.prims.forEach((prim, n) => {
     const o = n * SPHERE_STRIDE_WORDS;
     const set = setFor(prim['material:binding']);
-    const [x, y, z] = prim['xformOp:translate'];
-    f[o] = x;
-    f[o + 1] = y;
-    f[o + 2] = z;
-    f[o + 3] = prim.radius;
+    if (prim.type === 'Sphere') {
+      f.set(prim['xformOp:translate'], o);
+      f[o + 3] = prim.radius;
+    }
     f.set(set.flat, o + 4);
     u[o + 7] = set.front;
     u[o + 8] = set.frontCount;
@@ -122,8 +124,13 @@ export function packScene(scene: Scene): PackedScene {
   const nodes = scene.render.accel === 'bvh' ? buildBvh(scene.prims.map(primBox)) : [];
   // Un matériau à texture : sa place dans la table, puis les pixels de l'image, une seule fois.
   const textured = [...new Set(scene.prims.map((p) => p['material:binding']))].filter((path) => textureOf(scene, path));
-  const objectVecs = moving || textured.length ? scene.prims.length : 0;
-  const textureStart = objectVecs + nodes.length * BVH_NODE_VECS;
+  // Les formes autres que des sphères : un second vec4u par objet (sa forme, où sont ses données), puis ces données.
+  const shaped = scene.prims.some((p) => p.type !== 'Sphere');
+  const objects = scene.prims.length;
+  const objectVecs = shaped ? 2 * objects : moving || textured.length ? objects : 0;
+  const quadStart = objectVecs + nodes.length * BVH_NODE_VECS;
+  const quads = scene.prims.flatMap((p, n) => (p.type === 'Quad' ? [{ n, q: compileQuad(p) }] : []));
+  const textureStart = quadStart + quads.length * QUAD_VECS;
   const noiseStart = textureStart + textured.length * TEXTURE_VECS;
   const noisy = textured.some((path) => textureOf(scene, path)!.type === 'noise');
   const imageStart = (noiseStart + (noisy ? NOISE_VECS : 0)) * 4;
@@ -137,6 +144,18 @@ export function packScene(scene: Scene): PackedScene {
     extF.set(node.box.max.toArray(), o + 4);
     ext[o + 7] = node.objects?.[0] ?? NO_OBJECT;
     ext[o + 8] = node.objects?.[1] ?? NO_OBJECT;
+  });
+  quads.forEach(({ n, q }, k) => {
+    const slot = quadStart + k * QUAD_VECS;
+    ext[(objects + n) * 4] = 1;
+    ext[(objects + n) * 4 + 1] = slot;
+    ext[(objects + n) * 4 + 2] = QUAD_SHAPES.indexOf(q.shape);
+    extF.set(q.normal.toArray(), slot * 4);
+    extF[slot * 4 + 3] = q.D;
+    extF.set(q.Q.toArray(), slot * 4 + 4);
+    // alpha = w · (p × v) = p · (v × w), et beta = w · (u × p) = p · (w × u) : un seul produit scalaire par rayon.
+    extF.set(cross(q.v, q.w).toArray(), slot * 4 + 8);
+    extF.set(cross(q.w, q.u).toArray(), slot * 4 + 12);
   });
   textured.forEach((path, k) => {
     const t = textureOf(scene, path)!;
@@ -165,6 +184,7 @@ export function packScene(scene: Scene): PackedScene {
     });
   if (moving)
     scene.prims.forEach((prim, n) => {
+      if (prim.type !== 'Sphere') return;
       const a = prim['xformOp:translate'];
       const b = prim['xformOp:translate:end'] ?? a;
       extF.set([b[0] - a[0], b[1] - a[1], b[2] - a[2]], n * EXT_STRIDE_WORDS);
@@ -187,7 +207,7 @@ export function packScene(scene: Scene): PackedScene {
     lobes,
     ext,
     bvh: { start: objectVecs, count: nodes.length },
-    features: [...(moving ? (['MOTION'] as const) : []), ...(nodes.length ? (['BVH'] as const) : []), ...(textured.length ? (['TEXTURE'] as const) : [])],
+    features: [...(moving ? (['MOTION'] as const) : []), ...(nodes.length ? (['BVH'] as const) : []), ...(textured.length ? (['TEXTURE'] as const) : []), ...(shaped ? (['SHAPE'] as const) : [])],
     wgsl: varying ? varyingWgsl(fns) : null,
     oslParams: varying ? new Float32Array(oslParams.length ? oslParams : [0]) : null,
   };

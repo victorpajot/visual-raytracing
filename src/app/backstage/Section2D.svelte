@@ -29,6 +29,7 @@
     // Une sphère hors du plan x = 0 y est coupée en un cercle PLUS PETIT (r² − cx²), et celles que le
     // plan ne traverse pas (|cx| ≥ r, les sphères de métal de l'étape 8) n'y sont pas du tout.
     const objects = scene.prims.flatMap((prim) => {
+      if (prim.type !== 'Sphere') return [];
       const [cx, cy, cz] = prim['xformOp:translate'];
       const rr = prim.radius * prim.radius - cx * cx;
       if (rr <= 0) return [];

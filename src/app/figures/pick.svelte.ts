@@ -52,6 +52,8 @@ export const motionVisit = { done: false };
 export const bvhVisit = { done: false };
 /** Étape 15 : un pixel du globe, puis (cas 2) il suffit d'en choisir un sur le sol. */
 export const textureVisit = { done: false };
+/** Étape 16 : un pixel de la boule de marbre. */
+export const noiseVisit = { done: false };
 /**
  * Leçon bonus OSL : chaque cas suit sa propre sphère (verre, mat + métal, carreaux), donc son propre pixel,
  * choisi à la première visite (done) et ramené au même endroit quand la largeur change (width).

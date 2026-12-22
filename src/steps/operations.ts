@@ -727,6 +727,50 @@ export const operations = [
       },
     },
   },
+  {
+    id: 'smoothstep',
+    group: 'range',
+    texts: {
+      fr: {
+        sym: 's = t² · (3 − 2t)',
+        name: "l'adoucissement (smoothstep)",
+        what: "Un nombre entre 0 et 1 → un nombre entre 0 et 1, qui part doucement de 0 et arrive doucement à 1.",
+        rule: 's(t) = t² · (3 − 2t)',
+        example: 's(0) = 0 et s(1) = 1\n\ns(0.5) = 0.25 · 2 = 0.5\n\ns(0.1) = 0.01 · 2.8 = 0.028 : presque plat près de 0',
+        prod: "`smoothstep` en OSL, `smooth` en VEX, une clé en ease in, ease out dans une courbe d'animation. Le même poids qu'un mix, sans cassure aux deux bouts.",
+      },
+      en: {
+        sym: 's = t² · (3 − 2t)',
+        name: 'easing (smoothstep)',
+        what: 'A number between 0 and 1 → a number between 0 and 1, which leaves 0 gently and reaches 1 gently.',
+        rule: 's(t) = t² · (3 − 2t)',
+        example: 's(0) = 0 and s(1) = 1\n\ns(0.5) = 0.25 · 2 = 0.5\n\ns(0.1) = 0.01 · 2.8 = 0.028: almost flat near 0',
+        prod: '`smoothstep` in OSL, `smooth` in VEX, an ease in, ease out key in an animation curve. The same weight as a mix, without a break at either end.',
+      },
+    },
+  },
+  {
+    id: 'sin',
+    group: 'number',
+    texts: {
+      fr: {
+        sym: 'sin(x)',
+        name: 'le sinus',
+        what: "Une vague régulière entre −1 et 1, qui recommence tous les 2π.",
+        rule: 'sin(x + 2π) = sin(x)',
+        example: 'sin(0) = 0\n\nsin(π / 2) = 1\n\nsin(3π / 2) = −1\n\n0.5 · (1 + sin(x)) va de 0 à 1',
+        prod: "`sin(x)` partout, en radians en VEX, en OSL et en Python. Multiplier x resserre la vague (la fréquence), lui ajouter un nombre la décale (la phase).",
+      },
+      en: {
+        sym: 'sin(x)',
+        name: 'the sine',
+        what: 'A regular wave between −1 and 1, which starts again every 2π.',
+        rule: 'sin(x + 2π) = sin(x)',
+        example: 'sin(0) = 0\n\nsin(π / 2) = 1\n\nsin(3π / 2) = −1\n\n0.5 · (1 + sin(x)) goes from 0 to 1',
+        prod: '`sin(x)` everywhere, in radians in VEX, OSL and Python. Multiplying x tightens the wave (the frequency), adding a number shifts it (the phase).',
+      },
+    },
+  },
 ] as const satisfies readonly Operation[];
 
 export type OpId = (typeof operations)[number]['id'];

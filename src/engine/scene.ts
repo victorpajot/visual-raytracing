@@ -18,7 +18,17 @@ export type Texture =
   /** Un damier dans l'espace : des cubes de côté `scale`, d'une couleur puis de l'autre. */
   | { type: 'checker'; scale: number; even: Vec3Tuple; odd: Vec3Tuple }
   /** Une image plaquée par les coordonnées (u, v). La seule image fournie est la carte de la Terre. */
-  | { type: 'image'; image: 'earth' };
+  | { type: 'image'; image: 'earth' }
+  /** Un gris tiré d'un bruit (chapitre 5 ; voir perlin.ts). `scale` = la fréquence du bruit, ou celle des veines du marbre. */
+  | { type: 'noise'; kind: NoiseKind; scale: number };
+
+/**
+ * Les étapes du chapitre 5, dans l'ordre : une valeur par case ; mélangées entre voisines ; mélange adouci ;
+ * des vecteurs à la place des valeurs (le bruit de Perlin) ; sept échelles additionnées ; un sinus déformé.
+ * L'ordre fixe le code passé au GPU : ajouter à la fin.
+ */
+export const NOISE_KINDS = ['cells', 'linear', 'smooth', 'gradient', 'turbulence', 'marble'] as const;
+export type NoiseKind = (typeof NOISE_KINDS)[number];
 
 export type Material =
   /** `texture`, si elle est donnée, multiplie l'albedo au point touché. */

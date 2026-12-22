@@ -14,6 +14,8 @@ import BvhCase from './BvhCase.svelte';
 import TextureChoiceFigure from './TextureChoiceFigure.svelte';
 import TextureFigure from './TextureFigure.svelte';
 import TextureCase from './TextureCase.svelte';
+import NoiseFigure from './NoiseFigure.svelte';
+import NoiseCase from './NoiseCase.svelte';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- chaque schéma a ses propres props en plus de `locale`
 type AnyFigure = Component<any>;
@@ -30,6 +32,10 @@ export const FIGURES: Partial<Record<Figure, { is: AnyFigure; props?: Record<str
   texChoice: { is: TextureChoiceFigure },
   texSolid: { is: TextureFigure, props: { mode: 'solid' } },
   texUv: { is: TextureFigure, props: { mode: 'uv' } },
+  noiseField: { is: NoiseFigure, props: { mode: 'field' } },
+  noiseCell: { is: NoiseFigure, props: { mode: 'cell' } },
+  noiseOctaves: { is: NoiseFigure, props: { mode: 'octaves' } },
+  noiseMarble: { is: NoiseFigure, props: { mode: 'marble' } },
 };
 
 export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> = {
@@ -39,4 +45,6 @@ export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> =
   bvhCount: { is: BvhCase as AnyCase, part: 'count' },
   texUv: { is: TextureCase as AnyCase, part: 'uv' },
   texChecker: { is: TextureCase as AnyCase, part: 'checker' },
+  noiseCorners: { is: NoiseCase as AnyCase, part: 'corners' },
+  noiseMarble: { is: NoiseCase as AnyCase, part: 'marble' },
 };

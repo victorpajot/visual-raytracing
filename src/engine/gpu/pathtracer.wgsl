@@ -63,6 +63,50 @@ fn sphereUv(n: vec3f) -> vec2f {
   let phi = atan2(-n.z, n.x) + PI;
   return vec2f(phi / (2.0 * PI), theta / PI);
 }
+// Le bruit : identique à src/engine/perlin.ts. À `at`, 256 vec4u (un vecteur, et les trois permutations
+// dans w, un octet chacune), puis 64 vec4u qui rangent les 256 valeurs du bruit par cases.
+fn noiseCell(at: u32, c: vec3i) -> u32 {
+  let k = vec3u(c & vec3i(255));
+  return (ext[at + k.x].w & 255u) ^ ((ext[at + k.y].w >> 8u) & 255u) ^ ((ext[at + k.z].w >> 16u) & 255u);
+}
+// Valeurs (vectors = false) ou vecteurs aux huit coins de la case, mélangés selon la place de p dans la case.
+fn noiseBlend(at: u32, p: vec3f, soft: bool, vectors: bool) -> f32 {
+  let c = floor(p);
+  let f = p - c;
+  let s = select(f, f * f * (3.0 - 2.0 * f), soft);
+  var sum = 0.0;
+  for (var k = 0u; k < 8u; k++) {
+    let d = vec3u(k >> 2u, (k >> 1u) & 1u, k & 1u);
+    let w = select(1.0 - s, s, d == vec3u(1u));
+    let n = noiseCell(at, vec3i(c) + vec3i(d));
+    var value: f32;
+    if (vectors) { value = dot(bitcast<vec3f>(ext[at + n].xyz), f - vec3f(d)); }
+    else { value = bitcast<f32>(ext[at + 256u + (n >> 2u)][n & 3u]); }
+    sum += w.x * w.y * w.z * value;
+  }
+  return sum;
+}
+fn turbulence(at: u32, p: vec3f) -> f32 {
+  var sum = 0.0;
+  var q = p;
+  var weight = 1.0;
+  for (var k = 0; k < 7; k++) {
+    sum += weight * noiseBlend(at, q, true, true);
+    weight *= 0.5;
+    q *= 2.0;
+  }
+  return abs(sum);
+}
+fn noiseValue(at: u32, kind: u32, scale: f32, p: vec3f) -> f32 {
+  if (kind == 5u) { return 0.5 * (1.0 + sin(scale * p.z + 10.0 * turbulence(at, p))); }
+  if (kind == 4u) { return turbulence(at, p); }
+  if (kind == 3u) { return 0.5 * (1.0 + noiseBlend(at, scale * p, true, true)); }
+  if (kind == 0u) {
+    let n = noiseCell(at, vec3i(floor(scale * p)));
+    return bitcast<f32>(ext[at + 256u + (n >> 2u)][n & 3u]);
+  }
+  return noiseBlend(at, scale * p, kind == 2u, false);
+}
 // `slot` = où commence la texture dans ext.
 fn textureValue(slot: u32, uv: vec2f, p: vec3f) -> vec3f {
   let a = ext[slot];
@@ -72,6 +116,7 @@ fn textureValue(slot: u32, uv: vec2f, p: vec3f) -> vec3f {
     if (((cell.x + cell.y + cell.z) & 1) == 0) { return bitcast<vec3f>(b.xyz); }
     return bitcast<vec3f>(ext[slot + 2u].xyz);
   }
+  if (a.x == 2u) { return vec3f(noiseValue(a.z, a.w, bitcast<f32>(a.y), p)); }
   let size = vec2u(a.w, b.w);
   let i = min(size.x - 1u, u32(uv.x * f32(size.x)));
   let j = min(size.y - 1u, u32((1.0 - uv.y) * f32(size.y)));

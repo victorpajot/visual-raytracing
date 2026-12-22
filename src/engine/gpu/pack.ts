@@ -1,10 +1,11 @@
 /** Compactage de la scène en buffers pour le shader (voir les structs de pathtracer.wgsl). */
 import type { CameraGeometry } from '../camera';
-import { INTEGRATORS, type Scene } from '../scene';
+import { INTEGRATORS, NOISE_KINDS, type Scene } from '../scene';
 import { buildBvh } from '../bvh';
 import { primBox } from '../cpu/tracer';
 import { CLOSURE_IDS } from '../closures';
 import { bindShader, defaultGlobals, flatten, type Lobe, type ShadingOptions } from '../shaders';
+import { NOISE_VECS, packNoise } from '../perlin';
 import { earthImage } from '../textures';
 import type { OslShader } from '../osl/compile';
 import { packParamValues, shaderWgsl, varyingWgsl } from '../osl/wgsl';
@@ -16,10 +17,10 @@ export const LOBE_STRIDE_WORDS = 8;
 export const PARAMS_BYTES = 128;
 /** Quatre mots par objet au début du buffer `ext` : le déplacement d'une sphère en mouvement (xyz), puis où est sa texture. */
 export const EXT_STRIDE_WORDS = 4;
-/** Trois vec4u par texture : type, paramètre, début et largeur de l'image ; couleur 1 et hauteur de l'image ; couleur 2. */
+/** Trois vec4u par texture : type, paramètre, début et largeur de l'image (ou début des tables et type du bruit) ; couleur 1 et hauteur de l'image ; couleur 2. */
 const TEXTURE_VECS = 3;
 /** L'ordre fixe le code lu par textureValue() dans pathtracer.wgsl. */
-const TEXTURE_TYPES = ['checker', 'image'];
+const TEXTURE_TYPES = ['checker', 'image', 'noise'];
 /** Trois vec4u par nœud de l'arbre : min + skip, max + premier objet, second objet. */
 const BVH_NODE_VECS = 3;
 
@@ -123,7 +124,9 @@ export function packScene(scene: Scene): PackedScene {
   const textured = [...new Set(scene.prims.map((p) => p['material:binding']))].filter((path) => textureOf(scene, path));
   const objectVecs = moving || textured.length ? scene.prims.length : 0;
   const textureStart = objectVecs + nodes.length * BVH_NODE_VECS;
-  const imageStart = (textureStart + textured.length * TEXTURE_VECS) * 4;
+  const noiseStart = textureStart + textured.length * TEXTURE_VECS;
+  const noisy = textured.some((path) => textureOf(scene, path)!.type === 'noise');
+  const imageStart = (noiseStart + (noisy ? NOISE_VECS : 0)) * 4;
   const image = textured.some((path) => textureOf(scene, path)!.type === 'image') ? earthImage() : null;
   const ext = new Uint32Array(Math.max(4, imageStart + (image?.pixels.length ?? 0)));
   const extF = new Float32Array(ext.buffer);
@@ -143,12 +146,17 @@ export function packScene(scene: Scene): PackedScene {
       extF[o + 1] = 1 / t.scale;
       extF.set(t.even, o + 4);
       extF.set(t.odd, o + 8);
+    } else if (t.type === 'noise') {
+      extF[o + 1] = t.scale;
+      ext[o + 2] = noiseStart;
+      ext[o + 3] = NOISE_KINDS.indexOf(t.kind);
     } else {
       ext[o + 2] = imageStart;
       ext[o + 3] = image!.width;
       ext[o + 7] = image!.height;
     }
   });
+  if (noisy) packNoise(ext, extF, noiseStart * 4);
   if (image) ext.set(image.pixels, imageStart);
   if (textured.length)
     scene.prims.forEach((prim, n) => {

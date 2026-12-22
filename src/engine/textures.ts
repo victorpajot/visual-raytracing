@@ -5,6 +5,7 @@
  * Le WGSL (gpu/pathtracer.wgsl, bloc HAS_TEXTURE) garde un code miroir, tenu par les tests de parité.
  */
 import { EARTH_HEIGHT, EARTH_PALETTE, EARTH_RUNS, EARTH_WIDTH } from './earth';
+import { noiseValue } from './perlin';
 import { Vec3, type Color, type Point3 } from './vec3';
 import type { Texture } from './scene';
 
@@ -59,6 +60,11 @@ export function compileTexture(t: Texture): TextureFn {
       const even = Vec3.fromArray(t.even), odd = Vec3.fromArray(t.odd), inv = 1 / t.scale;
       return (_u, _v, p) => ((Math.floor(inv * p.x) + Math.floor(inv * p.y) + Math.floor(inv * p.z)) % 2 === 0 ? even : odd);
     }
+    case 'noise':
+      return (_u, _v, p) => {
+        const g = noiseValue(t.kind, t.scale, p);
+        return new Vec3(g, g, g);
+      };
     case 'image': {
       const img = earthImage();
       return (u, v) => {

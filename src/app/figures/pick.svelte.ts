@@ -42,6 +42,8 @@ export const metalVisit = { done: false };
 export const glassVisit = { done: false };
 /** Étape 10 : un pixel sur le métal doré, vu depuis le point de vue du livre. */
 export const cameraVisit = { done: false };
+/** Étape 11 : un pixel sur la sphère de verre, devant le plan de netteté. */
+export const defocusVisit = { done: false };
 /**
  * Leçon bonus OSL : chaque cas suit sa propre sphère (verre, mat + métal, carreaux), donc son propre pixel,
  * choisi à la première visite (done) et ramené au même endroit quand la largeur change (width).

@@ -332,6 +332,28 @@ export const operations = [
     },
   },
   {
+    id: 'random_in_unit_disk',
+    group: 'vector',
+    texts: {
+      fr: {
+        sym: 'random_in_unit_disk()',
+        name: 'un point au hasard dans un disque',
+        what: 'Donne deux nombres x et y : un point tiré dans un disque de rayon 1, avec la même chance partout.',
+        rule: 'tirer x et y entre −1 et 1 ; recommencer tant que x² + y² ≥ 1',
+        example: '[0.9, −0.7] : 0.81 + 0.49 = 1.3, hors du disque, on recommence\n\n[0.5, −0.6] : 0.25 + 0.36 = 0.61, dans le disque, on le garde',
+        prod: "`sample_circle_uniform()` en VEX. Les moteurs de production tirent dans un polygone quand le diaphragme a des lamelles, et c'est la forme du bokeh.",
+      },
+      en: {
+        sym: 'random_in_unit_disk()',
+        name: 'a random point in a disk',
+        what: 'Gives two numbers x and y: a point drawn in a disk of radius 1, with the same chance everywhere.',
+        rule: 'draw x and y between −1 and 1; start again as long as x² + y² ≥ 1',
+        example: '[0.9, −0.7]: 0.81 + 0.49 = 1.3, outside the disk, start again\n\n[0.5, −0.6]: 0.25 + 0.36 = 0.61, inside the disk, keep it',
+        prod: '`sample_circle_uniform()` in VEX. Production renderers draw in a polygon when the aperture has blades, and that is the shape of the bokeh.',
+      },
+    },
+  },
+  {
     id: 'random_unit_vector',
     group: 'vector',
     texts: {

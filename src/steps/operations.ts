@@ -486,6 +486,50 @@ export const operations = [
     },
   },
   {
+    id: 'cross',
+    group: 'vector',
+    texts: {
+      fr: {
+        sym: 'a × b',
+        name: 'le produit vectoriel, entre deux vecteurs',
+        what: "Donne un vecteur perpendiculaire aux deux autres. Sa longueur est l'aire du parallélogramme qu'ils forment : elle est nulle s'ils sont parallèles.",
+        rule: '[x, y, z] × [x′, y′, z′] = [y · z′ − z · y′, z · x′ − x · z′, x · y′ − y · x′]',
+        example: "[0, 1, 0] × [0, 0, 1] = [1 · 1 − 0 · 0, 0 · 0 − 0 · 1, 0 · 0 − 1 · 0] = [1, 0, 0]\n\nle haut × l'arrière = la droite\n\ndans l'autre ordre : [0, 0, 1] × [0, 1, 0] = [−1, 0, 0], la gauche",
+        prod: "`cross()` en VEX et en GLSL, le node crossProduct de Maya. On s'en sert dès qu'il faut un repère : aim constraint, orientation d'instances, tangentes.",
+      },
+      en: {
+        sym: 'a × b',
+        name: 'the cross product, between two vectors',
+        what: 'Gives a vector perpendicular to the other two. Its length is the area of the parallelogram they form: it is zero if they are parallel.',
+        rule: '[x, y, z] × [x′, y′, z′] = [y · z′ − z · y′, z · x′ − x · z′, x · y′ − y · x′]',
+        example: '[0, 1, 0] × [0, 0, 1] = [1 · 1 − 0 · 0, 0 · 0 − 0 · 1, 0 · 0 − 1 · 0] = [1, 0, 0]\n\nup × back = right\n\nin the other order: [0, 0, 1] × [0, 1, 0] = [−1, 0, 0], left',
+        prod: '`cross()` in VEX and GLSL, Maya’s crossProduct node. It is used whenever a frame is needed: aim constraint, instance orientation, tangents.',
+      },
+    },
+  },
+  {
+    id: 'tan',
+    group: 'number',
+    texts: {
+      fr: {
+        sym: 'tan(angle)',
+        name: "la tangente d'un angle",
+        what: "Dans un triangle rectangle, le rapport entre le côté opposé à l'angle et le côté qui le touche. Elle relie un angle à deux longueurs.",
+        rule: 'tan(angle) = côté opposé / côté adjacent',
+        example: 'tan(45°) = 1 : les deux côtés sont égaux\n\ntan(15°) = 0.2679\n\nun demi-capteur de 4 vu sous 15° est à la distance 4 / 0.2679 = 14.93',
+        prod: "C'est elle qui convertit un champ de vision en focale dans toutes les caméras 3D. Attention en code : `tan` attend des radians, pas des degrés.",
+      },
+      en: {
+        sym: 'tan(angle)',
+        name: 'the tangent of an angle',
+        what: 'In a right triangle, the ratio between the side opposite to the angle and the side next to it. It links an angle to two lengths.',
+        rule: 'tan(angle) = opposite side / adjacent side',
+        example: 'tan(45°) = 1: the two sides are equal\n\ntan(15°) = 0.2679\n\na half sensor of 4 seen under 15° is at a distance of 4 / 0.2679 = 14.93',
+        prod: 'It is what converts a field of view into a focal length in every 3D camera. Careful in code: `tan` expects radians, not degrees.',
+      },
+    },
+  },
+  {
     id: 'weighted_sum',
     group: 'vector',
     texts: {

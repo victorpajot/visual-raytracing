@@ -40,6 +40,8 @@ export const lambertVisit = { done: false };
 export const metalVisit = { done: false };
 /** Étape 9 : un pixel près du bord de la sphère de verre, dont le sample 0 entre, ressort et touche autre chose. */
 export const glassVisit = { done: false };
+/** Étape 10 : un pixel sur le métal doré, vu depuis le point de vue du livre. */
+export const cameraVisit = { done: false };
 /**
  * Leçon bonus OSL : chaque cas suit sa propre sphère (verre, mat + métal, carreaux), donc son propre pixel,
  * choisi à la première visite (done) et ramené au même endroit quand la largeur change (width).

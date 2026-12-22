@@ -48,6 +48,8 @@ export const defocusVisit = { done: false };
 export const finalVisit = { done: false };
 /** Étape 13 : un pixel que la sphère en mouvement ne couvre qu'une partie du temps. */
 export const motionVisit = { done: false };
+/** Étape 14 : un pixel sur une petite sphère, dont le rayon évite la plupart des boîtes. */
+export const bvhVisit = { done: false };
 /**
  * Leçon bonus OSL : chaque cas suit sa propre sphère (verre, mat + métal, carreaux), donc son propre pixel,
  * choisi à la première visite (done) et ramené au même endroit quand la largeur change (width).

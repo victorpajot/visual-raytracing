@@ -617,6 +617,28 @@ export const operations = [
       },
     },
   },
+  {
+    id: 'min_max',
+    group: 'range',
+    texts: {
+      fr: {
+        sym: 'min(a, b), max(a, b)',
+        name: 'le plus petit, le plus grand',
+        what: 'min garde le plus petit des nombres donnés, max le plus grand.',
+        rule: 'min(a, b) = a si a < b, sinon b   max(a, b) = a si a > b, sinon b',
+        example: 'min(2, 3, 3) = 2\n\nmax(1, 0.5, 0) = 1\n\nles intervalles [1, 2] et [0.5, 3] ont en commun [max(1, 0.5), min(2, 3)] = [1, 2]',
+        prod: "`min` et `max` en VEX, `np.minimum` et `np.maximum` pour des tableaux numpy ; dans Nuke, les opérations min et max d'un Merge. Un clamp est un min suivi d'un max.",
+      },
+      en: {
+        sym: 'min(a, b), max(a, b)',
+        name: 'the smallest, the largest',
+        what: 'min keeps the smallest of the given numbers, max the largest.',
+        rule: 'min(a, b) = a if a < b, else b   max(a, b) = a if a > b, else b',
+        example: 'min(2, 3, 3) = 2\n\nmax(1, 0.5, 0) = 1\n\nthe intervals [1, 2] and [0.5, 3] share [max(1, 0.5), min(2, 3)] = [1, 2]',
+        prod: '`min` and `max` in VEX, `np.minimum` and `np.maximum` for numpy arrays; in Nuke, the min and max operations of a Merge. A clamp is a min followed by a max.',
+      },
+    },
+  },
 ] as const satisfies readonly Operation[];
 
 export type OpId = (typeof operations)[number]['id'];

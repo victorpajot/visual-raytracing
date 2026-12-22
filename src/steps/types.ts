@@ -75,17 +75,19 @@ export interface BackstageOptions {
   raysPercent?: number;
   /** Vue 3D centrée près du point visé et reculée, pour une scène qui s'étend loin autour (étape 12). */
   frameLookat?: boolean;
+  /** Vue 3D : les boîtes des premiers étages du BVH (étape 14). */
+  boxes?: boolean;
   /** Coupe 2D : angle vertical (degrés) du rayon étudié. */
   sectionRayAngle?: number;
 }
 
 /** Fonctionnalités moteur requises (verrouille les réglages des étapes suivantes). */
-export type EngineFeature = 'diffuse' | 'metal' | 'dielectric' | 'defocus' | 'positionableCamera' | 'motionBlur';
+export type EngineFeature = 'diffuse' | 'metal' | 'dielectric' | 'defocus' | 'positionableCamera' | 'motionBlur' | 'bvh';
 
 /** Schémas disponibles (composants de src/app/figures). */
 export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal' | 'sphereBasics' | 'rayT' | 'sphereHit' | 'normalBasics' | 'normalPaint' | 'closestHit' | 'aliasEdge' | 'sampleSquare' | 'convergence' | 'lobe' | 'randomWalk' | 'maxDepth' | 'acneBall' | 'lobeCosine' | 'gammaBar' | 'metalLight' | 'mirrorBounce' | 'reflectVector' | 'lobeMetal' | 'glassLight' | 'refractEnter' | 'refractExit' | 'fresnel' | 'cameraAim' | 'cameraUp' | 'cameraAxes' | 'fov' | 'dofLens' | 'dofDisk' | 'dofImage' | 'finalTour' | 'finalMap' | 'finalDepth' | 'lobeChoice' | 'oslShaderCall' | 'oslBsdf' | 'oslClosure' | 'oslNetwork' | 'oslLinks' | 'oslRenderers' | 'oslMaterialX' | Tome2Figure;
 /** Tome 2 : voir src/app/figures/extra.ts. */
-type Tome2Figure = 'motionExpose' | 'motionInstant' | 'motionImage';
+type Tome2Figure = 'motionExpose' | 'motionInstant' | 'motionImage' | 'bvhBox' | 'bvhTree' | 'bvhHeat' | 'bvhSlab';
 
 export interface FormulaSection {
   /** La formule telle qu'affichée, en police mono. */
@@ -106,7 +108,7 @@ export interface FormulaSection {
 }
 
 /** Les cas pratiques chiffrés (composants de src/app/figures ; ceux du tome 2 sont dans figures/extra.ts). */
-export type WorkedCase = 'rayPixel00' | 'background' | 'sphereHit' | 'normalAt' | 'normalPaint' | 'closest' | 'samples' | 'mean' | 'bounce' | 'walk' | 'acne' | 'cosine' | 'gamma' | 'mirror' | 'fuzz' | 'glassCross' | 'glassShare' | 'cameraBuild' | 'cameraRay' | 'defocusRays' | 'defocusBlur' | 'finalPath' | 'finalCost' | 'oslMix' | 'oslGlass' | 'oslTiles' | 'motionInstant' | 'motionLength';
+export type WorkedCase = 'rayPixel00' | 'background' | 'sphereHit' | 'normalAt' | 'normalPaint' | 'closest' | 'samples' | 'mean' | 'bounce' | 'walk' | 'acne' | 'cosine' | 'gamma' | 'mirror' | 'fuzz' | 'glassCross' | 'glassShare' | 'cameraBuild' | 'cameraRay' | 'defocusRays' | 'defocusBlur' | 'finalPath' | 'finalCost' | 'oslMix' | 'oslGlass' | 'oslTiles' | 'motionInstant' | 'motionLength' | 'bvhSlabs' | 'bvhCount';
 
 export interface PracticeCase {
   /** Titre court (ex. « Un dégradé »). */

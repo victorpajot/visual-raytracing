@@ -10,8 +10,7 @@
   import { compileTexture } from '../../engine/textures';
   import { Vec3 } from '../../engine/vec3';
   import { cameraGeometry } from '../../engine/camera';
-  import { buildBvh } from '../../engine/bvh';
-  import { compileMaterial, compileQuad, compileScene, getRay, hitWorld, primBox, traceSample } from '../../engine/cpu/tracer';
+  import { compileMaterial, compileQuad, compileScene, getRay, hitWorld, primBox, sceneBvh, traceSample } from '../../engine/cpu/tracer';
   import { Rng, sampleSeed } from '../../engine/rng';
     import type { Inspection } from '../inspector';
 
@@ -184,10 +183,17 @@
       mesh.position.set(...(p['xformOp:translate'] ?? [0, 0, 0]));
       sceneGroup.add(mesh);
     }
-    const big = spheres.filter((p) => p.radius > 100);
+    // Un volume sphérique : transparent, comme une boîte de fumée. Une brume qui contient la scène ne se dessine pas.
+    for (const p of spheres) {
+      if (!p.density || p.radius > 100) continue;
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(p.radius, 48, 24), new THREE.MeshStandardMaterial({ color: materialColor(scene, p['material:binding']), roughness: 0.9, transparent: true, opacity: 0.4, depthWrite: false }));
+      ball.position.set(...p['xformOp:translate']);
+      sceneGroup.add(ball);
+    }
+    const big = spheres.filter((p) => p.radius > 100 && !p.density);
     // Une sphère à texture a son propre maillage : la texture, évaluée une fois pour toutes sur sa surface.
     const painted = spheres.filter((p) => p.radius <= 100 && textureAt(scene, p['material:binding']));
-    const small = spheres.filter((p) => p.radius <= 100 && !painted.includes(p));
+    const small = spheres.filter((p) => p.radius <= 100 && !p.density && !painted.includes(p));
     for (const p of painted) {
       const ball = new THREE.Mesh(new THREE.SphereGeometry(p.radius, 64, 32), new THREE.MeshStandardMaterial({ map: bakeTexture(scene, p), roughness: 0.8 }));
       ball.position.set(...p['xformOp:translate']);
@@ -204,7 +210,7 @@
     if (boxes) {
       // Les six premiers étages, de plus en plus discrets. Une boîte qui contient le sol n'a pas de bord visible.
       const levels = 6;
-      for (const node of buildBvh(scene.prims.map(primBox))) {
+      for (const node of sceneBvh(scene)) {
         const size = node.box.max.sub(node.box.min);
         if (node.depth > levels || Math.max(size.x, size.y, size.z) > 100) continue;
         const shade = 1 - node.depth / (levels + 2);

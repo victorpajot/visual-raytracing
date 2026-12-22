@@ -837,6 +837,28 @@ export const operations = [
       },
     },
   },
+  {
+    id: 'spread',
+    group: 'number',
+    texts: {
+      fr: {
+        sym: 'spread',
+        name: "l'écart type",
+        what: "De combien les valeurs s'éloignent de leur moyenne : la racine carrée de la moyenne des écarts au carré.",
+        rule: 'spread = √(((c_0 − moyenne)² + … + (c_N−1 − moyenne)²) / N)',
+        example: 'c = [0, 0, 0, 4], N = 4\n\nmoyenne = 4 / 4 = 1\n\nécarts = [−1, −1, −1, 3]\n\nécarts au carré = [1, 1, 1, 9]\n\n12 / 4 = 3\n\nspread = √3 = 1.732',
+        prod: "`np.std` en numpy. Un sampler adaptatif se sert de cette mesure : il continue à envoyer des rayons dans les pixels dont l'écart type est encore grand (adaptive sampling d'Arnold, variance cible de RenderMan).",
+      },
+      en: {
+        sym: 'spread',
+        name: 'the standard deviation',
+        what: 'How far the values are from their mean: the square root of the mean of the squared differences.',
+        rule: 'spread = √(((c_0 − mean)² + … + (c_N−1 − mean)²) / N)',
+        example: 'c = [0, 0, 0, 4], N = 4\n\nmean = 4 / 4 = 1\n\ndifferences = [−1, −1, −1, 3]\n\nsquared differences = [1, 1, 1, 9]\n\n12 / 4 = 3\n\nspread = √3 = 1.732',
+        prod: '`np.std` in numpy. An adaptive sampler relies on this measure: it keeps sending rays into the pixels whose standard deviation is still large (adaptive sampling in Arnold, target variance in RenderMan).',
+      },
+    },
+  },
 ] as const satisfies readonly Operation[];
 
 export type OpId = (typeof operations)[number]['id'];

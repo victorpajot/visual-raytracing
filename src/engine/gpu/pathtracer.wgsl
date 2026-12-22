@@ -351,6 +351,12 @@ fn hitWorld(ro: vec3f, rd: vec3f, time: f32, tMin: f32, state: ptr<function, u32
   var outward = (hit.p - centerAt(u32(best), time)) / s.radius;
   if (HAS_SHAPE) {
     let shape = ext[P.sphereCount + u32(best)];
+    // Les scènes à quads du tome 2 comptent en centaines d'unités : en float32, le point calculé peut tomber plus
+    // loin que tMin sous la surface d'une petite sphère, et le rebond la toucherait par l'intérieur. On le repose dessus.
+    if (shape.x == 0u && shape.w == 0u) {
+      outward = normalize(outward);
+      hit.p = centerAt(u32(best), time) + s.radius * outward;
+    }
     if (shape.x == 2u) { outward = boxNormal(shape.y, ro, rd, closest); }
     if (shape.x == 1u) { outward = bitcast<vec3f>(ext[shape.y].xyz); }
     // Une particule n'a pas de normale : une direction quelconque, que rien ne lit.

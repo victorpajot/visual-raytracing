@@ -156,11 +156,26 @@ export function compileBox(p: BoxPrim): CompiledBox {
 }
 
 /** Tourner un vecteur autour de y, du repère de l'objet vers celui du monde ; et dans l'autre sens, avec l'angle opposé. */
-export const rotateToWorld = (b: CompiledBox, v: Vec3): Vec3 => new Vec3(b.cos * v.x + b.sin * v.z, v.y, -b.sin * v.x + b.cos * v.z);
+export const rotateToWorld = (b: Pick<CompiledBox, 'cos' | 'sin'>, v: Vec3): Vec3 => new Vec3(b.cos * v.x + b.sin * v.z, v.y, -b.sin * v.x + b.cos * v.z);
 export const rotateToObject = (b: CompiledBox, v: Vec3): Vec3 => new Vec3(b.cos * v.x - b.sin * v.z, v.y, b.sin * v.x + b.cos * v.z);
 /** Un point : la translation compte aussi. */
 export const toWorld = (b: CompiledBox, p: Point3): Point3 => rotateToWorld(b, p).add(b.translate);
 export const toObject = (b: CompiledBox, p: Point3): Point3 => rotateToObject(b, p.sub(b.translate));
+
+/**
+ * L'arbre d'une scène. Les volumes n'y entrent pas : une brume qui contient toute la scène agrandirait les boîtes
+ * de tout un côté de l'arbre pour rien. Chacun suit l'arbre, comme une feuille de plus, avec sa boîte. La distance
+ * tirée dans un volume est alors toujours comparée à la surface la plus proche.
+ */
+export function sceneBvh(scene: Scene): BvhNode[] {
+  const isVolume = (p: Prim) => p.type !== 'Quad' && !!p.density;
+  const ids = scene.prims.map((_, k) => k), boxes = scene.prims.map(primBox);
+  const solids = ids.filter((k) => !isVolume(scene.prims[k]));
+  const nodes = buildBvh(solids.map((k) => boxes[k]));
+  for (const node of nodes) if (node.objects) node.objects = node.objects.map((k) => solids[k]);
+  for (const k of ids) if (isVolume(scene.prims[k])) nodes.push({ box: boxes[k], skip: nodes.length + 1, objects: [k], depth: 0 });
+  return nodes;
+}
 
 export function compileScene(scene: Scene): CompiledScene {
   const opts: ShadingOptions = { diffuse: scene.render.diffuse ?? 'lambert' };
@@ -168,7 +183,7 @@ export function compileScene(scene: Scene): CompiledScene {
   return {
     scene,
     camera: cameraGeometry(scene.camera),
-    bvh: scene.render.accel === 'bvh' ? buildBvh(scene.prims.map(primBox)) : null,
+    bvh: scene.render.accel === 'bvh' ? sceneBvh(scene) : null,
     objects: scene.prims.map((p): CompiledObject => {
       const path = p['material:binding'];
       const material = scene.materials[path];

@@ -42,7 +42,7 @@
         hitWorld(cs, getRay(cs.camera, i, j, new Rng(sampleSeed(0, j * W + i, 0))), 0.001, Infinity);
         tests[j * W + i] = stats.boxes + stats.objects;
       }
-    return { H, tests, all: cs.spheres.length, mean: tests.reduce((a, b) => a + b, 0) / tests.length };
+    return { H, tests, all: cs.objects.length, mean: tests.reduce((a, b) => a + b, 0) / tests.length };
   }
   const maps = { list: count(false), tree: count(true) };
   const m = $derived(maps[kind]);

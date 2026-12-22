@@ -79,14 +79,14 @@ export function oslWalk(cs: CompiledScene, i: number, j: number, s: number): Osl
   for (let depth = render.maxDepth; depth > 0; depth--) {
     const rec = hitWorld(cs, r, render.tMin, Infinity);
     if (!rec) return { i, j, bounces, end: 'background', color: tup(throughput.mul(background(r))) };
-    const m = cs.spheres[rec.primIndex].shading;
+    const m = cs.objects[rec.primIndex].shading;
     const sg = { P: rec.p, I: r.direction, N: rec.normal, Ng: rec.normal, backfacing: !rec.frontFace };
     const lobes = m.lobes ?? flatten(m.shader.surface(sg, m.params, opts));
     const means = lobes.map((l) => Math.max(0, (l.weight.x + l.weight.y + l.weight.z) / 3));
     const total = means.reduce((a, b) => a + b, 0);
     const u = lobes.length > 1 ? new Rng(rng.state).random() : null;
     const smp = sampleLobes(lobes, r.direction, rec.normal, rng);
-    const center = cs.spheres[rec.primIndex].center;
+    const center = cs.objects[rec.primIndex].center;
     const outward = rec.p.sub(center);
     bounces.push({
       k: bounces.length + 1,

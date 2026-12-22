@@ -28,6 +28,7 @@ struct Params {
 const HAS_MOTION: bool = false;
 const HAS_BVH: bool = false;
 const HAS_TEXTURE: bool = false;
+const HAS_SHAPE: bool = false;
 
 // Le matériau d'une sphère = l'arbre Ci de son shader, déjà aplati en lobes par le CPU (gpu/pack.ts),
 // une fois vu de face et une fois vu de dos (le verre lit backfacing). flatColor = somme des poids (chapitre 5).
@@ -53,7 +54,8 @@ struct Lobe {
 @group(0) @binding(3) var<storage, read> lobes: array<Lobe>;
 // Le binding 4 est celui des paramètres OSL (osl/wgsl.ts). Ce que le tome 2 ajoute aux scènes (gpu/pack.ts) :
 // d'abord un vec4u par objet, son déplacement entre les instants 0 et 1 et la place de sa texture (0 = aucune) ;
-// puis l'arbre de boîtes, trois vec4u par nœud ; puis les textures, trois vec4u chacune, et les pixels de l'image.
+// si la scène a d'autres formes que des sphères, un second vec4u par objet : sa forme (0 = sphère, 1 = quad), où
+// sont ses données, et son test intérieur ; puis l'arbre de boîtes, trois vec4u par nœud ; puis les quads, quatre vec4u chacun ; puis les textures, trois vec4u chacune, et les pixels de l'image.
 @group(0) @binding(5) var<storage, read> ext: array<vec4u>;
 
 // ---- textures : identiques à src/engine/textures.ts -----------------------------------
@@ -196,6 +198,32 @@ fn hitSphereT(s: Sphere, center: vec3f, ro: vec3f, rd: vec3f, tMin: f32, tMax: f
   return root;
 }
 
+// quad::hit (hitQuad() en TS). Dans ext : normale et D ; coin Q ; v × w ; w × u.
+fn quadCoords(slot: u32, p: vec3f) -> vec2f {
+  let d = p - bitcast<vec3f>(ext[slot + 1u].xyz);
+  return vec2f(dot(d, bitcast<vec3f>(ext[slot + 2u].xyz)), dot(d, bitcast<vec3f>(ext[slot + 3u].xyz)));
+}
+fn isInterior(shape: u32, c: vec2f) -> bool {
+  if (shape == 1u) { return c.x >= 0.0 && c.y >= 0.0 && c.x + c.y <= 1.0; }
+  if (shape == 2u) { return dot(c - vec2f(0.5), c - vec2f(0.5)) <= 0.25; }
+  return 0.0 <= c.x && c.x <= 1.0 && 0.0 <= c.y && c.y <= 1.0;
+}
+fn hitQuadT(slot: u32, shape: u32, ro: vec3f, rd: vec3f, tMin: f32, tMax: f32) -> f32 {
+  let plane = bitcast<vec4f>(ext[slot]);
+  let denom = dot(plane.xyz, rd);
+  if (abs(denom) < 1e-8) { return tMax; }
+  let t = (plane.w - dot(plane.xyz, ro)) / denom;
+  if (t <= tMin || tMax <= t) { return tMax; }
+  return select(tMax, t, isInterior(shape, quadCoords(slot, ro + t * rd)));
+}
+fn hitObjectT(i: u32, ro: vec3f, rd: vec3f, time: f32, tMin: f32, tMax: f32) -> f32 {
+  if (HAS_SHAPE) {
+    let shape = ext[P.sphereCount + i];
+    if (shape.x == 1u) { return hitQuadT(shape.y, shape.z, ro, rd, tMin, tMax); }
+  }
+  return hitSphereT(spheres[i], centerAt(i, time), ro, rd, tMin, tMax);
+}
+
 // centerAt() en TS : le centre de la sphère à l'instant du rayon.
 fn centerAt(i: u32, time: f32) -> vec3f {
   if (HAS_MOTION) { return spheres[i].center + time * bitcast<vec3f>(ext[i].xyz); }
@@ -224,11 +252,11 @@ fn hitWorld(ro: vec3f, rd: vec3f, time: f32, tMin: f32) -> Hit {
       let hi = ext[node + 1u];
       if (!hitBox(bitcast<vec3f>(lo.xyz), bitcast<vec3f>(hi.xyz), ro, inv, tMin, closest)) { k = lo.w; continue; }
       if (hi.w != 0xFFFFFFFFu) {
-        let ta = hitSphereT(spheres[hi.w], centerAt(hi.w, time), ro, rd, tMin, closest);
+        let ta = hitObjectT(hi.w, ro, rd, time, tMin, closest);
         if (ta < closest) { closest = ta; best = i32(hi.w); }
         let second = ext[node + 2u].x;
         if (second != 0xFFFFFFFFu) {
-          let tb = hitSphereT(spheres[second], centerAt(second, time), ro, rd, tMin, closest);
+          let tb = hitObjectT(second, ro, rd, time, tMin, closest);
           if (tb < closest) { closest = tb; best = i32(second); }
         }
       }
@@ -236,7 +264,7 @@ fn hitWorld(ro: vec3f, rd: vec3f, time: f32, tMin: f32) -> Hit {
     }
   } else {
     for (var i = 0u; i < P.sphereCount; i++) {
-      let t = hitSphereT(spheres[i], centerAt(i, time), ro, rd, tMin, closest);
+      let t = hitObjectT(i, ro, rd, time, tMin, closest);
       if (t < closest) { closest = t; best = i32(i); }
     }
   }
@@ -246,7 +274,11 @@ fn hitWorld(ro: vec3f, rd: vec3f, time: f32, tMin: f32) -> Hit {
   let s = spheres[best];
   hit.t = closest;
   hit.p = ro + closest * rd;
-  let outward = (hit.p - centerAt(u32(best), time)) / s.radius;
+  var outward = (hit.p - centerAt(u32(best), time)) / s.radius;
+  if (HAS_SHAPE) {
+    let shape = ext[P.sphereCount + u32(best)];
+    if (shape.x == 1u) { outward = bitcast<vec3f>(ext[shape.y].xyz); }
+  }
   hit.frontFace = dot(rd, outward) < 0.0;
   hit.normal = select(-outward, outward, hit.frontFace);
   return hit;
@@ -365,7 +397,14 @@ fn rayColor(ro0: vec3f, rd0: vec3f, time: f32, state: ptr<function, u32>) -> vec
     if (probability != 1.0) { attenuation = attenuation * (1.0 / probability); }
     if (HAS_TEXTURE) {
       let slot = ext[rec.index].w;
-      if (slot != 0u) { attenuation *= textureValue(slot, sphereUv(select(-rec.normal, rec.normal, rec.frontFace)), rec.p); }
+      if (slot != 0u) {
+        var uv = sphereUv(select(-rec.normal, rec.normal, rec.frontFace));
+        if (HAS_SHAPE) {
+          let shape = ext[P.sphereCount + u32(rec.index)];
+          if (shape.x == 1u) { uv = quadCoords(shape.y, rec.p); }
+        }
+        attenuation *= textureValue(slot, uv, rec.p);
+      }
     }
     throughput *= attenuation;
     ro = rec.p;

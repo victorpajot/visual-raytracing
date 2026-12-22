@@ -82,7 +82,7 @@
         { title: s[6][0], text: s[6][1], rows: [{ code: 'sum = cell[0] + cell[1] + cell[2]', value: String(sum) }, { code: 'sum mod 2', value: String(Math.abs(sum % 2)) }, { code: isEven ? tx.even : tx.odd, detail: true }, { code: 'color', value: v3(isEven ? even : odd), sw: isEven ? even : odd }] },
       ];
     }
-    const ball = cs.spheres[hit.primIndex], p = tup(hit.p), nn = tup(hit.normal);
+    const ball = cs.objects[hit.primIndex], p = tup(hit.p), nn = tup(hit.normal);
     if (hit.primIndex !== 1 || values.texture !== 'earth') return [];
     const { u, v } = sphereUv(hit.normal), theta = v * Math.PI, phi = u * 2 * Math.PI, img = earthImage(), at = texel(img, u, v);
     const px = img.pixels[at.j * img.width + at.i], bytes: V = [px & 255, (px >> 8) & 255, px >> 16], lin = bytes.map(toLinear) as V;

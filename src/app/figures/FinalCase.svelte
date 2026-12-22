@@ -114,7 +114,7 @@
   }
 
   function overview(w: Walk): VecScene {
-    const bigs = cs.spheres.filter((s) => s.radius > 0.5 && s.radius < 100);
+    const bigs = cs.objects.filter((s) => s.radius > 0.5 && s.radius < 100);
     const c = (s: (typeof bigs)[number]): V => [s.center.x, s.center.y, s.center.z];
     const pts = w.bounces.map((b) => b.p);
     const end = w.bounces[0]?.p ?? add(w.origin, mul(w.dir, 1.2));
@@ -171,7 +171,7 @@
   const cost = $derived.by<CaseStep[]>(() => {
     if (part === 'path') return [];
     const { imageWidth: W, imageHeight: H } = cs.camera;
-    const N = cs.scene.render.samplesPerPixel, S = cs.spheres.length;
+    const N = cs.scene.render.samplesPerPixel, S = cs.objects.length;
     let seg = 0, paths = 0;
     for (let b = 0; b < 18; b++)
       for (let a = 0; a < 32; a++) {

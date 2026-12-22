@@ -43,7 +43,7 @@
   });
   const lost = $derived(metals.filter((x) => x.absorbed).length);
   /** Les sphères de la scène, pour les dessiner autour du point touché. */
-  const spheres = $derived(cs.spheres.map((s) => ({ center: [s.center.x, s.center.y, s.center.z] as V, radius: s.radius, metal: s.material.type === 'metal' })));
+  const spheres = $derived(cs.objects.map((s) => ({ center: [s.center.x, s.center.y, s.center.z] as V, radius: s.radius, metal: s.material.type === 'metal' })));
   const show = (x: V) => cssColor(cs.scene.render.gamma ? (x.map((v) => (v > 0 ? Math.sqrt(v) : 0)) as V) : x);
 
   /** Le réglage du fuzz, reprisé sous l'image : le sujet du deuxième cas (règle de la PR 96). */

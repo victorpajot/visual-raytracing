@@ -66,7 +66,7 @@
       for (let a = 20; a < 60; a++) {
         const i = Math.floor((a * W) / 64), j = Math.floor((b * H) / 36);
         const h = hitWorld(cs, rayOf(i, j), 0.001, Infinity);
-        if (h && cs.spheres[h.primIndex].radius < 1 && cs.spheres[h.primIndex].motion) return { i, j };
+        if (h && cs.objects[h.primIndex].radius < 1 && cs.objects[h.primIndex].motion) return { i, j };
       }
     return { i: W >> 1, j: H >> 1 };
   }
@@ -84,8 +84,8 @@
   const hit = $derived(hitWorld(cs, ray, 0.001, Infinity));
 
   const slabs = $derived.by<CaseStep[]>(() => {
-    if (part !== 'slabs' || !hit || cs.spheres[hit.primIndex].radius > 100) return [];
-    const s = tx.steps, prim = cs.scene.prims[hit.primIndex], ball = cs.spheres[hit.primIndex], box: Aabb = primBox(prim);
+    if (part !== 'slabs' || !hit || cs.objects[hit.primIndex].radius > 100) return [];
+    const s = tx.steps, prim = cs.scene.prims[hit.primIndex], ball = cs.objects[hit.primIndex], box: Aabb = primBox(prim);
     const o = tup(ray.origin), d = tup(ray.direction), lo = tup(box.min), hi = tup(box.max);
     const at = (t: number): V => add(o, mul(d, t));
     const t0 = lo.map((x, k) => (x - o[k]) / d[k]), t1 = hi.map((x, k) => (x - o[k]) / d[k]);
@@ -147,7 +147,7 @@
       if (node.objects) {
         objects += node.objects.length;
         for (const o of node.objects) {
-          const only = hitWorld({ ...cs, bvh: null, spheres: [cs.spheres[o]] }, ray, 0.001, closest);
+          const only = hitWorld({ ...cs, bvh: null, objects: [cs.objects[o]] }, ray, 0.001, closest);
           if (only) closest = only.t;
         }
       }
@@ -161,7 +161,7 @@
         const w = walkOf(counted, Math.floor(((a + 0.5) * cs.camera.imageWidth) / 16), Math.floor(((b + 0.5) * cs.camera.imageHeight) / 9), 0);
         segments += w.bounces.length + (w.end === 'background' ? 1 : 0);
       }
-    const all = cs.spheres.length, mb = counted.stats.boxes / segments, mo = counted.stats.objects / segments;
+    const all = cs.objects.length, mb = counted.stats.boxes / segments, mo = counted.stats.objects / segments;
     const two = (x: number) => n(Number(x.toPrecision(2)));
     return [
       { title: s[5][0], text: s[5][1], rows: levels.map((l, k) => ({ code: `${tx.level} ${k}`, value: `${tx.tested} ${l.tested} · ${tx.hit} ${l.hit}` })) },

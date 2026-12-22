@@ -16,6 +16,8 @@ import TextureFigure from './TextureFigure.svelte';
 import TextureCase from './TextureCase.svelte';
 import NoiseFigure from './NoiseFigure.svelte';
 import NoiseCase from './NoiseCase.svelte';
+import QuadFigure from './QuadFigure.svelte';
+import QuadCase from './QuadCase.svelte';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- chaque schéma a ses propres props en plus de `locale`
 type AnyFigure = Component<any>;
@@ -36,6 +38,9 @@ export const FIGURES: Partial<Record<Figure, { is: AnyFigure; props?: Record<str
   noiseCell: { is: NoiseFigure, props: { mode: 'cell' } },
   noiseOctaves: { is: NoiseFigure, props: { mode: 'octaves' } },
   noiseMarble: { is: NoiseFigure, props: { mode: 'marble' } },
+  quadSides: { is: QuadFigure, props: { mode: 'sides' } },
+  quadPlane: { is: QuadFigure, props: { mode: 'plane' } },
+  quadCoords: { is: QuadFigure, props: { mode: 'coords' } },
 };
 
 export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> = {
@@ -47,4 +52,6 @@ export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> =
   texChecker: { is: TextureCase as AnyCase, part: 'checker' },
   noiseCorners: { is: NoiseCase as AnyCase, part: 'corners' },
   noiseMarble: { is: NoiseCase as AnyCase, part: 'marble' },
+  quadPlane: { is: QuadCase as AnyCase, part: 'plane' },
+  quadInside: { is: QuadCase as AnyCase, part: 'inside' },
 };

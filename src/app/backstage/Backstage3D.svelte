@@ -6,7 +6,7 @@
    */
   import * as THREE from 'three';
   import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-  import type { Scene } from '../../engine/scene';
+  import { isSphere, type Scene, type SpherePrim, type Vec3Tuple } from '../../engine/scene';
   import { compileTexture } from '../../engine/textures';
   import { Vec3 } from '../../engine/vec3';
   import { cameraGeometry } from '../../engine/camera';
@@ -57,7 +57,7 @@
   const paintedNormal = (nrm: Vec3): [number, number, number] => [0.5 * (nrm.x + 1), 0.5 * (nrm.y + 1), 0.5 * (nrm.z + 1)];
   /** Longueur dessinée d'une normale : un quart du plus petit objet (le sol, immense, ne compte pas). */
   function normalLength(scene: Scene) {
-    const radii = scene.prims.filter((p) => p.radius <= 100).map((p) => p.radius);
+    const radii = scene.prims.filter(isSphere).filter((p) => p.radius <= 100).map((p) => p.radius);
     return Math.max(0.3, 0.25 * (radii.length ? Math.min(...radii) : 1));
   }
   /** Une petite flèche (tube + cône) au point touché, dans la direction de la normale, de sa couleur peinte. */
@@ -115,7 +115,7 @@
     return 'texture' in m ? m.texture : undefined;
   }
   /** La texture d'une sphère, calculée sur une grille (u, v) : la SphereGeometry de Three.js a les mêmes coordonnées que le livre. */
-  function bakeTexture(scene: Scene, p: Scene['prims'][number]): THREE.DataTexture {
+  function bakeTexture(scene: Scene, p: SpherePrim): THREE.DataTexture {
     const W = 512, H = 256, data = new Uint8Array(W * H * 4).fill(255);
     const value = compileTexture(textureAt(scene, p['material:binding'])!), c = Vec3.fromArray(p['xformOp:translate']);
     for (let j = 0; j < H; j++)
@@ -137,10 +137,25 @@
     disposeGroup(sceneGroup);
     const geo = new THREE.SphereGeometry(1, 32, 16);
     const mat = new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0 });
-    const big = scene.prims.filter((p) => p.radius > 100);
+    const spheres = scene.prims.filter(isSphere);
+    // Les quads (ou triangles, ou disques) : leur contour, visible des deux côtés.
+    for (const p of scene.prims) {
+      if (p.type !== 'Quad') continue;
+      const at = (a: number, b: number): Vec3Tuple => [0, 1, 2].map((k) => p.corner[k] + a * p.u[k] + b * p.v[k]) as Vec3Tuple;
+      const g = new THREE.BufferGeometry();
+      const outline: [number, number][] =
+        p.shape === 'triangle' ? [[0, 0], [1, 0], [0, 1]]
+          : p.shape === 'disk' ? Array.from({ length: 48 }, (_, k) => [0.5 + 0.5 * Math.cos((k * Math.PI) / 24), 0.5 + 0.5 * Math.sin((k * Math.PI) / 24)])
+            : [[0, 0], [1, 0], [1, 1], [0, 1]];
+      g.setAttribute('position', new THREE.Float32BufferAttribute(outline.flatMap(([a, b]) => at(a, b)), 3));
+      g.setIndex(outline.slice(2).flatMap((_, k) => [0, k + 1, k + 2]));
+      g.computeVertexNormals();
+      sceneGroup.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: materialColor(scene, p['material:binding']), roughness: 0.9, side: THREE.DoubleSide })));
+    }
+    const big = spheres.filter((p) => p.radius > 100);
     // Une sphère à texture a son propre maillage : la texture, évaluée une fois pour toutes sur sa surface.
-    const painted = scene.prims.filter((p) => p.radius <= 100 && textureAt(scene, p['material:binding']));
-    const small = scene.prims.filter((p) => p.radius <= 100 && !painted.includes(p));
+    const painted = spheres.filter((p) => p.radius <= 100 && textureAt(scene, p['material:binding']));
+    const small = spheres.filter((p) => p.radius <= 100 && !painted.includes(p));
     for (const p of painted) {
       const ball = new THREE.Mesh(new THREE.SphereGeometry(p.radius, 64, 32), new THREE.MeshStandardMaterial({ map: bakeTexture(scene, p), roughness: 0.8 }));
       ball.position.set(...p['xformOp:translate']);
@@ -254,7 +269,7 @@
       const pos: number[] = [];
       const col: number[] = [];
       // Longueur dessinée des rayons sans impact : un peu au-delà du viewport et des objets.
-      const far = Math.max(0, ...scene.prims.filter((p) => p.radius <= 100).map((p) => Math.hypot(...p['xformOp:translate']) + p.radius));
+      const far = Math.max(0, ...cs.objects.filter((o) => o.radius <= 100).map((o) => o.center.length() + o.radius));
       const reach = Math.max(1.6, (1.15 * far) / scene.camera.focusDist);
       const escape = Math.max(0.8, 0.2 * far);
       for (let b = 0; b < rows; b++) {
@@ -279,7 +294,7 @@
             if (hit && hit.t > 0) end = v3(hit.p);
             if (layers.normals && hit && hit.t > 0) normalArrow(cameraGroup, hit.p, hit.normal, nLen);
           } else if (hit) {
-            c = cs.spheres[hit.primIndex].shading.flat.toArray();
+            c = cs.objects[hit.primIndex].shading.flat.toArray();
             if (paintNormals) c = paintedNormal(hit.normal);
             // Impact devant l'œil : le rayon s'arrête sur la surface.
             if (hit.t > 0) end = v3(hit.p);

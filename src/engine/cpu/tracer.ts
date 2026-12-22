@@ -11,7 +11,7 @@
  * c'est ce que fait l'inspecteur de pixel.
  */
 import { Rng, sampleSeed } from '../rng';
-import { dot, randomInUnitDisk, unitVector, Vec3, type Color, type Point3 } from '../vec3';
+import { cross, dot, randomInUnitDisk, unitVector, Vec3, type Color, type Point3 } from '../vec3';
 import {
   bindShader,
   defaultGlobals,
@@ -25,7 +25,7 @@ import {
 import { cameraGeometry, type CameraGeometry } from '../camera';
 import { buildBvh, hitBox, unionBox, type Aabb, type BvhNode } from '../bvh';
 import { compileTexture, sphereUv, type TextureFn } from '../textures';
-import type { Material, Scene, SpherePrim } from '../scene';
+import type { Material, Prim, QuadPrim, QuadShape, Scene } from '../scene';
 
 export interface Ray {
   origin: Point3;
@@ -61,12 +61,28 @@ export interface CompiledMaterial {
   texture: TextureFn | null;
 }
 
-/** Sphère compilée pour le rendu : centre en Vec3 et matériau résolu. */
-interface CompiledSphere {
+/** Ce que le quad garde en mémoire pour ne pas le recalculer à chaque rayon (quad::quad, chapitre 6). */
+export interface CompiledQuad {
+  Q: Point3;
+  u: Vec3;
+  v: Vec3;
+  /** La normale du plan, et sa constante : les points P du plan vérifient n · P = D. */
+  normal: Vec3;
+  D: number;
+  /** n / (n · n), avec n = u × v non normalisé : ce qui donne alpha et beta. */
+  w: Vec3;
+  shape: QuadShape;
+}
+
+/** Un objet compilé pour le rendu : sa forme en Vec3 et son matériau résolu. */
+export interface CompiledObject {
+  /** Pour une sphère, son centre et son rayon ; pour une autre forme, ceux de la boule qui la contient (schémas). */
   center: Point3;
   /** Le déplacement entre l'instant 0 et l'instant 1 ; null = la sphère ne bouge pas. */
   motion: Vec3 | null;
   radius: number;
+  /** null = une sphère. */
+  quad: CompiledQuad | null;
   material: Material;
   shading: CompiledMaterial;
 }
@@ -81,20 +97,40 @@ export function compileMaterial(m: Material, opts: ShadingOptions): CompiledMate
 export interface CompiledScene {
   scene: Scene;
   camera: CameraGeometry;
-  spheres: CompiledSphere[];
+  objects: CompiledObject[];
   /** L'arbre de boîtes, si la scène en demande un (render.accel). */
   bvh: BvhNode[] | null;
   /** Compteur de tests, posé par les schémas qui les comptent ; absent pendant un rendu. */
   stats?: { boxes: number; objects: number };
 }
 
-/** hittable::bounding_box. Une sphère qui bouge : la boîte de tout son trajet entre les instants 0 et 1. */
-export function primBox(p: SpherePrim): Aabb {
+/** Une boîte sans épaisseur est élargie d'un rien (aabb::pad_to_minimums) : un quad parallèle aux axes en donne une. */
+const MIN_THICKNESS = 0.0001;
+function padded(b: Aabb): Aabb {
+  const size = b.max.sub(b.min);
+  const pad = new Vec3(...(size.toArray().map((s) => (s < MIN_THICKNESS ? MIN_THICKNESS / 2 : 0)) as [number, number, number]));
+  return { min: b.min.sub(pad), max: b.max.add(pad) };
+}
+
+/** hittable::bounding_box. Un quad : ses quatre coins. Une sphère qui bouge : la boîte de tout son trajet entre les instants 0 et 1. */
+export function primBox(p: Prim): Aabb {
+  if (p.type === 'Quad') {
+    const Q = Vec3.fromArray(p.corner), u = Vec3.fromArray(p.u), v = Vec3.fromArray(p.v);
+    const at = (c: Point3): Aabb => ({ min: c, max: c });
+    return padded([Q.add(u), Q.add(v), Q.add(u).add(v)].reduce((b, c) => unionBox(b, at(c)), at(Q)));
+  }
   const r = new Vec3(p.radius, p.radius, p.radius);
   const at = (c: readonly number[]): Aabb => ({ min: Vec3.fromArray(c).sub(r), max: Vec3.fromArray(c).add(r) });
   const box = at(p['xformOp:translate']);
   const end = p['xformOp:translate:end'];
   return end ? unionBox(box, at(end)) : box;
+}
+
+export function compileQuad(p: QuadPrim): CompiledQuad {
+  const u = Vec3.fromArray(p.u), v = Vec3.fromArray(p.v), Q = Vec3.fromArray(p.corner);
+  const n = cross(u, v);
+  const normal = unitVector(n);
+  return { Q, u, v, normal, D: dot(normal, Q), w: n.div(dot(n, n)), shape: p.shape ?? 'quad' };
 }
 
 export function compileScene(scene: Scene): CompiledScene {
@@ -104,15 +140,20 @@ export function compileScene(scene: Scene): CompiledScene {
     scene,
     camera: cameraGeometry(scene.camera),
     bvh: scene.render.accel === 'bvh' ? buildBvh(scene.prims.map(primBox)) : null,
-    spheres: scene.prims.map((p) => {
+    objects: scene.prims.map((p): CompiledObject => {
       const path = p['material:binding'];
       const material = scene.materials[path];
       if (!material) throw new Error(`Matériau introuvable : ${path} (${p.path})`);
       let shading = compiled.get(path);
       if (!shading) compiled.set(path, (shading = compileMaterial(material, opts)));
+      if (p.type === 'Quad') {
+        const q = compileQuad(p), half = q.u.add(q.v).scale(0.5);
+        const radius = Math.max(half.length(), q.u.sub(q.v).length() / 2);
+        return { center: q.Q.add(half), motion: null, radius, quad: q, material, shading };
+      }
       const center = Vec3.fromArray(p['xformOp:translate']);
       const end = p['xformOp:translate:end'];
-      return { center, motion: end ? Vec3.fromArray(end).sub(center) : null, radius: p.radius, material, shading };
+      return { center, motion: end ? Vec3.fromArray(end).sub(center) : null, radius: p.radius, quad: null, material, shading };
     }),
   };
 }
@@ -123,7 +164,7 @@ export function centerAt(s: { center: Point3; motion: Vec3 | null }, time = 0): 
 }
 
 /** sphere::hit (chapitre 6), forme simplifiée avec h = b/-2. */
-function hitSphere(s: CompiledSphere, r: Ray, tMin: number, tMax: number): { t: number } | null {
+function hitSphere(s: CompiledObject, r: Ray, tMin: number, tMax: number): { t: number } | null {
   const oc = centerAt(s, r.time).sub(r.origin);
   const a = r.direction.lengthSquared();
   const h = dot(r.direction, oc);
@@ -139,6 +180,34 @@ function hitSphere(s: CompiledSphere, r: Ray, tMin: number, tMax: number): { t: 
     if (root <= tMin || tMax <= root) return null;
   }
   return { t: root };
+}
+
+/** quad::hit (tome 2, chapitre 6) : le plan, puis les coordonnées alpha et beta du point dans le quad. */
+function hitQuad(q: CompiledQuad, r: Ray, tMin: number, tMax: number): { t: number } | null {
+  const denom = dot(q.normal, r.direction);
+  // Un rayon parallèle au plan ne le touche pas.
+  if (Math.abs(denom) < 1e-8) return null;
+  const t = (q.D - dot(q.normal, r.origin)) / denom;
+  if (t <= tMin || tMax <= t) return null;
+  const [alpha, beta] = quadCoords(q, rayAt(r, t));
+  return isInterior(q.shape, alpha, beta) ? { t } : null;
+}
+
+/** quad::is_interior : la seule ligne qui change d'une forme plate à l'autre. */
+export function isInterior(shape: QuadShape, alpha: number, beta: number): boolean {
+  if (shape === 'triangle') return alpha >= 0 && beta >= 0 && alpha + beta <= 1;
+  if (shape === 'disk') return (alpha - 0.5) ** 2 + (beta - 0.5) ** 2 <= 0.25;
+  return 0 <= alpha && alpha <= 1 && 0 <= beta && beta <= 1;
+}
+
+/** La place d'un point du plan, comptée en côtés du quad : P = Q + alpha·u + beta·v. */
+export function quadCoords(q: CompiledQuad, P: Point3): [number, number] {
+  const p = P.sub(q.Q);
+  return [dot(q.w, cross(p, q.v)), dot(q.w, cross(q.u, p))];
+}
+
+function hitObject(s: CompiledObject, r: Ray, tMin: number, tMax: number): { t: number } | null {
+  return s.quad ? hitQuad(s.quad, r, tMin, tMax) : hitSphere(s, r, tMin, tMax);
 }
 
 /** hittable_list::hit : le hit le plus proche gagne. */
@@ -157,7 +226,7 @@ export function hitWorld(cs: CompiledScene, r: Ray, tMin: number, tMax: number):
         if (node.objects) {
           if (cs.stats) cs.stats.objects += node.objects.length;
           for (const i of node.objects) {
-            const h = hitSphere(cs.spheres[i], r, tMin, closest);
+            const h = hitObject(cs.objects[i], r, tMin, closest);
             if (h) {
               closest = h.t;
               best = i;
@@ -168,9 +237,9 @@ export function hitWorld(cs: CompiledScene, r: Ray, tMin: number, tMax: number):
       }
     }
   } else {
-    if (cs.stats) cs.stats.objects += cs.spheres.length;
-    for (let i = 0; i < cs.spheres.length; i++) {
-      const h = hitSphere(cs.spheres[i], r, tMin, closest);
+    if (cs.stats) cs.stats.objects += cs.objects.length;
+    for (let i = 0; i < cs.objects.length; i++) {
+      const h = hitObject(cs.objects[i], r, tMin, closest);
       if (h) {
         closest = h.t;
         best = i;
@@ -178,12 +247,15 @@ export function hitWorld(cs: CompiledScene, r: Ray, tMin: number, tMax: number):
     }
   }
   if (best < 0) return null;
-  const s = cs.spheres[best];
+  const s = cs.objects[best];
   const p = rayAt(r, closest);
-  const outwardNormal = p.sub(centerAt(s, r.time)).div(s.radius);
+  const outwardNormal = s.quad ? s.quad.normal : p.sub(centerAt(s, r.time)).div(s.radius);
   const frontFace = dot(r.direction, outwardNormal) < 0;
   const rec: HitRecord = { p, normal: frontFace ? outwardNormal : outwardNormal.neg(), t: closest, frontFace, primIndex: best };
-  if (s.shading.texture) Object.assign(rec, sphereUv(outwardNormal));
+  if (s.shading.texture) {
+    if (s.quad) [rec.u, rec.v] = quadCoords(s.quad, p);
+    else Object.assign(rec, sphereUv(outwardNormal));
+  }
   return rec;
 }
 
@@ -254,7 +326,7 @@ function directColor(cs: CompiledScene, r: Ray, path?: PathVertex[]): Color {
   });
   if (integrator === 'normals') return rec.normal.add(one).scale(0.5);
   // Chapitre 5 : la sphère est simplement rouge. La couleur à plat est la somme des poids de ses lobes.
-  return cs.spheres[rec.primIndex].shading.flat;
+  return cs.objects[rec.primIndex].shading.flat;
 }
 
 /** ray_color en boucle. */
@@ -271,7 +343,7 @@ export function rayColor(cs: CompiledScene, r0: Ray, maxDepth: number, rng: Rng,
       path?.push({ origin: r.origin, direction: r.direction, hit: null, throughput, event: 'background' });
       return throughput.mul(background(r));
     }
-    const s = scatter(cs.spheres[rec.primIndex].shading, r, rec, rng, opts);
+    const s = scatter(cs.objects[rec.primIndex].shading, r, rec, rng, opts);
     path?.push({
       origin: r.origin,
       direction: r.direction,

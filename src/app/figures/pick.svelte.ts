@@ -54,6 +54,8 @@ export const bvhVisit = { done: false };
 export const textureVisit = { done: false };
 /** Étape 16 : un pixel de la boule de marbre. */
 export const noiseVisit = { done: false };
+/** Étape 17 : un pixel du quad de gauche. */
+export const quadVisit = { done: false };
 /**
  * Leçon bonus OSL : chaque cas suit sa propre sphère (verre, mat + métal, carreaux), donc son propre pixel,
  * choisi à la première visite (done) et ramené au même endroit quand la largeur change (width).

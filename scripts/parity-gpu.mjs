@@ -54,6 +54,8 @@ const allRuns = [
   { label: 'perlin', query: '&step=perlin', spp },
   { label: 'perlin cases', query: '&step=perlin&values=noise:cells', spp },
   { label: 'perlin adouci', query: '&step=perlin&values=noise:smooth', spp },
+  { label: 'quads', query: '&step=quads', spp },
+  { label: 'quads disques', query: '&step=quads&values=shape:disk', spp },
   { label: 'normals', query: '&integrator=normals&jitter=0' },
   { label: 'flat', query: '&integrator=flat&jitter=0' },
   { label: 'flat t<0', query: '&integrator=flat&jitter=0&tmin=-inf' },

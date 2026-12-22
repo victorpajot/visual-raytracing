@@ -793,6 +793,50 @@ export const operations = [
       },
     },
   },
+  {
+    id: 'log',
+    group: 'number',
+    texts: {
+      fr: {
+        sym: 'log(x)',
+        name: "le logarithme",
+        what: "L'exposant qu'il faut donner à e (2.718…) pour obtenir x. Pour un x entre 0 et 1, il est négatif, et s'éloigne de plus en plus de 0 quand x s'en approche.",
+        rule: "log(exp(x)) = x   log(a · b) = log(a) + log(b)",
+        example: "log(1) = 0\n\nlog(0.5) = −0.6931\n\nlog(0.1) = −2.303\n\nlog(0.01) = −4.605",
+        prod: "`log` en VEX, en OSL, `math.log` et `np.log` en Python : toujours le logarithme naturel. Les curseurs « log » et les espaces colorimétriques log des caméras utilisent la même fonction, souvent en base 2 ou 10.",
+      },
+      en: {
+        sym: 'log(x)',
+        name: "the logarithm",
+        what: "The exponent to give to e (2.718…) to get x. For an x between 0 and 1, it is negative, and moves further and further from 0 as x gets close to it.",
+        rule: "log(exp(x)) = x   log(a · b) = log(a) + log(b)",
+        example: "log(1) = 0\n\nlog(0.5) = −0.6931\n\nlog(0.1) = −2.303\n\nlog(0.01) = −4.605",
+        prod: "`log` in VEX and OSL, `math.log` and `np.log` in Python: always the natural logarithm. “Log” sliders and the log colour spaces of cameras use the same function, often in base 2 or 10.",
+      },
+    },
+  },
+  {
+    id: 'exp',
+    group: 'number',
+    texts: {
+      fr: {
+        sym: 'exp(x)',
+        name: "l'exponentielle",
+        what: "e (2.718…) à la puissance x. Avec un x négatif, le résultat part de 1 et descend vers 0 sans l'atteindre.",
+        rule: "exp(a + b) = exp(a) · exp(b)   exp(log(x)) = x",
+        example: "exp(0) = 1\n\nexp(−1) = 0.3679\n\nexp(−2) = 0.3679 · 0.3679 = 0.1353",
+        prod: "`exp` en VEX et en OSL, `math.exp` en Python. L'atténuation d'un fog, d'un verre teinté ou de l'eau suit cette courbe : c'est la loi de Beer-Lambert.",
+      },
+      en: {
+        sym: 'exp(x)',
+        name: "the exponential",
+        what: "e (2.718…) to the power x. With a negative x, the result starts from 1 and goes down towards 0 without reaching it.",
+        rule: "exp(a + b) = exp(a) · exp(b)   exp(log(x)) = x",
+        example: "exp(0) = 1\n\nexp(−1) = 0.3679\n\nexp(−2) = 0.3679 · 0.3679 = 0.1353",
+        prod: "`exp` in VEX and OSL, `math.exp` in Python. The attenuation of a fog, a tinted glass or water follows this curve: it is the Beer-Lambert law.",
+      },
+    },
+  },
 ] as const satisfies readonly Operation[];
 
 export type OpId = (typeof operations)[number]['id'];

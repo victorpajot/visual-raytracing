@@ -179,7 +179,7 @@
       if (p.type !== 'Box') continue;
       const [w, h, d] = [0, 1, 2].map((k) => p.max[k] - p.min[k]);
       const g = new THREE.BoxGeometry(w, h, d).translate(p.min[0] + w / 2, p.min[1] + h / 2, p.min[2] + d / 2);
-      const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: materialColor(scene, p['material:binding']), roughness: 0.9 }));
+      const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: materialColor(scene, p['material:binding']), roughness: 0.9, ...(p.density ? { transparent: true, opacity: 0.4, depthWrite: false } : {}) }));
       mesh.rotation.y = ((p['xformOp:rotateY'] ?? 0) * Math.PI) / 180;
       mesh.position.set(...(p['xformOp:translate'] ?? [0, 0, 0]));
       sceneGroup.add(mesh);

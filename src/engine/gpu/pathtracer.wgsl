@@ -33,6 +33,7 @@ const HAS_TEXTURE: bool = false;
 const HAS_SHAPE: bool = false;
 const HAS_LIGHT: bool = false;
 const HAS_BACKGROUND: bool = false;
+const HAS_VOLUME: bool = false;
 
 // Le matériau d'une sphère = l'arbre Ci de son shader, déjà aplati en lobes par le CPU (gpu/pack.ts),
 // une fois vu de face et une fois vu de dos (le verre lit backfacing). flatColor = somme des poids (chapitre 5).
@@ -45,7 +46,7 @@ struct Sphere {
   shaderFn: u32,
 };
 
-// Un lobe : une closure (0 = diffuse, 1 = reflection, 2 = dielectric, 3 = emission, l'ordre de CLOSURE_IDS dans
+// Un lobe : une closure (0 = diffuse, 1 = reflection, 2 = dielectric, 3 = emission, 4 = isotropic, l'ordre de CLOSURE_IDS dans
 // closures.ts), son poids, et son paramètre (fuzz pour reflection, eta pour dielectric).
 struct Lobe {
   weight: vec3f, param: f32,
@@ -59,7 +60,7 @@ struct Lobe {
 // Le binding 4 est celui des paramètres OSL (osl/wgsl.ts). Ce que le tome 2 ajoute aux scènes (gpu/pack.ts) :
 // d'abord un vec4u par objet, son déplacement entre les instants 0 et 1 et la place de sa texture (0 = aucune) ;
 // si la scène a d'autres formes que des sphères, un second vec4u par objet : sa forme (0 = sphère, 1 = quad, 2 = boîte), où
-// sont ses données, et son test intérieur ; puis l'arbre de boîtes, trois vec4u par nœud ; puis les quads, quatre vec4u chacun ; puis les boîtes, trois vec4u ; puis les textures, trois vec4u chacune, et les pixels de l'image.
+// sont ses données, son test intérieur, et la densité du milieu qui le remplit (0 = une surface) ; puis l'arbre de boîtes, trois vec4u par nœud ; puis les quads, quatre vec4u chacun ; puis les boîtes, trois vec4u ; puis les textures, trois vec4u chacune, et les pixels de l'image.
 @group(0) @binding(5) var<storage, read> ext: array<vec4u>;
 
 // ---- textures : identiques à src/engine/textures.ts -----------------------------------
@@ -260,9 +261,37 @@ fn boxNormal(slot: u32, ro: vec3f, rd: vec3f, t: f32) -> vec3f {
   return vec3f(c * n.x + sn * n.z, n.y, -sn * n.x + c * n.z);
 }
 
-fn hitObjectT(i: u32, ro: vec3f, rd: vec3f, time: f32, tMin: f32, tMax: f32) -> f32 {
+// hitVolume() en TS : la distance avant une particule est tirée au hasard, entre l'entrée et la sortie.
+fn hitVolumeT(i: u32, shape: vec4u, ro: vec3f, rd: vec3f, time: f32, tMin: f32, tMax: f32, state: ptr<function, u32>) -> f32 {
+  var enter = 0.0;
+  var exit = 0.0;
+  if (shape.x == 2u) {
+    let s = boxSpan(shape.y, ro, rd);
+    enter = s.enter;
+    exit = s.exit;
+  } else {
+    let oc = centerAt(i, time) - ro;
+    let a = dot(rd, rd);
+    let h = dot(rd, oc);
+    let discriminant = h * h - a * (dot(oc, oc) - spheres[i].radius * spheres[i].radius);
+    if (discriminant < 0.0) { return tMax; }
+    enter = (h - sqrt(discriminant)) / a;
+    exit = (h + sqrt(discriminant)) / a;
+  }
+  if (enter >= exit) { return tMax; }
+  enter = max(enter, tMin);
+  exit = min(exit, tMax);
+  if (enter >= exit) { return tMax; }
+  let rayLength = length(rd);
+  let hitDistance = -log(max(1e-30, random(state))) / bitcast<f32>(shape.w);
+  if (hitDistance > (exit - enter) * rayLength) { return tMax; }
+  return enter + hitDistance / rayLength;
+}
+
+fn hitObjectT(i: u32, ro: vec3f, rd: vec3f, time: f32, tMin: f32, tMax: f32, state: ptr<function, u32>) -> f32 {
   if (HAS_SHAPE) {
     let shape = ext[P.sphereCount + i];
+    if (HAS_VOLUME && shape.w != 0u) { return hitVolumeT(i, shape, ro, rd, time, tMin, tMax, state); }
     if (shape.x == 2u) { return hitBoxT(shape.y, ro, rd, tMin, tMax); }
     if (shape.x == 1u) { return hitQuadT(shape.y, shape.z, ro, rd, tMin, tMax); }
   }
@@ -284,7 +313,7 @@ fn hitBox(lo: vec3f, hi: vec3f, ro: vec3f, inv: vec3f, tMin: f32, tMax: f32) -> 
   return max(max(a.x, a.y), max(a.z, tMin)) < min(min(b.x, b.y), min(b.z, tMax));
 }
 
-fn hitWorld(ro: vec3f, rd: vec3f, time: f32, tMin: f32) -> Hit {
+fn hitWorld(ro: vec3f, rd: vec3f, time: f32, tMin: f32, state: ptr<function, u32>) -> Hit {
   var closest = 3.4e38;
   var best = -1;
   if (HAS_BVH) {
@@ -297,11 +326,11 @@ fn hitWorld(ro: vec3f, rd: vec3f, time: f32, tMin: f32) -> Hit {
       let hi = ext[node + 1u];
       if (!hitBox(bitcast<vec3f>(lo.xyz), bitcast<vec3f>(hi.xyz), ro, inv, tMin, closest)) { k = lo.w; continue; }
       if (hi.w != 0xFFFFFFFFu) {
-        let ta = hitObjectT(hi.w, ro, rd, time, tMin, closest);
+        let ta = hitObjectT(hi.w, ro, rd, time, tMin, closest, state);
         if (ta < closest) { closest = ta; best = i32(hi.w); }
         let second = ext[node + 2u].x;
         if (second != 0xFFFFFFFFu) {
-          let tb = hitObjectT(second, ro, rd, time, tMin, closest);
+          let tb = hitObjectT(second, ro, rd, time, tMin, closest, state);
           if (tb < closest) { closest = tb; best = i32(second); }
         }
       }
@@ -309,7 +338,7 @@ fn hitWorld(ro: vec3f, rd: vec3f, time: f32, tMin: f32) -> Hit {
     }
   } else {
     for (var i = 0u; i < P.sphereCount; i++) {
-      let t = hitObjectT(i, ro, rd, time, tMin, closest);
+      let t = hitObjectT(i, ro, rd, time, tMin, closest, state);
       if (t < closest) { closest = t; best = i32(i); }
     }
   }
@@ -324,6 +353,8 @@ fn hitWorld(ro: vec3f, rd: vec3f, time: f32, tMin: f32) -> Hit {
     let shape = ext[P.sphereCount + u32(best)];
     if (shape.x == 2u) { outward = boxNormal(shape.y, ro, rd, closest); }
     if (shape.x == 1u) { outward = bitcast<vec3f>(ext[shape.y].xyz); }
+    // Une particule n'a pas de normale : une direction quelconque, que rien ne lit.
+    if (HAS_VOLUME && shape.w != 0u) { hit.frontFace = true; hit.normal = vec3f(1.0, 0.0, 0.0); return hit; }
   }
   hit.frontFace = dot(rd, outward) < 0.0;
   hit.normal = select(-outward, outward, hit.frontFace);
@@ -350,9 +381,9 @@ const INT_PATH = 4u;
 const INT_RANDOM = 5u;
 
 // Intégrateurs des premiers chapitres (directColor() en TS) : un seul rayon, pas de rebond.
-fn directColor(ro: vec3f, rd: vec3f, time: f32, integrator: u32) -> vec3f {
+fn directColor(ro: vec3f, rd: vec3f, time: f32, integrator: u32, state: ptr<function, u32>) -> vec3f {
   if (integrator == INT_BACKGROUND) { return background(rd); }
-  let rec = hitWorld(ro, rd, time, P.tMin);
+  let rec = hitWorld(ro, rd, time, P.tMin, state);
   if (rec.index < 0) { return background(rd); }
   if (integrator == INT_NORMALS) { return 0.5 * (rec.normal + vec3f(1.0)); }
   return spheres[rec.index].flatColor;
@@ -362,6 +393,7 @@ const CL_DIFFUSE = 0u;
 const CL_REFLECTION = 1u;
 const CL_DIELECTRIC = 2u;
 const CL_EMISSION = 3u;
+const CL_ISOTROPIC = 4u;
 
 struct LobeSample { dir: vec3f, ok: bool };
 
@@ -382,6 +414,8 @@ fn sampleClosure(l: Lobe, rd: vec3f, n: vec3f, state: ptr<function, u32>) -> Lob
     let reflected = reflectV(rd, n);
     out.dir = normalize(reflected) + l.param * randomUnitVector(state);
     out.ok = dot(out.dir, n) > 0.0;
+  } else if (HAS_VOLUME && l.closure == CL_ISOTROPIC) {
+    out.dir = randomUnitVector(state);
   } else {
     let ri = l.param;
     let unitDirection = normalize(rd);
@@ -410,7 +444,7 @@ fn rayColor(ro0: vec3f, rd0: vec3f, time: f32, state: ptr<function, u32>) -> vec
   var rd = rd0;
   var throughput = vec3f(1.0);
   for (var depth = P.maxDepth; depth > 0u; depth--) {
-    let rec = hitWorld(ro, rd, time, P.tMin);
+    let rec = hitWorld(ro, rd, time, P.tMin, state);
     if (rec.index < 0) { return throughput * background(rd); }
     let s = spheres[rec.index];
     var start = select(s.backStart, s.frontStart, rec.frontFace);
@@ -501,7 +535,7 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     var time = 0.0;
     if (HAS_MOTION) { time = P.shutterOpen + (P.shutterClose - P.shutterOpen) * random(&state); }
     if (integrator == INT_PATH) { sum += rayColor(origin, pixelSample - origin, time, &state); }
-    else { sum += directColor(origin, pixelSample - origin, time, integrator); }
+    else { sum += directColor(origin, pixelSample - origin, time, integrator, &state); }
   }
   let o = 3u * pixelIndex;
   accum[o] += sum.x;

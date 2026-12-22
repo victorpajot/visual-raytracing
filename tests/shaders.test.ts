@@ -65,7 +65,7 @@ describe('arbre Ci', () => {
   });
 
   it('chaque shader garde une source OSL de référence qui porte son nom', () => {
-    for (const [name, s] of Object.entries(SHADERS)) expect(s.osl).toContain(`surface ${name}`);
+    for (const [name, s] of Object.entries(SHADERS)) expect(s.osl).toMatch(new RegExp(`(surface|volume) ${name}\\b`));
   });
 });
 

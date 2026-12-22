@@ -226,7 +226,23 @@ export const light: Shader = {
   surface: (_sg, p) => mul(color(p, 'Le'), closure('emission', {})),
 };
 
-export const SHADERS: Record<string, Shader> = { matte, metal, glass, matte_metal: matteMetal, light };
+/** Le volume a son propre type de shader en OSL. Le lecteur OSL de l'app ne lit que les `surface` : cette source est une référence. */
+export const fog: Shader = {
+  name: 'fog',
+  osl: `volume fog
+    [[ string help = "Particles of a homogeneous medium, book 2, chapter 9" ]]
+(
+    color Cs = 1 [[ float min = 0, float max = 1 ]]
+)
+{
+    Ci = Cs * isotropic();
+}`,
+  params: [{ id: 'Cs', type: 'color', default: [1, 1, 1], min: 0, max: 1, help: 'Ce que renvoie une particule' }],
+  uniform: true,
+  surface: (_sg, p) => mul(color(p, 'Cs'), closure('isotropic', {})),
+};
+
+export const SHADERS: Record<string, Shader> = { matte, metal, glass, matte_metal: matteMetal, light, fog };
 
 /** Le shader d'un matériau de la scène, avec ses paramètres résolus (défauts compris). */
 export function bindShader(m: Material): { shader: Shader; params: ParamValues } {
@@ -239,8 +255,10 @@ export function bindShader(m: Material): { shader: Shader; params: ParamValues }
           ? { ior: m.refractionIndex }
           : m.type === 'light'
             ? { Le: m.emit }
+            : m.type === 'isotropic'
+            ? { Cs: m.albedo }
             : m.params;
-  const name = m.type === 'lambertian' ? 'matte' : m.type === 'metal' ? 'metal' : m.type === 'dielectric' ? 'glass' : m.type === 'light' ? 'light' : m.shader;
+  const name = m.type === 'lambertian' ? 'matte' : m.type === 'metal' ? 'metal' : m.type === 'dielectric' ? 'glass' : m.type === 'light' ? 'light' : m.type === 'isotropic' ? 'fog' : m.shader;
   const shader = m.type === 'shader' && m.osl !== undefined ? compileOslCached(m.osl) : SHADERS[name];
   if (!shader) throw new Error(`Shader inconnu : ${name}`);
   const params: ParamValues = {};

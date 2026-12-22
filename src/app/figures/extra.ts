@@ -22,6 +22,8 @@ import LampFigure from './LampFigure.svelte';
 import LampCase from './LampCase.svelte';
 import InstanceFigure from './InstanceFigure.svelte';
 import InstanceCase from './InstanceCase.svelte';
+import VolumeFigure from './VolumeFigure.svelte';
+import VolumeCase from './VolumeCase.svelte';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- chaque schéma a ses propres props en plus de `locale`
 type AnyFigure = Component<any>;
@@ -53,6 +55,10 @@ export const FIGURES: Partial<Record<Figure, { is: AnyFigure; props?: Record<str
   instRay: { is: InstanceFigure, props: { mode: 'ray' } },
   instNormal: { is: InstanceFigure, props: { mode: 'normal' } },
   instMany: { is: InstanceFigure, props: { mode: 'many' } },
+  volCross: { is: VolumeFigure, props: { mode: 'cross' } },
+  volDistance: { is: VolumeFigure, props: { mode: 'distance' } },
+  volAlbedo: { is: VolumeFigure, props: { mode: 'albedo' } },
+  volDensity: { is: VolumeFigure, props: { mode: 'density' } },
 };
 
 export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> = {
@@ -70,4 +76,6 @@ export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> =
   lampMean: { is: LampCase as AnyCase, part: 'mean' },
   instHit: { is: InstanceCase as AnyCase, part: 'hit' },
   instOrder: { is: InstanceCase as AnyCase, part: 'order' },
+  volHit: { is: VolumeCase as AnyCase, part: 'hit' },
+  volShare: { is: VolumeCase as AnyCase, part: 'share' },
 };

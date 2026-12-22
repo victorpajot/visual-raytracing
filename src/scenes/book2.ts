@@ -60,8 +60,8 @@ const matte = (albedo: Vec3Tuple): Material => ({ type: 'lambertian', albedo });
  * La Cornell box des chapitres 7 à 9 : cinq murs, une lampe au plafond, un fond noir. `lampSize` agrandit la lampe
  * autour de son centre et divise sa lumière d'autant : la pièce reçoit la même quantité de lumière.
  */
-export function cornellBox(v: ParamValues, { lampSize = 1, prims = [], materials = {} }: { lampSize?: number; prims?: Prim[]; materials?: Record<string, Material> } = {}): Scene {
-  const e = 15 / (lampSize * lampSize), w = 130 * lampSize, d = 105 * lampSize;
+export function cornellBox(v: ParamValues, { lampSize = 1, lamp, prims = [], materials = {} }: { lampSize?: number; /** Une autre lampe, centrée au même endroit. */ lamp?: { w: number; d: number; emit: number }; prims?: Prim[]; materials?: Record<string, Material> } = {}): Scene {
+  const { emit: e, w, d } = lamp ?? { emit: 15 / (lampSize * lampSize), w: 130 * lampSize, d: 105 * lampSize };
   return {
     camera: bookCamera(v, { lookfrom: [278, 278, -800], lookat: [278, 278, 0], vfov: 40, sensorWidth: 9, focusDist: 800 }),
     render: { ...bookRender(v), background: [0, 0, 0] },
@@ -85,4 +85,19 @@ export const BLOCKS = {
 };
 export function blocks(angles: { tall: number; small: number }): Prim[] {
   return (['tall', 'small'] as const).map((k) => box(`/World/${k}_block`, BLOCKS[k].min, BLOCKS[k].max, LOOK.white, { rotateY: angles[k], translate: BLOCKS[k].translate }));
+}
+
+/** La lampe du chapitre 9, plus grande et moins forte : l'image converge plus vite. */
+export const SMOKE_LAMP = { w: 330, d: 305, emit: 7 };
+/**
+ * La Cornell box du chapitre 9 : les deux mêmes blocs, remplis de fumée. `tall` et `small` = ce que renvoient les
+ * particules de chacun (la suie du livre : 0, son brouillard : 1).
+ */
+export function cornellSmoke(v: ParamValues, { density, tall = 0, small = 1 }: { density: number; tall?: number; small?: number }): Scene {
+  const smoke = (name: keyof typeof BLOCKS): Prim => box(`/World/${name}_block`, BLOCKS[name].min, BLOCKS[name].max, `/World/Looks/${name}_smoke`, BLOCKS[name], density);
+  return cornellBox(v, {
+    lamp: SMOKE_LAMP,
+    prims: [smoke('tall'), smoke('small')],
+    materials: { '/World/Looks/tall_smoke': { type: 'isotropic', albedo: [tall, tall, tall] }, '/World/Looks/small_smoke': { type: 'isotropic', albedo: [small, small, small] } },
+  });
 }

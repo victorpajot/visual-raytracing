@@ -60,7 +60,7 @@ export function walkOf(cs: CompiledScene, i: number, j: number, s: number): Walk
   const bounces: Bounce[] = [];
   let throughput = new Vec3(1, 1, 1);
   for (let depth = render.maxDepth; depth > 0; depth--) {
-    const rec = hitWorld(cs, r, render.tMin, Infinity);
+    const rec = hitWorld(cs, r, render.tMin, Infinity, rng);
     if (!rec) {
       const b = backgroundOf(cs.scene, r);
       return { ...head, bounces, end: 'background', bg: tup(b), color: tup(throughput.mul(b)) };

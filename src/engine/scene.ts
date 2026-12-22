@@ -37,6 +37,8 @@ export type Material =
   | { type: 'dielectric'; refractionIndex: number }
   /** Une lampe (tome 2, chapitre 7) : une surface qui émet cette lumière, et ne renvoie rien. Elle peut dépasser 1. */
   | { type: 'light'; emit: Vec3Tuple }
+  /** Les particules d'un volume (tome 2, chapitre 9) : la lumière repart dans toutes les directions, sans normale. */
+  | { type: 'isotropic'; albedo: Vec3Tuple }
   /**
    * Un shader nommé (shaders.ts) et ses paramètres, les absents prenant leur valeur par défaut ; ou, si `osl` est donné, la source OSL elle-même, lue par osl/compile.ts
    * (le nom est alors celui du `surface` de la source). La source voyage avec la scène jusqu'aux workers.
@@ -53,6 +55,8 @@ export interface SpherePrim {
    * En USD, ce sont deux time samples du même attribut. Entre les deux, le mouvement est droit et régulier.
    */
   'xformOp:translate:end'?: Vec3Tuple;
+  /** Rempli d'un milieu homogène au lieu d'être une surface : voir BoxPrim. */
+  density?: number;
   /** Chemin du matériau lié, comme une relation material:binding. */
   'material:binding': string;
 }
@@ -92,6 +96,11 @@ export interface BoxPrim {
   /** L'angle autour de l'axe y, en degrés. */
   'xformOp:rotateY'?: number;
   'xformOp:translate'?: Vec3Tuple;
+  /**
+   * Avec une densité, l'objet n'est plus une surface mais le contour d'un milieu homogène (tome 2, chapitre 9) : la
+   * lumière y parcourt en moyenne 1 / density avant de rencontrer une particule. Absente = une surface.
+   */
+  density?: number;
   'material:binding': string;
 }
 
@@ -184,6 +193,6 @@ export function quad(path: string, corner: Vec3Tuple, u: Vec3Tuple, v: Vec3Tuple
 }
 
 /** box() du livre, avec sa transformation : `rotateY` en degrés, puis `translate`. */
-export function box(path: string, min: Vec3Tuple, max: Vec3Tuple, material: string, xform: { rotateY?: number; translate?: Vec3Tuple } = {}): BoxPrim {
-  return { path, type: 'Box', min, max, 'xformOp:rotateY': xform.rotateY ?? 0, 'xformOp:translate': xform.translate ?? [0, 0, 0], 'material:binding': material };
+export function box(path: string, min: Vec3Tuple, max: Vec3Tuple, material: string, xform: { rotateY?: number; translate?: Vec3Tuple } = {}, density?: number): BoxPrim {
+  return { path, type: 'Box', min, max, 'xformOp:rotateY': xform.rotateY ?? 0, 'xformOp:translate': xform.translate ?? [0, 0, 0], ...(density ? { density } : {}), 'material:binding': material };
 }

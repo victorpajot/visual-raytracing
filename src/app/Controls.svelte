@@ -9,7 +9,7 @@
 </script>
 
 <script lang="ts">
-  import { defaultValues, type Locale, type ParamValues } from '../steps/types';
+  import { startValues, type Locale, type ParamValues } from '../steps/types';
   import { uiText } from './i18n.svelte';
 
   let { step, locale, tab, values = $bindable() }: { step: StepModule; locale: Locale; tab: Tab; values: ParamValues } = $props();
@@ -47,10 +47,10 @@
   {/each}
   <div class="presets">
     {#if step.bookValues}
-      <button class="reset" onclick={() => (values = defaultValues(step))}>{uiText(locale, 'defaults')}</button>
+      <button class="reset" onclick={() => (values = startValues(step))}>{uiText(locale, 'defaults')}</button>
       <button class="reset" class:on={Object.entries(step.bookValues).every(([k, v]) => values[k] === v)} onclick={() => (values = { ...values, ...step.bookValues })}>{uiText(locale, 'reset')}</button>
     {:else}
-      <button class="reset" onclick={() => (values = defaultValues(step))}>{uiText(locale, 'reset')}</button>
+      <button class="reset" onclick={() => (values = startValues(step))}>{uiText(locale, 'reset')}</button>
     {/if}
     {#each step.presets ?? [] as p, n (n)}
       <button class="reset" class:on={Object.entries(p.values).every(([k, v]) => values[k] === v)} onclick={() => (values = { ...values, ...p.values })}>{typeof p.label === 'string' ? p.label : p.label[locale]}</button>

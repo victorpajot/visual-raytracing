@@ -1,5 +1,5 @@
 /**
- * Routage minimal : /<langue>/<étape>, ex. /fr/apercu ; /<langue> seul = page d'accueil ; /<langue>/operations = la page
+ * Routage minimal : /<langue>/<étape>, ex. /fr/final ; /<langue> seul = page d'accueil ; /<langue>/operations = la page
  * des opérations (ancres #op-<id>) et /fr/flottants, /en/floats celle des nombres à virgule flottante (ancres #fl-<id>).
  * Une URL par étape pour partager un lien direct.
  * Cloudflare Pages renvoie toutes les routes vers index.html (public/_redirects).
@@ -43,7 +43,9 @@ function pageOf(slug: string): string | undefined {
 function parse(pathname: string): Route {
   const [, lang, id] = pathname.split('/');
   const locale = (LOCALES as string[]).includes(lang) ? (lang as Locale) : detectLocale();
-  const stepId = pageOf(id) ?? (lessons.some((s) => s.id === id) ? id : HOME);
+  // /fr/apercu était l'étape provisoire de la scène finale : les liens partagés mènent à la leçon.
+  const slug = id === 'apercu' ? 'final' : id;
+  const stepId = pageOf(slug) ?? (lessons.some((s) => s.id === slug) ? slug : HOME);
   return { locale, stepId };
 }
 

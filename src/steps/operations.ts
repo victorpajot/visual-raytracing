@@ -288,6 +288,28 @@ export const operations = [
     },
   },
   {
+    id: 'mul_color',
+    group: 'number',
+    texts: {
+      fr: {
+        sym: 'couleur · couleur',
+        name: 'multiplier deux couleurs',
+        what: "Canal par canal : le rouge par le rouge, le vert par le vert, le bleu par le bleu. C'est ainsi qu'un albedo réduit la lumière reçue.",
+        rule: '[r, g, b] · [r′, g′, b′] = [r · r′, g · g′, b · b′]',
+        example: 'le ciel [0.6, 0.8, 1] sur un albedo [0.5, 0.5, 0.1]\n\n[0.6 · 0.5, 0.8 · 0.5, 1 · 0.1] = [0.3, 0.4, 0.1]\n\nle bleu est presque entièrement absorbé',
+        prod: "Un Merge en mode multiply dans Nuke, ou un node multiply dans un shader.",
+      },
+      en: {
+        sym: 'colour · colour',
+        name: 'multiply two colours',
+        what: 'Channel by channel: red by red, green by green, blue by blue. This is how an albedo reduces the light received.',
+        rule: '[r, g, b] · [r′, g′, b′] = [r · r′, g · g′, b · b′]',
+        example: 'the sky [0.6, 0.8, 1] on an albedo [0.5, 0.5, 0.1]\n\n[0.6 · 0.5, 0.8 · 0.5, 1 · 0.1] = [0.3, 0.4, 0.1]\n\nblue is almost entirely absorbed',
+        prod: 'A Merge set to multiply in Nuke, or a multiply node in a shader.',
+      },
+    },
+  },
+  {
     id: 'average',
     group: 'vector',
     texts: {

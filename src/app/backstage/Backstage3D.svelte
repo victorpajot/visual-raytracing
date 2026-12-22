@@ -18,6 +18,7 @@
     inspection,
     renderWidth,
     raysPercent = 0,
+    frameLookat = false,
     layers = { camera: true, bounces: false, sky: false, normals: false },
   }: {
     scene: Scene;
@@ -25,6 +26,8 @@
     renderWidth: number;
     /** Part des pixels dont le rayon est dessiné, en % (100 = un rayon par pixel, 0 = aucun). */
     raysPercent?: number;
+    /** Centre la vue sur le point visé, et la recule : une scène qui s'étend loin autour (étape 12). */
+    frameLookat?: boolean;
     /** Familles de rayons affichées : caméra, rebonds (GI), segments qui atteignent le ciel, normales aux points touchés. */
     layers?: { camera: boolean; bounces: boolean; sky: boolean; normals?: boolean };
   } = $props();
@@ -338,8 +341,8 @@
     const cam = cameraGeometry(scene.camera);
     const from = v3(cam.center);
     const to = new THREE.Vector3(...scene.camera.lookat);
-    const mid = from.clone().lerp(to, 0.5);
-    const size = Math.max(scene.camera.focusDist, from.distanceTo(to), cam.viewportWidth) * 1.8;
+    const mid = from.clone().lerp(to, frameLookat ? 0.85 : 0.5);
+    const size = Math.max(scene.camera.focusDist, from.distanceTo(to), cam.viewportWidth) * (frameLookat ? 2.1 : 1.8);
     const offset = v3(cam.u).multiplyScalar(1.1).add(v3(cam.v).multiplyScalar(0.7)).add(v3(cam.w).multiplyScalar(0.5));
     camera3.position.copy(mid).addScaledVector(offset.normalize(), size);
     controls.target.copy(mid);

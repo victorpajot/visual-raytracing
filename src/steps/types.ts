@@ -73,6 +73,8 @@ export type BackstageView = '3d' | 'section2d' | 'ppm' | 'none';
 export interface BackstageOptions {
   /** Part des pixels dont le rayon primaire est dessiné, en % (100 = un rayon par pixel, 0 = aucun). */
   raysPercent?: number;
+  /** Vue 3D centrée près du point visé et reculée, pour une scène qui s'étend loin autour (étape 12). */
+  frameLookat?: boolean;
   /** Coupe 2D : angle vertical (degrés) du rayon étudié. */
   sectionRayAngle?: number;
 }
@@ -81,7 +83,7 @@ export interface BackstageOptions {
 export type EngineFeature = 'diffuse' | 'metal' | 'dielectric' | 'defocus' | 'positionableCamera';
 
 /** Schémas disponibles (composants de src/app/figures). */
-export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal' | 'sphereBasics' | 'rayT' | 'sphereHit' | 'normalBasics' | 'normalPaint' | 'closestHit' | 'aliasEdge' | 'sampleSquare' | 'convergence' | 'lobe' | 'randomWalk' | 'maxDepth' | 'acneBall' | 'lobeCosine' | 'gammaBar' | 'metalLight' | 'mirrorBounce' | 'reflectVector' | 'lobeMetal' | 'glassLight' | 'refractEnter' | 'refractExit' | 'fresnel' | 'cameraAim' | 'cameraUp' | 'cameraAxes' | 'fov' | 'dofLens' | 'dofDisk' | 'dofImage' | 'lobeChoice' | 'oslShaderCall' | 'oslBsdf' | 'oslClosure' | 'oslNetwork' | 'oslLinks' | 'oslRenderers' | 'oslMaterialX';
+export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal' | 'sphereBasics' | 'rayT' | 'sphereHit' | 'normalBasics' | 'normalPaint' | 'closestHit' | 'aliasEdge' | 'sampleSquare' | 'convergence' | 'lobe' | 'randomWalk' | 'maxDepth' | 'acneBall' | 'lobeCosine' | 'gammaBar' | 'metalLight' | 'mirrorBounce' | 'reflectVector' | 'lobeMetal' | 'glassLight' | 'refractEnter' | 'refractExit' | 'fresnel' | 'cameraAim' | 'cameraUp' | 'cameraAxes' | 'fov' | 'dofLens' | 'dofDisk' | 'dofImage' | 'finalTour' | 'finalMap' | 'finalDepth' | 'lobeChoice' | 'oslShaderCall' | 'oslBsdf' | 'oslClosure' | 'oslNetwork' | 'oslLinks' | 'oslRenderers' | 'oslMaterialX';
 
 export interface FormulaSection {
   /** La formule telle qu'affichée, en police mono. */
@@ -109,7 +111,7 @@ export interface PracticeCase {
   /** La formule, affichée telle quelle sous le texte. */
   formula?: string;
   /** Calcul détaillé, pas à pas, avec les réglages courants (composant de src/app/figures). */
-  worked?: 'rayPixel00' | 'background' | 'sphereHit' | 'normalAt' | 'normalPaint' | 'closest' | 'samples' | 'mean' | 'bounce' | 'walk' | 'acne' | 'cosine' | 'gamma' | 'mirror' | 'fuzz' | 'glassCross' | 'glassShare' | 'cameraBuild' | 'cameraRay' | 'defocusRays' | 'defocusBlur' | 'oslMix' | 'oslGlass' | 'oslTiles';
+  worked?: 'rayPixel00' | 'background' | 'sphereHit' | 'normalAt' | 'normalPaint' | 'closest' | 'samples' | 'mean' | 'bounce' | 'walk' | 'acne' | 'cosine' | 'gamma' | 'mirror' | 'fuzz' | 'glassCross' | 'glassShare' | 'cameraBuild' | 'cameraRay' | 'defocusRays' | 'defocusBlur' | 'finalPath' | 'finalCost' | 'oslMix' | 'oslGlass' | 'oslTiles';
 }
 
 export interface StepTexts {
@@ -203,6 +205,8 @@ export interface StepModule {
   pythonValues?: ParamValues;
   /** Réglages du livre quand les valeurs par défaut de l'app sont plus petites (bouton « Valeurs du livre »). */
   bookValues?: ParamValues;
+  /** Valeurs par défaut sur un téléphone, quand celles de l'étape y seraient trop longues à rendre (étape 12). */
+  mobileValues?: ParamValues;
   /** Réglages prédéfinis affichés à côté de « Valeurs du livre » (libellé neutre, ex. « 8 × 8 »). */
   presets?: { label: string | Record<Locale, string>; values: ParamValues }[];
   /** Schéma placé dans « La formule », sous sa lecture (leçon OSL : le choix du lobe). */
@@ -225,4 +229,10 @@ export function pythonFor(step: StepModule, values: ParamValues): PythonSource |
 
 export function defaultValues(step: StepModule): ParamValues {
   return Object.fromEntries(step.params.map((p) => [p.id, p.default]));
+}
+
+/** Les valeurs à l'ouverture d'une leçon : celles de l'étape, allégées sur un petit écran. */
+export function startValues(step: StepModule): ParamValues {
+  const small = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 800px)').matches;
+  return { ...defaultValues(step), ...(small ? step.mobileValues : {}) };
 }

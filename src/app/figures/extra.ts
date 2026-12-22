@@ -7,6 +7,10 @@ import type { Figure, Locale, ParamValues, WorkedCase } from '../../steps/types'
 import MotionFigure from './MotionFigure.svelte';
 import MotionImageFigure from './MotionImageFigure.svelte';
 import MotionCase from './MotionCase.svelte';
+import BvhFigure from './BvhFigure.svelte';
+import BvhSlabFigure from './BvhSlabFigure.svelte';
+import BvhHeatFigure from './BvhHeatFigure.svelte';
+import BvhCase from './BvhCase.svelte';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- chaque schéma a ses propres props en plus de `locale`
 type AnyFigure = Component<any>;
@@ -16,9 +20,15 @@ export const FIGURES: Partial<Record<Figure, { is: AnyFigure; props?: Record<str
   motionExpose: { is: MotionFigure, props: { mode: 'expose' } },
   motionInstant: { is: MotionFigure, props: { mode: 'instant' } },
   motionImage: { is: MotionImageFigure },
+  bvhBox: { is: BvhFigure, props: { mode: 'box' } },
+  bvhTree: { is: BvhFigure, props: { mode: 'tree' } },
+  bvhHeat: { is: BvhHeatFigure },
+  bvhSlab: { is: BvhSlabFigure },
 };
 
 export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> = {
   motionInstant: { is: MotionCase as AnyCase, part: 'instant' },
   motionLength: { is: MotionCase as AnyCase, part: 'length' },
+  bvhSlabs: { is: BvhCase as AnyCase, part: 'slabs' },
+  bvhCount: { is: BvhCase as AnyCase, part: 'count' },
 };

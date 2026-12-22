@@ -18,12 +18,15 @@ struct Params {
   // bit 4 : rebond diffus « hémisphère » (chapitre 9.1) au lieu de Lambert (chapitre 9.4).
   flags: u32,
   // L'obturateur (tome 2, chapitre 2), lu seulement si HAS_MOTION.
-  shutterOpen: f32, shutterClose: f32, _pad0: u32, _pad1: u32,
+  shutterOpen: f32, shutterClose: f32,
+  // L'arbre de boîtes dans ext (tome 2, chapitre 3), lu seulement si HAS_BVH.
+  bvhStart: u32, bvhCount: u32,
 };
 
 // Les blocs du tome 2, activés par gpu/renderer.ts selon la scène. Ce sont des constantes : quand un bloc
 // ne sert pas, le compilateur le retire, et les scènes du tome 1 gardent leur vitesse.
 const HAS_MOTION: bool = false;
+const HAS_BVH: bool = false;
 
 // Le matériau d'une sphère = l'arbre Ci de son shader, déjà aplati en lobes par le CPU (gpu/pack.ts),
 // une fois vu de face et une fois vu de dos (le verre lit backfacing). flatColor = somme des poids (chapitre 5).
@@ -47,8 +50,9 @@ struct Lobe {
 @group(0) @binding(1) var<storage, read> spheres: array<Sphere>;
 @group(0) @binding(2) var<storage, read_write> accum: array<f32>;
 @group(0) @binding(3) var<storage, read> lobes: array<Lobe>;
-// Le binding 4 est celui des paramètres OSL (osl/wgsl.ts). Un vec4f par objet : son déplacement entre les instants 0 et 1.
-@group(0) @binding(5) var<storage, read> ext: array<vec4f>;
+// Le binding 4 est celui des paramètres OSL (osl/wgsl.ts). Ce que le tome 2 ajoute aux scènes (gpu/pack.ts) :
+// d'abord un vec4u par objet, son déplacement entre les instants 0 et 1 ; puis l'arbre de boîtes, trois vec4u par nœud.
+@group(0) @binding(5) var<storage, read> ext: array<vec4u>;
 
 // ---- PRNG : identique à src/engine/rng.ts -------------------------------------------
 fn pcgStep(s: u32) -> u32 { return s * 747796405u + 2891336453u; }
@@ -122,16 +126,47 @@ fn hitSphereT(s: Sphere, center: vec3f, ro: vec3f, rd: vec3f, tMin: f32, tMax: f
 
 // centerAt() en TS : le centre de la sphère à l'instant du rayon.
 fn centerAt(i: u32, time: f32) -> vec3f {
-  if (HAS_MOTION) { return spheres[i].center + time * ext[i].xyz; }
+  if (HAS_MOTION) { return spheres[i].center + time * bitcast<vec3f>(ext[i].xyz); }
   return spheres[i].center;
+}
+
+// aabb::hit, la méthode des slabs (hitBox() en TS).
+fn hitBox(lo: vec3f, hi: vec3f, ro: vec3f, inv: vec3f, tMin: f32, tMax: f32) -> bool {
+  let t0 = (lo - ro) * inv;
+  let t1 = (hi - ro) * inv;
+  let a = min(t0, t1);
+  let b = max(t0, t1);
+  return max(max(a.x, a.y), max(a.z, tMin)) < min(min(b.x, b.y), min(b.z, tMax));
 }
 
 fn hitWorld(ro: vec3f, rd: vec3f, time: f32, tMin: f32) -> Hit {
   var closest = 3.4e38;
   var best = -1;
-  for (var i = 0u; i < P.sphereCount; i++) {
-    let t = hitSphereT(spheres[i], centerAt(i, time), ro, rd, tMin, closest);
-    if (t < closest) { closest = t; best = i32(i); }
+  if (HAS_BVH) {
+    // bvh_node::hit en boucle : l'arbre est rangé dans l'ordre du parcours, skip saute un sous-arbre (bvh.ts).
+    let inv = 1.0 / rd;
+    var k = 0u;
+    while (k < P.bvhCount) {
+      let node = P.bvhStart + 3u * k;
+      let lo = ext[node];
+      let hi = ext[node + 1u];
+      if (!hitBox(bitcast<vec3f>(lo.xyz), bitcast<vec3f>(hi.xyz), ro, inv, tMin, closest)) { k = lo.w; continue; }
+      if (hi.w != 0xFFFFFFFFu) {
+        let ta = hitSphereT(spheres[hi.w], centerAt(hi.w, time), ro, rd, tMin, closest);
+        if (ta < closest) { closest = ta; best = i32(hi.w); }
+        let second = ext[node + 2u].x;
+        if (second != 0xFFFFFFFFu) {
+          let tb = hitSphereT(spheres[second], centerAt(second, time), ro, rd, tMin, closest);
+          if (tb < closest) { closest = tb; best = i32(second); }
+        }
+      }
+      k++;
+    }
+  } else {
+    for (var i = 0u; i < P.sphereCount; i++) {
+      let t = hitSphereT(spheres[i], centerAt(i, time), ro, rd, tMin, closest);
+      if (t < closest) { closest = t; best = i32(i); }
+    }
   }
   var hit: Hit;
   hit.index = best;

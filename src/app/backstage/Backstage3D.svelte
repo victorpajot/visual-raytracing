@@ -8,7 +8,8 @@
   import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   import type { Scene } from '../../engine/scene';
   import { cameraGeometry } from '../../engine/camera';
-  import { compileMaterial, compileScene, getRay, hitWorld, traceSample } from '../../engine/cpu/tracer';
+  import { buildBvh } from '../../engine/bvh';
+  import { compileMaterial, compileScene, getRay, hitWorld, primBox, traceSample } from '../../engine/cpu/tracer';
   import { Rng, sampleSeed } from '../../engine/rng';
   import type { Vec3 } from '../../engine/vec3';
   import type { Inspection } from '../inspector';
@@ -19,6 +20,7 @@
     renderWidth,
     raysPercent = 0,
     frameLookat = false,
+    boxes = false,
     layers = { camera: true, bounces: false, sky: false, normals: false },
   }: {
     scene: Scene;
@@ -28,6 +30,8 @@
     raysPercent?: number;
     /** Centre la vue sur le point visé, et la recule : une scène qui s'étend loin autour (étape 12). */
     frameLookat?: boolean;
+    /** Dessine les boîtes des premiers étages du BVH. */
+    boxes?: boolean;
     /** Familles de rayons affichées : caméra, rebonds (GI), segments qui atteignent le ciel, normales aux points touchés. */
     layers?: { camera: boolean; bounces: boolean; sky: boolean; normals?: boolean };
   } = $props();
@@ -117,6 +121,21 @@
       inst.setColorAt(k, materialColor(scene, p['material:binding']));
     });
     sceneGroup.add(inst);
+    if (boxes) {
+      // Les six premiers étages, de plus en plus discrets. Une boîte qui contient le sol n'a pas de bord visible.
+      const levels = 6;
+      for (const node of buildBvh(scene.prims.map(primBox))) {
+        const size = node.box.max.sub(node.box.min);
+        if (node.depth > levels || Math.max(size.x, size.y, size.z) > 100) continue;
+        const shade = 1 - node.depth / (levels + 2);
+        const edges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(size.x, size.y, size.z)),
+          new THREE.LineBasicMaterial({ color: 0x8fd3ff, transparent: true, opacity: 0.25 + 0.75 * shade * shade }),
+        );
+        edges.position.copy(v3(node.box.min.add(node.box.max).scale(0.5)));
+        sceneGroup.add(edges);
+      }
+    }
     // Une sphère en mouvement : sa position à l'instant 0, et en transparence celle de l'instant 1.
     const moving = small.filter((p) => p['xformOp:translate:end']);
     if (moving.length) {

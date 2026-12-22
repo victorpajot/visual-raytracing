@@ -383,7 +383,7 @@
         {#if backstageOpened}
           {#if step.backstage === '3d'}
             {#await backstage3d then { default: Backstage3D }}
-              <Backstage3D {scene} {inspection} {renderWidth} raysPercent={options.raysPercent ?? 0} frameLookat={options.frameLookat} {layers} />
+              <Backstage3D {scene} {inspection} {renderWidth} raysPercent={options.raysPercent ?? 0} frameLookat={options.frameLookat} boxes={options.boxes} {layers} />
             {/await}
             {#if options.raysPercent}
               <div class="layers" role="group" aria-label={t('layersLabel')}>

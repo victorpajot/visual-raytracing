@@ -97,6 +97,11 @@ export interface RenderSettings {
    * 'lambert' = normale + vecteur unitaire au hasard (chapitre 9.4). Par défaut 'lambert'.
    */
   diffuse?: 'hemisphere' | 'lambert';
+  /**
+   * Comment chercher l'objet le plus proche : 'list' = les tester tous (tome 1), 'bvh' = descendre dans un arbre
+   * de boîtes (tome 2, chapitre 3). L'image est la même. Par défaut 'list'.
+   */
+  accel?: 'list' | 'bvh';
 }
 
 export interface Scene {

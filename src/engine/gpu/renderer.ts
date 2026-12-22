@@ -6,7 +6,7 @@
 import shaderSource from './pathtracer.wgsl?raw';
 import { cameraGeometry, type CameraGeometry } from '../camera';
 import type { Scene } from '../scene';
-import { packParams, packScene, PARAMS_BYTES, type Feature } from './pack';
+import { packParams, packScene, PARAMS_BYTES, type Feature, type PackedScene } from './pack';
 
 /** Le source du path tracer, avec le code des shaders OSL qui lisent P, I ou N à la place du bloc @osl. */
 export function withOsl(generated: string | null): string {
@@ -35,6 +35,7 @@ export class GpuRenderer {
   private spheres: GPUBuffer;
   private lobes: GPUBuffer;
   private ext: GPUBuffer;
+  private bvh: PackedScene['bvh'];
   private oslParams: GPUBuffer | null = null;
   private accum: GPUBuffer;
   private bindGroup: GPUBindGroup;
@@ -46,6 +47,7 @@ export class GpuRenderer {
   ) {
     this.camera = cameraGeometry(scene.camera);
     const packed = packScene(scene);
+    this.bvh = packed.bvh;
     const module = device.createShaderModule({ code: withFeatures(withOsl(packed.wgsl), packed.features) });
     this.pipeline = device.createComputePipeline({ layout: 'auto', compute: { module, entryPoint: 'main' } });
 
@@ -55,7 +57,7 @@ export class GpuRenderer {
     this.lobes = device.createBuffer({ size: packed.lobes.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
     device.queue.writeBuffer(this.lobes, 0, packed.lobes);
     this.ext = device.createBuffer({ size: packed.ext.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
-    device.queue.writeBuffer(this.ext, 0, packed.ext as Float32Array<ArrayBuffer>);
+    device.queue.writeBuffer(this.ext, 0, packed.ext as Uint32Array<ArrayBuffer>);
     if (packed.oslParams) {
       this.oslParams = device.createBuffer({ size: packed.oslParams.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
       device.queue.writeBuffer(this.oslParams, 0, packed.oslParams);
@@ -82,7 +84,7 @@ export class GpuRenderer {
   /** Ajoute `count` samples par pixel et attend la fin du calcul. */
   async addSamples(count: number): Promise<void> {
     const { device } = this;
-    device.queue.writeBuffer(this.params, 0, packParams(this.camera, this.scene, this.samplesDone, count));
+    device.queue.writeBuffer(this.params, 0, packParams(this.camera, this.scene, this.samplesDone, count, this.bvh));
     const enc = device.createCommandEncoder();
     const pass = enc.beginComputePass();
     pass.setPipeline(this.pipeline);

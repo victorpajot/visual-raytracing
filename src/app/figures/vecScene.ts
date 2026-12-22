@@ -116,3 +116,11 @@ export function layoutLabels(asks: LabelAsk[], obs: Obstacles, w: number, y0: nu
     return { x: best.x, y: best.y, text: label.text };
   });
 }
+
+/** Les douze arêtes d'une boîte alignée sur les axes. */
+export function boxItems(lo: V, hi: V, cls: Cls, dashed = false): VecItem[] {
+  const c = (k: number): V => [k & 1 ? hi[0] : lo[0], k & 2 ? hi[1] : lo[1], k & 4 ? hi[2] : lo[2]];
+  const out: VecItem[] = [];
+  for (let k = 0; k < 8; k++) for (const bit of [1, 2, 4]) if (!(k & bit)) out.push({ kind: 'vec', a: c(k), b: c(k | bit), cls, tip: false, dashed });
+  return out;
+}

@@ -23,7 +23,8 @@ import {
   type ShadingOptions,
 } from '../shaders';
 import { cameraGeometry, type CameraGeometry } from '../camera';
-import type { Material, Scene } from '../scene';
+import { buildBvh, hitBox, unionBox, type Aabb, type BvhNode } from '../bvh';
+import type { Material, Scene, SpherePrim } from '../scene';
 
 export interface Ray {
   origin: Point3;
@@ -75,6 +76,19 @@ export interface CompiledScene {
   scene: Scene;
   camera: CameraGeometry;
   spheres: CompiledSphere[];
+  /** L'arbre de boîtes, si la scène en demande un (render.accel). */
+  bvh: BvhNode[] | null;
+  /** Compteur de tests, posé par les schémas qui les comptent ; absent pendant un rendu. */
+  stats?: { boxes: number; objects: number };
+}
+
+/** hittable::bounding_box. Une sphère qui bouge : la boîte de tout son trajet entre les instants 0 et 1. */
+export function primBox(p: SpherePrim): Aabb {
+  const r = new Vec3(p.radius, p.radius, p.radius);
+  const at = (c: readonly number[]): Aabb => ({ min: Vec3.fromArray(c).sub(r), max: Vec3.fromArray(c).add(r) });
+  const box = at(p['xformOp:translate']);
+  const end = p['xformOp:translate:end'];
+  return end ? unionBox(box, at(end)) : box;
 }
 
 export function compileScene(scene: Scene): CompiledScene {
@@ -83,6 +97,7 @@ export function compileScene(scene: Scene): CompiledScene {
   return {
     scene,
     camera: cameraGeometry(scene.camera),
+    bvh: scene.render.accel === 'bvh' ? buildBvh(scene.prims.map(primBox)) : null,
     spheres: scene.prims.map((p) => {
       const path = p['material:binding'];
       const material = scene.materials[path];
@@ -124,11 +139,36 @@ function hitSphere(s: CompiledSphere, r: Ray, tMin: number, tMax: number): { t: 
 export function hitWorld(cs: CompiledScene, r: Ray, tMin: number, tMax: number): HitRecord | null {
   let closest = tMax;
   let best = -1;
-  for (let i = 0; i < cs.spheres.length; i++) {
-    const h = hitSphere(cs.spheres[i], r, tMin, closest);
-    if (h) {
-      closest = h.t;
-      best = i;
+  if (cs.bvh) {
+    // bvh_node::hit : une boîte ratée, et tout ce qu'elle contient est sauté. L'intervalle se referme sur
+    // le hit le plus proche, donc une boîte plus lointaine que lui est ratée aussi.
+    const nodes = cs.bvh;
+    for (let k = 0; k < nodes.length; ) {
+      const node = nodes[k];
+      if (cs.stats) cs.stats.boxes++;
+      if (!hitBox(node.box, r.origin, r.direction, tMin, closest)) k = node.skip;
+      else {
+        if (node.objects) {
+          if (cs.stats) cs.stats.objects += node.objects.length;
+          for (const i of node.objects) {
+            const h = hitSphere(cs.spheres[i], r, tMin, closest);
+            if (h) {
+              closest = h.t;
+              best = i;
+            }
+          }
+        }
+        k++;
+      }
+    }
+  } else {
+    if (cs.stats) cs.stats.objects += cs.spheres.length;
+    for (let i = 0; i < cs.spheres.length; i++) {
+      const h = hitSphere(cs.spheres[i], r, tMin, closest);
+      if (h) {
+        closest = h.t;
+        best = i;
+      }
     }
   }
   if (best < 0) return null;

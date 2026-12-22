@@ -1,6 +1,8 @@
 /** Compactage de la scène en buffers pour le shader (voir les structs de pathtracer.wgsl). */
 import type { CameraGeometry } from '../camera';
 import { INTEGRATORS, type Scene } from '../scene';
+import { buildBvh } from '../bvh';
+import { primBox } from '../cpu/tracer';
 import { CLOSURE_IDS } from '../closures';
 import { bindShader, defaultGlobals, flatten, type Lobe, type ShadingOptions } from '../shaders';
 import type { OslShader } from '../osl/compile';
@@ -11,8 +13,10 @@ export const SPHERE_STRIDE_WORDS = 12;
 /** 8 mots par lobe (32 octets) : poids RVB, paramètre, closure. */
 export const LOBE_STRIDE_WORDS = 8;
 export const PARAMS_BYTES = 128;
-/** Un vec4f par objet dans le buffer `ext` : le déplacement d'une sphère en mouvement (xyz). */
+/** Quatre mots par objet au début du buffer `ext` : le déplacement d'une sphère en mouvement (xyz). */
 export const EXT_STRIDE_WORDS = 4;
+/** Trois vec4u par nœud de l'arbre : min + skip, max + premier objet, second objet. */
+const BVH_NODE_VECS = 3;
 
 /** Le paramètre unique que le WGSL lit pour chaque closure. */
 function lobeParam(l: Lobe): number {
@@ -29,8 +33,13 @@ function lobeParam(l: Lobe): number {
 export interface PackedScene {
   spheres: ArrayBuffer;
   lobes: ArrayBuffer;
-  /** Ce que les leçons du tome 2 ajoutent aux objets. Un seul vec4f, inutilisé, pour une scène du tome 1. */
-  ext: Float32Array;
+  /**
+   * Ce que les leçons du tome 2 ajoutent, en mots de 32 bits : les objets, puis l'arbre de boîtes.
+   * Quatre mots inutilisés pour une scène du tome 1.
+   */
+  ext: Uint32Array;
+  /** Où commence l'arbre (en vec4u) et son nombre de nœuds. */
+  bvh: { start: number; count: number };
   /** Les blocs du shader dont la scène a besoin (constantes HAS_… de pathtracer.wgsl). */
   features: Feature[];
   wgsl: string | null;
@@ -38,7 +47,10 @@ export interface PackedScene {
 }
 
 /** Les constantes HAS_… de pathtracer.wgsl. Une scène qui n'en demande aucune garde le shader du tome 1, sans test de plus. */
-export type Feature = 'MOTION';
+export type Feature = 'MOTION' | 'BVH';
+
+/** Une feuille sans second objet, et un nœud qui n'est pas une feuille. */
+const NO_OBJECT = 0xffffffff;
 
 export function packScene(scene: Scene): PackedScene {
   const opts: ShadingOptions = { diffuse: scene.render.diffuse ?? 'lambert' };
@@ -96,12 +108,23 @@ export function packScene(scene: Scene): PackedScene {
   });
 
   const moving = scene.camera.shutterClose !== undefined;
-  const ext = new Float32Array(Math.max(1, moving ? scene.prims.length : 0) * EXT_STRIDE_WORDS);
+  const nodes = scene.render.accel === 'bvh' ? buildBvh(scene.prims.map(primBox)) : [];
+  const objectVecs = moving ? scene.prims.length : 0;
+  const ext = new Uint32Array(Math.max(1, objectVecs + nodes.length * BVH_NODE_VECS) * EXT_STRIDE_WORDS);
+  const extF = new Float32Array(ext.buffer);
+  nodes.forEach((node, k) => {
+    const o = (objectVecs + k * BVH_NODE_VECS) * 4;
+    extF.set(node.box.min.toArray(), o);
+    ext[o + 3] = node.skip;
+    extF.set(node.box.max.toArray(), o + 4);
+    ext[o + 7] = node.objects?.[0] ?? NO_OBJECT;
+    ext[o + 8] = node.objects?.[1] ?? NO_OBJECT;
+  });
   if (moving)
     scene.prims.forEach((prim, n) => {
       const a = prim['xformOp:translate'];
       const b = prim['xformOp:translate:end'] ?? a;
-      ext.set([b[0] - a[0], b[1] - a[1], b[2] - a[2]], n * EXT_STRIDE_WORDS);
+      extF.set([b[0] - a[0], b[1] - a[1], b[2] - a[2]], n * EXT_STRIDE_WORDS);
     });
 
   const lobes = new ArrayBuffer(Math.max(1, lobeList.length) * LOBE_STRIDE_WORDS * 4);
@@ -120,7 +143,8 @@ export function packScene(scene: Scene): PackedScene {
     spheres,
     lobes,
     ext,
-    features: moving ? ['MOTION'] : [],
+    bvh: { start: objectVecs, count: nodes.length },
+    features: [...(moving ? (['MOTION'] as const) : []), ...(nodes.length ? (['BVH'] as const) : [])],
     wgsl: varying ? varyingWgsl(fns) : null,
     oslParams: varying ? new Float32Array(oslParams.length ? oslParams : [0]) : null,
   };
@@ -131,6 +155,7 @@ export function packParams(
   scene: Scene,
   sampleStart: number,
   sampleCount: number,
+  bvh: PackedScene['bvh'] = { start: 0, count: 0 },
 ): ArrayBuffer {
   const buf = new ArrayBuffer(PARAMS_BYTES);
   const f = new Float32Array(buf);
@@ -157,5 +182,7 @@ export function packParams(
   u[26] = scene.prims.length;
   u[27] = INTEGRATORS.indexOf(scene.render.integrator ?? 'path') | (scene.render.jitter === false ? 8 : 0) | (scene.render.diffuse === 'hemisphere' ? 16 : 0);
   if (cam.shutter) f.set(cam.shutter, 28);
+  u[30] = bvh.start;
+  u[31] = bvh.count;
   return buf;
 }

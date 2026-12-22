@@ -88,6 +88,7 @@ impact d'un rayon    ─> ShaderGlobals              (P, I, N, Ng, backfacing)
 | 8 | Métal, `reflect` + `fuzz` (10) | `reflection` (shader `metal`, fuzz = rayon de la sphère de tirage) | `reflection(N)` ; fuzz ≈ `microfacet("ggx", N, roughness, ...)` | `conductor_bsdf` (roughness ≈ fuzz) | `metallic` 1, `roughness` |
 | 9 | Diélectrique, `refract` + Schlick (11) | `dielectric` (shader `glass`) : réflexion ou réfraction, tirées selon Schlick (le `rtiow_dielectric` de Path-Tracer) | `refraction(N, eta)` + `reflection(N)` × Fresnel | `dielectric_bsdf` | `opacity`, `ior` |
 | 18 | Lampe, `emitted()` (tome 2, chap. 7) | `emission` (shader `light`) : aucun tirage, l'intégrateur arrête le chemin et lui donne le poids du lobe | `Le * emission()` | `uniform_edf` | `emissiveColor` |
+| 20 | Particules d'un volume, `isotropic` (tome 2, chap. 9) | `isotropic` (shader `fog`) : une direction uniforme sur la sphère, sans normale ni cosinus. La distance avant la collision est tirée par l'intersection (`density` sur la prim), pas par la closure | `volume` : `Cs * isotropic()`, ou `henyey_greenstein(g)` avec g = 0 | `anisotropic_vdf` (anisotropy 0) | — (volume : `UsdVol`) |
 
 Vocabulaire :
 

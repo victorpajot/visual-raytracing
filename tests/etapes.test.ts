@@ -32,9 +32,10 @@ function compute() {
     for (let gy = 0; gy < 6; gy++)
       for (let gx = 0; gx < 8; gx++) coords.push([Math.floor(((gx + 0.5) * w) / 8), Math.floor(((gy + 0.5) * h) / 6)]);
     for (const [i, j] of coords) {
+      // Les extraits ramènent leur image entre 0 et 1 ; avec une lampe (étapes 18 et suivantes), un pixel peut dépasser 1.
       let sum = new Vec3(0, 0, 0);
       for (let s = 0; s < spp; s++) sum = sum.add(traceSample(cs, i, j, s).color);
-      pixels.push({ i, j, color: sum.scale(1 / spp).toArray() });
+      pixels.push({ i, j, color: sum.scale(1 / spp).toArray().map((c) => Math.min(1, c)) });
     }
     out[step.id] = { script: py.file, width: w, height: h, pixels };
   }

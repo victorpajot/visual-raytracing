@@ -58,7 +58,7 @@ export interface PackedScene {
 }
 
 /** Les constantes HAS_… de pathtracer.wgsl. Une scène qui n'en demande aucune garde le shader du tome 1, sans test de plus. */
-export type Feature = 'MOTION' | 'BVH' | 'TEXTURE' | 'SHAPE' | 'LIGHT' | 'BACKGROUND';
+export type Feature = 'MOTION' | 'BVH' | 'TEXTURE' | 'SHAPE' | 'LIGHT' | 'BACKGROUND' | 'VOLUME';
 
 function textureOf(scene: Scene, path: string) {
   const m = scene.materials[path];
@@ -127,7 +127,8 @@ export function packScene(scene: Scene): PackedScene {
   // Un matériau à texture : sa place dans la table, puis les pixels de l'image, une seule fois.
   const textured = [...new Set(scene.prims.map((p) => p['material:binding']))].filter((path) => textureOf(scene, path));
   // Les formes autres que des sphères : un second vec4u par objet (sa forme, où sont ses données), puis ces données.
-  const shaped = scene.prims.some((p) => p.type !== 'Sphere');
+  const volumes = scene.prims.some((p) => p.type !== 'Quad' && p.density);
+  const shaped = volumes || scene.prims.some((p) => p.type !== 'Sphere');
   const objects = scene.prims.length;
   const objectVecs = shaped ? 2 * objects : moving || textured.length ? objects : 0;
   const quadStart = objectVecs + nodes.length * BVH_NODE_VECS;
@@ -166,6 +167,9 @@ export function packScene(scene: Scene): PackedScene {
     ext[(objects + n) * 4] = 2;
     ext[(objects + n) * 4 + 1] = slot;
     extF.set([...b.min.toArray(), b.cos, ...b.max.toArray(), b.sin, ...b.translate.toArray()], slot * 4);
+  });
+  scene.prims.forEach((p, n) => {
+    if (p.type !== 'Quad' && p.density) extF[(objects + n) * 4 + 3] = p.density;
   });
   textured.forEach((path, k) => {
     const t = textureOf(scene, path)!;
@@ -219,7 +223,7 @@ export function packScene(scene: Scene): PackedScene {
     lobes,
     ext,
     bvh: { start: objectVecs, count: nodes.length },
-    features: [...(moving ? (['MOTION'] as const) : []), ...(nodes.length ? (['BVH'] as const) : []), ...(textured.length ? (['TEXTURE'] as const) : []), ...(shaped ? (['SHAPE'] as const) : []), ...(lights ? (['LIGHT'] as const) : []), ...(scene.render.background ? (['BACKGROUND'] as const) : [])],
+    features: [...(moving ? (['MOTION'] as const) : []), ...(nodes.length ? (['BVH'] as const) : []), ...(textured.length ? (['TEXTURE'] as const) : []), ...(shaped ? (['SHAPE'] as const) : []), ...(lights ? (['LIGHT'] as const) : []), ...(scene.render.background ? (['BACKGROUND'] as const) : []), ...(volumes ? (['VOLUME'] as const) : [])],
     wgsl: varying ? varyingWgsl(fns) : null,
     oslParams: varying ? new Float32Array(oslParams.length ? oslParams : [0]) : null,
   };

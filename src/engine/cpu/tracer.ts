@@ -93,6 +93,8 @@ export interface CompiledObject {
   /** Les données d'un quad ou d'une boîte ; les deux à null = une sphère. */
   quad: CompiledQuad | null;
   box: CompiledBox | null;
+  /** La densité du milieu qui remplit l'objet ; 0 = une surface. */
+  density: number;
   material: Material;
   shading: CompiledMaterial;
 }
@@ -176,15 +178,15 @@ export function compileScene(scene: Scene): CompiledScene {
       if (p.type === 'Quad') {
         const q = compileQuad(p), half = q.u.add(q.v).scale(0.5);
         const radius = Math.max(half.length(), q.u.sub(q.v).length() / 2);
-        return { center: q.Q.add(half), motion: null, radius, quad: q, box: null, material, shading };
+        return { center: q.Q.add(half), motion: null, radius, quad: q, box: null, density: 0, material, shading };
       }
       if (p.type === 'Box') {
         const b = compileBox(p);
-        return { center: toWorld(b, b.min.add(b.max).scale(0.5)), motion: null, radius: b.max.sub(b.min).length() / 2, quad: null, box: b, material, shading };
+        return { center: toWorld(b, b.min.add(b.max).scale(0.5)), motion: null, radius: b.max.sub(b.min).length() / 2, quad: null, box: b, density: p.density ?? 0, material, shading };
       }
       const center = Vec3.fromArray(p['xformOp:translate']);
       const end = p['xformOp:translate:end'];
-      return { center, motion: end ? Vec3.fromArray(end).sub(center) : null, radius: p.radius, quad: null, box: null, material, shading };
+      return { center, motion: end ? Vec3.fromArray(end).sub(center) : null, radius: p.radius, quad: null, box: null, density: p.density ?? 0, material, shading };
     }),
   };
 }
@@ -269,13 +271,43 @@ export function boxNormal(b: CompiledBox, r: Ray, t: number): Vec3 {
   return rotateToWorld(b, Vec3.fromArray(n));
 }
 
-function hitObject(s: CompiledObject, r: Ray, tMin: number, tMax: number): { t: number } | null {
+/** Entre quels t le rayon est dans un volume (son contour est convexe), dans l'intervalle [tMin, tMax]. null = jamais. */
+export function volumeSpan(s: CompiledObject, r: Ray, tMin: number, tMax: number): { enter: number; exit: number } | null {
+  let enter: number, exit: number;
+  if (s.box) {
+    const span = boxSpan(s.box, toObject(s.box, r.origin), rotateToObject(s.box, r.direction));
+    if (!span) return null;
+    ({ enter, exit } = span);
+  } else {
+    const oc = centerAt(s, r.time).sub(r.origin), a = r.direction.lengthSquared(), h = dot(r.direction, oc);
+    const discriminant = h * h - a * (oc.lengthSquared() - s.radius * s.radius);
+    if (discriminant < 0) return null;
+    const root = Math.sqrt(discriminant);
+    [enter, exit] = [(h - root) / a, (h + root) / a];
+  }
+  enter = Math.max(enter, tMin);
+  exit = Math.min(exit, tMax);
+  return enter < exit ? { enter, exit } : null;
+}
+
+/** constant_medium::hit (chapitre 9) : la distance avant une particule est tirée au hasard ; au-delà de la sortie, le rayon traverse. */
+export function hitVolume(s: CompiledObject, r: Ray, tMin: number, tMax: number, rng: Rng): { t: number } | null {
+  const span = volumeSpan(s, r, tMin, tMax);
+  if (!span) return null;
+  const rayLength = r.direction.length();
+  const distanceInside = (span.exit - span.enter) * rayLength;
+  const hitDistance = (-1 / s.density) * Math.log(Math.max(1e-30, rng.random()));
+  return hitDistance > distanceInside ? null : { t: span.enter + hitDistance / rayLength };
+}
+
+export function hitObject(s: CompiledObject, r: Ray, tMin: number, tMax: number, rng?: Rng): { t: number } | null {
+  if (s.density) return rng ? hitVolume(s, r, tMin, tMax, rng) : null;
   if (s.box) return hitBoxPrim(s.box, r, tMin, tMax);
   return s.quad ? hitQuad(s.quad, r, tMin, tMax) : hitSphere(s, r, tMin, tMax);
 }
 
-/** hittable_list::hit : le hit le plus proche gagne. */
-export function hitWorld(cs: CompiledScene, r: Ray, tMin: number, tMax: number): HitRecord | null {
+/** hittable_list::hit : le hit le plus proche gagne. Un volume a besoin de `rng` pour sa distance ; sans lui, il est transparent. */
+export function hitWorld(cs: CompiledScene, r: Ray, tMin: number, tMax: number, rng?: Rng): HitRecord | null {
   let closest = tMax;
   let best = -1;
   if (cs.bvh) {
@@ -290,7 +322,7 @@ export function hitWorld(cs: CompiledScene, r: Ray, tMin: number, tMax: number):
         if (node.objects) {
           if (cs.stats) cs.stats.objects += node.objects.length;
           for (const i of node.objects) {
-            const h = hitObject(cs.objects[i], r, tMin, closest);
+            const h = hitObject(cs.objects[i], r, tMin, closest, rng);
             if (h) {
               closest = h.t;
               best = i;
@@ -303,7 +335,7 @@ export function hitWorld(cs: CompiledScene, r: Ray, tMin: number, tMax: number):
   } else {
     if (cs.stats) cs.stats.objects += cs.objects.length;
     for (let i = 0; i < cs.objects.length; i++) {
-      const h = hitObject(cs.objects[i], r, tMin, closest);
+      const h = hitObject(cs.objects[i], r, tMin, closest, rng);
       if (h) {
         closest = h.t;
         best = i;
@@ -313,6 +345,8 @@ export function hitWorld(cs: CompiledScene, r: Ray, tMin: number, tMax: number):
   if (best < 0) return null;
   const s = cs.objects[best];
   const p = rayAt(r, closest);
+  // Une particule n'a pas de normale : le livre en met une au hasard, que rien ne lit.
+  if (s.density) return { p, normal: new Vec3(1, 0, 0), t: closest, frontFace: true, primIndex: best };
   const outwardNormal = s.quad ? s.quad.normal : s.box ? boxNormal(s.box, r, closest) : p.sub(centerAt(s, r.time)).div(s.radius);
   const frontFace = dot(r.direction, outwardNormal) < 0;
   const rec: HitRecord = { p, normal: frontFace ? outwardNormal : outwardNormal.neg(), t: closest, frontFace, primIndex: best };
@@ -411,7 +445,7 @@ export function rayColor(cs: CompiledScene, r0: Ray, maxDepth: number, rng: Rng,
   let r = r0;
   let throughput = new Vec3(1, 1, 1);
   for (let depth = maxDepth; depth > 0; depth--) {
-    const rec = hitWorld(cs, r, tMin, Infinity);
+    const rec = hitWorld(cs, r, tMin, Infinity, rng);
     if (!rec) {
       path?.push({ origin: r.origin, direction: r.direction, hit: null, throughput, event: 'background' });
       return throughput.mul(backgroundOf(cs.scene, r));

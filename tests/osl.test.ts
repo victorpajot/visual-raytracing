@@ -29,7 +29,8 @@ const lobesOf = (c: ReturnType<(typeof SHADERS)[string]['surface']>) =>
   flatten(c).map((l) => ({ id: l.id, params: l.params, weight: l.weight.toArray() }));
 
 describe('lecteur OSL', () => {
-  for (const [name, shader] of Object.entries(SHADERS)) {
+  // Le lecteur ne lit que les shaders de surface : la source d'un volume est une référence.
+  for (const [name, shader] of Object.entries(SHADERS).filter(([, s]) => !s.osl.startsWith('volume '))) {
     it(`${name}.osl lu et exécuté donne les mêmes lobes que le shader écrit à la main, au bit près`, () => {
       const osl = compileOsl(shader.osl);
       expect(osl.name).toBe(shader.name);

@@ -60,6 +60,7 @@ const allRuns = [
   { label: 'lampes marbre', query: '&step=lampes&values=scene:two', spp },
   { label: 'instances', query: '&step=instances', spp },
   { label: 'volumes', query: '&step=volumes', spp },
+  { label: 'scene finale', query: '&step=scene-finale', spp },
   { label: 'normals', query: '&integrator=normals&jitter=0' },
   { label: 'flat', query: '&integrator=flat&jitter=0' },
   { label: 'flat t<0', query: '&integrator=flat&jitter=0&tmin=-inf' },

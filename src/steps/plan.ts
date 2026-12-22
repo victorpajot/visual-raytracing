@@ -202,10 +202,10 @@ export const plan: PlannedStep[] = [
   {
     order: 209,
     chapters: '10',
-    title: { fr: 'Scène finale du tome 2', en: 'Final scene of volume 2' },
+    title: { fr: 'Scène finale du tome 2', en: 'Final scene of book 2' },
     teaser: {
-      fr: 'Tout le tome dans une image, et ce que chaque élément lui coûte.',
-      en: 'The whole volume in one image, and what each element costs.',
+      fr: "Tout le tome dans une image, et ce que coûte un bruit plus faible.",
+      en: 'The whole book in one image, and what less noise costs.',
     },
   },
 ];

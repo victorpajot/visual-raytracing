@@ -24,6 +24,8 @@ import InstanceFigure from './InstanceFigure.svelte';
 import InstanceCase from './InstanceCase.svelte';
 import VolumeFigure from './VolumeFigure.svelte';
 import VolumeCase from './VolumeCase.svelte';
+import Final2Figure from './Final2Figure.svelte';
+import Final2Case from './Final2Case.svelte';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- chaque schéma a ses propres props en plus de `locale`
 type AnyFigure = Component<any>;
@@ -59,6 +61,10 @@ export const FIGURES: Partial<Record<Figure, { is: AnyFigure; props?: Record<str
   volDistance: { is: VolumeFigure, props: { mode: 'distance' } },
   volAlbedo: { is: VolumeFigure, props: { mode: 'albedo' } },
   volDensity: { is: VolumeFigure, props: { mode: 'density' } },
+  final2Tour: { is: Final2Figure, props: { mode: 'tour' } },
+  final2Blue: { is: Final2Figure, props: { mode: 'blue' } },
+  final2Mist: { is: Final2Figure, props: { mode: 'mist' } },
+  final2Noise: { is: Final2Figure, props: { mode: 'noise' } },
 };
 
 export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> = {
@@ -78,4 +84,7 @@ export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> =
   instOrder: { is: InstanceCase as AnyCase, part: 'order' },
   volHit: { is: VolumeCase as AnyCase, part: 'hit' },
   volShare: { is: VolumeCase as AnyCase, part: 'share' },
+  final2Path: { is: Final2Case as AnyCase, part: 'path' },
+  final2Noise: { is: Final2Case as AnyCase, part: 'noise' },
+  final2Cost: { is: Final2Case as AnyCase, part: 'cost' },
 };

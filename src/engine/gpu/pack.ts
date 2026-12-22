@@ -1,8 +1,7 @@
 /** Compactage de la scène en buffers pour le shader (voir les structs de pathtracer.wgsl). */
 import type { CameraGeometry } from '../camera';
 import { INTEGRATORS, NOISE_KINDS, QUAD_SHAPES, type Scene } from '../scene';
-import { buildBvh } from '../bvh';
-import { compileBox, compileQuad, primBox } from '../cpu/tracer';
+import { compileBox, compileQuad, sceneBvh } from '../cpu/tracer';
 import { cross } from '../vec3';
 import { CLOSURE_IDS } from '../closures';
 import { bindShader, defaultGlobals, flatten, type Lobe, type ShadingOptions } from '../shaders';
@@ -123,7 +122,7 @@ export function packScene(scene: Scene): PackedScene {
   });
 
   const moving = scene.camera.shutterClose !== undefined;
-  const nodes = scene.render.accel === 'bvh' ? buildBvh(scene.prims.map(primBox)) : [];
+  const nodes = scene.render.accel === 'bvh' ? sceneBvh(scene) : [];
   // Un matériau à texture : sa place dans la table, puis les pixels de l'image, une seule fois.
   const textured = [...new Set(scene.prims.map((p) => p['material:binding']))].filter((path) => textureOf(scene, path));
   // Les formes autres que des sphères : un second vec4u par objet (sa forme, où sont ses données), puis ces données.

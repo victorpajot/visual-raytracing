@@ -62,6 +62,8 @@ export const lampVisit = { done: false };
 export const instanceVisit = { done: false };
 /** Étape 20 : un pixel du brouillard clair, dont le sample 0 rencontre une particule. */
 export const volumeVisit = { done: false };
+/** Étape 21 : un pixel dont le chemin passe par plusieurs matériaux avant la lampe. */
+export const final2Visit = { done: false };
 /**
  * Leçon bonus OSL : chaque cas suit sa propre sphère (verre, mat + métal, carreaux), donc son propre pixel,
  * choisi à la première visite (done) et ramené au même endroit quand la largeur change (width).

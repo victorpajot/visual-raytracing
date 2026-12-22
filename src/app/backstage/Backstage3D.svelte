@@ -8,7 +8,8 @@
   import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   import type { Scene } from '../../engine/scene';
   import { cameraGeometry } from '../../engine/camera';
-  import { compileMaterial, compileScene, hitWorld, traceSample } from '../../engine/cpu/tracer';
+  import { compileMaterial, compileScene, getRay, hitWorld, traceSample } from '../../engine/cpu/tracer';
+  import { Rng, sampleSeed } from '../../engine/rng';
   import type { Vec3 } from '../../engine/vec3';
   import type { Inspection } from '../inspector';
 
@@ -195,10 +196,15 @@
           const i = Math.floor(((a + 0.5) * W) / cols);
           const j = Math.floor(((b + 0.5) * H) / rows);
           const pixel = cam.pixel00.add(cam.pixelDeltaU.scale(i)).add(cam.pixelDeltaV.scale(j));
-          const direction = pixel.sub(cam.center);
-          const hit = scene.prims.length ? hitWorld(cs, { origin: cam.center, direction }, tMin, Infinity) : null;
-          const target = v3(pixel);
-          let end = eye.clone().lerp(target, reach);
+          // Avec du défocus, le rayon part d'un point du disque : celui du premier sample, comme au rendu.
+          const ray =
+            cam.defocusAngle > 0
+              ? getRay(cs.camera, i, j, new Rng(sampleSeed(scene.render.seed, j * W + i, 0)), scene.render.jitter !== false)
+              : { origin: cam.center, direction: pixel.sub(cam.center) };
+          const hit = scene.prims.length ? hitWorld(cs, ray, tMin, Infinity) : null;
+          const start = v3(ray.origin);
+          const target = v3(ray.origin.add(ray.direction));
+          let end = start.clone().lerp(target, reach);
           // Le premier sample de ce pixel : sa couleur pour le rayon caméra, son chemin pour les rebonds.
           const sample = isPath && (layers.camera || layers.bounces || layers.sky) ? traceSample(cs, i, j, 0, layers.bounces || layers.sky) : null;
           let c: number[];
@@ -213,12 +219,12 @@
             if (hit.t > 0) end = v3(hit.p);
             if (layers.normals && hit.t > 0) normalArrow(cameraGroup, hit.p, hit.normal, nLen);
           } else {
-            const dir = target.clone().sub(eye).normalize();
+            const dir = target.clone().sub(start).normalize();
             const k = 0.5 * (dir.y + 1);
             c = [1 - k + 0.5 * k, 1 - k + 0.7 * k, 1];
           }
           if (layers.camera) {
-            pos.push(eye.x, eye.y, eye.z, end.x, end.y, end.z);
+            pos.push(start.x, start.y, start.z, end.x, end.y, end.z);
             col.push(...c, ...c);
           }
           // Rebonds (GI) et segments vers le ciel : le chemin du premier sample de ce pixel,
@@ -247,6 +253,15 @@
     const eyeMesh = new THREE.Mesh(new THREE.SphereGeometry(eyeRadius, 16, 8), new THREE.MeshBasicMaterial({ color: 0xf2c94c }));
     eyeMesh.position.copy(eye);
     cameraGroup.add(eyeMesh);
+    if (cam.defocusAngle > 0) {
+      // Le disque de défocus, d'où partent les rayons (chapitre 13).
+      const du = v3(cam.defocusDiskU), dv = v3(cam.defocusDiskV);
+      const ring = Array.from({ length: 48 }, (_, k) => {
+        const a = (k * Math.PI) / 24;
+        return eye.clone().addScaledVector(du, Math.cos(a)).addScaledVector(dv, Math.sin(a));
+      });
+      cameraGroup.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ring), new THREE.LineBasicMaterial({ color: 0xf2c94c })));
+    }
   }
 
   /** Chemins des samples du pixel cliqué, en rouge. */

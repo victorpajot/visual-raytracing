@@ -49,6 +49,7 @@
     none,
     controls,
     extra,
+    image = true,
   }: {
     locale: Locale;
     /** Préfixe des identifiants DOM, unique par cas. */
@@ -66,6 +67,8 @@
     controls?: Snippet;
     /** Un schéma propre à la ligne k, à la place du schéma 3D. */
     extra?: Snippet<[number]>;
+    /** false : un calcul sur l'image entière, sans pixel à choisir. */
+    image?: boolean;
   } = $props();
 
   const T = {
@@ -133,25 +136,29 @@
 </script>
 
 <div class="worked">
-  <p class="intro">{say(tx.intro(width, height, cs.scene.render.samplesPerPixel))}</p>
-  <div class="pick">
-    <label>{tx.col} <input type="number" min="0" max={width - 1} bind:value={pick.i} /></label>
-    <label>{tx.row} <input type="number" min="0" max={height - 1} bind:value={pick.j} /></label>
-  </div>
-  <figure>
-    <svg viewBox="0 0 640 {Y0 + H + 40}" role="img" aria-label={plainText(tx.caption)}>
-      <PixelImage {locale} {width} {height} {i} {j} color={cellColor} scene={cs.scene} x={X0} y={Y0} w={W} onpick={(a, b) => { pick.i = a; pick.j = b; }} />
-      <rect class="frame" x={X0} y={Y0} width={W} height={H} />
-      <text class="chosen" x={X0 + W} y={Y0 + H + 26} text-anchor="end">{tx.chosen} ({i}, {j})</text>
-    </svg>
-    {#if controls}<div class="controls">{@render controls()}</div>{/if}
-    <figcaption><Prose text={tx.caption} inline /></figcaption>
-  </figure>
+  {#if image}
+    <p class="intro">{say(tx.intro(width, height, cs.scene.render.samplesPerPixel))}</p>
+    <div class="pick">
+      <label>{tx.col} <input type="number" min="0" max={width - 1} bind:value={pick.i} /></label>
+      <label>{tx.row} <input type="number" min="0" max={height - 1} bind:value={pick.j} /></label>
+    </div>
+    <figure>
+      <svg viewBox="0 0 640 {Y0 + H + 40}" role="img" aria-label={plainText(tx.caption)}>
+        <PixelImage {locale} {width} {height} {i} {j} color={cellColor} scene={cs.scene} x={X0} y={Y0} w={W} onpick={(a, b) => { pick.i = a; pick.j = b; }} />
+        <rect class="frame" x={X0} y={Y0} width={W} height={H} />
+        <text class="chosen" x={X0 + W} y={Y0 + H + 26} text-anchor="end">{tx.chosen} ({i}, {j})</text>
+      </svg>
+      {#if controls}<div class="controls">{@render controls()}</div>{/if}
+      <figcaption><Prose text={tx.caption} inline /></figcaption>
+    </figure>
+  {:else if controls}
+    <div class="controls">{@render controls()}</div>
+  {/if}
 
   {#if none}
     <p class="none"><Prose text={none} inline /></p>
   {:else}
-    <p class="key"><span class="kt">{say(`${tx.key}${locale === 'fr' ? ' :' : ':'}`)}</span>{#each keys as [cls, label], k (k)}{k ? ' · ' : ' '}<i class={cls}></i>{label}{/each}</p>
+    {#if keys.length}<p class="key"><span class="kt">{say(`${tx.key}${locale === 'fr' ? ' :' : ':'}`)}</span>{#each keys as [cls, label], k (k)}{k ? ' · ' : ' '}<i class={cls}></i>{label}{/each}</p>{/if}
     <ol start={start + 1}>
       {#each steps as st, k (k)}
         <li id="{id}-{k}" class:flash={flash === k}>

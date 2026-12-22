@@ -18,6 +18,6 @@ describe('onglets des leçons', () => {
   it("une étape à formule a l'onglet « Formule » juste après l'idée ; l'étape 1 n'en a pas (Victor, 2026-12-16)", () => {
     const byId = (id: string) => tabsOf(steps.find((s) => s.id === id)!);
     expect(byId('grille')).not.toContain('formula');
-    for (const id of ['rayons', 'sphere', 'normales', 'antialiasing', 'diffus', 'lambert', 'metal', 'verre', 'camera', 'defocus']) expect(byId(id).slice(0, 3), id).toEqual(['concept', 'formula', 'practice']);
+    for (const id of ['rayons', 'sphere', 'normales', 'antialiasing', 'diffus', 'lambert', 'metal', 'verre', 'camera', 'defocus', 'final']) expect(byId(id).slice(0, 3), id).toEqual(['concept', 'formula', 'practice']);
   });
 });

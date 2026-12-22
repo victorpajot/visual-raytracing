@@ -25,11 +25,8 @@ describe('plan du parcours (sommaire)', () => {
     }
   });
 
-  it('montre l’aperçu de la scène finale en étape 12', () => {
-    const last = planEntries[11];
-    if (steps.some((s) => s.id === 'apercu')) {
-      expect(last.status).toBe('preview');
-      expect(last.step?.id).toBe('apercu');
-    }
+  it('a une leçon pour chaque étape du tome 1', () => {
+    expect(planEntries.map((e) => e.status)).toEqual(planEntries.map(() => 'ready'));
+    expect(planEntries[11].step?.id).toBe('final');
   });
 });

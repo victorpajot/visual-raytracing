@@ -1,11 +1,12 @@
 /**
- * Plan du parcours : les 12 étapes prévues pour le tome 1 (PRD), prêtes ou non.
+ * Plan du parcours : les 12 étapes du tome 1 et les 9 du tome 2 (PRD), prêtes ou non.
  * Sert au sommaire (page d'accueil et menu latéral). Une étape devient « prête » dès qu'un
  * module de src/steps/ porte son `order` (tome * 100 + rang) et n'est pas provisoire.
  * Un module provisoire qui couvre le même chapitre que l'étape sert d'« aperçu ».
  */
 import type { Locale, StepModule } from './types';
 import { steps } from './registry';
+import type { Volume } from './book';
 
 export interface PlannedStep {
   /** Tome * 100 + rang, comme StepModule.order. */
@@ -126,12 +127,93 @@ export const plan: PlannedStep[] = [
       en: "The book cover: every concept brought together in a single image.",
     },
   },
+  {
+    order: 201,
+    chapters: '2',
+    title: { fr: 'Flou de mouvement', en: 'Motion blur' },
+    teaser: {
+      fr: "Chaque rayon part à un instant de la pose : l'angle d'obturateur, vu de l'intérieur.",
+      en: 'Each ray leaves at an instant of the exposure: the shutter angle, seen from the inside.',
+    },
+  },
+  {
+    order: 202,
+    chapters: '3',
+    title: { fr: 'BVH', en: 'BVH' },
+    teaser: {
+      fr: 'Des boîtes dans des boîtes : le rayon ignore presque toute la scène, et le temps de rendu fond.',
+      en: 'Boxes inside boxes: the ray skips almost the whole scene, and render time melts away.',
+    },
+  },
+  {
+    order: 203,
+    chapters: '4',
+    title: { fr: 'Textures', en: 'Textures' },
+    teaser: {
+      fr: "Un damier dans l'espace, puis une image enroulée sur une sphère par ses UV.",
+      en: 'A checker in space, then an image wrapped around a sphere through its UVs.',
+    },
+  },
+  {
+    order: 204,
+    chapters: '5',
+    title: { fr: 'Bruit de Perlin', en: 'Perlin noise' },
+    teaser: {
+      fr: "Le noise de tous les shaders, construit pas à pas jusqu'au marbre.",
+      en: 'The noise of every shader, built step by step up to marble.',
+    },
+  },
+  {
+    order: 205,
+    chapters: '6',
+    title: { fr: 'Quads', en: 'Quads' },
+    teaser: {
+      fr: 'Une deuxième forme : toucher un plan, puis savoir si le point tombe dans le rectangle.',
+      en: 'A second shape: hit a plane, then tell whether the point falls inside the rectangle.',
+    },
+  },
+  {
+    order: 206,
+    chapters: '7',
+    title: { fr: 'Lampes', en: 'Lights' },
+    teaser: {
+      fr: 'Une surface qui émet, un fond noir, la boîte de Cornell, et la vraie cause du bruit.',
+      en: 'A surface that emits, a black background, the Cornell box, and the true cause of noise.',
+    },
+  },
+  {
+    order: 207,
+    chapters: '8',
+    title: { fr: 'Instances', en: 'Instances' },
+    teaser: {
+      fr: "Déplacer le rayon plutôt que l'objet : ce que fait un xform, et tout instancer.",
+      en: 'Move the ray rather than the object: what an xform does, and any instancer.',
+    },
+  },
+  {
+    order: 208,
+    chapters: '9',
+    title: { fr: 'Volumes', en: 'Volumes' },
+    teaser: {
+      fr: 'Fumée et brouillard : la densité décide de la distance parcourue avant une collision.',
+      en: 'Smoke and fog: density decides how far light goes before a collision.',
+    },
+  },
+  {
+    order: 209,
+    chapters: '10',
+    title: { fr: 'Scène finale du tome 2', en: 'Final scene of volume 2' },
+    teaser: {
+      fr: 'Tout le tome dans une image, et ce que chaque élément lui coûte.',
+      en: 'The whole volume in one image, and what each element costs.',
+    },
+  },
 ];
 
 export type PlanStatus = 'ready' | 'preview' | 'soon';
 
 export interface PlanEntry extends PlannedStep {
-  /** Numéro affiché (1 à 12). */
+  /** Numéro affiché, continu d'un tome à l'autre. */
   n: number;
   status: PlanStatus;
   /** Module à ouvrir (étape prête ou aperçu). */
@@ -154,3 +236,8 @@ export function resolvePlan(modules: StepModule[] = steps): PlanEntry[] {
 }
 
 export const planEntries = resolvePlan();
+
+/** Le sommaire, un groupe par tome du livre. */
+export const planByVolume: { volume: Volume; entries: PlanEntry[] }[] = ([1, 2, 3] as const)
+  .map((volume) => ({ volume, entries: planEntries.filter((e) => Math.floor(e.order / 100) === volume) }))
+  .filter((g) => g.entries.length > 0);

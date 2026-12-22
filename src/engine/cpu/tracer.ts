@@ -28,6 +28,8 @@ import type { Material, Scene } from '../scene';
 export interface Ray {
   origin: Point3;
   direction: Vec3;
+  /** L'instant du rayon (tome 2, chapitre 2) ; tous les rebonds d'un sample gardent celui du rayon de caméra. */
+  time?: number;
 }
 
 export function rayAt(r: Ray, t: number): Point3 {
@@ -55,6 +57,8 @@ export interface CompiledMaterial {
 /** Sphère compilée pour le rendu : centre en Vec3 et matériau résolu. */
 interface CompiledSphere {
   center: Point3;
+  /** Le déplacement entre l'instant 0 et l'instant 1 ; null = la sphère ne bouge pas. */
+  motion: Vec3 | null;
   radius: number;
   material: Material;
   shading: CompiledMaterial;
@@ -85,14 +89,21 @@ export function compileScene(scene: Scene): CompiledScene {
       if (!material) throw new Error(`Matériau introuvable : ${path} (${p.path})`);
       let shading = compiled.get(path);
       if (!shading) compiled.set(path, (shading = compileMaterial(material, opts)));
-      return { center: Vec3.fromArray(p['xformOp:translate']), radius: p.radius, material, shading };
+      const center = Vec3.fromArray(p['xformOp:translate']);
+      const end = p['xformOp:translate:end'];
+      return { center, motion: end ? Vec3.fromArray(end).sub(center) : null, radius: p.radius, material, shading };
     }),
   };
 }
 
+/** Le centre d'une sphère à un instant donné : center1 + time × (center2 − center1). */
+export function centerAt(s: { center: Point3; motion: Vec3 | null }, time = 0): Point3 {
+  return s.motion ? s.center.add(s.motion.scale(time)) : s.center;
+}
+
 /** sphere::hit (chapitre 6), forme simplifiée avec h = b/-2. */
 function hitSphere(s: CompiledSphere, r: Ray, tMin: number, tMax: number): { t: number } | null {
-  const oc = s.center.sub(r.origin);
+  const oc = centerAt(s, r.time).sub(r.origin);
   const a = r.direction.lengthSquared();
   const h = dot(r.direction, oc);
   const c = oc.lengthSquared() - s.radius * s.radius;
@@ -123,7 +134,7 @@ export function hitWorld(cs: CompiledScene, r: Ray, tMin: number, tMax: number):
   if (best < 0) return null;
   const s = cs.spheres[best];
   const p = rayAt(r, closest);
-  const outwardNormal = p.sub(s.center).div(s.radius);
+  const outwardNormal = p.sub(centerAt(s, r.time)).div(s.radius);
   const frontFace = dot(r.direction, outwardNormal) < 0;
   return { p, normal: frontFace ? outwardNormal : outwardNormal.neg(), t: closest, frontFace, primIndex: best };
 }
@@ -147,7 +158,7 @@ export function scatter(m: CompiledMaterial, rIn: Ray, rec: HitRecord, rng: Rng,
     lobes = flatten(m.shader.surface(sg, m.params, opts));
   }
   const s = sampleLobes(lobes, rIn.direction, rec.normal, rng);
-  return s && { attenuation: s.weight, scattered: { origin: rec.p, direction: s.direction } };
+  return s && { attenuation: s.weight, scattered: { origin: rec.p, direction: s.direction, time: rIn.time } };
 }
 
 /** Couleur du fond : dégradé blanc → bleu ciel selon la composante y (chapitre 4). */
@@ -236,7 +247,10 @@ export function getRay(cam: CameraGeometry, i: number, j: number, rng: Rng, jitt
     const p = randomInUnitDisk(rng);
     origin = cam.center.add(cam.defocusDiskU.scale(p.x)).add(cam.defocusDiskV.scale(p.y));
   }
-  return { origin, direction: pixelSample.sub(origin) };
+  if (!cam.shutter) return { origin, direction: pixelSample.sub(origin) };
+  // Tome 2, chapitre 2 : l'instant est tiré en dernier, une fois l'origine et la direction connues.
+  const [open, close] = cam.shutter;
+  return { origin, direction: pixelSample.sub(origin), time: open + (close - open) * rng.random() };
 }
 
 /** Un sample complet du pixel (i, j). Rejouable : ne dépend que de (graine, pixel, sample). */

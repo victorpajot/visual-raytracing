@@ -117,6 +117,17 @@
       inst.setColorAt(k, materialColor(scene, p['material:binding']));
     });
     sceneGroup.add(inst);
+    // Une sphère en mouvement : sa position à l'instant 0, et en transparence celle de l'instant 1.
+    const moving = small.filter((p) => p['xformOp:translate:end']);
+    if (moving.length) {
+      const ghost = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 0.8, transparent: true, opacity: 0.35, depthWrite: false }), moving.length);
+      moving.forEach((p, k) => {
+        m4.makeScale(p.radius, p.radius, p.radius).setPosition(...p['xformOp:translate:end']!);
+        ghost.setMatrixAt(k, m4);
+        ghost.setColorAt(k, materialColor(scene, p['material:binding']));
+      });
+      sceneGroup.add(ghost);
+    }
     // Sols « sphère géante » du livre : dessinés comme un disque pour rester lisibles.
     // Étape 4 : de la couleur de sa normale peinte (vers le haut → vert clair), comme dans le rendu.
     const paintNormals = scene.render.integrator === 'normals';
@@ -199,9 +210,9 @@
           const i = Math.floor(((a + 0.5) * W) / cols);
           const j = Math.floor(((b + 0.5) * H) / rows);
           const pixel = cam.pixel00.add(cam.pixelDeltaU.scale(i)).add(cam.pixelDeltaV.scale(j));
-          // Avec du défocus, le rayon part d'un point du disque : celui du premier sample, comme au rendu.
+          // Avec du défocus ou un obturateur, le rayon a sa propre origine et son instant : ceux du premier sample, comme au rendu.
           const ray =
-            cam.defocusAngle > 0
+            cam.defocusAngle > 0 || cam.shutter
               ? getRay(cs.camera, i, j, new Rng(sampleSeed(scene.render.seed, j * W + i, 0)), scene.render.jitter !== false)
               : { origin: cam.center, direction: pixel.sub(cam.center) };
           const hit = scene.prims.length ? hitWorld(cs, ray, tMin, Infinity) : null;

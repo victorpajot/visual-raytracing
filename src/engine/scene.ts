@@ -28,6 +28,11 @@ export interface SpherePrim {
   type: 'Sphere';
   radius: number;
   'xformOp:translate': Vec3Tuple;
+  /**
+   * La position à l'instant 1, quand la sphère bouge ; `xformOp:translate` est alors celle de l'instant 0.
+   * En USD, ce sont deux time samples du même attribut. Entre les deux, le mouvement est droit et régulier.
+   */
+  'xformOp:translate:end'?: Vec3Tuple;
   /** Chemin du matériau lié, comme une relation material:binding. */
   'material:binding': string;
 }
@@ -52,6 +57,12 @@ export interface CameraParams {
   /** Angle du cône de défocus en degrés (0 = pas de flou). */
   defocusAngle: number;
   focusDist: number;
+  /**
+   * L'obturateur, comme `shutter:open` et `shutter:close` d'UsdGeomCamera : chaque rayon part à un instant tiré
+   * entre les deux. Absents = une image prise à l'instant 0, et aucun tirage de plus (tome 1).
+   */
+  shutterOpen?: number;
+  shutterClose?: number;
 }
 
 /**
@@ -95,6 +106,6 @@ export interface Scene {
   prims: SpherePrim[];
 }
 
-export function sphere(path: string, center: Vec3Tuple, radius: number, material: string): SpherePrim {
-  return { path, type: 'Sphere', radius, 'xformOp:translate': center, 'material:binding': material };
+export function sphere(path: string, center: Vec3Tuple, radius: number, material: string, end?: Vec3Tuple): SpherePrim {
+  return { path, type: 'Sphere', radius, 'xformOp:translate': center, ...(end ? { 'xformOp:translate:end': end } : {}), 'material:binding': material };
 }

@@ -1,7 +1,8 @@
 # Visual raytracing
 
 Comprendre visuellement, étape par étape, le raytracer de
-[_Ray Tracing in One Weekend_](https://raytracing.github.io/books/RayTracingInOneWeekend.html).
+[_Ray Tracing in One Weekend_](https://raytracing.github.io/books/RayTracingInOneWeekend.html)
+et de sa suite, [_Ray Tracing: The Next Week_](https://raytracing.github.io/books/RayTracingTheNextWeek.html).
 
 Une web app pour les graphistes : la grille de pixels, les rayons qui partent de la caméra,
 les intersections, les rebonds, le tout synchronisé avec un vrai raytracer qui tourne dans le navigateur.
@@ -13,7 +14,8 @@ Site prévu : https://raytracing.victorpajot.com
 La source de ce projet, citée dans la forme demandée par ses auteurs (chapitre « Citing This Book ») :
 
 - **Titre (série)** : [Ray Tracing in One Weekend Series](https://raytracing.github.io)
-- **Titre (tome)** : [_Ray Tracing in One Weekend_](https://raytracing.github.io/books/RayTracingInOneWeekend.html)
+- **Titre (tome 1)** : [_Ray Tracing in One Weekend_](https://raytracing.github.io/books/RayTracingInOneWeekend.html)
+- **Titre (tome 2)** : [_Ray Tracing: The Next Week_](https://raytracing.github.io/books/RayTracingTheNextWeek.html)
 - **Auteurs** : Peter Shirley, Trevor David Black, Steve Hollasch
 - **Version** : v4.0.2 du 2025-04-25
 
@@ -27,6 +29,15 @@ Et la forme BibTeX, telle que le livre la donne :
    month = {April},
    note = {\small \texttt{https://raytracing.github.io/books/RayTracingInOneWeekend.html}},
    url = {https://raytracing.github.io/books/RayTracingInOneWeekend.html}
+}
+
+@misc{Shirley2025RTW2,
+   title = {Ray Tracing: The Next Week},
+   author = {Peter Shirley, Trevor David Black, Steve Hollasch},
+   year = {2025},
+   month = {April},
+   note = {\small \texttt{https://raytracing.github.io/books/RayTracingTheNextWeek.html}},
+   url = {https://raytracing.github.io/books/RayTracingTheNextWeek.html}
 }
 ```
 

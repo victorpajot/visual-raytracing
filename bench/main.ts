@@ -7,7 +7,8 @@ import { compareImages, type ParityReport } from './parity';
 import { oslCodegenCheck } from './osl';
 import { findStep } from '../src/steps/registry';
 import { defaultValues } from '../src/steps/types';
-import type { Scene } from '../src/engine/scene';
+import type { Scene, Strategy } from '../src/engine/scene';
+import { BALL, LAMP, cornell3, type Book3Options } from '../src/scenes/book3';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const logEl = $('log');
@@ -30,6 +31,12 @@ function readScene(): Scene {
     const step = findStep(lesson)!;
     const extra = Object.fromEntries((params.get('values') ?? '').split(',').filter(Boolean).map((kv) => { const [k, v] = kv.split(':'); return [k, Number.isNaN(Number(v)) ? v : Number(v)]; }));
     return step.scene({ ...defaultValues(step), width: num('width'), spp: num('spp'), depth: num('depth'), ...extra });
+  }
+  // ?book3=mixture&content=glass&targets=2 : la Cornell box du tome 3, avec la stratégie demandée pour les rebonds.
+  const strategy = params.get('book3');
+  if (strategy) {
+    const sampling = { strategy: strategy as Strategy, targets: params.get('targets') === '2' ? [LAMP, BALL] : [LAMP] };
+    return cornell3({ width: num('width'), spp: num('spp'), depth: num('depth') }, { sampling, stratify: params.has('stratify'), content: (params.get('content') ?? 'blocks') as Book3Options['content'] });
   }
   const s = finalScene({ imageWidth: num('width'), samplesPerPixel: num('spp'), maxDepth: num('depth'), seed: num('seed') });
   // ?integrator=normals|flat|background|gradient pour tester les intégrateurs des premiers chapitres.

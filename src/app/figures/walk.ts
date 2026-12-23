@@ -2,7 +2,7 @@
  * La marche d'un sample, rebond par rebond, rejouée avec les fonctions du moteur de référence
  * (mêmes graines, mêmes tirages que le rendu) : la matière première des cas pratiques des étapes 9 à 12.
  */
-import { backgroundOf, centerAt, getRay, hitWorld, scatter, traceSample, type CompiledScene } from '../../engine/cpu/tracer';
+import { backgroundOf, centerAt, getRay, hitWorld, scatter, stratumOf, traceSample, type CompiledScene, type Draw } from '../../engine/cpu/tracer';
 import { linearToGamma } from '../../engine/output';
 import { Rng, sampleSeed } from '../../engine/rng';
 import { Vec3, dot } from '../../engine/vec3';
@@ -31,6 +31,8 @@ export interface Bounce {
   /** Ce que garde la surface, canal par canal ; null = rayon absorbé. */
   attenuation: V | null;
   out: V | null;
+  /** Le tirage du tome 3 : la direction choisie et ses densités. */
+  draw?: Draw;
 }
 
 export interface Walk {
@@ -55,7 +57,7 @@ export function walkOf(cs: CompiledScene, i: number, j: number, s: number): Walk
   const { render } = cs.scene;
   const rng = new Rng(sampleSeed(render.seed, j * cs.camera.imageWidth + i, s));
   const opts = { diffuse: render.diffuse ?? 'lambert' } as const;
-  let r = getRay(cs.camera, i, j, rng, render.jitter !== false);
+  let r = getRay(cs.camera, i, j, rng, render.jitter !== false, stratumOf(cs.scene, s));
   const head = { i, j, s, origin: tup(r.origin), dir: tup(r.direction), time: r.time ?? 0 };
   const bounces: Bounce[] = [];
   let throughput = new Vec3(1, 1, 1);
@@ -67,7 +69,7 @@ export function walkOf(cs: CompiledScene, i: number, j: number, s: number): Walk
     }
     const sph = cs.objects[rec.primIndex];
     const nextRandom = new Rng(rng.state).random();
-    const sc = scatter(sph.shading, r, rec, rng, opts);
+    const sc = scatter(sph.shading, r, rec, rng, opts, cs);
     bounces.push({
       k: bounces.length,
       origin: tup(r.origin),
@@ -83,6 +85,7 @@ export function walkOf(cs: CompiledScene, i: number, j: number, s: number): Walk
       nextRandom,
       attenuation: sc && tup(sc.attenuation),
       out: sc && !sc.emits ? tup(sc.scattered.direction) : null,
+      draw: sc?.draw,
     });
     if (!sc) return { ...head, bounces, end: 'absorbed', bg: null, color: [0, 0, 0] };
     throughput = throughput.mul(sc.attenuation);

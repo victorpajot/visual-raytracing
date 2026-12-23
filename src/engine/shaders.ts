@@ -226,6 +226,24 @@ export const light: Shader = {
   surface: (_sg, p) => mul(color(p, 'Le'), closure('emission', {})),
 };
 
+/** La lampe du tome 3 (chapitre 9) : son dos n'émet rien. */
+export const lightOneSided: Shader = {
+  name: 'light_one_sided',
+  osl: `surface light_one_sided
+    [[ string help = "Light that emits on one side only, book 3, chapter 9" ]]
+(
+    color Le = 15 [[ float min = 0, float max = 100 ]]
+)
+{
+    if (!backfacing())
+        Ci = Le * emission();
+}`,
+  params: [{ id: 'Le', type: 'color', default: [15, 15, 15], min: 0, max: 100, help: 'Lumière émise, du côté de la normale' }],
+  // Lit backfacing : exécuté à chaque impact.
+  uniform: false,
+  surface: (sg, p) => (sg.backfacing ? { op: 'none' } : mul(color(p, 'Le'), closure('emission', {}))),
+};
+
 /** Le volume a son propre type de shader en OSL. Le lecteur OSL de l'app ne lit que les `surface` : cette source est une référence. */
 export const fog: Shader = {
   name: 'fog',
@@ -242,7 +260,7 @@ export const fog: Shader = {
   surface: (_sg, p) => mul(color(p, 'Cs'), closure('isotropic', {})),
 };
 
-export const SHADERS: Record<string, Shader> = { matte, metal, glass, matte_metal: matteMetal, light, fog };
+export const SHADERS: Record<string, Shader> = { matte, metal, glass, matte_metal: matteMetal, light, light_one_sided: lightOneSided, fog };
 
 /** Le shader d'un matériau de la scène, avec ses paramètres résolus (défauts compris). */
 export function bindShader(m: Material): { shader: Shader; params: ParamValues } {
@@ -258,7 +276,7 @@ export function bindShader(m: Material): { shader: Shader; params: ParamValues }
             : m.type === 'isotropic'
             ? { Cs: m.albedo }
             : m.params;
-  const name = m.type === 'lambertian' ? 'matte' : m.type === 'metal' ? 'metal' : m.type === 'dielectric' ? 'glass' : m.type === 'light' ? 'light' : m.type === 'isotropic' ? 'fog' : m.shader;
+  const name = m.type === 'lambertian' ? 'matte' : m.type === 'metal' ? 'metal' : m.type === 'dielectric' ? 'glass' : m.type === 'light' ? (m.oneSided ? 'light_one_sided' : 'light') : m.type === 'isotropic' ? 'fog' : m.shader;
   const shader = m.type === 'shader' && m.osl !== undefined ? compileOslCached(m.osl) : SHADERS[name];
   if (!shader) throw new Error(`Shader inconnu : ${name}`);
   const params: ParamValues = {};
@@ -314,8 +332,10 @@ const mean = (c: Color) => (c.x + c.y + c.z) / 3;
  *
  * Écart volontaire avec Path-Tracer : avec un seul lobe, aucun nombre n'est tiré pour le choisir. Les
  * matériaux du livre (un lobe chacun) gardent ainsi exactement la suite de tirages du livre.
+ *
+ * `steer` (tome 3) remplace le tirage des surfaces mates : une direction choisie autrement, et le poids qui la corrige.
  */
-export function sampleLobes(lobes: Lobe[], dirIn: Vec3, n: Vec3, rng: Rng): ShadingSample | null {
+export function sampleLobes(lobes: Lobe[], dirIn: Vec3, n: Vec3, rng: Rng, steer?: () => ClosureSample | null): ShadingSample | null {
   if (lobes.length === 0) return null;
   let chosen = 0;
   let probability = 1;
@@ -337,7 +357,7 @@ export function sampleLobes(lobes: Lobe[], dirIn: Vec3, n: Vec3, rng: Rng): Shad
     if (probability <= 0) return null;
   }
   const l = lobes[chosen];
-  const s = CLOSURES[l.id].sample(dirIn, n, rng, l.params as never);
+  const s = steer && l.id === 'diffuse' ? steer() : CLOSURES[l.id].sample(dirIn, n, rng, l.params as never);
   if (!s) return null;
   const weight = l.weight.mul(s.weight);
   return { direction: s.direction, weight: probability === 1 ? weight : weight.scale(1 / probability), lobe: chosen };

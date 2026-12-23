@@ -25,7 +25,8 @@ import {
 import { cameraGeometry, type CameraGeometry } from '../camera';
 import { buildBvh, hitBox, unionBox, type Aabb, type BvhNode } from '../bvh';
 import { compileTexture, sphereUv, type TextureFn } from '../textures';
-import type { BoxPrim, Material, Prim, QuadPrim, QuadShape, Scene } from '../scene';
+import { cosineDirection, fromOnb, onb, randomHemisphere, strataOf, strataStride, targetPdf, towards, type Target } from '../sampling';
+import type { BoxPrim, Material, Prim, QuadPrim, QuadShape, Scene, Strategy } from '../scene';
 
 export interface Ray {
   origin: Point3;
@@ -112,8 +113,18 @@ export interface CompiledScene {
   objects: CompiledObject[];
   /** L'arbre de boîtes, si la scène en demande un (render.accel). */
   bvh: BvhNode[] | null;
+  /** Comment les surfaces mates choisissent leur rebond ; null = le tirage des tomes 1 et 2. */
+  sampler: Sampler | null;
   /** Compteur de tests, posé par les schémas qui les comptent ; absent pendant un rendu. */
   stats?: { boxes: number; objects: number };
+}
+
+/** render.sampling, prêt à servir : les cibles sont résolues. */
+export interface Sampler {
+  strategy: Strategy;
+  targets: Target[];
+  /** La part des rayons envoyés vers les cibles. */
+  share: number;
 }
 
 /** Une boîte sans épaisseur est élargie d'un rien (aabb::pad_to_minimums) : un quad parallèle aux axes en donne une. */
@@ -177,6 +188,27 @@ export function sceneBvh(scene: Scene): BvhNode[] {
   return nodes;
 }
 
+/** Les cibles d'une scène, dans l'ordre où elle les donne. */
+export function compileTargets(scene: Scene): Target[] {
+  return (scene.render.sampling?.targets ?? []).map((path): Target => {
+    const index = scene.prims.findIndex((p) => p.path === path), p = scene.prims[index];
+    if (p?.type === 'Quad') {
+      const q = compileQuad(p);
+      return { index, kind: 'quad', Q: q.Q, u: q.u, v: q.v, normal: q.normal, area: cross(q.u, q.v).length() };
+    }
+    if (p?.type === 'Sphere') return { index, kind: 'sphere', center: Vec3.fromArray(p['xformOp:translate']), radius: p.radius };
+    throw new Error(`Cible introuvable, ou d'une forme qu'on ne sait pas viser : ${path}`);
+  });
+}
+
+function compileSampler(scene: Scene): Sampler | null {
+  const s = scene.render.sampling;
+  if (!s) return null;
+  const targets = compileTargets(scene), aims = s.strategy === 'lights' || s.strategy === 'mixture';
+  if (aims && !targets.length) throw new Error(`La stratégie ${s.strategy} demande au moins une cible`);
+  return { strategy: s.strategy, targets, share: s.strategy === 'lights' ? 1 : s.strategy === 'mixture' ? (s.share ?? 0.5) : 0 };
+}
+
 export function compileScene(scene: Scene): CompiledScene {
   const opts: ShadingOptions = { diffuse: scene.render.diffuse ?? 'lambert' };
   const compiled = new Map<string, CompiledMaterial>();
@@ -184,6 +216,7 @@ export function compileScene(scene: Scene): CompiledScene {
     scene,
     camera: cameraGeometry(scene.camera),
     bvh: scene.render.accel === 'bvh' ? sceneBvh(scene) : null,
+    sampler: compileSampler(scene),
     objects: scene.prims.map((p): CompiledObject => {
       const path = p['material:binding'];
       const material = scene.materials[path];
@@ -379,6 +412,45 @@ export interface Scatter {
   scattered: Ray;
   /** Le lobe tiré est une émission : l'atténuation est la lumière de la lampe, et le chemin s'arrête là. */
   emits?: boolean;
+  /** Le tirage du tome 3, pour les schémas ; absent quand la direction vient de la closure elle-même. */
+  draw?: Draw;
+}
+
+/** Une direction choisie par `steer`, et les deux nombres qui la pondèrent. */
+export interface Draw {
+  direction: Vec3;
+  /** La densité de la surface dans cette direction : cos / π (scattering_pdf du livre). */
+  scattering: number;
+  /** La densité avec laquelle on l'a tirée (pdf_value du livre). */
+  pdf: number;
+  /** D'où elle vient : la cible visée (son rang), ou la surface (null). */
+  aimed: number | null;
+}
+
+/** La densité des cibles : la moyenne de leurs densités, puisqu'on en choisit une au hasard (hittable_list::pdf_value). */
+export function lightsPdf(cs: CompiledScene, targets: Target[], p: Point3, direction: Vec3): number {
+  let sum = 0;
+  for (const target of targets) sum += targetPdf(target, p, direction, hitObject(cs.objects[target.index], { origin: p, direction }, 0.001, Infinity)?.t ?? null);
+  return sum / targets.length;
+}
+
+/** Choisit la direction d'un rebond mat, et calcule sa densité quelle que soit la façon dont elle a été tirée (mixture_pdf). */
+export function steer(cs: CompiledScene, sampler: Sampler, p: Point3, n: Vec3, rng: Rng): Draw {
+  const { strategy, targets, share } = sampler;
+  let direction: Vec3, aimed: number | null = null;
+  if (strategy === 'uniform') direction = randomHemisphere(rng, n);
+  else if (strategy === 'lights' || (strategy === 'mixture' && rng.random() < share)) {
+    aimed = targets.length > 1 ? Math.min(targets.length - 1, Math.floor(rng.random() * targets.length)) : 0;
+    direction = towards(targets[aimed], p, rng);
+  } else {
+    const r1 = rng.random(), r2 = rng.random();
+    direction = fromOnb(onb(n), cosineDirection(r1, r2));
+  }
+  const cosine = dot(n, unitVector(direction));
+  const scattering = cosine < 0 ? 0 : cosine / Math.PI;
+  let pdf = strategy === 'uniform' ? 1 / (2 * Math.PI) : (1 - share) * scattering;
+  if (share > 0) pdf += share * lightsPdf(cs, targets, p, direction);
+  return { direction, scattering, pdf, aimed };
 }
 
 /**
@@ -386,17 +458,25 @@ export interface Scatter {
  * déjà aplatis), et laisse l'adaptateur choisir et tirer un lobe. null = rayon absorbé.
  * L'intégrateur ne voit que le couple (atténuation, rayon diffusé), comme avec les matériaux du livre.
  */
-export function scatter(m: CompiledMaterial, rIn: Ray, rec: HitRecord, rng: Rng, opts: ShadingOptions): Scatter | null {
+export function scatter(m: CompiledMaterial, rIn: Ray, rec: HitRecord, rng: Rng, opts: ShadingOptions, cs?: CompiledScene): Scatter | null {
   let lobes = m.lobes;
   if (!lobes) {
     const sg = { P: rec.p, I: rIn.direction, N: rec.normal, Ng: rec.normal, backfacing: !rec.frontFace };
     lobes = flatten(m.shader.surface(sg, m.params, opts));
   }
-  const s = sampleLobes(lobes, rIn.direction, rec.normal, rng);
+  let draw: Draw | undefined;
+  const sampler = cs?.sampler;
+  const s = sampleLobes(lobes, rIn.direction, rec.normal, rng, sampler ? () => {
+    draw = steer(cs, sampler, rec.p, rec.normal, rng);
+    // Une direction sous la surface ne rapporte rien. S'arrêter ici évite aussi de diviser 0 par 0.
+    if (!(draw.scattering > 0 && draw.pdf > 0)) return null;
+    const w = draw.scattering / draw.pdf;
+    return { direction: draw.direction, weight: new Vec3(w, w, w) };
+  } : undefined);
   if (!s) return null;
   const attenuation = m.texture ? s.weight.mul(m.texture(rec.u!, rec.v!, rec.p)) : s.weight;
   if (lobes[s.lobe].id === 'emission') return { attenuation, scattered: rIn, emits: true };
-  return { attenuation, scattered: { origin: rec.p, direction: s.direction, time: rIn.time } };
+  return { attenuation, scattered: { origin: rec.p, direction: s.direction, time: rIn.time }, draw };
 }
 
 /** Couleur du fond : dégradé blanc → bleu ciel selon la composante y (chapitre 4). */
@@ -465,7 +545,7 @@ export function rayColor(cs: CompiledScene, r0: Ray, maxDepth: number, rng: Rng,
       path?.push({ origin: r.origin, direction: r.direction, hit: null, throughput, event: 'background' });
       return throughput.mul(backgroundOf(cs.scene, r));
     }
-    const s = scatter(cs.objects[rec.primIndex].shading, r, rec, rng, opts);
+    const s = scatter(cs.objects[rec.primIndex].shading, r, rec, rng, opts, cs);
     path?.push({
       origin: r.origin,
       direction: r.direction,
@@ -482,11 +562,24 @@ export function rayColor(cs: CompiledScene, r0: Ray, maxDepth: number, rng: Rng,
   return Vec3.zero;
 }
 
+/** La case d'un sample dans la grille n × n du pixel (tome 3, chapitre 2). */
+export interface Stratum {
+  i: number;
+  j: number;
+  n: number;
+}
+/** La case du sample s ; undefined = pas de grille, le rayon part de n'importe où dans le pixel. */
+export function stratumOf(scene: Scene, s: number): Stratum | undefined {
+  if (!scene.render.stratify) return undefined;
+  const n = strataOf(scene.render.samplesPerPixel), k = (s * strataStride(n)) % (n * n);
+  return { i: k % n, j: Math.floor(k / n), n };
+}
+
 /** camera::get_ray : un rayon jitteré dans le pixel, origine sur le disque de défocus. */
-export function getRay(cam: CameraGeometry, i: number, j: number, rng: Rng, jitter = true): Ray {
+export function getRay(cam: CameraGeometry, i: number, j: number, rng: Rng, jitter = true, cell?: Stratum): Ray {
   // Avant le chapitre 8 (antialiasing), le rayon passe par le centre du pixel, sans tirage.
-  const ox = jitter ? rng.random() - 0.5 : 0;
-  const oy = jitter ? rng.random() - 0.5 : 0;
+  const ox = jitter ? (cell ? (cell.i + rng.random()) / cell.n : rng.random()) - 0.5 : 0;
+  const oy = jitter ? (cell ? (cell.j + rng.random()) / cell.n : rng.random()) - 0.5 : 0;
   const pixelSample = cam.pixel00.add(cam.pixelDeltaU.scale(i + ox)).add(cam.pixelDeltaV.scale(j + oy));
   let origin = cam.center;
   if (cam.defocusAngle > 0) {
@@ -514,7 +607,7 @@ export function traceSample(cs: CompiledScene, i: number, j: number, sample: num
     return { color: c, path: recordPath ? [] : undefined, randomCalls: rng.count };
   }
   const path = recordPath ? [] : undefined;
-  const r = getRay(cs.camera, i, j, rng, render.jitter ?? true);
+  const r = getRay(cs.camera, i, j, rng, render.jitter ?? true, stratumOf(cs.scene, sample));
   const color = rayColor(cs, r, render.maxDepth, rng, path);
   return { color, path, randomCalls: rng.count };
 }

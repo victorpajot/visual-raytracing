@@ -1,7 +1,8 @@
 /** Compactage de la scène en buffers pour le shader (voir les structs de pathtracer.wgsl). */
 import type { CameraGeometry } from '../camera';
-import { INTEGRATORS, NOISE_KINDS, QUAD_SHAPES, type Scene } from '../scene';
-import { compileBox, compileQuad, sceneBvh } from '../cpu/tracer';
+import { INTEGRATORS, NOISE_KINDS, QUAD_SHAPES, STRATEGIES, type Scene } from '../scene';
+import { compileBox, compileQuad, compileScene, sceneBvh } from '../cpu/tracer';
+import { strataOf, strataStride } from '../sampling';
 import { cross } from '../vec3';
 import { CLOSURE_IDS } from '../closures';
 import { bindShader, defaultGlobals, flatten, type Lobe, type ShadingOptions } from '../shaders';
@@ -14,7 +15,7 @@ import { packParamValues, shaderWgsl, varyingWgsl } from '../osl/wgsl';
 export const SPHERE_STRIDE_WORDS = 12;
 /** 8 mots par lobe (32 octets) : poids RVB, paramètre, closure. */
 export const LOBE_STRIDE_WORDS = 8;
-export const PARAMS_BYTES = 144;
+export const PARAMS_BYTES = 176;
 /** Quatre mots par objet au début du buffer `ext` : le déplacement d'une sphère en mouvement (xyz), puis où est sa texture. */
 export const EXT_STRIDE_WORDS = 4;
 /** Trois vec4u par texture : type, paramètre, début et largeur de l'image (ou début des tables et type du bruit) ; couleur 1 et hauteur de l'image ; couleur 2. */
@@ -25,6 +26,8 @@ const TEXTURE_TYPES = ['checker', 'image', 'noise'];
 const QUAD_VECS = 4;
 /** Trois vec4u par boîte : min et cosinus ; max et sinus ; translation. */
 const BOX_VECS = 3;
+/** Quatre vec4u par cible du tome 3 : sa forme et son objet ; coin et aire, ou centre et rayon ; les deux côtés du quad. */
+const TARGET_VECS = 4;
 /** Trois vec4u par nœud de l'arbre : min + skip, max + premier objet, second objet. */
 const BVH_NODE_VECS = 3;
 
@@ -50,6 +53,8 @@ export interface PackedScene {
   ext: Uint32Array;
   /** Où commence l'arbre (en vec4u) et son nombre de nœuds. */
   bvh: { start: number; count: number };
+  /** Le tirage des rebonds (tome 3) ; null = celui des tomes 1 et 2. */
+  sampling: { strategy: number; share: number; start: number; count: number } | null;
   /** Les blocs du shader dont la scène a besoin (constantes HAS_… de pathtracer.wgsl). */
   features: Feature[];
   wgsl: string | null;
@@ -57,7 +62,7 @@ export interface PackedScene {
 }
 
 /** Les constantes HAS_… de pathtracer.wgsl. Une scène qui n'en demande aucune garde le shader du tome 1, sans test de plus. */
-export type Feature = 'MOTION' | 'BVH' | 'TEXTURE' | 'SHAPE' | 'LIGHT' | 'BACKGROUND' | 'VOLUME';
+export type Feature = 'MOTION' | 'BVH' | 'TEXTURE' | 'SHAPE' | 'LIGHT' | 'BACKGROUND' | 'VOLUME' | 'STRATA' | 'SAMPLING';
 
 function textureOf(scene: Scene, path: string) {
   const m = scene.materials[path];
@@ -139,7 +144,11 @@ export function packScene(scene: Scene): PackedScene {
   const noisy = textured.some((path) => textureOf(scene, path)!.type === 'noise');
   const imageStart = (noiseStart + (noisy ? NOISE_VECS : 0)) * 4;
   const image = textured.some((path) => textureOf(scene, path)!.type === 'image') ? earthImage() : null;
-  const ext = new Uint32Array(Math.max(4, imageStart + (image?.pixels.length ?? 0)));
+  // Les cibles du tome 3, en dernier. compileScene les résout ; sans tirage choisi, rien n'est ajouté.
+  const sampler = scene.render.sampling ? compileScene(scene).sampler! : null;
+  const targetStart = Math.ceil((imageStart + (image?.pixels.length ?? 0)) / 4);
+  const targets = sampler?.targets ?? [];
+  const ext = new Uint32Array(Math.max(4, targets.length ? (targetStart + targets.length * TARGET_VECS) * 4 : imageStart + (image?.pixels.length ?? 0)));
   const extF = new Float32Array(ext.buffer);
   nodes.forEach((node, k) => {
     const o = (objectVecs + k * BVH_NODE_VECS) * 4;
@@ -188,6 +197,16 @@ export function packScene(scene: Scene): PackedScene {
       ext[o + 7] = image!.height;
     }
   });
+  targets.forEach((t, k) => {
+    const o = (targetStart + k * TARGET_VECS) * 4;
+    ext[o] = t.kind === 'quad' ? 1 : 0;
+    ext[o + 1] = t.index;
+    if (t.kind === 'quad') {
+      extF.set([...t.Q.toArray(), t.area], o + 4);
+      extF.set(t.u.toArray(), o + 8);
+      extF.set(t.v.toArray(), o + 12);
+    } else extF.set([...t.center.toArray(), t.radius], o + 4);
+  });
   if (noisy) packNoise(ext, extF, noiseStart * 4);
   if (image) ext.set(image.pixels, imageStart);
   if (textured.length)
@@ -222,7 +241,8 @@ export function packScene(scene: Scene): PackedScene {
     lobes,
     ext,
     bvh: { start: objectVecs, count: nodes.length },
-    features: [...(moving ? (['MOTION'] as const) : []), ...(nodes.length ? (['BVH'] as const) : []), ...(textured.length ? (['TEXTURE'] as const) : []), ...(shaped ? (['SHAPE'] as const) : []), ...(lights ? (['LIGHT'] as const) : []), ...(scene.render.background ? (['BACKGROUND'] as const) : []), ...(volumes ? (['VOLUME'] as const) : [])],
+    sampling: sampler && { strategy: STRATEGIES.indexOf(sampler.strategy), share: sampler.share, start: targetStart, count: targets.length },
+    features: [...(moving ? (['MOTION'] as const) : []), ...(nodes.length ? (['BVH'] as const) : []), ...(textured.length ? (['TEXTURE'] as const) : []), ...(shaped ? (['SHAPE'] as const) : []), ...(lights ? (['LIGHT'] as const) : []), ...(scene.render.background ? (['BACKGROUND'] as const) : []), ...(volumes ? (['VOLUME'] as const) : []), ...(scene.render.stratify ? (['STRATA'] as const) : []), ...(sampler ? (['SAMPLING'] as const) : [])],
     wgsl: varying ? varyingWgsl(fns) : null,
     oslParams: varying ? new Float32Array(oslParams.length ? oslParams : [0]) : null,
   };
@@ -234,6 +254,7 @@ export function packParams(
   sampleStart: number,
   sampleCount: number,
   bvh: PackedScene['bvh'] = { start: 0, count: 0 },
+  sampling: PackedScene['sampling'] = null,
 ): ArrayBuffer {
   const buf = new ArrayBuffer(PARAMS_BYTES);
   const f = new Float32Array(buf);
@@ -263,5 +284,14 @@ export function packParams(
   u[30] = bvh.start;
   u[31] = bvh.count;
   f.set(scene.render.background ?? [0, 0, 0], 32);
+  const n = strataOf(scene.render.samplesPerPixel);
+  u[35] = n;
+  if (sampling) {
+    u[36] = sampling.strategy;
+    f[37] = sampling.share;
+    u[38] = sampling.start;
+    u[39] = sampling.count;
+  }
+  u[40] = strataStride(n);
   return buf;
 }

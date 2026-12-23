@@ -9976,5 +9976,19 @@
     }
    ]
   }
+ },
+ "numbers": {
+  "monte-carlo": {
+   "script": "python/etapes/22_monte_carlo.py",
+   "results": {
+    "plain 16": 3,
+    "stratified 16": 3,
+    "plain 256": 3.109375,
+    "stratified 256": 3.140625,
+    "plain 4096": 3.13671875,
+    "stratified 4096": 3.140625,
+    "spread": 1.645560841597307
+   }
+  }
  }
 }

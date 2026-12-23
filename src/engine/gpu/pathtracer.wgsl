@@ -22,7 +22,13 @@ struct Params {
   // L'arbre de boîtes dans ext (tome 2, chapitre 3), lu seulement si HAS_BVH.
   bvhStart: u32, bvhCount: u32,
   // Le fond uni (tome 2, chapitre 7), lu seulement si HAS_BACKGROUND.
-  backgroundColor: vec3f, _pad: f32,
+  backgroundColor: vec3f,
+  // La grille d'un pixel (tome 3, chapitre 2), lue seulement si HAS_STRATA : son côté, ici ; le pas de visite, plus bas.
+  strata: u32,
+  // Le tirage des rebonds mats (tome 3), lu seulement si HAS_SAMPLING : la stratégie (0 uniforme, 1 cosinus, 2 cibles, 3 mélange),
+  // la part des cibles, et où elles sont dans ext.
+  strategy: u32, lightShare: f32, targetStart: u32, targetCount: u32,
+  strataStride: u32, _pad0: u32, _pad1: u32, _pad2: u32,
 };
 
 // Les blocs du tome 2, activés par gpu/renderer.ts selon la scène. Ce sont des constantes : quand un bloc
@@ -34,6 +40,8 @@ const HAS_SHAPE: bool = false;
 const HAS_LIGHT: bool = false;
 const HAS_BACKGROUND: bool = false;
 const HAS_VOLUME: bool = false;
+const HAS_STRATA: bool = false;
+const HAS_SAMPLING: bool = false;
 
 // Le matériau d'une sphère = l'arbre Ci de son shader, déjà aplati en lobes par le CPU (gpu/pack.ts),
 // une fois vu de face et une fois vu de dos (le verre lit backfacing). flatColor = somme des poids (chapitre 5).
@@ -60,7 +68,7 @@ struct Lobe {
 // Le binding 4 est celui des paramètres OSL (osl/wgsl.ts). Ce que le tome 2 ajoute aux scènes (gpu/pack.ts) :
 // d'abord un vec4u par objet, son déplacement entre les instants 0 et 1 et la place de sa texture (0 = aucune) ;
 // si la scène a d'autres formes que des sphères, un second vec4u par objet : sa forme (0 = sphère, 1 = quad, 2 = boîte), où
-// sont ses données, son test intérieur, et la densité du milieu qui le remplit (0 = une surface) ; puis l'arbre de boîtes, trois vec4u par nœud ; puis les quads, quatre vec4u chacun ; puis les boîtes, trois vec4u ; puis les textures, trois vec4u chacune, et les pixels de l'image.
+// sont ses données, son test intérieur, et la densité du milieu qui le remplit (0 = une surface) ; puis l'arbre de boîtes, trois vec4u par nœud ; puis les quads, quatre vec4u chacun ; puis les boîtes, trois vec4u ; puis les textures, trois vec4u chacune, et les pixels de l'image ; enfin les cibles du tome 3, quatre vec4u chacune.
 @group(0) @binding(5) var<storage, read> ext: array<vec4u>;
 
 // ---- textures : identiques à src/engine/textures.ts -----------------------------------
@@ -437,6 +445,78 @@ fn sampleClosure(l: Lobe, rd: vec3f, n: vec3f, state: ptr<function, u32>) -> Lob
   return out;
 }
 
+// ---- tome 3 : choisir la direction, et sa densité (src/engine/sampling.ts et steer() en TS) ------
+struct Onb { u: vec3f, v: vec3f, w: vec3f };
+fn onb(n: vec3f) -> Onb {
+  var b: Onb;
+  b.w = normalize(n);
+  let a = select(vec3f(1.0, 0.0, 0.0), vec3f(0.0, 1.0, 0.0), abs(b.w.x) > 0.9);
+  b.v = normalize(cross(b.w, a));
+  b.u = cross(b.w, b.v);
+  return b;
+}
+fn fromOnb(b: Onb, p: vec3f) -> vec3f { return p.x * b.u + p.y * b.v + p.z * b.w; }
+// Une cible = quatre vec4u : sa forme (1 = quad, 0 = sphère) et le rang de son objet ; Q et l'aire, ou centre et rayon ; u ; v.
+fn cosMaxOf(target_: u32, p: vec3f) -> f32 {
+  let ball = bitcast<vec4f>(ext[target_ + 1u]);
+  let axis = ball.xyz - p;
+  return sqrt(max(0.0, 1.0 - ball.w * ball.w / dot(axis, axis)));
+}
+fn towards(target_: u32, p: vec3f, state: ptr<function, u32>) -> vec3f {
+  let r1 = random(state);
+  let r2 = random(state);
+  let head = bitcast<vec3f>(ext[target_ + 1u].xyz);
+  if (ext[target_].x == 1u) { return head + r1 * bitcast<vec3f>(ext[target_ + 2u].xyz) + r2 * bitcast<vec3f>(ext[target_ + 3u].xyz) - p; }
+  let phi = 2.0 * PI * r1;
+  let z = 1.0 + r2 * (cosMaxOf(target_, p) - 1.0);
+  let radius = sqrt(max(0.0, 1.0 - z * z));
+  return fromOnb(onb(head - p), vec3f(cos(phi) * radius, sin(phi) * radius, z));
+}
+fn lightsPdf(p: vec3f, dir: vec3f, state: ptr<function, u32>) -> f32 {
+  var sum = 0.0;
+  let len2 = dot(dir, dir);
+  for (var k = 0u; k < P.targetCount; k++) {
+    let target_ = P.targetStart + 4u * k;
+    let index = ext[target_].y;
+    let t = hitObjectT(index, p, dir, 0.0, 0.001, 3.4e38, state);
+    if (t >= 3.4e38) { continue; }
+    if (ext[target_].x == 1u) {
+      let plane = bitcast<vec3f>(ext[ext[P.sphereCount + index].y].xyz);
+      let cosine = abs(dot(dir, plane)) / sqrt(len2);
+      sum += t * t * len2 / (cosine * bitcast<f32>(ext[target_ + 1u].w));
+    } else {
+      sum += 1.0 / (2.0 * PI * (1.0 - cosMaxOf(target_, p)));
+    }
+  }
+  return sum / f32(P.targetCount);
+}
+// steer() en TS : la direction, et ce qui la pondère (scattering_pdf / pdf_value) ; ok = false si elle ne rapporte rien.
+struct Steered { dir: vec3f, weight: f32, ok: bool };
+fn steer(p: vec3f, n: vec3f, state: ptr<function, u32>) -> Steered {
+  var out: Steered;
+  var aims = P.strategy == 2u;
+  if (P.strategy == 3u) { aims = random(state) < P.lightShare; }
+  if (P.strategy == 0u) {
+    let v = randomUnitVector(state);
+    out.dir = select(-v, v, dot(v, n) > 0.0);
+  } else if (aims) {
+    var k = 0u;
+    if (P.targetCount > 1u) { k = min(P.targetCount - 1u, u32(random(state) * f32(P.targetCount))); }
+    out.dir = towards(P.targetStart + 4u * k, p, state);
+  } else {
+    let r1 = random(state);
+    let r2 = random(state);
+    let phi = 2.0 * PI * r1;
+    out.dir = fromOnb(onb(n), vec3f(cos(phi) * sqrt(r2), sin(phi) * sqrt(r2), sqrt(1.0 - r2)));
+  }
+  let scattering = max(0.0, dot(n, normalize(out.dir)) / PI);
+  var pdf = select((1.0 - P.lightShare) * scattering, 1.0 / (2.0 * PI), P.strategy == 0u);
+  if (P.strategy >= 2u) { pdf += P.lightShare * lightsPdf(p, out.dir, state); }
+  out.ok = scattering > 0.0 && pdf > 0.0;
+  out.weight = scattering / pdf;
+  return out;
+}
+
 // @osl-begin : remplacé par le code généré (osl/wgsl.ts) quand un shader de la scène lit P, I ou N.
 fn lobeAt(start: u32, k: u32) -> Lobe { return lobes[start + k]; }
 fn shadeVarying(fnId: u32, base: u32, p: vec3f, i: vec3f, n: vec3f, backfacing: bool) -> u32 { return 0u; }
@@ -482,9 +562,17 @@ fn rayColor(ro0: vec3f, rd0: vec3f, time: f32, state: ptr<function, u32>) -> vec
     if (probability != 1.0) { attenuation = attenuation * (1.0 / probability); }
     // Une lampe termine le chemin et lui donne sa lumière.
     if (HAS_LIGHT && l.closure == CL_EMISSION) { return throughput * attenuation; }
-    let ls = sampleClosure(l, rd, rec.normal, state);
-    if (!ls.ok) { return vec3f(0.0); }
-    let dir = ls.dir;
+    var dir: vec3f;
+    if (HAS_SAMPLING && l.closure == CL_DIFFUSE) {
+      let st = steer(rec.p, rec.normal, state);
+      if (!st.ok) { return vec3f(0.0); }
+      dir = st.dir;
+      attenuation *= st.weight;
+    } else {
+      let ls = sampleClosure(l, rd, rec.normal, state);
+      if (!ls.ok) { return vec3f(0.0); }
+      dir = ls.dir;
+    }
     if (HAS_TEXTURE) {
       let slot = ext[rec.index].w;
       if (slot != 0u) {
@@ -529,8 +617,16 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     var ox = 0.0;
     var oy = 0.0;
     if (jitter) {
-      ox = random(&state) - 0.5;
-      oy = random(&state) - 0.5;
+      ox = random(&state);
+      oy = random(&state);
+      if (HAS_STRATA) {
+        // La case du sample dans la grille du pixel, comme stratumOf() en TS.
+        let cell = ((P.sampleStart + k) * P.strataStride) % (P.strata * P.strata);
+        ox = (f32(cell % P.strata) + ox) / f32(P.strata);
+        oy = (f32(cell / P.strata) + oy) / f32(P.strata);
+      }
+      ox -= 0.5;
+      oy -= 0.5;
     }
     let pixelSample = P.pixel00 + (f32(i) + ox) * P.deltaU + (f32(j) + oy) * P.deltaV;
     var origin = P.center;

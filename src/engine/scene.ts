@@ -36,7 +36,7 @@ export type Material =
   | { type: 'metal'; albedo: Vec3Tuple; fuzz: number }
   | { type: 'dielectric'; refractionIndex: number }
   /** Une lampe (tome 2, chapitre 7) : une surface qui émet cette lumière, et ne renvoie rien. Elle peut dépasser 1. */
-  | { type: 'light'; emit: Vec3Tuple }
+  | { type: 'light'; emit: Vec3Tuple; /** Elle n'éclaire que du côté de sa normale (tome 3, chapitre 9). */ oneSided?: boolean }
   /** Les particules d'un volume (tome 2, chapitre 9) : la lumière repart dans toutes les directions, sans normale. */
   | { type: 'isotropic'; albedo: Vec3Tuple }
   /**
@@ -150,6 +150,21 @@ export type Integrator = 'gradient' | 'background' | 'flat' | 'normals' | 'path'
 // L'ordre fixe le code passé au GPU (3 bits) : ne pas réordonner, ajouter à la fin.
 export const INTEGRATORS: Integrator[] = ['gradient', 'background', 'flat', 'normals', 'path', 'random'];
 
+/**
+ * Vers où repartent les rebonds des surfaces mates (tome 3), quand on choisit soi-même : 'uniform' = tout l'hémisphère,
+ * 'cosine' = selon la surface, 'lights' = vers les cibles, 'mixture' = un tirage au sort entre les deux derniers.
+ * L'ordre fixe le code passé au GPU : ajouter à la fin.
+ */
+export const STRATEGIES = ['uniform', 'cosine', 'lights', 'mixture'] as const;
+export type Strategy = (typeof STRATEGIES)[number];
+export interface Sampling {
+  strategy: Strategy;
+  /** Les chemins des prims visées, quads ou sphères : les lampes, ou tout objet qui concentre la lumière. */
+  targets?: string[];
+  /** 'mixture' : la part des rayons envoyés vers les cibles. Par défaut la moitié, comme le livre. */
+  share?: number;
+}
+
 export interface RenderSettings {
   samplesPerPixel: number;
   maxDepth: number;
@@ -173,6 +188,10 @@ export interface RenderSettings {
    * de boîtes (tome 2, chapitre 3). L'image est la même. Par défaut 'list'.
    */
   accel?: 'list' | 'bvh';
+  /** Tome 3 : choisir la direction des rebonds, et corriger par sa densité. Absent = le rebond des tomes 1 et 2. */
+  sampling?: Sampling;
+  /** Les rayons d'un pixel sont tirés chacun dans sa case d'une grille (tome 3, chapitre 2). Par défaut false. */
+  stratify?: boolean;
   /** Une couleur de fond unie (tome 2, chapitre 7) ; absente = le dégradé du ciel du tome 1. */
   background?: Vec3Tuple;
 }

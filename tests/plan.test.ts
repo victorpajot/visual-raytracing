@@ -4,9 +4,9 @@ import { steps } from '../src/steps/registry';
 import { LOCALES } from '../src/steps/types';
 
 describe('plan du parcours (sommaire)', () => {
-  it('prévoit 12 étapes pour le tome 1 puis 9 pour le tome 2, dans l’ordre', () => {
-    expect(plan.map((p) => p.order)).toEqual([...Array.from({ length: 12 }, (_, i) => 101 + i), ...Array.from({ length: 9 }, (_, i) => 201 + i)]);
-    expect(planByVolume.map((g) => [g.volume, g.entries.length])).toEqual([[1, 12], [2, 9]]);
+  it('prévoit 12 étapes pour le tome 1 puis 9 pour le tome 2 et 7 pour le tome 3, dans l’ordre', () => {
+    expect(plan.map((p) => p.order)).toEqual([...Array.from({ length: 12 }, (_, i) => 101 + i), ...Array.from({ length: 9 }, (_, i) => 201 + i), ...Array.from({ length: 7 }, (_, i) => 301 + i)]);
+    expect(planByVolume.map((g) => [g.volume, g.entries.length])).toEqual([[1, 12], [2, 9], [3, 7]]);
     expect(planEntries.map((e) => e.n)).toEqual(planEntries.map((_, i) => i + 1));
   });
 

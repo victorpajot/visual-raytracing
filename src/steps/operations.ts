@@ -859,6 +859,28 @@ export const operations = [
       },
     },
   },
+  {
+    id: 'stratify',
+    group: 'number',
+    texts: {
+      fr: {
+        sym: 'stratify(i, j)',
+        name: 'le tirage stratifié',
+        what: "Découpe le carré en side × side cases et tire un point au hasard dans la case (i, j). Avec un tirage par case, les points couvrent tout le carré.",
+        rule: 'x = (i + random()) / side   y = (j + random()) / side',
+        example: 'side = 4, case i = 2, j = 0\n\nrandom() = 0.6 puis 0.2\n\nx = (2 + 0.6) / 4 = 0.65\n\ny = (0 + 0.2) / 4 = 0.05\n\nx reste entre 0.5 et 0.75, y entre 0 et 0.25 : la case choisie',
+        prod: "On dit aussi jittered sampling. C'est la grille de l'AA d'Arnold, ou celle d'un scatter régulier dont on décale chaque point au hasard dans Houdini (Grid puis Point Jitter).",
+      },
+      en: {
+        sym: 'stratify(i, j)',
+        name: 'the stratified draw',
+        what: 'Cuts the square into side × side cells and draws a random point in the cell (i, j). With one draw per cell, the points cover the whole square.',
+        rule: 'x = (i + random()) / side   y = (j + random()) / side',
+        example: 'side = 4, cell i = 2, j = 0\n\nrandom() = 0.6 then 0.2\n\nx = (2 + 0.6) / 4 = 0.65\n\ny = (0 + 0.2) / 4 = 0.05\n\nx stays between 0.5 and 0.75, y between 0 and 0.25: the chosen cell',
+        prod: 'Also called jittered sampling. It is the grid of the AA in Arnold, or that of a regular scatter whose points are each shifted at random in Houdini (Grid then Point Jitter).',
+      },
+    },
+  },
 ] as const satisfies readonly Operation[];
 
 export type OpId = (typeof operations)[number]['id'];

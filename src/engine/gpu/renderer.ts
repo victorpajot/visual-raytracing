@@ -36,6 +36,7 @@ export class GpuRenderer {
   private lobes: GPUBuffer;
   private ext: GPUBuffer;
   private bvh: PackedScene['bvh'];
+  private sampling: PackedScene['sampling'];
   private oslParams: GPUBuffer | null = null;
   private accum: GPUBuffer;
   private bindGroup: GPUBindGroup;
@@ -48,6 +49,7 @@ export class GpuRenderer {
     this.camera = cameraGeometry(scene.camera);
     const packed = packScene(scene);
     this.bvh = packed.bvh;
+    this.sampling = packed.sampling;
     const module = device.createShaderModule({ code: withFeatures(withOsl(packed.wgsl), packed.features) });
     this.pipeline = device.createComputePipeline({ layout: 'auto', compute: { module, entryPoint: 'main' } });
 
@@ -84,7 +86,7 @@ export class GpuRenderer {
   /** Ajoute `count` samples par pixel et attend la fin du calcul. */
   async addSamples(count: number): Promise<void> {
     const { device } = this;
-    device.queue.writeBuffer(this.params, 0, packParams(this.camera, this.scene, this.samplesDone, count, this.bvh));
+    device.queue.writeBuffer(this.params, 0, packParams(this.camera, this.scene, this.samplesDone, count, this.bvh, this.sampling));
     const enc = device.createCommandEncoder();
     const pass = enc.beginComputePass();
     pass.setPipeline(this.pipeline);

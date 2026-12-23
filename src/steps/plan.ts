@@ -1,5 +1,5 @@
 /**
- * Plan du parcours : les 12 étapes du tome 1 et les 9 du tome 2 (PRD), prêtes ou non.
+ * Plan du parcours : les 12 étapes du tome 1, les 9 du tome 2 et les 7 du tome 3 (PRD), prêtes ou non.
  * Sert au sommaire (page d'accueil et menu latéral). Une étape devient « prête » dès qu'un
  * module de src/steps/ porte son `order` (tome * 100 + rang) et n'est pas provisoire.
  * Un module provisoire qui couvre le même chapitre que l'étape sert d'« aperçu ».
@@ -206,6 +206,69 @@ export const plan: PlannedStep[] = [
     teaser: {
       fr: "Tout le tome dans une image, et ce que coûte un bruit plus faible.",
       en: 'The whole book in one image, and what less noise costs.',
+    },
+  },
+  {
+    order: 301,
+    chapters: '2',
+    title: { fr: 'Monte-Carlo', en: 'Monte Carlo' },
+    teaser: {
+      fr: 'Estimer une valeur avec des tirages au hasard, et savoir de combien on se trompe.',
+      en: 'Estimate a value with random draws, and know how far off it is.',
+    },
+  },
+  {
+    order: 302,
+    chapters: '3',
+    title: { fr: 'Densités de probabilité', en: 'Probability densities' },
+    teaser: {
+      fr: 'Tirer plus souvent là où ça compte, et diviser par la densité pour rester juste.',
+      en: 'Draw more often where it matters, and divide by the density to stay correct.',
+    },
+  },
+  {
+    order: 303,
+    chapters: '4-6',
+    title: { fr: 'La lumière renvoyée', en: 'Scattered light' },
+    teaser: {
+      fr: 'Angle solide, albedo et BRDF : deux tirages différents, la même image.',
+      en: 'Solid angle, albedo and BRDF: two different draws, the same image.',
+    },
+  },
+  {
+    order: 304,
+    chapters: '7-8',
+    title: { fr: 'Tirer une direction', en: 'Drawing a direction' },
+    teaser: {
+      fr: "Deux nombres au hasard deviennent une direction, orientée par la normale.",
+      en: 'Two random numbers become a direction, oriented by the normal.',
+    },
+  },
+  {
+    order: 305,
+    chapters: '9',
+    title: { fr: 'Viser la lampe', en: 'Aiming at the lamp' },
+    teaser: {
+      fr: 'Envoyer le rebond vers un point de la lampe, et tenir compte de sa taille apparente.',
+      en: 'Send the bounce to a point of the lamp, and account for its apparent size.',
+    },
+  },
+  {
+    order: 306,
+    chapters: '10-11',
+    title: { fr: 'Mélanger les densités', en: 'Mixing densities' },
+    teaser: {
+      fr: 'La moitié des rayons vers la lampe, la moitié selon la surface, dans une seule densité.',
+      en: 'Half of the rays to the lamp, half following the surface, in a single density.',
+    },
+  },
+  {
+    order: 307,
+    chapters: '12-13',
+    title: { fr: 'Scène finale du tome 3', en: 'Final scene of book 3' },
+    teaser: {
+      fr: 'Métal, verre, et une caustique que le moteur va chercher lui-même.',
+      en: 'Metal, glass, and a caustic the renderer goes looking for.',
     },
   },
 ];

@@ -65,9 +65,9 @@
     const base = rows[0].spread, name = (r: (typeof rows)[number]) => r.name[locale];
     if (!(base > 0)) return [{ title: tx.mean, text: tx.zero, rows: [] }];
     return [
-      { title: tx.mean, text: `${tx.N(done)} ${def.mean[locale]}`, rows: rows.map((r) => ({ code: name(r), value: `${n(r.mean)} ± ${n(r.spread / Math.sqrt(done))}` })) },
+      { title: def.title?.[locale] ?? tx.mean, text: `${tx.N(done)} ${def.mean[locale]}`, rows: rows.map((r) => ({ code: name(r), value: `${n(r.mean)} ± ${n(r.spread / Math.sqrt(done))}` })) },
       { title: tx.spread[0], text: tx.spread[1], rows: rows.map((r) => ({ code: name(r), value: n(r.spread) })) },
-      { title: tx.cost[0], text: `${tx.cost[1]} ${def.cost?.[locale] ?? ''}`, rows: rows.map((r) => ({ code: name(r), value: `${Math.max(1, Math.round(1000 * (r.spread / base) ** 2))} ${tx.ref}` })) },
+      { title: tx.cost[0], text: `${tx.cost[1]} ${def.cost?.[locale] ?? ''}`, rows: rows.map((r) => { const N = Math.max(1, Math.round(1000 * (r.spread / base) ** 2)); return { code: name(r), value: `${N} ${N > 1 ? tx.ref : 'sample'}` }; }) },
     ];
   });
 </script>

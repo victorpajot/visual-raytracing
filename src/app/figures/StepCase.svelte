@@ -50,6 +50,7 @@
     controls,
     extra,
     image = true,
+    follow = true,
   }: {
     locale: Locale;
     /** Préfixe des identifiants DOM, unique par cas. */
@@ -69,16 +70,18 @@
     extra?: Snippet<[number]>;
     /** false : un calcul sur l'image entière, sans pixel à choisir. */
     image?: boolean;
+    /** false : les lignes portent sur tous les samples du pixel, pas sur le premier. */
+    follow?: boolean;
   } = $props();
 
   const T = {
     fr: {
-      intro: (w: number, h: number, N: number) => `Image de ${w} × ${h} pixels, ${N} ${N > 1 ? 'samples' : 'sample'} par pixel. Clique l'image pour choisir le pixel ; les lignes suivent le sample 0.`,
+      intro: (w: number, h: number, N: number, follow: boolean) => `Image de ${w} × ${h} pixels, ${N} ${N > 1 ? 'samples' : 'sample'} par pixel. Clique l'image pour choisir le pixel${follow ? ' ; les lignes suivent le sample 0' : ''}.`,
       col: 'i (colonne)', row: 'j (ligne)', chosen: 'pixel choisi', key: 'Code couleur', goto: 'Voir le calcul, ligne',
       caption: "Le {{ciel:capteur}} vu depuis l'{{or:œil}} : chaque pixel est la moyenne de ses samples.",
     },
     en: {
-      intro: (w: number, h: number, N: number) => `Image of ${w} × ${h} pixels, ${N} ${N > 1 ? 'samples' : 'sample'} per pixel. Click the image to pick the pixel; the lines follow sample 0.`,
+      intro: (w: number, h: number, N: number, follow: boolean) => `Image of ${w} × ${h} pixels, ${N} ${N > 1 ? 'samples' : 'sample'} per pixel. Click the image to pick the pixel${follow ? '; the lines follow sample 0' : ''}.`,
       col: 'i (column)', row: 'j (row)', chosen: 'chosen pixel', key: 'Colour code', goto: 'See the computation, line',
       caption: 'The {{ciel:sensor}} seen from the {{or:eye}}: each pixel is the mean of its samples.',
     },
@@ -137,7 +140,7 @@
 
 <div class="worked">
   {#if image}
-    <p class="intro">{say(tx.intro(width, height, cs.scene.render.samplesPerPixel))}</p>
+    <p class="intro">{say(tx.intro(width, height, cs.scene.render.samplesPerPixel, follow))}</p>
     <div class="pick">
       <label>{tx.col} <input type="number" min="0" max={width - 1} bind:value={pick.i} /></label>
       <label>{tx.row} <input type="number" min="0" max={height - 1} bind:value={pick.j} /></label>

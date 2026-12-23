@@ -455,7 +455,7 @@
       {/if}
       {#if step.book}
       <p class="kicker">
-        <a href={bookUrl} target="_blank" rel="noopener">{t('book')}{t('colon')} {#if step.book.chapterTo}{t('chapters')} {step.book.chapter} {t('and')} {step.book.chapterTo}{:else}{t('chapter')} {step.book.chapter}{/if}</a>
+        <a href={bookUrl} target="_blank" rel="noopener">{t('book')}{t('colon')} {#if step.book.chapterTo}{t('chapters')} {step.book.chapter} {step.book.chapterTo - step.book.chapter > 1 ? (locale === 'fr' ? 'à' : 'to') : t('and')} {step.book.chapterTo}{:else}{t('chapter')} {step.book.chapter}{/if}</a>
         (v{step.book.version})
       </p>
       {/if}

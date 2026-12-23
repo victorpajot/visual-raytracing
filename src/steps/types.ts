@@ -84,12 +84,14 @@ export interface BackstageOptions {
 }
 
 /** Fonctionnalités moteur requises (verrouille les réglages des étapes suivantes). */
-export type EngineFeature = 'diffuse' | 'metal' | 'dielectric' | 'defocus' | 'positionableCamera' | 'motionBlur' | 'bvh' | 'textures' | 'noise' | 'quads' | 'lights' | 'instances' | 'volumes';
+export type EngineFeature = 'diffuse' | 'metal' | 'dielectric' | 'defocus' | 'positionableCamera' | 'motionBlur' | 'bvh' | 'textures' | 'noise' | 'quads' | 'lights' | 'instances' | 'volumes' | 'sampling';
 
 /** Schémas disponibles (composants de src/app/figures). */
-export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal' | 'sphereBasics' | 'rayT' | 'sphereHit' | 'normalBasics' | 'normalPaint' | 'closestHit' | 'aliasEdge' | 'sampleSquare' | 'convergence' | 'lobe' | 'randomWalk' | 'maxDepth' | 'acneBall' | 'lobeCosine' | 'gammaBar' | 'metalLight' | 'mirrorBounce' | 'reflectVector' | 'lobeMetal' | 'glassLight' | 'refractEnter' | 'refractExit' | 'fresnel' | 'cameraAim' | 'cameraUp' | 'cameraAxes' | 'fov' | 'dofLens' | 'dofDisk' | 'dofImage' | 'finalTour' | 'finalMap' | 'finalDepth' | 'lobeChoice' | 'oslShaderCall' | 'oslBsdf' | 'oslClosure' | 'oslNetwork' | 'oslLinks' | 'oslRenderers' | 'oslMaterialX' | Tome2Figure;
+export type Figure = 'pixelGrid' | 'rayThroughPixel' | 'focal' | 'sphereBasics' | 'rayT' | 'sphereHit' | 'normalBasics' | 'normalPaint' | 'closestHit' | 'aliasEdge' | 'sampleSquare' | 'convergence' | 'lobe' | 'randomWalk' | 'maxDepth' | 'acneBall' | 'lobeCosine' | 'gammaBar' | 'metalLight' | 'mirrorBounce' | 'reflectVector' | 'lobeMetal' | 'glassLight' | 'refractEnter' | 'refractExit' | 'fresnel' | 'cameraAim' | 'cameraUp' | 'cameraAxes' | 'fov' | 'dofLens' | 'dofDisk' | 'dofImage' | 'finalTour' | 'finalMap' | 'finalDepth' | 'lobeChoice' | 'oslShaderCall' | 'oslBsdf' | 'oslClosure' | 'oslNetwork' | 'oslLinks' | 'oslRenderers' | 'oslMaterialX' | Tome2Figure | Tome3Figure;
 /** Tome 2 : voir src/app/figures/extra.ts. */
 type Tome2Figure = 'motionExpose' | 'motionInstant' | 'motionImage' | 'bvhBox' | 'bvhTree' | 'bvhHeat' | 'bvhSlab' | 'texChoice' | 'texSolid' | 'texUv' | 'noiseField' | 'noiseCell' | 'noiseOctaves' | 'noiseMarble' | 'quadSides' | 'quadPlane' | 'quadCoords' | 'lampEmit' | 'lampWalk' | 'lampSize' | 'lampDepth' | 'instPlace' | 'instRay' | 'instNormal' | 'instMany' | 'volCross' | 'volDistance' | 'volAlbedo' | 'volDensity' | 'final2Tour' | 'final2Blue' | 'final2Mist' | 'final2Noise';
+/** Tome 3 : au même endroit. */
+type Tome3Figure = 'mcPi' | 'mcError' | 'mcStrata' | 'mcImage';
 
 export interface FormulaSection {
   /** La formule telle qu'affichée, en police mono. */
@@ -110,7 +112,8 @@ export interface FormulaSection {
 }
 
 /** Les cas pratiques chiffrés (composants de src/app/figures ; ceux du tome 2 sont dans figures/extra.ts). */
-export type WorkedCase = 'rayPixel00' | 'background' | 'sphereHit' | 'normalAt' | 'normalPaint' | 'closest' | 'samples' | 'mean' | 'bounce' | 'walk' | 'acne' | 'cosine' | 'gamma' | 'mirror' | 'fuzz' | 'glassCross' | 'glassShare' | 'cameraBuild' | 'cameraRay' | 'defocusRays' | 'defocusBlur' | 'finalPath' | 'finalCost' | 'oslMix' | 'oslGlass' | 'oslTiles' | 'motionInstant' | 'motionLength' | 'bvhSlabs' | 'bvhCount' | 'texUv' | 'texChecker' | 'noiseCorners' | 'noiseMarble' | 'quadPlane' | 'quadInside' | 'lampPath' | 'lampMean' | 'instHit' | 'instOrder' | 'volHit' | 'volShare' | 'final2Path' | 'final2Noise' | 'final2Cost';
+export type WorkedCase = 'rayPixel00' | 'background' | 'sphereHit' | 'normalAt' | 'normalPaint' | 'closest' | 'samples' | 'mean' | 'bounce' | 'walk' | 'acne' | 'cosine' | 'gamma' | 'mirror' | 'fuzz' | 'glassCross' | 'glassShare' | 'cameraBuild' | 'cameraRay' | 'defocusRays' | 'defocusBlur' | 'finalPath' | 'finalCost' | 'oslMix' | 'oslGlass' | 'oslTiles' | 'motionInstant' | 'motionLength' | 'bvhSlabs' | 'bvhCount' | 'texUv' | 'texChecker' | 'noiseCorners' | 'noiseMarble' | 'quadPlane' | 'quadInside' | 'lampPath' | 'lampMean' | 'instHit' | 'instOrder' | 'volHit' | 'volShare' | 'final2Path' | 'final2Noise' | 'final2Cost' | Tome3Case;
+type Tome3Case = 'mcPi' | 'mcPixel';
 
 export interface PracticeCase {
   /** Titre court (ex. « Un dégradé »). */
@@ -212,6 +215,8 @@ export interface StepModule {
    * pour rester lisible et rapide à exécuter). La parité TS / Python est vérifiée à CES valeurs.
    */
   pythonValues?: ParamValues;
+  /** Un extrait qui calcule des nombres et pas une image (tome 3, chapitres 2 et 3) : ceux que le moteur trouve, comparés à `results`. */
+  pythonNumbers?: () => Record<string, number>;
   /** Réglages du livre quand les valeurs par défaut de l'app sont plus petites (bouton « Valeurs du livre »). */
   bookValues?: ParamValues;
   /** Valeurs par défaut sur un téléphone, quand celles de l'étape y seraient trop longues à rendre (étape 12). */

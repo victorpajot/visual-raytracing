@@ -10,7 +10,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-REF = json.loads((ROOT / "fixtures" / "etapes-pixels.json").read_text())["steps"]
+FIXTURE = json.loads((ROOT / "fixtures" / "etapes-pixels.json").read_text())
+REF = FIXTURE["steps"]
 
 
 @pytest.mark.parametrize("step_id", sorted(REF))
@@ -24,6 +25,15 @@ def test_extrait_identique_au_moteur(step_id, tmp_path, monkeypatch, capsys):
         assert image[p["j"]][p["i"]] == pytest.approx(p["color"], abs=1e-9), f"pixel ({p['i']}, {p['j']})"
     header = (tmp_path / "image.ppm").read_text().splitlines()[:3]
     assert header == ["P3", f"{ref['width']} {ref['height']}", "255"]
+
+
+@pytest.mark.parametrize("step_id", sorted(FIXTURE["numbers"]))
+def test_nombres_identiques_au_moteur(step_id, tmp_path, monkeypatch, capsys):
+    """Un extrait sans image (Monte-Carlo, densités) : ses résultats sont ceux des schémas de l'app."""
+    ref = FIXTURE["numbers"][step_id]
+    monkeypatch.chdir(tmp_path)
+    results = runpy.run_path(str(ROOT / ref["script"]))["results"]
+    assert results == pytest.approx(ref["results"], abs=1e-9)
 
 
 def test_variation_aleatoire(tmp_path, monkeypatch):

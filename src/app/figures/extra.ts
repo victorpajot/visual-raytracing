@@ -1,5 +1,5 @@
 /**
- * Les schémas et les cas pratiques du tome 2, par identifiant. StepView les monte sans les connaître :
+ * Les schémas et les cas pratiques des tomes 2 et 3, par identifiant. StepView les monte sans les connaître :
  * une leçon ajoute ses lignes ici, et ses identifiants dans `Figure` et `WorkedCase` (steps/types.ts).
  */
 import type { Component } from 'svelte';
@@ -26,6 +26,8 @@ import VolumeFigure from './VolumeFigure.svelte';
 import VolumeCase from './VolumeCase.svelte';
 import Final2Figure from './Final2Figure.svelte';
 import Final2Case from './Final2Case.svelte';
+import MonteCarloFigure from './MonteCarloFigure.svelte';
+import MonteCarloCase from './MonteCarloCase.svelte';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- chaque schéma a ses propres props en plus de `locale`
 type AnyFigure = Component<any>;
@@ -65,6 +67,10 @@ export const FIGURES: Partial<Record<Figure, { is: AnyFigure; props?: Record<str
   final2Blue: { is: Final2Figure, props: { mode: 'blue' } },
   final2Mist: { is: Final2Figure, props: { mode: 'mist' } },
   final2Noise: { is: Final2Figure, props: { mode: 'noise' } },
+  mcPi: { is: MonteCarloFigure, props: { mode: 'pi' } },
+  mcError: { is: MonteCarloFigure, props: { mode: 'error' } },
+  mcStrata: { is: MonteCarloFigure, props: { mode: 'strata' } },
+  mcImage: { is: MonteCarloFigure, props: { mode: 'image' } },
 };
 
 export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> = {
@@ -87,4 +93,6 @@ export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> =
   final2Path: { is: Final2Case as AnyCase, part: 'path' },
   final2Noise: { is: Final2Case as AnyCase, part: 'noise' },
   final2Cost: { is: Final2Case as AnyCase, part: 'cost' },
+  mcPi: { is: MonteCarloCase as AnyCase, part: 'pi' },
+  mcPixel: { is: MonteCarloCase as AnyCase, part: 'pixel' },
 };

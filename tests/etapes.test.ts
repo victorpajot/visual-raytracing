@@ -14,13 +14,16 @@ import { defaultValues, pythonFor } from '../src/steps/types';
 
 const FILE = new URL('../fixtures/etapes-pixels.json', import.meta.url);
 
+/** Les extraits qui rendent des nombres, et pas une image. */
+const numbers = () => Object.fromEntries(steps.filter((s) => s.pythonNumbers).map((s) => [s.id, { script: pythonFor(s, defaultValues(s))!.file, results: s.pythonNumbers!() }]));
+
 function compute() {
   const out: Record<string, { script: string; width: number; height: number; pixels: { i: number; j: number; color: number[] }[] }> = {};
   for (const step of steps) {
     // Les valeurs écrites dans l'extrait : celles de l'étape, sauf ce que `pythonValues` rectifie.
     const values = { ...defaultValues(step), ...(step.pythonValues ?? {}) };
     const py = pythonFor(step, values);
-    if (!py) continue;
+    if (!py || step.pythonNumbers) continue;
     const sc = step.scene(values);
     const cs = compileScene(sc);
     // À partir de l'antialiasing, la couleur d'un pixel est la moyenne de ses N samples (même ordre d'addition que le Python).
@@ -39,7 +42,7 @@ function compute() {
     }
     out[step.id] = { script: py.file, width: w, height: h, pixels };
   }
-  return { generatedBy: 'tests/etapes.test.ts', steps: out };
+  return { generatedBy: 'tests/etapes.test.ts', steps: out, numbers: numbers() };
 }
 
 describe('extraits Python des étapes', () => {
@@ -47,6 +50,8 @@ describe('extraits Python des étapes', () => {
     const current = compute();
     if (process.env.UPDATE_REFERENCE || !existsSync(FILE)) writeFileSync(FILE, JSON.stringify(current, null, 1) + '\n');
     const ref = JSON.parse(readFileSync(FILE, 'utf8'));
+    expect(Object.keys(current.numbers)).toEqual(Object.keys(ref.numbers));
+    for (const [id, { results }] of Object.entries(current.numbers)) for (const [k, v] of Object.entries(results)) expect(v, `${id} ${k}`).toBeCloseTo(ref.numbers[id].results[k], 12);
     expect(Object.keys(current.steps)).toEqual(Object.keys(ref.steps));
     for (const [id, s] of Object.entries(current.steps)) {
       const r = ref.steps[id];

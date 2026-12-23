@@ -3,7 +3,8 @@ import type { Locale, ParamValues, StepModule } from '../../steps/types';
 import { step as scattered } from '../../steps/24-lumiere-renvoyee/index';
 import { step as aimed } from '../../steps/26-viser-lampe/index';
 import { step as mixed } from '../../steps/27-melange/index';
-import { aimVisit, mixVisit, scatterVisit } from './pick.svelte';
+import { step as final } from '../../steps/28-scene-finale/index';
+import { aimVisit, final3Visit, mixVisit, scatterVisit } from './pick.svelte';
 
 export interface DrawCase {
   step: StepModule;
@@ -68,6 +69,25 @@ export const DRAW_CASES: Record<string, DrawCase> = {
     cost: {
       fr: "Viser la lampe seule en demande encore moins, mais pour une image incomplète.",
       en: 'Aiming at the lamp alone takes even fewer, but for an incomplete image.',
+    },
+  },
+  final: {
+    step: final,
+    visit: final3Visit,
+    at: [0.655, 0.9],
+    options: [
+      { name: { fr: 'la lampe', en: 'the lamp' }, values: { aim: 'lamp' } },
+      { name: { fr: 'lampe et sphère', en: 'lamp and sphere' }, values: { aim: 'both' } },
+      { name: { fr: 'la sphère', en: 'the sphere' }, values: { aim: 'ball' } },
+      { name: { fr: 'aucune', en: 'none' }, values: { aim: 'none' } },
+    ],
+    mean: {
+      fr: 'Les quatre moyennes s’accordent, aux erreurs près : la cible ne change pas la lumière.',
+      en: 'The four means agree, within the errors: the target does not change the light.',
+    },
+    cost: {
+      fr: 'Dans la caustique, la sphère est si proche que même un rebond sans cible la trouve souvent. Clique un pixel du sol loin d’elle : viser la lampe redevient indispensable, et les deux cibles ensemble restent le meilleur choix.',
+      en: 'In the caustic, the sphere is so close that even a bounce with no target often finds it. Click a pixel of the floor away from it: aiming at the lamp becomes essential again, and both targets together remain the best choice.',
     },
   },
 };

@@ -4,14 +4,17 @@ import { step as scattered } from '../../steps/24-lumiere-renvoyee/index';
 import { step as aimed } from '../../steps/26-viser-lampe/index';
 import { step as mixed } from '../../steps/27-melange/index';
 import { step as final } from '../../steps/28-scene-finale/index';
-import { aimVisit, final3Visit, mixVisit, scatterVisit } from './pick.svelte';
+import { FINAL3_CAUSTIC, FINAL3_FLOOR, aimVisit, final3Visit, mixVisit, scatterVisit } from './pick.svelte';
 
 export interface DrawCase {
   step: StepModule;
   visit: { done: boolean };
   /** Le pixel de départ, en part de la largeur et de la hauteur. */
   at: [number, number];
-  options: { name: Record<Locale, string>; values: ParamValues }[];
+  /** `other` : une option qui calcule une autre image ; son nombre de samples ne se compare pas aux autres. */
+  options: { name: Record<Locale, string>; values: ParamValues; other?: boolean }[];
+  /** Des pixels à visiter d'un clic, sous l'image. */
+  spots?: { name: Record<Locale, string>; at: [number, number] }[];
   /** Le titre de la ligne des moyennes, quand les options ne calculent pas la même lumière. */
   title?: Record<Locale, string>;
   /** Ce qu'il faut voir dans les moyennes. */
@@ -27,7 +30,7 @@ export const DRAW_CASES: Record<string, DrawCase> = {
     options: [
       { name: { fr: 'cosinus', en: 'cosine' }, values: { draw: 'cosine' } },
       { name: { fr: 'uniforme, corrigé', en: 'uniform, corrected' }, values: { draw: 'uniform' } },
-      { name: { fr: 'surface uniforme', en: 'uniform surface' }, values: { draw: 'material' } },
+      { name: { fr: 'surface uniforme', en: 'uniform surface' }, values: { draw: 'material' }, other: true },
     ],
     mean: {
       fr: "Les deux premières lignes sont la même surface : leurs moyennes s'accordent, aux erreurs près. La troisième est une autre surface.",
@@ -74,7 +77,11 @@ export const DRAW_CASES: Record<string, DrawCase> = {
   final: {
     step: final,
     visit: final3Visit,
-    at: [0.655, 0.9],
+    at: FINAL3_FLOOR,
+    spots: [
+      { name: { fr: 'le sol', en: 'the floor' }, at: FINAL3_FLOOR },
+      { name: { fr: 'la caustique', en: 'the caustic' }, at: FINAL3_CAUSTIC },
+    ],
     options: [
       { name: { fr: 'la lampe', en: 'the lamp' }, values: { aim: 'lamp' } },
       { name: { fr: 'lampe et sphère', en: 'lamp and sphere' }, values: { aim: 'both' } },
@@ -86,8 +93,8 @@ export const DRAW_CASES: Record<string, DrawCase> = {
       en: 'The four means agree, within the errors: the target does not change the light.',
     },
     cost: {
-      fr: 'Dans la caustique, la sphère est si proche que même un rebond sans cible la trouve souvent. Clique un pixel du sol loin d’elle : viser la lampe redevient indispensable, et les deux cibles ensemble restent le meilleur choix.',
-      en: 'In the caustic, the sphere is so close that even a bounce with no target often finds it. Click a pixel of the floor away from it: aiming at the lamp becomes essential again, and both targets together remain the best choice.',
+      fr: 'Sur un pixel du sol, viser la lampe est indispensable. Y ajouter la sphère coûte un peu de grain : un tirage ciblé sur deux part vers elle, donc la lumière directe en reçoit moitié moins. Son apport ne se voit pas sur un seul pixel mais sur toute l’image : les samples rares et très forts, ceux des points blancs isolés, y sont deux fois moins lumineux. Dans la caustique, la sphère est si proche que même un rebond sans cible la trouve souvent.',
+      en: 'On a pixel of the floor, aiming at the lamp is essential. Adding the sphere costs a little grain: one targeted draw in two goes to it, so direct light gets half as many. Its benefit does not show on a single pixel but over the whole image: the rare and very strong samples, those of the isolated white dots, are half as bright there. In the caustic, the sphere is so close that even a bounce with no target often finds it.',
     },
   },
 };

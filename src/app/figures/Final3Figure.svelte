@@ -23,13 +23,13 @@
   const id = $props.id();
   const T = {
     fr: {
-      aim: 'cibles', targets: [['aucune', 'Les rebonds suivent la surface : du bruit partout.'], ['la lampe', 'Les murs et le sol sont plus propres. Des points très clairs restent, venus du verre.'], ['la sphère', 'Seule la lumière qui passe par le verre est bien trouvée : la pièce est bruitée.'], ['les deux', 'Les points très clairs sont plus rares et moins forts, sous la sphère comme sur les murs.']],
+      aim: 'cibles', targets: [['aucune', 'Les rebonds suivent la surface : du bruit partout.'], ['la lampe', 'Les murs et le sol sont plus propres. Des points très clairs restent, venus du verre.'], ['la sphère', 'Seule la lumière qui passe par le verre est bien trouvée : la pièce est bruitée.'], ['les deux', 'Les points très clairs sont moins forts, sous la sphère comme sur les murs.']],
       far: 'distance de P', cone: "Quarante {{rouge:directions}} depuis {{rose:P}}, toutes dans le cône qui touche le bord de la {{ciel:sphère}}. En vert, son rayon au bord.", sr: 'angle solide',
       metal: [['aucune', "Le grand bloc est un miroir. Les rebonds des murs suivent la surface."], ['la lampe', "La pièce est plus propre, mais pas la tache claire du plafond : elle vient du miroir, que rien ne vise."]],
       nan: 'Seize samples d’un pixel, et leur moyenne à droite. Un seul résultat impossible suffit.', what: 'le sample impossible', keep: 'le compter', drop: "l'écarter", mean: 'pixel',
     },
     en: {
-      aim: 'targets', targets: [['none', 'The bounces follow the surface: noise everywhere.'], ['the lamp', 'The walls and the floor are cleaner. Very bright dots remain, coming from the glass.'], ['the sphere', 'Only the light that goes through the glass is found well: the room is noisy.'], ['both', 'The very bright dots are rarer and weaker, under the sphere as well as on the walls.']],
+      aim: 'targets', targets: [['none', 'The bounces follow the surface: noise everywhere.'], ['the lamp', 'The walls and the floor are cleaner. Very bright dots remain, coming from the glass.'], ['the sphere', 'Only the light that goes through the glass is found well: the room is noisy.'], ['both', 'The very bright dots are weaker, under the sphere as well as on the walls.']],
       far: 'distance of P', cone: 'Forty {{rouge:directions}} from {{rose:P}}, all inside the cone that touches the edge of the {{ciel:sphere}}. In green, its radius at the edge.', sr: 'solid angle',
       metal: [['none', 'The tall block is a mirror. The bounces of the walls follow the surface.'], ['the lamp', 'The room is cleaner, but not the bright patch on the ceiling: it comes from the mirror, which nothing aims at.']],
       nan: 'Sixteen samples of one pixel, and their mean on the right. A single impossible result is enough.', what: 'the impossible sample', keep: 'count it', drop: 'drop it', mean: 'pixel',

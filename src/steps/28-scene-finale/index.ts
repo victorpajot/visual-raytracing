@@ -50,18 +50,18 @@ export const step: StepModule = {
       title: 'Scène finale du tome 3',
       ideas: [
         "**Un métal poli et le verre gardent leur propre direction.** La lumière y repart dans une seule direction, calculée par la réflexion ou la réfraction. Viser la {{or:lampe}} depuis ces surfaces n'aurait pas de sens : elles ne renvoient rien ailleurs.",
-        "**On peut viser autre chose qu'une {{or:lampe}}.** La {{ciel:sphère}} de verre concentre la lumière sur le sol, et c'est la {{terme:caustique}}. Viser aussi la {{ciel:sphère}} aide les rebonds à remonter ce trajet.",
+        "**On peut viser autre chose qu'une {{or:lampe}}.** La {{ciel:sphère}} de verre concentre la lumière sur le sol, et c'est la {{terme:caustique}}. Un rebond qui ne trouve ce trajet que par hasard rapporte beaucoup d'un coup, d'où des points blancs isolés ; viser aussi la {{ciel:sphère}} rend ces trajets fréquents, donc moins forts.",
         "**Viser une {{ciel:sphère}}, c'est tirer dans le cône qui la contient.** Un point au hasard sur sa surface tomberait souvent derrière, caché par l'avant. Le cône ne couvre que ce qui est visible, et toutes ses directions ont la même densité.",
         "**Un seul calcul impossible peut noircir un pixel.** Diviser zéro par zéro, ou prendre la racine d'un nombre négatif, donne un {{terme:NaN}}. Il se propage à toute la moyenne : il faut l'empêcher à la source, ou écarter ce sample.",
       ],
       cases: [
         { title: 'Un rebond vers la sphère', text: 'Avec quelle densité tire-t-on une direction vers une sphère ?', worked: 'final3Ball' },
-        { title: 'Que faut-il viser ?', text: 'Dans la caustique, puis ailleurs sur le sol : quelle cible réduit le bruit ?', worked: 'final3Noise' },
+        { title: 'Que faut-il viser ?', text: 'Sur le sol, puis dans la caustique : quelle cible réduit le bruit ?', worked: 'final3Noise' },
         { title: 'Un pixel noir', text: "D'où vient un NaN, et comment s'en débarrasser ?", worked: 'final3Nan' },
       ],
-      code: "`random_to_ball` et `ball_pdf` font pour la sphère ce que la leçon 26 faisait pour la lampe. `random_mixture` choisit entre les deux cibles. Dans `color_seen`, le verre sort avant le calcul des densités.",
+      code: "`random_to_ball` et `ball_pdf` font pour la sphère ce que la leçon {{lecon:viser-lampe:Viser la lampe}} faisait pour la lampe. `random_mixture` choisit entre les deux cibles. Dans `color_seen`, le verre sort avant le calcul des densités.",
       render:
-        "Compare « verre, lampe » et « verre, lampe et sphère ». Mesuré avec ce moteur, le grain baisse d'un tiers sur le sol à gauche, et d'un cinquième dans la caustique. Les samples les plus forts y sont trois fois moins lumineux : c'est ce qui enlève les points blancs isolés. Le bloc miroir, lui, laisse du bruit au plafond, parce que rien ne vise son reflet.{{livre:Images 12 à 15 du tome 3, à 600 pixels et 1000 samples. Mesures faites sur 16 000 samples par pixel.}}",
+        "Compare « verre, lampe » et « verre, lampe et sphère ». Mesuré avec ce moteur sur toute l'image, viser aussi la sphère rend les samples les plus forts deux fois moins lumineux, et le bruit total baisse d'un quart. Le grain ordinaire, lui, monte d'un tiers : un tirage ciblé sur deux part vers la sphère, donc la lumière directe en reçoit moitié moins. Le bloc miroir, lui, laisse du bruit au plafond, parce que rien ne vise son reflet.{{livre:Images 12 à 15 du tome 3, à 600 pixels et 1000 samples. Mesures faites à 40 pixels de large, sur 3000 samples par pixel.}}",
       backstage: 'Clique un pixel du sol près de la sphère : une partie des rebonds se serre vers elle, une autre vers la lampe, et le reste se répartit autour de la normale.',
       bridge:
         "Les points blancs isolés sont les fireflies de production. On les traite de deux façons : mieux tirer, comme ici, ou limiter la valeur d'un sample (`AA_sample_clamp` dans Arnold), ce qui perd de l'énergie, donc assombrit les caustiques. Dans Nuke, un pixel NaN contamine tout ce qui passe dessus, un flou par exemple : il faut le corriger avant tout filtre.\n\nLa suite du parcours, pour rapprocher ce moteur d'un moteur de production : des reflets rugueux réalistes (GGX), un dôme HDRI qu'on vise selon sa luminosité, des chemins tirés aussi depuis les lampes pour les caustiques (bidirectionnel), et des longueurs d'onde à la place du RVB (spectral). Tous reposent sur la même règle : tirer où la lumière passe, puis diviser par la densité.",
@@ -96,18 +96,18 @@ export const step: StepModule = {
       title: 'Final scene of book 3',
       ideas: [
         '**A polished metal and glass keep their own direction.** Light leaves them in a single direction, computed by reflection or refraction. Aiming at the {{or:lamp}} from these surfaces would make no sense: they send nothing back anywhere else.',
-        '**We can aim at something other than a {{or:lamp}}.** The glass {{ciel:sphere}} concentrates light on the floor, and this is the {{terme:caustic}}. Aiming at the {{ciel:sphere}} too helps the bounces go back up this path.',
+        '**We can aim at something other than a {{or:lamp}}.** The glass {{ciel:sphere}} concentrates light on the floor, and this is the {{terme:caustic}}. A bounce that finds this path only by chance brings a lot at once, hence isolated white dots; aiming at the {{ciel:sphere}} too makes these paths frequent, so weaker.',
         '**Aiming at a {{ciel:sphere}} means drawing inside the cone that contains it.** A random point on its surface would often fall behind, hidden by the front. The cone only covers what is visible, and all its directions have the same density.',
         '**A single impossible computation can blacken a pixel.** Dividing zero by zero, or taking the root of a negative number, gives a {{terme:NaN}}. It spreads to the whole mean: we must prevent it at the source, or drop that sample.',
       ],
       cases: [
         { title: 'A bounce to the sphere', text: 'With what density do we draw a direction to a sphere?', worked: 'final3Ball' },
-        { title: 'What should we aim at?', text: 'In the caustic, then elsewhere on the floor: which target reduces the noise?', worked: 'final3Noise' },
+        { title: 'What should we aim at?', text: 'On the floor, then in the caustic: which target reduces the noise?', worked: 'final3Noise' },
         { title: 'A black pixel', text: 'Where does a NaN come from, and how do we get rid of it?', worked: 'final3Nan' },
       ],
-      code: '`random_to_ball` and `ball_pdf` do for the sphere what lesson 26 did for the lamp. `random_mixture` chooses between the two targets. In `color_seen`, glass leaves before the densities are computed.',
+      code: '`random_to_ball` and `ball_pdf` do for the sphere what the {{lecon:viser-lampe:Aiming at the lamp}} lesson did for the lamp. `random_mixture` chooses between the two targets. In `color_seen`, glass leaves before the densities are computed.',
       render:
-        'Compare “glass, lamp” and “glass, lamp and sphere”. Measured with this renderer, the grain drops by a third on the floor to the left, and by a fifth in the caustic. The strongest samples there are three times less bright: this is what removes the isolated white dots. The mirror block leaves noise on the ceiling, because nothing aims at its reflection.{{livre:Images 12 to 15 of book 3, at 600 pixels and 1000 samples. Measured over 16,000 samples per pixel.}}',
+        'Compare “glass, lamp” and “glass, lamp and sphere”. Measured with this renderer over the whole image, aiming at the sphere too makes the strongest samples half as bright, and the total noise drops by a quarter. The ordinary grain, though, goes up by a third: one targeted draw in two goes to the sphere, so direct light gets half as many. The mirror block leaves noise on the ceiling, because nothing aims at its reflection.{{livre:Images 12 to 15 of book 3, at 600 pixels and 1000 samples. Measured at 40 pixels wide, over 3000 samples per pixel.}}',
       backstage: 'Click a pixel of the floor near the sphere: some of the bounces gather towards it, others towards the lamp, and the rest spread around the normal.',
       bridge:
         "The isolated white dots are the fireflies of production. There are two ways to treat them: draw better, as here, or limit the value of a sample (`AA_sample_clamp` in Arnold), which loses energy and so darkens the caustics. In Nuke, a NaN pixel contaminates everything that passes over it, a blur for instance: it must be fixed before any filter.\n\nWhat comes next, to bring this renderer closer to a production one: realistic rough reflections (GGX), an HDRI dome that we aim at according to its brightness, paths also drawn from the lamps for the caustics (bidirectional), and wavelengths in place of RGB (spectral). They all rest on the same rule: draw where the light goes, then divide by the density.",

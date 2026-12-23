@@ -16,12 +16,12 @@
     fr: {
       N: (N: number) => `${N} samples pour chaque ligne, avec les mêmes graines. Les valeurs sont la moyenne des trois canaux.`,
       mean: 'La même lumière', spread: ["L'écart type", 'De combien un sample s’éloigne de la moyenne. C’est la taille du grain.'],
-      cost: ['Les samples économisés', "Pour la même erreur, il faut un nombre de samples proportionnel au carré de l'écart type. La première ligne sert de référence."], ref: 'samples', zero: 'ce pixel ne reçoit aucune lumière',
+      cost: ['Les samples nécessaires', "Pour la même erreur, il faut un nombre de samples proportionnel au carré de l'écart type. La première ligne sert de référence."], ref: 'samples', at: 'Pixel', zero: 'ce pixel ne reçoit aucune lumière',
     },
     en: {
       N: (N: number) => `${N} samples for each line, with the same seeds. The values are the mean of the three channels.`,
       mean: 'The same light', spread: ['The standard deviation', 'How far a sample is from the mean. This is the size of the grain.'],
-      cost: ['The samples saved', 'For the same error, it takes a number of samples proportional to the square of the standard deviation. The first line is the reference.'], ref: 'samples', zero: 'this pixel receives no light',
+      cost: ['The samples needed', 'For the same error, it takes a number of samples proportional to the square of the standard deviation. The first line is the reference.'], ref: 'samples', at: 'Pixel', zero: 'this pixel receives no light',
     },
   };
   const tx = $derived(T[locale]);
@@ -40,9 +40,9 @@
   const j = $derived(Math.min(cs.camera.imageHeight - 1, Math.max(0, pick.j)));
   /** Assez de samples pour que l'écart entre deux tirages dépasse l'erreur de mesure ; calculés par petits paquets, sans figer la page. */
   const TARGET = 16000, SLICE_MS = 12;
-  let done = $state(0), rows = $state.raw<{ name: Record<Locale, string>; mean: number; spread: number }[]>([]);
+  let done = $state(0), rows = $state.raw<{ name: Record<Locale, string>; other: boolean; mean: number; spread: number }[]>([]);
   $effect(() => {
-    const at = { i, j }, run = def.options.map((o) => ({ name: o.name, cs: compileScene(step.scene({ ...values, ...o.values })), sum: 0, sq: 0 }));
+    const at = { i, j }, run = def.options.map((o) => ({ name: o.name, other: Boolean(o.other), cs: compileScene(step.scene({ ...values, ...o.values })), sum: 0, sq: 0 }));
     let s = 0, timer: ReturnType<typeof setTimeout>, shown = 0;
     const slice = () => {
       const t0 = performance.now();
@@ -52,7 +52,7 @@
       }
       if (!shown || s === TARGET || t0 - shown > 250) {
         shown = t0;
-        rows = run.map((r) => ({ name: r.name, mean: r.sum / s, spread: Math.sqrt(Math.max(0, r.sq / s - (r.sum / s) ** 2)) }));
+        rows = run.map((r) => ({ name: r.name, other: r.other, mean: r.sum / s, spread: Math.sqrt(Math.max(0, r.sq / s - (r.sum / s) ** 2)) }));
         done = s;
       }
       if (s < TARGET) timer = setTimeout(slice, 8);
@@ -67,9 +67,18 @@
     return [
       { title: def.title?.[locale] ?? tx.mean, text: `${tx.N(done)} ${def.mean[locale]}`, rows: rows.map((r) => ({ code: name(r), value: `${n(r.mean)} ± ${n(r.spread / Math.sqrt(done))}` })) },
       { title: tx.spread[0], text: tx.spread[1], rows: rows.map((r) => ({ code: name(r), value: n(r.spread) })) },
-      { title: tx.cost[0], text: `${tx.cost[1]} ${def.cost?.[locale] ?? ''}`, rows: rows.map((r) => { const N = Math.max(1, Math.round(1000 * (r.spread / base) ** 2)); return { code: name(r), value: `${N} ${N > 1 ? tx.ref : 'sample'}` }; }) },
+      { title: tx.cost[0], text: `${tx.cost[1]} ${def.cost?.[locale] ?? ''}`, rows: rows.filter((r) => !r.other).map((r) => { const N = Math.max(1, Math.round(1000 * (r.spread / base) ** 2)); return { code: name(r), value: `${N} ${N > 1 ? tx.ref : 'sample'}` }; }) },
     ];
   });
 </script>
 
-<StepCase {locale} id="noise-{part}" {cs} {steps} keys={[]} follow={false} />
+{#snippet spots()}
+  <span class="lbl">{tx.at}{locale === 'fr' ? ' :' : ':'}</span>
+  {#each def.spots ?? [] as s (s.name.fr)}
+    {@const a = Math.floor(cs.camera.imageWidth * s.at[0])}
+    {@const b = Math.floor(cs.camera.imageHeight * s.at[1])}
+    <button class:on={i === a && j === b} onclick={() => Object.assign(pick, { i: a, j: b })}>{s.name[locale]}</button>
+  {/each}
+{/snippet}
+
+<StepCase {locale} id="noise-{part}" {cs} {steps} keys={[]} follow={false} controls={def.spots ? spots : undefined} />

@@ -41,3 +41,46 @@ export function piResults(): Record<string, number> {
   out.spread = Math.sqrt(f.reduce((a: number, b) => a + (b - mean) ** 2, 0) / f.length);
   return out;
 }
+
+/** Les trois densités du chapitre 3, sur l'intervalle de 0 à 2 : `icd` place un tirage, `pdf` dit à quel point l'endroit est fréquent. */
+export const DENSITIES = {
+  uniform: { icd: (d: number) => 2 * d, pdf: () => 0.5, cdf: (x: number) => x / 2 },
+  linear: { icd: (d: number) => Math.sqrt(4 * d), pdf: (x: number) => x / 2, cdf: (x: number) => (x * x) / 4 },
+  // Le livre écrit 8 · d^(1/3) : l'inverse de x³ / 8 est 2 · d^(1/3).
+  quadratic: { icd: (d: number) => 2 * Math.pow(d, 1 / 3), pdf: (x: number) => (3 / 8) * x * x, cdf: (x: number) => (x * x * x) / 8 },
+} as const;
+export type Density = keyof typeof DENSITIES;
+export const DENSITY_IDS = Object.keys(DENSITIES) as Density[];
+
+/** La surface sous x² entre 0 et 2. */
+export const EXACT = 8 / 3;
+export interface Draw1D {
+  d: number;
+  x: number;
+  f: number;
+  pdf: number;
+  /** f(x) / pdf(x) : ce que rapporte le tirage. */
+  value: number;
+}
+export function draws1D(density: Density, count: number, run = 0): Draw1D[] {
+  const rng = new Rng(sampleSeed(0, 0, run)), { icd, pdf } = DENSITIES[density];
+  return Array.from({ length: count }, () => {
+    const d = rng.random(), x = icd(d), f = x * x, p = pdf(x);
+    return { d, x, f, pdf: p, value: f / p };
+  });
+}
+export function meanAndSpread(values: number[]): { mean: number; spread: number } {
+  const mean = values.reduce((a, b) => a + b, 0) / values.length;
+  return { mean, spread: Math.sqrt(values.reduce((a, b) => a + (b - mean) ** 2, 0) / values.length) };
+}
+
+/** Ce que doit rendre l'extrait Python de l'étape 23. */
+export function densityResults(): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const density of DENSITY_IDS) {
+    const { mean, spread } = meanAndSpread(draws1D(density, 1000).map((d) => d.value));
+    out[`${density} estimate`] = mean;
+    out[`${density} spread`] = spread;
+  }
+  return out;
+}

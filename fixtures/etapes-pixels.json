@@ -9989,6 +9989,17 @@
     "stratified 4096": 3.140625,
     "spread": 1.645560841597307
    }
+  },
+  "densites": {
+   "script": "python/etapes/23_densites.py",
+   "results": {
+    "uniform estimate": 2.7829529903253336,
+    "uniform spread": 2.421783653596173,
+    "linear estimate": 2.709116757664622,
+    "linear spread": 0.9391585282637829,
+    "quadratic estimate": 2.6666666666666545,
+    "quadratic spread": 1.213005919366526e-14
+   }
   }
  }
 }

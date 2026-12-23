@@ -28,7 +28,7 @@
 {#snippet body()}
   <line class="ax" x1={x} y1={y + h} x2={x + w} y2={y + h} />
   <line class="ax" x1={x} y1={y} x2={x} y2={y + h} />
-  {#each [0, 0.5, 1] as r (r)}<text class="num" x={x - 6} y={py(r) + 4} text-anchor="end">{r * 100}{locale === 'fr' ? ' ' : ''}%</text>{/each}
+  {#each [0, 0.5, 1] as r (r)}<text class="num" x={x - 6} y={py(r) + (r === 0 ? -1 : 4)} text-anchor="end">{r * 100}{locale === 'fr' ? ' ' : ''}%</text>{/each}
   {#each [0, 30, 60, 90] as d (d)}<text class="num" x={px(d)} y={y + h + 15} text-anchor="middle">{d}°</text>{/each}
   <polyline class="exact" points={line(exactReflectance)} />
   <polyline class="book" points={line(bookReflectance)} />
@@ -38,12 +38,13 @@
 {/snippet}
 
 {#if framed}
-  <svg viewBox="0 0 400 236" role="img" aria-label="{tx.part} : {n(here)}">
+  <!-- Une valeur par ligne : côte à côte, les deux se recouvrent à la taille de texte du téléphone. -->
+  <svg viewBox="0 0 400 254" role="img" aria-label="{tx.part} : {n(here)}">
     {@render body()}
     <text class="t" x={x + w} y={y + h + 32} text-anchor="end">{tx.angle}</text>
-    <rect class="bg" x="0" y="205" width="400" height="31" />
-    <text class="t o" x="10" y="225">— {tx.book}{locale === 'fr' ? typo(' :') : ':'} {n(here)}</text>
-    <text class="t p" x="390" y="225" text-anchor="end">- - {tx.exact}{locale === 'fr' ? typo(' :') : ':'} {n(exactReflectance(Math.cos((deg * Math.PI) / 180), ratio))}</text>
+    <rect class="bg" x="0" y="205" width="400" height="49" />
+    <text class="t o" x="10" y="224">— {tx.book}{locale === 'fr' ? typo(' :') : ':'} {n(here)}</text>
+    <text class="t p" x="10" y="243">- - {tx.exact}{locale === 'fr' ? typo(' :') : ':'} {n(exactReflectance(Math.cos((deg * Math.PI) / 180), ratio))}</text>
   </svg>
 {:else}
   <g>{@render body()}</g>

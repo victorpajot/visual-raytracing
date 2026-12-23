@@ -60,7 +60,7 @@
       angles: (a: number, b: number) => `angle d'arrivée ${n(a)}°, angle de sortie ${n(b)}°`,
       tookReflect: 'dans ce sample, le tirage a choisi le reflet (cas pratique 2) ; la réfraction aurait donné ceci',
       noExit: "ce sample ne touche pas de seconde surface de verre : choisis un pixel plus au centre de la sphère",
-      under: 'tirage < part : le rayon se reflète', over: 'tirage ≥ part : le rayon entre', sure: 'réflexion totale : pas de tirage',
+      under: 'draw < share : le rayon se reflète', over: 'draw ≥ share : le rayon entre', sure: 'réflexion totale : pas de tirage',
       count: (a: number, b: number) => `${a} sur ${b}`, expected: (a: number, b: number) => `${n(a)}, pour une part calculée de ${n(b)} au sample 0`,
       reflected: 'reflet', refracted: 'réfraction', other: 'pas de verre', index: 'indice',
     },

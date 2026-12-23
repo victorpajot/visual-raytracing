@@ -33,7 +33,7 @@
 
   const W = 400;
   /** Une seule chaîne (k = 0) tient dans un cadre plus bas. */
-  const HT = $derived(k === 0 ? 160 : 236);
+  const HT = $derived(k === 0 ? 170 : k === 1 ? 236 : 270);
   /**
    * Les étapes d'une marche : l'œil, puis chaque rebond, puis la fin. Au-delà de MAX rebonds
    * (image large, profondeur max élevée), on montre les premiers et on résume le reste : six
@@ -52,12 +52,14 @@
   /** Une chaîne dessinée sur une ligne : œil → rebonds → fin, avec la couleur rapportée. */
   function layout(w: WalkCalc, y: number) {
     const ns = nodes(w);
-    const x0 = 34, x1 = 318;
+    const x0 = 34, x1 = 300;
     const step = ns.length ? (x1 - x0) / (ns.length + 1) : x1 - x0;
-    return { ns: ns.map((d, i) => ({ ...d, x: x0 + (i + 1) * step })), x0, x1, y, end: w.end, color: w.color };
+    // Les étiquettes alternent sur deux hauteurs, la dernière au plus près de la chaîne : six
+    // « sphère » de suite ne tiennent pas sur une ligne à la taille de texte du téléphone.
+    return { ns: ns.map((d, i) => ({ ...d, x: x0 + (i + 1) * step, far: (ns.length - 1 - i) % 2 === 1 })), x0, x1, y, end: w.end, color: w.color };
   }
-  const rawRow = $derived(layout(pair.raw, k === 0 ? 74 : 92));
-  const fixRow = $derived(layout(pair.fixed, 168));
+  const rawRow = $derived(layout(pair.raw, k === 0 ? 84 : 96));
+  const fixRow = $derived(layout(pair.fixed, 200));
 
   // Dessin de près (k = 1) : la surface à plat, P un cheveu en dessous, la sortie à un t minuscule.
   const SY = 150, EPS = 26, PX = 170, RMIN = 40;
@@ -92,21 +94,21 @@
   {:else}
     <!-- Une ou deux chaînes : œil → rebonds → fin -->
     {#each k === 0 ? [rawRow] : [rawRow, fixRow] as row, r (r)}
-      <text class="code dim" x={row.x0 - 24} y={row.y - 22}>{k === 0 ? t.without : r === 0 ? t.without : t.with}</text>
+      <text class="code dim" x={row.x0 - 24} y={row.y - 44}>{k === 0 ? t.without : r === 0 ? t.without : t.with}</text>
       <line class="chain" x1={row.x0} y1={row.y} x2={row.x1} y2={row.y} marker-end="url(#asf-or)" />
       <circle class="dot or" cx={row.x0} cy={row.y} r="5" />
-      <text class="code or" x={row.x0} y={row.y + 20} text-anchor="middle">{t.eye}</text>
+      <text class="code or" x={row.x0} y={row.y - 12} text-anchor="middle">{t.eye}</text>
       {#each row.ns as d, i (i)}
         <circle class="dot" class:acne={d.acne} class:more={d.more} cx={d.x} cy={row.y} r="6" />
-        <text class="code" class:red={d.acne && !d.more} x={d.x} y={row.y - 12} text-anchor="middle">{d.what}</text>
-        <!-- Une ligne sur deux plus bas : les t voisins ne se chevauchent pas. -->
-        <text class="code small" class:red={d.acne} class:pale={!d.acne} x={d.x} y={row.y + (i % 2 ? 34 : 20)} text-anchor="middle">{d.more ? t.more(d.more) : d.acne ? t.acne : `t = ${n(d.t)}`}</text>
+        <text class="code" class:red={d.acne && !d.more} x={d.x} y={row.y - (d.far ? 27 : 12)} text-anchor="middle">{d.what}</text>
+        <!-- Une ligne sur deux plus loin : les voisins ne se chevauchent pas. -->
+        <text class="code small" class:red={d.acne} class:pale={!d.acne} x={d.x} y={row.y + (d.far ? 34 : 20)} text-anchor="middle">{d.more ? t.more(d.more) : d.acne ? t.acne : `t = ${n(d.t)}`}</text>
       {/each}
-      <text class="code" x={row.x1 + 6} y={row.y - 10}>{row.end === 'background' ? t.sky : t.black}</text>
+      <text class="code" x={W - 8} y={row.y - 27} text-anchor="end">{row.end === 'background' ? t.sky : t.black}</text>
       <rect class="swatch" x={row.x1 + 6} y={row.y - 2} width="54" height="22" fill={show(row.color)} />
     {/each}
     {#if k === 2}
-      <text class="code red" x={W - 10} y={rawRow.y + 38} text-anchor="end">{t.lost}</text>
+      <text class="code red" x={W - 8} y={rawRow.y + 38} text-anchor="end">{t.lost}</text>
     {/if}
   {/if}
 

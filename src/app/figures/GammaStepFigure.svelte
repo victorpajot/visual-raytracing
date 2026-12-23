@@ -21,6 +21,8 @@
 
   const W = 400, HT = 236;
   const x0 = 70, x1 = 350;
+  /** Fin des barres de l'étape 0, qui gardent la place de leur valeur à droite. */
+  const xb = 334;
   const X = (v: number) => x0 + v * (x1 - x0);
   const CH = ['rouge', 'vert', 'bleu'];
   const grey = (v: number) => `rgb(${255 * v}, ${255 * v}, ${255 * v})`;
@@ -43,9 +45,10 @@
     {#each g.linear as c, i (i)}
       {@const y = 40 + i * 42}
       <text class="code {CH[i]}" x={x0 - 10} y={y + 14} text-anchor="end">{t.chans[i]}</text>
-      <rect class="track" x={x0} y={y} width={x1 - x0} height="20" />
-      <rect class="fill {CH[i]}" x={x0} y={y} width={(x1 - x0) * c} height="20" />
-      <text class="code" x={x1 + 8} y={y + 14}>{n(c)}</text>
+      <!-- La barre s'arrête à xb : la valeur à sa droite tient dans le cadre à la taille du téléphone. -->
+      <rect class="track" x={x0} y={y} width={xb - x0} height="20" />
+      <rect class="fill {CH[i]}" x={x0} y={y} width={(xb - x0) * c} height="20" />
+      <text class="code" x={xb + 8} y={y + 14}>{n(c)}</text>
     {/each}
     <rect class="swatch" x={x0} y="170" width="60" height="30" fill={flat} />
     <text class="code pale" x={x0 + 70} y="190">{t.lin}</text>

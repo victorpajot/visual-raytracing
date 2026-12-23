@@ -51,7 +51,7 @@
     href = cv.toDataURL();
   });
 
-  const C = { x: 118, y: 128 };
+  const C = { x: 108, y: 128 };
   const R = 90;
   const legend = $derived([
     { k: 'right', n: '[1, 0, 0]', c: '[1, 0.5, 0.5]', css: 'rgb(255,128,128)' },
@@ -78,10 +78,10 @@
 
     {#each legend as l, i (l.k)}
       {@const y = 70 + i * 50}
-      <rect x="262" y={y - 14} width="20" height="20" rx="4" style:fill={l.css} class="sw" />
-      <text x="290" y={y - 1} class="label">{tx[l.k]}</text>
-      <text x="290" y={y + 15} class="code">n = {l.n}</text>
-      <text x="290" y={y + 29} class="code dim">→ {l.c}</text>
+      <rect x="246" y={y - 14} width="20" height="20" rx="4" style:fill={l.css} class="sw" />
+      <text x="273" y={y - 1} class="label">{tx[l.k]}</text>
+      <text x="273" y={y + 15} class="code">n = {l.n}</text>
+      <text x="273" y={y + 29} class="code dim">→ {l.c}</text>
     {/each}
   </svg>
   <figcaption><Prose text={tx.caption} inline /></figcaption>

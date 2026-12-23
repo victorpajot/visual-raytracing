@@ -13,8 +13,8 @@
 
   let { locale }: { locale: Locale } = $props();
   const L = {
-    fr: { center: 'centre C', radius: '{{rose:P}} − {{violet:C}}, longueur {{vert:r}}', normal: '{{turquoise:n}}, longueur 1', caption: 'La normale {{turquoise:n}} = ({{rose:P}} − {{violet:C}}) / {{vert:r}} : la direction de {{violet:C}} vers {{rose:P}}, ramenée à la longueur 1. Chaque normale est dessinée de la couleur qu’elle aura une fois peinte.' },
-    en: { center: 'centre C', radius: '{{rose:P}} − {{violet:C}}, length {{vert:r}}', normal: '{{turquoise:n}}, length 1', caption: 'The normal {{turquoise:n}} = ({{rose:P}} − {{violet:C}}) / {{vert:r}}: the direction from {{violet:C}} to {{rose:P}}, scaled to length 1. Each normal is drawn in the colour it will get once painted.' },
+    fr: { center: 'centre C', radius: '{{rose:P}} − {{violet:C}}', radiusLen: 'longueur {{vert:r}}', normal: '{{turquoise:n}}, longueur 1', caption: 'La normale {{turquoise:n}} = ({{rose:P}} − {{violet:C}}) / {{vert:r}} : la direction de {{violet:C}} vers {{rose:P}}, ramenée à la longueur 1. Chaque normale est dessinée de la couleur qu’elle aura une fois peinte.' },
+    en: { center: 'centre C', radius: '{{rose:P}} − {{violet:C}}', radiusLen: 'length {{vert:r}}', normal: '{{turquoise:n}}, length 1', caption: 'The normal {{turquoise:n}} = ({{rose:P}} − {{violet:C}}) / {{vert:r}}: the direction from {{violet:C}} to {{rose:P}}, scaled to length 1. Each normal is drawn in the colour it will get once painted.' },
   };
   const tx = $derived(typoDeep(L[locale]));
 
@@ -64,7 +64,9 @@
     {/each}
     <!-- la normale en détail : de C à P, puis n -->
     <line x1={C.x} y1={C.y} x2={P.x} y2={P.y} class="radius" marker-end="url(#nbf-vert)" />
-    <text x={(C.x + P.x) / 2 - 6} y={(C.y + P.y) / 2 + 17} text-anchor="end" class="label vert"><Tspans text={tx.radius} /></text>
+    <!-- le libellé tient dans la sphère, sur deux lignes : à gauche il croisait le contour et une normale -->
+    <text x={C.x - 10} y={C.y - 38} class="label vert"><Tspans text={tx.radius} /></text>
+    <text x={C.x - 10} y={C.y - 19} class="label vert"><Tspans text={tx.radiusLen} /></text>
     <line x1={P.x} y1={P.y} x2={N.x} y2={N.y} class="normal main" style:stroke={paint(MAIN)} marker-end="url(#nbf-m{MAIN})" />
     <circle cx={P.x} cy={P.y} r="4.5" class="on-surface" />
     <text x={P.x + 8} y={P.y - 4} class="label"><Tspans text={'{{rose:P}}'} /></text>

@@ -30,6 +30,9 @@ import MonteCarloFigure from './MonteCarloFigure.svelte';
 import MonteCarloCase from './MonteCarloCase.svelte';
 import DensityFigure from './DensityFigure.svelte';
 import DensityCase from './DensityCase.svelte';
+import ScatterFigure from './ScatterFigure.svelte';
+import ScatterCase from './ScatterCase.svelte';
+import DrawNoiseCase from './DrawNoiseCase.svelte';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- chaque schéma a ses propres props en plus de `locale`
 type AnyFigure = Component<any>;
@@ -78,6 +81,10 @@ export const FIGURES: Partial<Record<Figure, { is: AnyFigure; props?: Record<str
   pdfBias: { is: DensityFigure, props: { mode: 'bias' } },
   pdfMatch: { is: DensityFigure, props: { mode: 'match' } },
   pdfPlot: { is: DensityFigure, props: { mode: 'plot' } },
+  scAngle: { is: ScatterFigure, props: { mode: 'angle' } },
+  scLobe: { is: ScatterFigure, props: { mode: 'lobe' } },
+  scDraw: { is: ScatterFigure, props: { mode: 'draw' } },
+  scMaterial: { is: ScatterFigure, props: { mode: 'material' } },
 };
 
 export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> = {
@@ -104,4 +111,6 @@ export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> =
   mcPixel: { is: MonteCarloCase as AnyCase, part: 'pixel' },
   pdfDraw: { is: DensityCase as AnyCase, part: 'draw' },
   pdfNoise: { is: DensityCase as AnyCase, part: 'noise' },
+  scBounce: { is: ScatterCase as AnyCase, part: 'bounce' },
+  scNoise: { is: DrawNoiseCase as AnyCase, part: 'scattered' },
 };

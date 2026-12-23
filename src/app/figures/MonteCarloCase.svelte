@@ -136,7 +136,7 @@
 {#if part === 'pi'}
   <StepCase {locale} id="mc-pi" {cs} steps={pi} keys={[]} controls={sizes} image={false} definedAt={{ spread: 2 }} />
 {:else}
-  <StepCase {locale} id="mc-pixel" {cs} steps={pixel} keys={[]} controls={spots} definedAt={{ spread: 2 }}>
+  <StepCase {locale} id="mc-pixel" {cs} follow={false} steps={pixel} keys={[]} controls={spots} definedAt={{ spread: 2 }}>
     {#snippet extra(k)}
       {#if k === 0 && px}
         <Sketch height={230} caption={tx.caption} max={420}>

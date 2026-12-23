@@ -925,6 +925,28 @@ export const operations = [
       },
     },
   },
+  {
+    id: 'solid_angle',
+    group: 'number',
+    texts: {
+      fr: {
+        sym: 'angle solide',
+        name: "l'angle solide",
+        what: "La place d'un objet dans le champ de vision d'un point : sa surface, une fois ramenée sur la sphère de rayon 1 autour de ce point. Il se mesure en stéradians.",
+        rule: 'toute la sphère = 4π = 12.57   un hémisphère = 2π = 6.283   petite surface ≈ surface · cosinus / distance²',
+        example: 'une lampe de 130 × 105, à la verticale, à 554 de distance\n\nsurface = 130 · 105 = 13650\n\ndistance² = 554² = 306916\n\nangle solide ≈ 13650 · 1 / 306916 = 0.0445\n\npart de l’hémisphère : 0.0445 / 6.283 = 0.0071, soit 0.71 % des directions',
+        prod: "Un degré d'angle mesure un écart sur un cercle ; un stéradian mesure une surface sur une sphère. C'est l'unité des cônes de lumière et des HDRI : un pixel de l'horizon d'une HDRI lat-long couvre plus de stéradians qu'un pixel du haut.",
+      },
+      en: {
+        sym: 'solid angle',
+        name: 'the solid angle',
+        what: 'The room an object takes in the field of view of a point: its area, once brought onto the sphere of radius 1 around this point. It is measured in steradians.',
+        rule: 'the whole sphere = 4π = 12.57   a hemisphere = 2π = 6.283   small surface ≈ area · cosine / distance²',
+        example: 'a lamp of 130 × 105, straight above, at a distance of 554\n\narea = 130 · 105 = 13650\n\ndistance² = 554² = 306916\n\nsolid angle ≈ 13650 · 1 / 306916 = 0.0445\n\nshare of the hemisphere: 0.0445 / 6.283 = 0.0071, that is 0.71% of the directions',
+        prod: 'A degree measures a gap on a circle; a steradian measures an area on a sphere. It is the unit of light cones and HDRIs: a pixel on the horizon of a lat-long HDRI covers more steradians than a pixel at the top.',
+      },
+    },
+  },
 ] as const satisfies readonly Operation[];
 
 export type OpId = (typeof operations)[number]['id'];

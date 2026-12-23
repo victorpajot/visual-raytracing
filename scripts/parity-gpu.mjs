@@ -66,6 +66,8 @@ const allRuns = [
   { label: 'directions', query: '&step=directions', spp },
   { label: 'viser la lampe', query: '&step=viser-lampe', spp },
   { label: 'mélange', query: '&step=melange', spp },
+  { label: 'scène finale 3', query: '&step=scene-finale-3', spp },
+  { label: 'bloc miroir', query: '&step=scene-finale-3&values=content:metal', spp },
   { label: 'tome 3 uniforme', query: '&book3=uniform', spp },
   { label: 'tome 3 cosinus', query: '&book3=cosine&stratify', spp },
   { label: 'tome 3 lampe', query: '&book3=lights&content=empty', spp },

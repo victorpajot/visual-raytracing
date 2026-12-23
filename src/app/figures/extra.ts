@@ -39,6 +39,8 @@ import AimFigure from './AimFigure.svelte';
 import AimCase from './AimCase.svelte';
 import MixFigure from './MixFigure.svelte';
 import MixCase from './MixCase.svelte';
+import Final3Figure from './Final3Figure.svelte';
+import Final3Case from './Final3Case.svelte';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- chaque schéma a ses propres props en plus de `locale`
 type AnyFigure = Component<any>;
@@ -103,6 +105,10 @@ export const FIGURES: Partial<Record<Figure, { is: AnyFigure; props?: Record<str
   mixSum: { is: MixFigure, props: { mode: 'sum' } },
   mixThree: { is: MixFigure, props: { mode: 'three' } },
   mixShare: { is: MixFigure, props: { mode: 'share' } },
+  final3Targets: { is: Final3Figure, props: { mode: 'targets' } },
+  final3Cone: { is: Final3Figure, props: { mode: 'cone' } },
+  final3Metal: { is: Final3Figure, props: { mode: 'metal' } },
+  final3Nan: { is: Final3Figure, props: { mode: 'nan' } },
 };
 
 export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> = {
@@ -137,4 +143,7 @@ export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> =
   aimNoiseCase: { is: DrawNoiseCase as AnyCase, part: 'aimed' },
   mixBounce: { is: MixCase as AnyCase, part: 'bounce' },
   mixNoise: { is: DrawNoiseCase as AnyCase, part: 'mixed' },
+  final3Ball: { is: Final3Case as AnyCase, part: 'ball' },
+  final3Noise: { is: DrawNoiseCase as AnyCase, part: 'final' },
+  final3Nan: { is: Final3Case as AnyCase, part: 'nan' },
 };

@@ -37,6 +37,8 @@ import DirectionFigure from './DirectionFigure.svelte';
 import DirectionCase from './DirectionCase.svelte';
 import AimFigure from './AimFigure.svelte';
 import AimCase from './AimCase.svelte';
+import MixFigure from './MixFigure.svelte';
+import MixCase from './MixCase.svelte';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- chaque schéma a ses propres props en plus de `locale`
 type AnyFigure = Component<any>;
@@ -97,6 +99,10 @@ export const FIGURES: Partial<Record<Figure, { is: AnyFigure; props?: Record<str
   aimDensity: { is: AimFigure, props: { mode: 'density' } },
   aimNoise: { is: AimFigure, props: { mode: 'noise' } },
   aimMissing: { is: AimFigure, props: { mode: 'missing' } },
+  mixSplit: { is: MixFigure, props: { mode: 'split' } },
+  mixSum: { is: MixFigure, props: { mode: 'sum' } },
+  mixThree: { is: MixFigure, props: { mode: 'three' } },
+  mixShare: { is: MixFigure, props: { mode: 'share' } },
 };
 
 export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> = {
@@ -129,4 +135,6 @@ export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> =
   dirCompare: { is: DirectionCase as AnyCase, part: 'compare' },
   aimBounce: { is: AimCase as AnyCase, part: 'bounce' },
   aimNoiseCase: { is: DrawNoiseCase as AnyCase, part: 'aimed' },
+  mixBounce: { is: MixCase as AnyCase, part: 'bounce' },
+  mixNoise: { is: DrawNoiseCase as AnyCase, part: 'mixed' },
 };

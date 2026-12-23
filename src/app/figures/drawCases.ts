@@ -2,7 +2,8 @@
 import type { Locale, ParamValues, StepModule } from '../../steps/types';
 import { step as scattered } from '../../steps/24-lumiere-renvoyee/index';
 import { step as aimed } from '../../steps/26-viser-lampe/index';
-import { aimVisit, scatterVisit } from './pick.svelte';
+import { step as mixed } from '../../steps/27-melange/index';
+import { aimVisit, mixVisit, scatterVisit } from './pick.svelte';
 
 export interface DrawCase {
   step: StepModule;
@@ -48,6 +49,25 @@ export const DRAW_CASES: Record<string, DrawCase> = {
     cost: {
       fr: "Les deux lignes ne calculent donc pas tout à fait la même image : le gain est celui de la lumière directe.",
       en: 'So the two lines do not compute quite the same image: the gain is that of direct light.',
+    },
+  },
+  mixed: {
+    step: mixed,
+    visit: mixVisit,
+    at: [0.3, 0.92],
+    options: [
+      { name: { fr: 'selon le cosinus', en: 'following the cosine' }, values: { draw: 'cosine' } },
+      { name: { fr: 'vers la lampe', en: 'to the lamp' }, values: { draw: 'lights' } },
+      { name: { fr: 'mélange', en: 'mixture' }, values: { draw: 'mixture' } },
+    ],
+    title: { fr: 'La lumière du pixel', en: 'The light of the pixel' },
+    mean: {
+      fr: "Le cosinus et le mélange s'accordent, aux erreurs près. Vers la lampe seule, la lumière des murs manque.",
+      en: 'The cosine and the mixture agree, within the errors. To the lamp alone, the light of the walls is missing.',
+    },
+    cost: {
+      fr: "Viser la lampe seule en demande encore moins, mais pour une image incomplète.",
+      en: 'Aiming at the lamp alone takes even fewer, but for an incomplete image.',
     },
   },
 };

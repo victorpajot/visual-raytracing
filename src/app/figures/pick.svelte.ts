@@ -72,6 +72,8 @@ export const scatterVisit = { done: false };
 export const directionVisit = { done: false };
 /** Étape 26 : un pixel du sol qui voit la lampe. */
 export const aimVisit = { done: false };
+/** Étape 27 : un pixel du sol dont le rebond suit la surface et trouve la lampe. */
+export const mixVisit = { done: false };
 /**
  * Leçon bonus OSL : chaque cas suit sa propre sphère (verre, mat + métal, carreaux), donc son propre pixel,
  * choisi à la première visite (done) et ramené au même endroit quand la largeur change (width).

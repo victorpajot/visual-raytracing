@@ -947,6 +947,28 @@ export const operations = [
       },
     },
   },
+  {
+    id: 'change_basis',
+    group: 'vector',
+    texts: {
+      fr: {
+        sym: 'x · u + y · v + z · w',
+        name: 'le passage dans un autre repère',
+        what: "Place dans la scène un vecteur donné par ses coordonnées dans un repère local : x pas le long de u, y le long de v, z le long de w.",
+        rule: 'vers la scène : x · u + y · v + z · w   vers le repère local : [dot(p, u), dot(p, v), dot(p, w)]',
+        example: 'u = [0, −1, 0], v = [0, 0, 1], w = [1, 0, 0]\n\n[0, 0.6, 0.8] dans le repère\n\n0 · u + 0.6 · v + 0.8 · w = [0.8, 0, 0.6]\n\nretour : dot([0.8, 0, 0.6], w) = 0.8',
+        prod: "Une matrice dont les trois lignes sont u, v et w. C'est ce que fait un Copy to Points de Houdini avec N et up, et le passage d'une normal map de l'espace tangent au monde.",
+      },
+      en: {
+        sym: 'x · u + y · v + z · w',
+        name: 'the change of frame',
+        what: 'Places in the scene a vector given by its coordinates in a local frame: x steps along u, y along v, z along w.',
+        rule: 'to the scene: x · u + y · v + z · w   to the local frame: [dot(p, u), dot(p, v), dot(p, w)]',
+        example: 'u = [0, −1, 0], v = [0, 0, 1], w = [1, 0, 0]\n\n[0, 0.6, 0.8] in the frame\n\n0 · u + 0.6 · v + 0.8 · w = [0.8, 0, 0.6]\n\nback: dot([0.8, 0, 0.6], w) = 0.8',
+        prod: 'A matrix whose three rows are u, v and w. This is what a Copy to Points does in Houdini with N and up, and how a normal map goes from tangent space to the world.',
+      },
+    },
+  },
 ] as const satisfies readonly Operation[];
 
 export type OpId = (typeof operations)[number]['id'];

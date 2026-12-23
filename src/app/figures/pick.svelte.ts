@@ -68,6 +68,8 @@ export const final2Visit = { done: false };
 export const monteCarloVisit = { done: false };
 /** Étape 24 : un pixel du sol dont le chemin trouve la lampe. */
 export const scatterVisit = { done: false };
+/** Étape 25 : un pixel du mur du fond. */
+export const directionVisit = { done: false };
 /**
  * Leçon bonus OSL : chaque cas suit sa propre sphère (verre, mat + métal, carreaux), donc son propre pixel,
  * choisi à la première visite (done) et ramené au même endroit quand la largeur change (width).

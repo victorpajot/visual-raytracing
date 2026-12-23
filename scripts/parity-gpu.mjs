@@ -63,6 +63,7 @@ const allRuns = [
   { label: 'scene finale', query: '&step=scene-finale', spp },
   { label: 'monte-carlo', query: '&step=monte-carlo', spp },
   { label: 'lumière renvoyée', query: '&step=lumiere-renvoyee', spp },
+  { label: 'directions', query: '&step=directions', spp },
   { label: 'tome 3 uniforme', query: '&book3=uniform', spp },
   { label: 'tome 3 cosinus', query: '&book3=cosine&stratify', spp },
   { label: 'tome 3 lampe', query: '&book3=lights&content=empty', spp },

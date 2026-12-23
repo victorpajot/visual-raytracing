@@ -74,8 +74,9 @@ export const directionVisit = { done: false };
 export const aimVisit = { done: false };
 /** Étape 27 : un pixel du sol dont le rebond suit la surface et trouve la lampe. */
 export const mixVisit = { done: false };
-/** Étape 28 : un pixel de la caustique, sous la sphère de verre. */
+/** Étape 28 : un pixel du sol loin de la sphère de verre, où viser la lampe est indispensable ; la caustique reste à un clic. */
 export const final3Visit = { done: false };
+export const FINAL3_FLOOR: [number, number] = [0.3, 0.92], FINAL3_CAUSTIC: [number, number] = [0.655, 0.9];
 /**
  * Leçon bonus OSL : chaque cas suit sa propre sphère (verre, mat + métal, carreaux), donc son propre pixel,
  * choisi à la première visite (done) et ramené au même endroit quand la largeur change (width).

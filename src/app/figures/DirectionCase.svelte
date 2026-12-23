@@ -15,7 +15,7 @@
   import { directionVisit, keepPick, pick } from './pick.svelte';
   import { dot, n, v3, type V } from './rayPixel';
   import { ROOM_NAMES } from './room';
-  import { around, facing, crossV, type Cls, type VecItem } from './vecScene';
+  import { around, facing, type Cls, type VecItem } from './vecScene';
   import { tup, walkOf } from './walk';
 
   let { locale, values = $bindable(), part }: { locale: Locale; values: ParamValues; part: 'draw' | 'compare' } = $props();
@@ -76,10 +76,11 @@
     const f = onb(Vec3.fromArray(b.normal)), d = tup(b.draw.direction), U = tup(f.u), v = tup(f.v), w = tup(f.w);
     const x = dot(d, U), y = dot(d, v), z = dot(d, w), r1 = b.nextRandom, r2 = 1 - z * z, m = tx.m(ROOM_NAMES[locale][cs.scene.prims[b.prim].path.split('/').pop()!]);
     const a: V = Math.abs(w[0]) > 0.9 ? [0, 1, 0] : [1, 0, 0];
-    // Lignes 2 et 3 : à plat, l'axe z vers le haut. Lignes 4 et 5 : dans la scène.
+    // Lignes 2 et 3 : à plat, l'axe z vers le haut. Lignes 4 et 5 : dans la scène, vue le long de la diagonale du repère
+    // pour que u, v et w restent trois traits distincts (de face, deux d'entre eux se superposent).
     const flat = { fit: [[-1, 0, -1], [1, 0, 1], [-1, 1, 1], [1, 1, -1], [-1, -0.6, 1], [1, -0.6, 1]] as V[], home: { yaw: 0.5, pitch: 0.5 } }, foot: V = [x, 0, -y], top: V = [x, z, -y];
     const ring = Array.from({ length: 32 }, (_, k): VecItem => { const p = (q: number): V => [Math.cos((q * Math.PI) / 16), 0, Math.sin((q * Math.PI) / 16)]; return { kind: 'vec', a: p(k), b: p(k + 1), cls: 'pale', tip: false }; });
-    const world = { fit: around([O, U, v, w, d], 0.15), home: facing(crossV(w, d)) }, vec = (q: V, cls: Cls, label: string, thick = false): VecItem => ({ kind: 'vec', a: O, b: q, cls, label, thick });
+    const world = { fit: around([O, U, v, w, d], 0.15), home: facing([U[0] + v[0] + w[0], U[1] + v[1] + w[1], U[2] + v[2] + w[2]]) }, vec = (q: V, cls: Cls, label: string, thick = false): VecItem => ({ kind: 'vec', a: O, b: q, cls, label, thick });
     const line = (k: number, rows: CaseStep['rows'], scene?: CaseStep['scene']): CaseStep => ({ title: m[k][0], text: m[k][1], rows, scene });
     return [
       line(0, [{ code: 'r1 = random()', value: n(r1) }, { code: 'r2 = random()', value: n(r2) }]),

@@ -26,6 +26,7 @@
         ['La couleur', `Le rebond ${seen}. Sa lumière est multipliée par l'albedo et par le poids.`],
       ],
       seen: { lamp: 'touche bien la lampe', block: "est arrêté par un bloc avant la lampe, et continue de là vers un autre de ses points" }, keys: ['direction tirée', 'lampe', 'point touché'],
+      same: 'Ici, `cos_theta` a la même valeur que `cos_lamp` : la surface touchée est parallèle à la {{or:lampe}}.',
     },
     en: {
       none: 'This {{rouge:ray}} hits the {{or:lamp}}, leaves the room, or hits a surface that has its back to the {{or:lamp}}. Pick another pixel.',
@@ -39,6 +40,7 @@
         ['The colour', `The bounce ${seen}. Its light is multiplied by the albedo and by the weight.`],
       ],
       seen: { lamp: 'does hit the lamp', block: 'is stopped by a block before the lamp, and goes on from there to another of its points' }, keys: ['drawn direction', 'lamp', 'hit point'],
+      same: 'Here, `cos_theta` has the same value as `cos_lamp`: the surface that is hit is parallel to the {{or:lamp}}.',
     },
   };
   const tx = $derived(T[locale]);
@@ -65,7 +67,9 @@
     const d = b.out!, q = add(b.p, d), r1 = (Q[0] - q[0]) / 130, r2 = (Q[2] - q[2]) / 105, d2 = dot(d, d), u = unitV(d), cosL = Math.abs(u[1]), cos = dot(b.normal, u), weight = b.draw.scattering / b.draw.pdf;
     const color = w.color, colorIn = color.map((c, k) => (albedo[k] ? c / (albedo[k] * weight) : 0)) as V;
     const P: VecItem = { kind: 'dot', p: b.p, cls: 'rose', label: 'P' }, view = { fit: ROOM_FIT, home: ROOM_HOME };
-    const line = (k: number, rows: CaseStep['rows'], items?: VecItem[], legend: string[] = []): CaseStep => ({ title: m[k][0], text: m[k][1], rows, scene: items && { ...view, items: [...roomItems(), P, ...items], legend: legend.map((l) => ['red', l]) } });
+    /** Sol et lampe parallèles : les deux cosinus ont la même valeur, ce qui surprend si on ne le dit pas. */
+    const same = Math.abs(cos - cosL) < 1e-9 ? ` ${tx.same}` : '';
+    const line = (k: number, rows: CaseStep['rows'], items?: VecItem[], legend: string[] = []): CaseStep => ({ title: m[k][0], text: k === 5 ? m[k][1] + same : m[k][1], rows, scene: items && { ...view, items: [...roomItems(), P, ...items], legend: legend.map((l) => ['red', l]) } });
     const on: VecItem = { kind: 'dot', p: q, cls: 'red', label: 'on_lamp' }, out: VecItem = { kind: 'vec', a: b.p, b: q, cls: 'red', thick: true };
     return [
       line(0, [{ code: 'P', value: v3(b.p) }, { code: 'r1 = random()', value: n(r1) }, { code: 'r2 = random()', value: n(r2) }, { code: 'lamp_corner', value: v3(Q) }, { code: 'lamp_u', value: v3(U) }, { code: 'lamp_v', value: v3(VV) }, { code: 'on_lamp = lamp_corner + r1 · lamp_u + r2 · lamp_v', value: v3(q) }], [on], [`on_lamp = ${v3(q)}`]),

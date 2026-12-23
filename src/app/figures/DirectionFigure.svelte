@@ -43,6 +43,8 @@
   const circle = (f: (a: number) => V, turn = 2): VecItem[] => Array.from({ length: 32 }, (_, k) => { const s = (turn * Math.PI) / 32; return { kind: 'vec', a: f(k * s), b: f((k + 1) * s), cls: 'pale', tip: false }; });
   const dome: VecItem[] = [...circle((a) => [Math.cos(a), 0, Math.sin(a)]), ...circle((a) => [Math.cos(a), Math.sin(a), 0], 1), ...circle((a) => [0, Math.sin(a), Math.cos(a)], 1)];
   const FIT: V[] = [[-1, 0, -1], [1, 0, 1], [-1, 1.15, 1], [1, 1.15, -1], [-1, -0.55, 1], [1, -0.55, 1]], HOME = { yaw: 0.5, pitch: 0.42 };
+  /** Le repère vu de trois quarts : u, v et w partent dans trois directions distinctes à l'écran, quelle que soit l'inclinaison. */
+  const FRAME_HOME = { yaw: -0.5, pitch: 0.3 };
   const d = $derived(cosineDirection(r1, r2));
   const two = $derived.by((): VecScene => {
     const p = up(d), foot: V = [p[0], 0, p[2]];
@@ -61,7 +63,7 @@
     const plane = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]): V => tup(b.u.scale(p).add(b.v.scale(q))));
     return {
       items: [{ kind: 'poly', pts: plane, cls: 'pale' }, { kind: 'vec', a: O, b: tup(b.u), cls: 'ciel', label: 'u' }, { kind: 'vec', a: O, b: tup(b.v), cls: 'ciel', label: 'v' }, { kind: 'vec', a: O, b: tup(b.w), cls: 'turq', label: 'w = n' }, { kind: 'vec', a: O, b: tup(c), cls: 'red', thick: true, label: 'direction' }],
-      fit: [[-1.2, -0.8, -1.2], [1.2, 1.2, 1.2], [-1.2, 1.2, 1.2], [1.2, -0.8, -1.2]], home: HOME,
+      fit: [[-1.2, -0.8, -1.2], [1.2, 1.2, 1.2], [-1.2, 1.2, 1.2], [1.2, -0.8, -1.2]], home: FRAME_HOME,
       legend: [['texte', `x, y, z = ${v3(tup(d))}`], ['red', `direction = ${v3(tup(c))}`]],
     };
   });

@@ -12,7 +12,7 @@
   import { GLASS_BALL } from '../../scenes/book3';
   import { step } from '../../steps/28-scene-finale/index';
   import StepCase, { type CaseStep } from './StepCase.svelte';
-  import { final3Visit, keepPick, pick } from './pick.svelte';
+  import { FINAL3_FLOOR, final3Visit, keepPick, pick } from './pick.svelte';
   import { add, dot, mul, n, sub, v3, type V } from './rayPixel';
   import { ROOM_NAMES } from './room';
   import { unitV } from './solidAngle';
@@ -69,7 +69,7 @@
     untrack(() => {
       if (final3Visit.done) return;
       final3Visit.done = true;
-      Object.assign(pick, { i: Math.floor(cs.camera.imageWidth * 0.655), j: Math.floor(cs.camera.imageHeight * 0.9) });
+      Object.assign(pick, { i: Math.floor(cs.camera.imageWidth * FINAL3_FLOOR[0]), j: Math.floor(cs.camera.imageHeight * FINAL3_FLOOR[1]) });
     });
   });
   const i = $derived(Math.min(cs.camera.imageWidth - 1, Math.max(0, pick.i)));

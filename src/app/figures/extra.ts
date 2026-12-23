@@ -33,6 +33,8 @@ import DensityCase from './DensityCase.svelte';
 import ScatterFigure from './ScatterFigure.svelte';
 import ScatterCase from './ScatterCase.svelte';
 import DrawNoiseCase from './DrawNoiseCase.svelte';
+import DirectionFigure from './DirectionFigure.svelte';
+import DirectionCase from './DirectionCase.svelte';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- chaque schéma a ses propres props en plus de `locale`
 type AnyFigure = Component<any>;
@@ -85,6 +87,10 @@ export const FIGURES: Partial<Record<Figure, { is: AnyFigure; props?: Record<str
   scLobe: { is: ScatterFigure, props: { mode: 'lobe' } },
   scDraw: { is: ScatterFigure, props: { mode: 'draw' } },
   scMaterial: { is: ScatterFigure, props: { mode: 'material' } },
+  dirTwo: { is: DirectionFigure, props: { mode: 'two' } },
+  dirDisk: { is: DirectionFigure, props: { mode: 'disk' } },
+  dirFrame: { is: DirectionFigure, props: { mode: 'frame' } },
+  dirCount: { is: DirectionFigure, props: { mode: 'count' } },
 };
 
 export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> = {
@@ -113,4 +119,6 @@ export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> =
   pdfNoise: { is: DensityCase as AnyCase, part: 'noise' },
   scBounce: { is: ScatterCase as AnyCase, part: 'bounce' },
   scNoise: { is: DrawNoiseCase as AnyCase, part: 'scattered' },
+  dirDraw: { is: DirectionCase as AnyCase, part: 'draw' },
+  dirCompare: { is: DirectionCase as AnyCase, part: 'compare' },
 };

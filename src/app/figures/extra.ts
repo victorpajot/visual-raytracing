@@ -28,6 +28,8 @@ import Final2Figure from './Final2Figure.svelte';
 import Final2Case from './Final2Case.svelte';
 import MonteCarloFigure from './MonteCarloFigure.svelte';
 import MonteCarloCase from './MonteCarloCase.svelte';
+import DensityFigure from './DensityFigure.svelte';
+import DensityCase from './DensityCase.svelte';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- chaque schéma a ses propres props en plus de `locale`
 type AnyFigure = Component<any>;
@@ -71,6 +73,11 @@ export const FIGURES: Partial<Record<Figure, { is: AnyFigure; props?: Record<str
   mcError: { is: MonteCarloFigure, props: { mode: 'error' } },
   mcStrata: { is: MonteCarloFigure, props: { mode: 'strata' } },
   mcImage: { is: MonteCarloFigure, props: { mode: 'image' } },
+  pdfCurve: { is: DensityFigure, props: { mode: 'curve' } },
+  pdfInverse: { is: DensityFigure, props: { mode: 'inverse' } },
+  pdfBias: { is: DensityFigure, props: { mode: 'bias' } },
+  pdfMatch: { is: DensityFigure, props: { mode: 'match' } },
+  pdfPlot: { is: DensityFigure, props: { mode: 'plot' } },
 };
 
 export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> = {
@@ -95,4 +102,6 @@ export const CASES: Partial<Record<WorkedCase, { is: AnyCase; part: string }>> =
   final2Cost: { is: Final2Case as AnyCase, part: 'cost' },
   mcPi: { is: MonteCarloCase as AnyCase, part: 'pi' },
   mcPixel: { is: MonteCarloCase as AnyCase, part: 'pixel' },
+  pdfDraw: { is: DensityCase as AnyCase, part: 'draw' },
+  pdfNoise: { is: DensityCase as AnyCase, part: 'noise' },
 };

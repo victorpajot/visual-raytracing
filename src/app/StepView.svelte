@@ -342,7 +342,8 @@
     <div class="intro render-intro">
       {#if caseLabel}<p class="case-note">{caseLabel}</p>{/if}{#if tx.render}<div class="prose"><Prose text={tx.render} /></div>{/if}
       <!-- Une leçon peut remplacer le rendu par un schéma qui rend lui-même son image (l'éditeur OSL). -->
-      {#if step.renderFigure === 'oslEditor' && tab === 'render'}<div class="render-fig"><OslEditorFigure {locale} /></div>{/if}
+      {#if step.renderFigure === 'oslEditor' && tab === 'render'}<div class="render-fig"><OslEditorFigure {locale} /></div>
+      {:else if step.renderFigure && step.renderFigure !== 'oslEditor' && tab === 'render'}{@const plot = FIGURES[step.renderFigure]}{#if plot}<div class="render-fig"><plot.is {locale} {values} {...plot.props} /></div>{/if}{/if}
     </div>
     <div class="intro backstage-intro">
       {#if tx.backstage}<div class="prose"><Prose text={tx.backstage} /></div>{/if}

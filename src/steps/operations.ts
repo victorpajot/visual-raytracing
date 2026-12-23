@@ -881,6 +881,50 @@ export const operations = [
       },
     },
   },
+  {
+    id: 'pdf',
+    group: 'number',
+    texts: {
+      fr: {
+        sym: '{{orange:pdf}}(x)',
+        name: 'la densité de probabilité',
+        what: "À quel point les tirages sont serrés autour de x : la part des tirages qui tombent dans une tranche fine, divisée par la largeur de la tranche.",
+        rule: 'part des tirages entre x et x + dx = pdf(x) · dx   surface sous pdf = 1',
+        example: 'pdf(x) = x / 2, entre 0 et 2\n\npdf(1) = 0.5 et pdf(2) = 1 : deux fois plus de tirages près de 2 que près de 1\n\ntranche de 1.5 à 1.6 : pdf(1.55) · 0.1 = 0.0775, soit 7.75 % des tirages\n\nsurface totale : 2 · 1 / 2 = 1',
+        prod: "Les papiers et les logs de moteurs gardent le sigle anglais, pdf. C'est un histogramme aux tranches infiniment fines, dont la surface totale est ramenée à 1. Diviser par elle est ce qui rend un tirage dirigé exact.",
+      },
+      en: {
+        sym: '{{orange:pdf}}(x)',
+        name: 'the probability density',
+        what: 'How close together the draws are around x: the share of the draws that fall in a thin slice, divided by the width of the slice.',
+        rule: 'share of the draws between x and x + dx = pdf(x) · dx   area under pdf = 1',
+        example: 'pdf(x) = x / 2, between 0 and 2\n\npdf(1) = 0.5 and pdf(2) = 1: twice as many draws near 2 as near 1\n\nslice from 1.5 to 1.6: pdf(1.55) · 0.1 = 0.0775, that is 7.75% of the draws\n\ntotal area: 2 · 1 / 2 = 1',
+        prod: 'Papers and renderer logs write pdf. It is a histogram with infinitely thin slices, whose total area is brought to 1. Dividing by it is what makes a steered draw exact.',
+      },
+    },
+  },
+  {
+    id: 'inverse_cdf',
+    group: 'number',
+    texts: {
+      fr: {
+        sym: 'icd(d)',
+        name: "l'inverse de la répartition",
+        what: 'Transforme un nombre au hasard entre 0 et 1 en un tirage qui suit la densité voulue : le x avant lequel tombe la part d des tirages.',
+        rule: 'cdf(x) = surface sous pdf avant x   icd(cdf(x)) = x',
+        example: 'pdf(x) = x / 2, donc cdf(x) = x² / 4\n\ncdf(1) = 0.25 : un quart des tirages tombent avant 1\n\nicd(d) = √(4 · d)\n\nicd(0.25) = √1 = 1\n\nicd(0.5) = √2 = 1.414 : la moitié des tirages tombent avant 1.414',
+        prod: "Un Scatter de Houdini piloté par un attribut de densité fait ce calcul : il tire plus de points là où l'attribut est fort. Les moteurs font de même sur les pixels d'une HDRI, avec un tableau à la place de la formule.",
+      },
+      en: {
+        sym: 'icd(d)',
+        name: 'the inverse of the distribution',
+        what: 'Turns a random number between 0 and 1 into a draw that follows the density we want: the x before which the share d of the draws falls.',
+        rule: 'cdf(x) = area under pdf before x   icd(cdf(x)) = x',
+        example: 'pdf(x) = x / 2, so cdf(x) = x² / 4\n\ncdf(1) = 0.25: a quarter of the draws fall before 1\n\nicd(d) = √(4 · d)\n\nicd(0.25) = √1 = 1\n\nicd(0.5) = √2 = 1.414: half of the draws fall before 1.414',
+        prod: 'A Houdini scatter driven by a density attribute does this computation: it draws more points where the attribute is strong. Renderers do the same over the pixels of an HDRI, with a table in place of the formula.',
+      },
+    },
+  },
 ] as const satisfies readonly Operation[];
 
 export type OpId = (typeof operations)[number]['id'];

@@ -1,11 +1,13 @@
 /**
  * Routage minimal : /<langue>/<étape>, ex. /fr/final ; /<langue> seul = page d'accueil ; /<langue>/operations = la page
  * des opérations (ancres #op-<id>) et /fr/flottants, /en/floats celle des nombres à virgule flottante (ancres #fl-<id>).
+ * /fr/livre-1 (/en/book-1), /fr/annexes et /fr/methode : le sommaire d'un livre, les annexes, la méthode.
  * Une URL par étape pour partager un lien direct.
  * Cloudflare Pages renvoie toutes les routes vers index.html (public/_redirects).
  */
 import { LOCALES, type Locale } from '../steps/types';
 import { lessons, bonusLessons } from '../steps/registry';
+import type { Volume } from '../steps/book';
 import { detectLocale } from './i18n.svelte';
 
 export interface Route {
@@ -21,17 +23,31 @@ export const OPERATIONS = 'operations';
 export const FLOATS = 'flottants';
 /** La leçon bonus « Les shaders OSL » (src/steps/osl/) : une leçon, avec la même adresse dans les deux langues. */
 export const OSL = 'osl';
+/** Les pages de rangement ouvertes depuis l'accueil (Victor, 2026-12-25) : une par livre, les annexes, et la méthode. */
+export const BOOK_PAGES: Record<Volume, string> = { 1: 'livre-1', 2: 'livre-2', 3: 'livre-3' };
+export const APPENDIX = 'annexes';
+export const METHOD = 'methode';
 /** Les pages hors parcours. Leur barre « ← Retour » ramène à la page d'où l'on vient. */
 export const EXTRA_PAGES: string[] = [OPERATIONS, FLOATS];
 const isBonus = (id: string) => bonusLessons.some((s) => s.id === id);
 /** Adresse d'une page hors parcours, par langue (le « stepId » reste le même des deux côtés). */
 const SLUGS: Record<string, Record<Locale, string>> = {
   [FLOATS]: { fr: 'flottants', en: 'floats' },
+  [BOOK_PAGES[1]]: { fr: 'livre-1', en: 'book-1' },
+  [BOOK_PAGES[2]]: { fr: 'livre-2', en: 'book-2' },
+  [BOOK_PAGES[3]]: { fr: 'livre-3', en: 'book-3' },
+  [APPENDIX]: { fr: 'annexes', en: 'appendices' },
+  [METHOD]: { fr: 'methode', en: 'method' },
 };
 
 export function routeUrl(locale: Locale, stepId: string): string {
   const slug = SLUGS[stepId]?.[locale] ?? stepId;
   return slug ? `/${locale}/${slug}` : `/${locale}`;
+}
+
+/** Le tome d'une page de livre, sinon undefined. */
+export function volumeOf(stepId: string): Volume | undefined {
+  return ([1, 2, 3] as const).find((v) => BOOK_PAGES[v] === stepId);
 }
 
 /** Le « stepId » d'une adresse de page hors parcours, quelle que soit la langue de l'adresse. */

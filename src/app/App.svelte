@@ -3,7 +3,7 @@
   import { LOCALES } from '../steps/types';
   import { planByVolume } from '../steps/plan';
   import { floatsText } from '../steps/floats';
-  import { route, navigate, routeUrl, cameFrom, HOME, OPERATIONS, FLOATS, OSL } from './router.svelte';
+  import { route, navigate, routeUrl, cameFrom, volumeOf, HOME, OPERATIONS, FLOATS, OSL, APPENDIX, METHOD } from './router.svelte';
   import { uiText } from './i18n.svelte';
   import { backLabel as backLabelFor } from './back';
   import { tabsOf, TAB_KEYS, type Tab } from './tabs';
@@ -14,12 +14,18 @@
   import Home from './Home.svelte';
   import Operations from './Operations.svelte';
   import Floats from './Floats.svelte';
+  import BookPage from './BookPage.svelte';
+  import Appendix from './Appendix.svelte';
+  import Method from './Method.svelte';
+  import { BOOKS } from '../steps/book';
 
   const step = $derived(findStep(route.stepId));
   // Les pages hors parcours (opérations, flottants) : même en-tête qu'une leçon (menu Chapitre), sans menu Étape.
   const opsPage = $derived(route.stepId === OPERATIONS);
   const floatsPage = $derived(route.stepId === FLOATS);
   const extraPage = $derived(opsPage || floatsPage);
+  // Les pages ouvertes depuis l'accueil (un livre, les annexes, la méthode) : même en-tête que l'accueil.
+  const volume = $derived(volumeOf(route.stepId));
   // Une leçon bonus (OSL) n'est pas dans le parcours : index -1, ni précédente ni suivante.
   const index = $derived(step ? steps.indexOf(step) : -1);
   const t = (k: Parameters<typeof uiText>[1]) => uiText(route.locale, k);
@@ -90,7 +96,11 @@
         ? `${t('operationsTitle')} — ${t('appTitle')}`
         : floatsPage
           ? `${floatsText[route.locale].title} — ${t('appTitle')}`
-          : t('appTitle');
+          : volume
+            ? `${BOOKS[volume].title} — ${t('appTitle')}`
+            : route.stepId === APPENDIX || route.stepId === METHOD
+              ? `${t(route.stepId === METHOD ? 'method' : 'appendix')} — ${t('appTitle')}`
+              : t('appTitle');
   });
 </script>
 
@@ -155,6 +165,12 @@
       {#key route.locale}<Operations locale={route.locale} />{/key}
     {:else if floatsPage}
       {#key route.locale}<Floats locale={route.locale} />{/key}
+    {:else if volume}
+      <BookPage locale={route.locale} {volume} />
+    {:else if route.stepId === APPENDIX}
+      <Appendix locale={route.locale} />
+    {:else if route.stepId === METHOD}
+      <Method locale={route.locale} />
     {:else}
       <Home locale={route.locale} />
     {/if}

@@ -62,9 +62,9 @@
 </article>
 
 <style>
-  article { width: 100%; max-width: 1240px; margin: 0 auto; padding: 20px 20px 32px; display: flex; flex-direction: column; gap: 16px; }
+  article { width: 100%; max-width: 1240px; margin: 0 auto; padding: 16px 20px 16px; display: flex; flex-direction: column; gap: 17px; }
 
-  .banner { position: relative; flex: none; min-height: clamp(320px, 40vh, 460px); display: flex; align-items: center; border-radius: var(--radius-lg); overflow: hidden; background: var(--surface); }
+  .banner { position: relative; flex: none; min-height: clamp(320px, 39vh, 460px); display: flex; align-items: center; border-radius: var(--radius-lg); overflow: hidden; background: var(--surface); }
   .banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 60%; }
   /* Le voile d'encre sous le titre : l'image reste intacte à droite. */
   .banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(14 16 32 / 0.94) 0%, rgb(14 16 32 / 0.86) 38%, rgb(14 16 32 / 0) 68%); }
@@ -75,35 +75,36 @@
   .words :global(.start) { display: inline-block; padding: 11px 20px; border-radius: var(--radius); background: var(--accent); color: var(--encre); font-weight: 700; text-decoration: none; }
   .words :global(.start:hover) { filter: brightness(1.08); }
 
-  article > :global(.method) { display: flex; align-items: center; justify-content: space-between; gap: 8px 20px; padding: 11px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); text-decoration: none; }
-  article > :global(.method:hover) { border-color: var(--accent); }
-  .tabs { display: flex; flex-wrap: wrap; gap: 4px 22px; }
-  .tab { white-space: nowrap; font-size: 0.95rem; }
+  /* Entre deux filets, centré, comme une cimaise : la page respire, les images portent le reste. */
+  article > :global(.method) { align-self: center; width: min(100%, 760px); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; border: solid color-mix(in srgb, var(--ciel) 45%, transparent); border-width: 1px 0; color: var(--text); text-decoration: none; }
+  .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; }
+  .tab { white-space: nowrap; font-size: 0.98rem; }
   .tab b { margin-right: 3px; color: var(--accent); font: 700 0.8rem/1 var(--font-mono); }
-  .how { color: var(--link); font-size: 0.92rem; white-space: nowrap; }
+  .how { color: var(--link); font-size: 0.9rem; }
+  article > :global(.method:hover .how) { text-decoration: underline; }
 
-  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-  .tiles :global(.tile) { display: flex; flex-direction: column; gap: 4px; padding-bottom: 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; background: var(--surface); color: var(--text); text-decoration: none; }
-  .tiles :global(.tile:hover) { border-color: var(--accent); background: var(--surface-2); }
-  .tiles img { display: block; width: 100%; height: auto; aspect-ratio: 1.6; object-fit: cover; margin-bottom: 8px; }
-  .tiles span { padding: 0 16px; }
-  .name { font: 700 1.25rem/1.2 var(--font-display); }
+  /* Pas de cadre autour des tuiles : l'image, puis son nom centré dessous. */
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .tiles :global(.tile) { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--text); text-align: center; text-decoration: none; }
+  .tiles img { display: block; width: 100%; height: auto; aspect-ratio: 1.65; object-fit: cover; margin-bottom: 8px; border-radius: var(--radius); outline: 2px solid transparent; outline-offset: 3px; transition: outline-color 0.15s; }
+  .tiles :global(.tile:hover img) { outline-color: var(--accent); }
+  .tiles :global(.tile:hover .name) { color: var(--accent); }
+  .name { font: 700 1.3rem/1.2 var(--font-display); }
   .title { color: var(--text-dim); font-size: 0.9rem; line-height: 1.4; }
-  .count { margin-top: auto; padding-top: 4px !important; color: var(--accent); font: 0.78rem/1.2 var(--font-mono); }
+  .count { color: var(--accent); font: 0.78rem/1.4 var(--font-mono); }
 
   @media (max-width: 800px) {
-    article { padding: 12px 12px 24px; gap: 12px; }
-    /* Téléphone : l'image en haut, le titre dessous sur l'encre. */
-    .banner { min-height: 0; align-items: flex-end; }
-    .banner img { height: 58%; object-position: 88% 50%; }
-    .banner::after { background: linear-gradient(180deg, rgb(14 16 32 / 0) 12%, rgb(14 16 32 / 0.9) 42%, var(--encre) 58%); }
-    .words { padding: 128px 16px 18px; }
+    article { padding: 12px 12px 24px; gap: 18px; }
+    /* Téléphone : l'image entière, puis le titre centré dessous. */
+    .banner { display: block; overflow: visible; background: none; }
+    .banner img { position: static; height: auto; aspect-ratio: 2.1; object-position: 88% 50%; border-radius: var(--radius-lg); }
+    .banner::after { content: none; }
+    .words { max-width: none; padding: 16px 6px 0; text-align: center; }
     .lead { margin-bottom: 16px; font-size: 0.98rem; }
-    article > :global(.method) { flex-direction: column; align-items: flex-start; padding: 10px 14px; }
     .tabs { gap: 4px 14px; }
-    .tab { font-size: 0.88rem; }
-    .tiles { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .tiles span { padding: 0 12px; }
+    .tab { font-size: 0.9rem; }
+    .tiles { grid-template-columns: repeat(2, 1fr); gap: 18px 12px; }
+    .tiles img { aspect-ratio: 1.3; margin-bottom: 6px; }
     .title { font-size: 0.82rem; }
   }
 </style>

@@ -5,7 +5,7 @@ import { typo } from './typo';
 const ui = {
   fr: {
     appTitle: 'Ray tracing, visuellement',
-    tagline: 'La série Ray Tracing in One Weekend, étape par étape',
+    tagline: 'D’après les livres de Peter Shirley',
     prev: 'Précédent',
     next: 'Suivant',
     nextLesson: 'Leçon suivante',
@@ -132,7 +132,7 @@ const ui = {
   },
   en: {
     appTitle: 'Ray tracing, visually',
-    tagline: 'The Ray Tracing in One Weekend series, step by step',
+    tagline: 'Based on the books by Peter Shirley',
     prev: 'Previous',
     next: 'Next',
     nextLesson: 'Next lesson',

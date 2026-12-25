@@ -7,7 +7,6 @@ export const REPO_URL = 'https://github.com/victorpajot/visual-raytracing';
 export const REPO_NAME = 'github.com/victorpajot/visual-raytracing';
 
 export interface HomeText {
-  kicker: string;
   title: string;
   lead: string;
   start: string;
@@ -20,14 +19,14 @@ export interface HomeText {
   readBook: string;
   appendix: { lead: string; /** Ce qu'il y a dedans, sur la tuile. */ inside: string; pages: string; operations: string; floats: string; osl: string; method: string };
   method: { lead: string; tabs: [Tab, string][]; example: string; settingsTitle: string; settings: string; colorsTitle: string; colors: string; colorList: string[] };
-  credits: { title: string; summary: string; projectTitle: string; project: string; booksTitle: string; books: string; dated: string; sourcesTitle: string; sources: string[] };
+  /** Les crédits, en fiche : un intitulé, puis ses lignes. `books` précède la liste des tomes. */
+  credits: { title: string; books: string; authors: string; rows: [string, string[]][] };
 }
 
 export const homeText: Record<Locale, HomeText> = {
   fr: {
-    kicker: 'La série Ray Tracing in One Weekend, en images',
     title: 'Le ray tracing, rayon par rayon',
-    lead: 'Tu règles des samples, des AOV et des IOR tous les jours : voici ce qu’il y a derrière, avec un vrai raytracer qui tourne dans ton navigateur.',
+    lead: 'Une présentation interactive et vulgarisée de la série de livres « Ray Tracing in One Weekend », de Peter Shirley, Trevor David Black et Steve Hollasch. Les leçons suivent les chapitres, avec le code en Python et un rendu calculé dans le navigateur.',
     start: 'Commencer la leçon 1',
     methodBand: 'Comment lire une leçon',
     lessons: 'leçons',
@@ -66,26 +65,31 @@ export const homeText: Record<Locale, HomeText> = {
     },
     credits: {
       title: 'Crédits',
-      summary: 'open source, Peter Shirley, sources',
-      projectTitle: 'Le projet',
-      project: `Projet open source de [Victor Pajot](https://victorpajot.com/), dans le domaine public (CC0) comme les livres. Le code est sur GitHub : [${REPO_NAME}](${REPO_URL}). Les images de cette page sont rendues par le moteur de l’app.`,
-      booksTitle: 'Les livres',
-      books: 'La série est écrite par Peter Shirley, Trevor David Black et Steve Hollasch. Chaque tome est cité ici dans la forme demandée par ses auteurs.',
-      dated: 'du',
-      sourcesTitle: 'Les autres sources',
-      sources: [
-        'Les nombres à virgule flottante : Fabien Sanglard, [Game Engine Black Book](https://fabiensanglard.net/).',
-        'Les shaders : [Open Shading Language](https://github.com/AcademySoftwareFoundation/OpenShadingLanguage) et [MaterialX](https://github.com/AcademySoftwareFoundation/MaterialX), Academy Software Foundation.',
-        'La texture de la Terre : [Natural Earth](https://www.naturalearthdata.com/), domaine public.',
-        'La vue 3D des coulisses : [three.js](https://threejs.org/).',
-        'Les polices : Lato, Oxygen et JetBrains Mono, sous licence SIL Open Font.',
+      books: 'Livres',
+      authors: 'Peter Shirley, Trevor David Black, Steve Hollasch',
+      rows: [
+        ['Site', [
+          '[Victor Pajot](https://victorpajot.com/)',
+        ]],
+        ['Code source', [
+          `[${REPO_NAME}](${REPO_URL})`,
+          'Licence CC0 1.0 (domaine public), comme les livres',
+        ]],
+        ['Références', [
+          'Fabien Sanglard, [Game Engine Black Book](https://fabiensanglard.net/) (nombres à virgule flottante)',
+          '[Open Shading Language](https://github.com/AcademySoftwareFoundation/OpenShadingLanguage) et [MaterialX](https://github.com/AcademySoftwareFoundation/MaterialX), Academy Software Foundation',
+        ]],
+        ['Ressources', [
+          '[Natural Earth](https://www.naturalearthdata.com/) (carte de la Terre)',
+          '[three.js](https://threejs.org/) (vues 3D)',
+          'Polices Lato, Oxygen et JetBrains Mono (SIL Open Font License)',
+        ]],
       ],
     },
   },
   en: {
-    kicker: 'The Ray Tracing in One Weekend series, in pictures',
     title: 'Ray tracing, one ray at a time',
-    lead: 'You tweak samples, AOVs and IORs every day: here is what lies underneath, with a real ray tracer running in your browser.',
+    lead: 'An interactive, accessible presentation of the “Ray Tracing in One Weekend” book series by Peter Shirley, Trevor David Black and Steve Hollasch. The lessons follow the chapters, with the code in Python and a render computed in the browser.',
     start: 'Start lesson 1',
     methodBand: 'How to read a lesson',
     lessons: 'lessons',
@@ -124,19 +128,25 @@ export const homeText: Record<Locale, HomeText> = {
     },
     credits: {
       title: 'Credits',
-      summary: 'open source, Peter Shirley, sources',
-      projectTitle: 'The project',
-      project: `An open source project by [Victor Pajot](https://victorpajot.com/), in the public domain (CC0) like the books. The code is on GitHub: [${REPO_NAME}](${REPO_URL}). The images on this page are rendered by the app’s own engine.`,
-      booksTitle: 'The books',
-      books: 'The series is written by Peter Shirley, Trevor David Black and Steve Hollasch. Each volume is cited here in the form its authors ask for.',
-      dated: 'of',
-      sourcesTitle: 'Other sources',
-      sources: [
-        'Floating point: Fabien Sanglard, [Game Engine Black Book](https://fabiensanglard.net/).',
-        'Shaders: [Open Shading Language](https://github.com/AcademySoftwareFoundation/OpenShadingLanguage) and [MaterialX](https://github.com/AcademySoftwareFoundation/MaterialX), Academy Software Foundation.',
-        'The Earth texture: [Natural Earth](https://www.naturalearthdata.com/), public domain.',
-        'The 3D backstage view: [three.js](https://threejs.org/).',
-        'Fonts: Lato, Oxygen and JetBrains Mono, under the SIL Open Font License.',
+      books: 'Books',
+      authors: 'Peter Shirley, Trevor David Black, Steve Hollasch',
+      rows: [
+        ['Website', [
+          '[Victor Pajot](https://victorpajot.com/)',
+        ]],
+        ['Source code', [
+          `[${REPO_NAME}](${REPO_URL})`,
+          'CC0 1.0 licence (public domain), like the books',
+        ]],
+        ['References', [
+          'Fabien Sanglard, [Game Engine Black Book](https://fabiensanglard.net/) (floating point)',
+          '[Open Shading Language](https://github.com/AcademySoftwareFoundation/OpenShadingLanguage) and [MaterialX](https://github.com/AcademySoftwareFoundation/MaterialX), Academy Software Foundation',
+        ]],
+        ['Resources', [
+          '[Natural Earth](https://www.naturalearthdata.com/) (map of the Earth)',
+          '[three.js](https://threejs.org/) (3D views)',
+          'Lato, Oxygen and JetBrains Mono fonts (SIL Open Font License)',
+        ]],
       ],
     },
   },

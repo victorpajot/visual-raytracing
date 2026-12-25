@@ -35,7 +35,6 @@
   <section class="banner">
     <img src="/home/banniere.webp" alt="" width="1920" height="800" fetchpriority="high" />
     <div class="words">
-      <p class="kicker">{tx.kicker}</p>
       <h1>{tx.title}</h1>
       <p class="lead">{tx.lead}</p>
       {#if first}<PageLink {locale} to={first.id} class="start">{tx.start} →</PageLink>{/if}
@@ -69,7 +68,6 @@
   /* Le voile d'encre sous le titre : l'image reste intacte à droite. */
   .banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(14 16 32 / 0.94) 0%, rgb(14 16 32 / 0.86) 38%, rgb(14 16 32 / 0) 68%); }
   .words { position: relative; z-index: 1; max-width: 560px; padding: 28px 36px; }
-  .kicker { margin: 0 0 12px; color: var(--accent); font: 700 0.78rem/1.3 var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; }
   h1 { margin: 0 0 14px; font-size: clamp(2rem, 4.4vw, 3.1rem); }
   .lead { margin: 0 0 22px; font-size: 1.05rem; }
   .words :global(.start) { display: inline-block; padding: 11px 20px; border-radius: var(--radius); background: var(--accent); color: var(--encre); font-weight: 700; text-decoration: none; }

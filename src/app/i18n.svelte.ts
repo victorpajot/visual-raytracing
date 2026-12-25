@@ -5,7 +5,7 @@ import { typo } from './typo';
 const ui = {
   fr: {
     appTitle: 'Ray tracing, visuellement',
-    tagline: 'La série Ray Tracing in One Weekend, étape par étape',
+    tagline: 'D’après les livres de Peter Shirley',
     prev: 'Précédent',
     next: 'Suivant',
     nextLesson: 'Leçon suivante',
@@ -108,6 +108,9 @@ const ui = {
     tabBackstage: 'Coulisses',
     home: 'Accueil',
     volume: 'Tome',
+    bookLabel: 'Livre',
+    appendix: 'Annexes',
+    method: 'Comment lire une leçon',
     reference: 'Pour aller plus loin',
     soon: 'bientôt',
     previewBadge: 'aperçu',
@@ -129,7 +132,7 @@ const ui = {
   },
   en: {
     appTitle: 'Ray tracing, visually',
-    tagline: 'The Ray Tracing in One Weekend series, step by step',
+    tagline: 'Based on the books by Peter Shirley',
     prev: 'Previous',
     next: 'Next',
     nextLesson: 'Next lesson',
@@ -232,6 +235,9 @@ const ui = {
     tabBackstage: 'Backstage',
     home: 'Home',
     volume: 'Volume',
+    bookLabel: 'Book',
+    appendix: 'Appendices',
+    method: 'How to read a lesson',
     reference: 'Going further',
     soon: 'soon',
     previewBadge: 'preview',

@@ -2,7 +2,8 @@
 
 Comprendre visuellement, étape par étape, le raytracer de
 [_Ray Tracing in One Weekend_](https://raytracing.github.io/books/RayTracingInOneWeekend.html)
-et de sa suite, [_Ray Tracing: The Next Week_](https://raytracing.github.io/books/RayTracingTheNextWeek.html).
+et de ses suites, [_The Next Week_](https://raytracing.github.io/books/RayTracingTheNextWeek.html)
+et [_The Rest of Your Life_](https://raytracing.github.io/books/RayTracingTheRestOfYourLife.html).
 
 Une web app pour les graphistes : la grille de pixels, les rayons qui partent de la caméra,
 les intersections, les rebonds, le tout synchronisé avec un vrai raytracer qui tourne dans le navigateur.
@@ -16,6 +17,7 @@ La source de ce projet, citée dans la forme demandée par ses auteurs (chapitre
 - **Titre (série)** : [Ray Tracing in One Weekend Series](https://raytracing.github.io)
 - **Titre (tome 1)** : [_Ray Tracing in One Weekend_](https://raytracing.github.io/books/RayTracingInOneWeekend.html)
 - **Titre (tome 2)** : [_Ray Tracing: The Next Week_](https://raytracing.github.io/books/RayTracingTheNextWeek.html)
+- **Titre (tome 3)** : [_Ray Tracing: The Rest of Your Life_](https://raytracing.github.io/books/RayTracingTheRestOfYourLife.html)
 - **Auteurs** : Peter Shirley, Trevor David Black, Steve Hollasch
 - **Version** : v4.0.2 du 2025-04-25
 
@@ -52,6 +54,7 @@ npm install
 npm run dev        # app sur http://localhost:5173, banc d'essai sur /bench.html
 npm test           # tests unitaires (Vitest)
 npm run test:gpu   # parité CPU / GPU dans Chrome headless (WebGPU via SwiftShader)
+node scripts/home-images.mjs   # refait les images de l'accueil (public/home) avec le moteur CPU
 ```
 
 ## Organisation

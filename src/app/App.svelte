@@ -5,7 +5,7 @@
   import { floatsText } from '../steps/floats';
   import { route, navigate, routeUrl, cameFrom, volumeOf, HOME, OPERATIONS, FLOATS, OSL, APPENDIX, METHOD } from './router.svelte';
   import { uiText } from './i18n.svelte';
-  import { backLabel as backLabelFor } from './back';
+  import { backTarget } from './back';
   import { tabsOf, TAB_KEYS, type Tab } from './tabs';
   import { lesson } from './ui.svelte';
   import { swipe } from './swipe';
@@ -33,7 +33,7 @@
   const pageLabel = $derived(floatsPage ? t('floats') : t('operations'));
   let mainEl: HTMLElement;
   /** Leçon bonus : « ← Retour » ramène à la leçon d'où l'on vient (sinon l'accueil), comme les pages hors parcours. */
-  const backLabel = $derived(backLabelFor(cameFrom.bonusFrom, route.locale));
+  const back = $derived(backTarget(cameFrom.bonusFrom, route.locale));
 
   /** Change de leçon ; on arrive sur l'onglet demandé (le premier par défaut). */
   function goStep(stepId: string, tab: Tab = 'concept') {
@@ -158,7 +158,7 @@
           prevStep={index > 0 ? steps[index - 1] : undefined}
           onStep={(id) => goStep(id)}
           onBack={step.bonus ? () => goStep(cameFrom.bonusFrom ?? HOME) : undefined}
-          backLabel={step.bonus ? backLabel : undefined}
+          back={step.bonus ? back : undefined}
           onTab={goTab}
         />
       {/key}

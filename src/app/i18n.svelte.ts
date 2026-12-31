@@ -6,6 +6,7 @@ const ui = {
   fr: {
     appTitle: 'Ray tracing, visuellement',
     tagline: 'D’après les livres de Peter Shirley',
+    prev: 'Précédent',
     nextStep: 'Étape suivante',
     nextLesson: 'Leçon suivante',
     prevLesson: 'Leçon précédente',
@@ -128,10 +129,12 @@ const ui = {
     opsNumbers: 'Sur les nombres',
     opsRanges: 'Plages et mélanges',
     backTo: 'Retour',
+    backToLesson: 'Retour à la leçon',
   },
   en: {
     appTitle: 'Ray tracing, visually',
     tagline: 'Based on the books by Peter Shirley',
+    prev: 'Previous',
     nextStep: 'Next step',
     nextLesson: 'Next lesson',
     prevLesson: 'Previous lesson',
@@ -254,6 +257,7 @@ const ui = {
     opsNumbers: 'On numbers',
     opsRanges: 'Ranges and mixes',
     backTo: 'Back',
+    backToLesson: 'Back to lesson',
   },
 } satisfies Record<Locale, Record<string, string>>;
 

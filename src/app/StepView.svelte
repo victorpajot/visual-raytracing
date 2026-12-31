@@ -87,9 +87,9 @@
     prevStep,
     onStep,
     onBack,
-    backLabel,
+    back,
     onTab,
-  }: { step: StepModule; locale: Locale; /** Les leçons voisines dans le parcours. */ nextStep?: StepModule; prevStep?: StepModule; onStep: (id: string) => void; onBack?: () => void; backLabel?: string; onTab: (tab: Tab) => void } = $props();
+  }: { step: StepModule; locale: Locale; /** Les leçons voisines dans le parcours. */ nextStep?: StepModule; prevStep?: StepModule; onStep: (id: string) => void; onBack?: () => void; /** Où ramène le retour d'une leçon bonus. */ back?: { lesson: boolean; name: string }; onTab: (tab: Tab) => void } = $props();
   const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
   // Les textes de la leçon passent par Prose (qui applique la typo française sans toucher au `code`) ;
   // les titres et libellés rendus en texte nu la reçoivent ici.
@@ -428,66 +428,69 @@
         </div>
       {/if}
     {/if}
-
-    <!--
-      Pied de page, rangé par nature de lien, du plus attendu au plus lointain (Victor, 2026-12-31, harmonisé avec visual-ia) :
-      1. les étapes (onglets), la suivante étant le seul bouton plein de la page ; 2. « Pour aller plus loin » : le livre ;
-      3. les leçons voisines. Ce qui ramène en arrière est à gauche, ce qui fait avancer est à droite.
-    -->
-    <nav class="nav">
-      {#if prevTab || nextTab}
-        <div class="row">
-          {#if prevTab}
-            <button class="nav-btn left" onclick={() => onTab(prevTab)}>←&nbsp;{t(TAB_KEYS[prevTab])}</button>
-          {/if}
-          {#if nextTab}
-            <button class={['nav-btn right primary', { solo: !prevTab }]} onclick={() => onTab(nextTab)}>
-              <span class="nav-kicker">{t('nextStep')}</span>
-              <span class="name">{t(TAB_KEYS[nextTab])}&nbsp;→</span>
-            </button>
-          {/if}
-        </div>
-      {/if}
-      {#if step.book}
-        <section class="more">
-          <h3 class="nav-kicker">{t('reference')}</h3>
-          <a class="nav-card" href={bookUrl} target="_blank" rel="noopener">
-            <span class="name">{t('book')}{t('colon')} {#if step.book.chapterTo}{t('chapters')} {step.book.chapter} {step.book.chapterTo - step.book.chapter > 1 ? (locale === 'fr' ? 'à' : 'to') : t('and')} {step.book.chapterTo}{:else}{t('chapter')} {step.book.chapter}{/if}&nbsp;↗</span>
-            <span class="teaser">{BOOKS[step.book.volume].title} (v{step.book.version})</span>
-          </a>
-        </section>
-      {/if}
-      {#if onBack && backLabel}
-        <!-- Leçon bonus, hors parcours : pas de voisines, un retour vers la leçon d'où l'on vient. -->
-        <div class="row lessons">
-          <button class="nav-card left" onclick={onBack}><span class="name">←&nbsp;{backLabel}</span></button>
-        </div>
-      {/if}
-      {#if prevStep || nextStep}
-        <div class="row lessons">
-          {#if prevStep}
-            <button class="nav-card left" onclick={() => onStep(prevStep.id)}>
-              <span class="nav-kicker">←&nbsp;{t('prevLesson')}</span>
-              <span class="name">{lessonName(prevStep)}</span>
-            </button>
-          {/if}
-          {#if nextStep}
-            <button class="nav-card right" onclick={() => onStep(nextStep.id)}>
-              <span class="nav-kicker">{t('nextLesson')}&nbsp;→</span>
-              <span class="name">{lessonName(nextStep)}</span>
-            </button>
-          {/if}
-        </div>
-      {/if}
-    </nav>
   </div>
+
+  <!--
+    Pied de page, rangé par nature de lien, du plus attendu au plus lointain (Victor, 2026-12-31, harmonisé avec visual-ia) :
+    1. les étapes (onglets), la suivante étant le seul bouton plein de la page ; 2. « Pour aller plus loin » : le livre ;
+    3. les leçons voisines. Ce qui ramène en arrière est à gauche, ce qui fait avancer est à droite.
+  -->
+  <nav class="nav">
+    {#if prevTab || nextTab}
+      <div class="row">
+        {#if prevTab}
+          <button class="nav-btn left" onclick={() => onTab(prevTab)}>←&nbsp;<span class="pfx">{t('prev')}{t('colon')}&nbsp;</span>{t(TAB_KEYS[prevTab])}</button>
+        {/if}
+        {#if nextTab}
+          <button class={['nav-btn right primary', { solo: !prevTab }]} onclick={() => onTab(nextTab)}>
+            <span class="nav-kicker">{t('nextStep')}</span>
+            <span class="name">{t(TAB_KEYS[nextTab])}&nbsp;→</span>
+          </button>
+        {/if}
+      </div>
+    {/if}
+    {#if step.book}
+      <section class="more">
+        <h3 class="nav-kicker">{t('reference')}</h3>
+        <a class="nav-card" href={bookUrl} target="_blank" rel="noopener">
+          <span class="name">{t('book')}{t('colon')} {#if step.book.chapterTo}{t('chapters')} {step.book.chapter} {step.book.chapterTo - step.book.chapter > 1 ? (locale === 'fr' ? 'à' : 'to') : t('and')} {step.book.chapterTo}{:else}{t('chapter')} {step.book.chapter}{/if}&nbsp;↗</span>
+          <span class="teaser">{BOOKS[step.book.volume].title} (v{step.book.version})</span>
+        </a>
+      </section>
+    {/if}
+    {#if onBack && back}
+      <!-- Leçon bonus, hors parcours : pas de voisines, un retour vers la leçon d'où l'on vient. -->
+      <div class="row lessons">
+        <button class="nav-card left" onclick={onBack}>
+            <span class="nav-kicker">←&nbsp;{t(back.lesson ? 'backToLesson' : 'backTo')}</span>
+            <span class="name">{back.name}</span>
+          </button>
+      </div>
+    {/if}
+    {#if prevStep || nextStep}
+      <div class="row lessons">
+        {#if prevStep}
+          <button class="nav-card left" onclick={() => onStep(prevStep.id)}>
+            <span class="nav-kicker">←&nbsp;{t('prevLesson')}</span>
+            <span class="name">{lessonName(prevStep)}</span>
+          </button>
+        {/if}
+        {#if nextStep}
+          <button class="nav-card right" onclick={() => onStep(nextStep.id)}>
+            <span class="nav-kicker">{t('nextLesson')}&nbsp;→</span>
+            <span class="name">{lessonName(nextStep)}</span>
+          </button>
+        {/if}
+      </div>
+    {/if}
+  </nav>
 
   <!-- Pas de panneau Réglages sur un onglet qui n'a aucun réglage (leçon OSL : ils ne servent qu'aux cas pratiques). -->
   {#if visibleParams(step, tab).length}<SettingsDrawer {step} {locale} {tab} bind:values />{/if}
 </article>
 
 <style>
-  .step { width: 100%; max-width: 1080px; margin: 0 auto; padding: 24px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+  .step { width: 100%; max-width: 1080px; flex: 1 0 auto; margin: 0 auto; padding: 24px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
   .render-fig { margin-top: 18px; }
 
 
@@ -508,7 +511,8 @@
   [data-tab='backstage'] .side { display: flex; grid-column: 2; grid-row: 3; }
   [data-tab='backstage'] .stage.extra { display: block; grid-column: 1 / -1; grid-row: auto; height: min(50vh, 420px); }
   [data-tab='backstage'] .inspector { display: block; grid-column: 1 / -1; }
-  .panels > .nav { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 12px; margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--trait); }
+  /* Collé en bas : sur un contenu court, le pied de page reste au bas de l'écran. */
+  .nav { display: flex; flex-direction: column; gap: 12px; margin-top: auto; padding-top: 20px; border-top: 1px solid var(--trait); }
   .nav .row { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 10px; }
   .nav .left { grid-column: 1; justify-self: start; text-align: left; }
   .nav .right { grid-column: 2; justify-self: end; text-align: right; }
@@ -635,11 +639,11 @@
   .more .nav-kicker { margin-bottom: 6px; }
   /* Le livre et les leçons voisines : des cartes pointillées, pour ne pas les confondre avec l'étape suivante. */
   .nav .row.lessons { align-items: stretch; }
-  .nav-card { display: flex; flex-direction: column; gap: 4px; min-height: 44px; padding: 12px 16px; background: none; border: 1px dashed var(--border); border-radius: var(--radius-lg); color: var(--text); text-decoration: none; cursor: pointer; }
+  .nav-card { display: flex; flex-direction: column; gap: 3px; min-height: 44px; padding: 10px 14px; background: none; border: 1px dashed var(--border); border-radius: var(--radius-lg); color: var(--text); text-decoration: none; cursor: pointer; }
   .nav-card:hover { border-style: solid; border-color: var(--accent); background: var(--surface); }
-  .nav-card .name { font: 700 0.95rem/1.3 var(--font-display); }
+  .nav-card .name { font: 700 0.95rem/1.3 var(--font-display); text-wrap: balance; }
   .nav-card .teaser { color: var(--text-dim); font-size: 0.9rem; }
-  .nav .row.lessons .nav-card { gap: 3px; max-width: 100%; padding: 10px 14px; text-wrap: balance; }
+  .nav .row.lessons .nav-card { max-width: 100%; }
   .nav .row.lessons .right { align-items: flex-end; }
 
   @media (max-width: 800px) {
@@ -660,7 +664,7 @@
     [data-tab='backstage'] .stage.extra { order: 2; height: 75vw; }
     [data-tab='backstage'] .side { order: 4; }
     [data-tab='backstage'] .inspector { order: 5; }
-    .panels > .nav { order: 6; gap: 10px; }
+    .nav .pfx { display: none; }
     .nav-btn { padding: 8px 12px; font-size: 0.95rem; }
     /* Sans étape précédente, l'étape suivante prend toute la largeur. */
     .nav-btn.primary.solo { grid-column: 1 / -1; justify-self: stretch; align-items: center; padding: 10px 18px; }

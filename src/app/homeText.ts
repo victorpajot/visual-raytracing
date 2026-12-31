@@ -70,6 +70,7 @@ export const homeText: Record<Locale, HomeText> = {
       rows: [
         ['Site', [
           '[Victor Pajot](https://victorpajot.com/)',
+          "Du même auteur : [L'IA, une notion à la fois](https://ia.victorpajot.com), [USD, une notion à la fois](https://usd.victorpajot.com)",
         ]],
         ['Code source', [
           `[${REPO_NAME}](${REPO_URL})`,
@@ -133,6 +134,7 @@ export const homeText: Record<Locale, HomeText> = {
       rows: [
         ['Website', [
           '[Victor Pajot](https://victorpajot.com/)',
+          'By the same author: [AI, one notion at a time](https://ia.victorpajot.com), [USD, one notion at a time](https://usd.victorpajot.com)',
         ]],
         ['Source code', [
           `[${REPO_NAME}](${REPO_URL})`,

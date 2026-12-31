@@ -6,8 +6,7 @@ const ui = {
   fr: {
     appTitle: 'Ray tracing, visuellement',
     tagline: 'D’après les livres de Peter Shirley',
-    prev: 'Précédent',
-    next: 'Suivant',
+    nextStep: 'Étape suivante',
     nextLesson: 'Leçon suivante',
     prevLesson: 'Leçon précédente',
     contents: 'Sommaire',
@@ -133,8 +132,7 @@ const ui = {
   en: {
     appTitle: 'Ray tracing, visually',
     tagline: 'Based on the books by Peter Shirley',
-    prev: 'Previous',
-    next: 'Next',
+    nextStep: 'Next step',
     nextLesson: 'Next lesson',
     prevLesson: 'Previous lesson',
     contents: 'Contents',

@@ -154,8 +154,9 @@
         <StepView
           {step}
           locale={route.locale}
-          onNextStep={index >= 0 && index < steps.length - 1 ? () => goStep(steps[index + 1].id) : undefined}
-          onPrevStep={index > 0 ? () => goStep(steps[index - 1].id) : undefined}
+          nextStep={index >= 0 ? steps[index + 1] : undefined}
+          prevStep={index > 0 ? steps[index - 1] : undefined}
+          onStep={(id) => goStep(id)}
           onBack={step.bonus ? () => goStep(cameFrom.bonusFrom ?? HOME) : undefined}
           backLabel={step.bonus ? backLabel : undefined}
           onTab={goTab}

@@ -57,6 +57,14 @@ npm run test:gpu   # parité CPU / GPU dans Chrome headless (WebGPU via SwiftSha
 node scripts/home-images.mjs   # refait les images de l'accueil (public/home) avec le moteur CPU
 ```
 
+## La page d'accueil
+
+Le bouton de la bannière dit « Commencer la leçon 1 » à la première visite. Dès qu'une leçon a été ouverte, il devient
+« Continuer » et rouvre la dernière leçon à la dernière étape lue ; la ligne dessous dit où il mène et propose
+« Reprendre au début ». La valeur est gardée dans le navigateur, sous la clé `visual-raytracing:last` de `localStorage`
+(`{"lesson": "<id>", "tab": "<étape>"}`, voir `src/app/lastRead.ts`). La leçon bonus OSL compte ; l'accueil, les pages de
+livre, les annexes, les opérations, les flottants et la méthode ne comptent pas.
+
 ## Organisation
 
 - `src/engine/` : le raytracer du livre.

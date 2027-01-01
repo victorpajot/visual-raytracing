@@ -7,12 +7,13 @@
   import type { Locale } from '../steps/types';
   import { BOOKS } from '../steps/book';
   import { planByVolume, planEntries } from '../steps/plan';
-  import { typoDeep } from './typo';
+  import { typo, typoDeep } from './typo';
   import { uiText } from './i18n.svelte';
   import { homeText } from './homeText';
   import { APPENDIX_PAGES } from './appendix';
   import { APPENDIX, BOOK_PAGES, METHOD } from './router.svelte';
-  import { TAB_KEYS } from './tabs';
+  import { TAB_KEYS, tabsOf } from './tabs';
+  import { lastRead } from './lastRead.svelte';
   import Credits from './Credits.svelte';
   import PageLink from './PageLink.svelte';
 
@@ -20,6 +21,17 @@
   const t = (k: Parameters<typeof uiText>[1]) => uiText(locale, k);
   const tx = $derived(typoDeep(homeText[locale]));
   const first = planEntries.find((e) => e.status === 'ready')?.step;
+  /** La dernière étape ouverte : « Commencer » devient « Continuer » et y ramène (Victor, 2027-01-01). */
+  const last = $derived(lastRead.page);
+  /** Où mène « Continuer » : « Leçon 2, Cas pratiques » ; pour une leçon bonus, son titre à la place du numéro. */
+  const lastWhere = $derived.by(() => {
+    if (!last) return '';
+    const n = planEntries.find((e) => e.step?.id === last.lesson.id)?.n;
+    const where = `${n === undefined ? last.lesson.texts[locale].title : `${t('lessonWord')} ${n}`}, ${t(TAB_KEYS[last.tab])}`;
+    return locale === 'fr' ? typo(where) : where;
+  });
+  /** Déjà au début du parcours : « Reprendre au début » ne mènerait nulle part ailleurs. */
+  const atStart = $derived(!!last && !!first && last.lesson.id === first.id && last.tab === tabsOf(first)[0]);
   const tiles = $derived([
     ...planByVolume.map((g) => ({
       to: BOOK_PAGES[g.volume],
@@ -37,7 +49,16 @@
     <div class="words">
       <h1>{tx.title}</h1>
       <p class="lead">{tx.lead}</p>
-      {#if first}<PageLink {locale} to={first.id} class="start">{tx.start} →</PageLink>{/if}
+      <div class="actions">
+        {#if last}
+          <PageLink {locale} to={last.lesson.id} tab={last.tab} class="start">{tx.resume} →</PageLink>
+        {:else if first}
+          <PageLink {locale} to={first.id} class="start">{tx.start} →</PageLink>
+        {/if}
+      </div>
+      {#if last}
+        <p class="where"><span>{lastWhere}</span>{#if first && !atStart}<span class="dot" aria-hidden="true">·</span><PageLink {locale} to={first.id} class="restart">{tx.restart}</PageLink>{/if}</p>
+      {/if}
     </div>
   </section>
 
@@ -72,6 +93,11 @@
   .lead { margin: 0 0 22px; font-size: 1.05rem; }
   .words :global(.start) { display: inline-block; padding: 11px 20px; border-radius: var(--radius); background: var(--accent); color: var(--encre); font-weight: 700; text-decoration: none; }
   .words :global(.start:hover) { filter: brightness(1.08); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+  .where { margin: 12px 0 0; color: var(--text-dim); font-size: 0.9rem; }
+  .dot { margin: 0 8px; }
+  .words :global(.restart) { color: var(--link); text-decoration: none; }
+  .words :global(.restart:hover) { text-decoration: underline; }
 
   /* Entre deux filets, centré, comme une cimaise : la page respire, les images portent le reste. */
   article > :global(.method) { align-self: center; width: min(100%, 760px); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; border: solid color-mix(in srgb, var(--ciel) 45%, transparent); border-width: 1px 0; color: var(--text); text-decoration: none; }
@@ -99,6 +125,7 @@
     .banner::after { content: none; }
     .words { max-width: none; padding: 16px 6px 0; text-align: center; }
     .lead { margin-bottom: 16px; font-size: 0.98rem; }
+    .actions { justify-content: center; }
     .tabs { gap: 4px 14px; }
     .tab { font-size: 0.9rem; }
     .tiles { grid-template-columns: repeat(2, 1fr); gap: 18px 12px; }

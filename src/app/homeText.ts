@@ -10,6 +10,9 @@ export interface HomeText {
   title: string;
   lead: string;
   start: string;
+  /** À la place de `start` quand une leçon a déjà été ouverte, et le lien discret qui ramène au début. */
+  resume: string;
+  restart: string;
   /** Le bandeau de la méthode, sous la bannière. */
   methodBand: string;
   lessons: string;
@@ -28,6 +31,8 @@ export const homeText: Record<Locale, HomeText> = {
     title: 'Le ray tracing, rayon par rayon',
     lead: 'Une présentation interactive et vulgarisée de la série de livres « Ray Tracing in One Weekend », de Peter Shirley, Trevor David Black et Steve Hollasch. Les leçons suivent les chapitres, avec le code en Python et un rendu calculé dans le navigateur.',
     start: 'Commencer la leçon 1',
+    resume: 'Continuer',
+    restart: 'Reprendre au début',
     methodBand: 'Comment lire une leçon',
     lessons: 'leçons',
     chapters: 'chap.',
@@ -92,6 +97,8 @@ export const homeText: Record<Locale, HomeText> = {
     title: 'Ray tracing, one ray at a time',
     lead: 'An interactive, accessible presentation of the “Ray Tracing in One Weekend” book series by Peter Shirley, Trevor David Black and Steve Hollasch. The lessons follow the chapters, with the code in Python and a render computed in the browser.',
     start: 'Start lesson 1',
+    resume: 'Continue',
+    restart: 'Start from the beginning',
     methodBand: 'How to read a lesson',
     lessons: 'lessons',
     chapters: 'ch.',

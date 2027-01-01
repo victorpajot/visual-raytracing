@@ -15,6 +15,7 @@
   import { uiText } from './i18n.svelte';
   import { tabsOf, TAB_KEYS } from './tabs';
   import { lesson } from './ui.svelte';
+  import { noteRead } from './lastRead.svelte';
   import RenderView from './RenderView.svelte';
   import SettingsDrawer from './SettingsDrawer.svelte';
   import { visibleParams } from './Controls.svelte';
@@ -143,6 +144,8 @@
   const tabs = $derived(tabsOf(step));
   // L'onglet courant vient de l'en-tête (menu « Étape ») ; repli sur le premier s'il n'existe pas ici.
   const tab = $derived<Tab>(tabs.includes(lesson.tab) ? lesson.tab : 'concept');
+  // L'accueil propose « Continuer » vers la dernière étape ouverte.
+  $effect(() => noteRead(step.id, tab));
   // Les cas pratiques ont leur propre onglet ; sans cas, la section reste vide et l'onglet Idée garde tout.
   const practiceTab = $derived(tabs.includes('practice'));
   // Familles de rayons affichées dans la vue 3D. Rebonds et ciel n'existent qu'en path tracing ;
